@@ -598,17 +598,26 @@ jobs:
           cache-from: type=gha,scope=frontend
           cache-to: type=gha,mode=max,scope=frontend
 
+      # Pushed with RELEASE_TOKEN: main takes changes through pull requests, and only the
+      # repository admin may push past that rule (a personal repository cannot let GitHub Actions
+      # bypass it). [skip ci]: a push with that token would otherwise start another run.
       - name: Commit .env file
+        env:
+          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
+          if [ -n "$RELEASE_TOKEN" ]; then
+            git config --local --unset-all http.https://github.com/.extraheader || true
+            git remote set-url origin "https://x-access-token:${RELEASE_TOKEN}@github.com/${{ github.repository }}.git"
+          fi
           git pull --rebase origin main
           echo "# GoEasyERP Environment Configuration" > .env
           echo "# This file is automatically updated by CI on each release" >> .env
           echo "" >> .env
           echo "APP_VERSION=${{ needs.release.outputs.version }}" >> .env
           git add .env
-          git diff --staged --quiet || git commit -m "chore: update .env to version ${{ needs.release.outputs.version }}"
+          git diff --staged --quiet || git commit -m "chore: update .env to version ${{ needs.release.outputs.version }} [skip ci]"
           git push
 
   # The installation's builder of the extension apps (Dockerfile target app-builder), next to the

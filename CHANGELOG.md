@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.224](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.223...v0.1.224) (2026-12-13)
+
+
+### Features
+
+* Zoom (Ctrl+F8) shows every field of the current record ([b862a1c](https://github.com/hansjlachmann/goeasyerp/commit/b862a1cfd80bebe243c498afe327a1ddfda1aa13))
+
 ## [0.1.223](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.222...v0.1.223) (2026-12-13)
 
 

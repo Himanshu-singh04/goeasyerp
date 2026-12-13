@@ -66,10 +66,11 @@ func codeCoverageRequest(t *testing.T, app *fiber.App, method, path, user string
 
 // A SUPER user records: start, others are held, stop stores the objects and lines
 func TestCodeCoverageRecording(t *testing.T) {
-	// the file the Customer logic noted (a coverage build uses the same names: -trimpath both)
+	// the file the base application's Customer logic noted (a coverage build uses the same
+	// names: -trimpath both); an extension app built in may register Customer logic too
 	file := ""
 	for _, source := range objects.Sources() {
-		if source.Type == objects.TypeTable && source.Table == "Customer" && !source.Weak {
+		if source.Type == objects.TypeTable && source.Table == "Customer" && !source.Weak && strings.HasSuffix(source.File, "backend/business-logic/tables/customer.go") {
 			file = source.File
 		}
 	}

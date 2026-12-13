@@ -31,7 +31,7 @@ var reservedShortcuts = map[string]string{
 	"Ctrl+F": "find in the list", "Ctrl+F7": "the list's filter pane", "Ctrl+A": "select all", "Ctrl+C": "copy",
 	"Ctrl+V": "paste", "Ctrl+O": "switch company", "F2": "edit a cell", "F4": "open a lookup", "F8": "copy from above",
 	"Shift+F2": "assist edit", "Shift+F10": "row menu", "Ctrl+Shift+F12": "full screen modal",
-	"Shift+F6": "parts of a card", "Alt+Shift+X": "the list's Export menu",
+	"Shift+F6": "parts of a card", "Alt+Shift+X": "the list's Export menu", "Ctrl+F8": "Zoom (every field of the record)",
 }
 
 // Ctrl+Alt+<letter> is AltGr on Windows with many keyboards (AltGr+Q types @ with Nordic ones):

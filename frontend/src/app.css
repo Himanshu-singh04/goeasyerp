@@ -375,6 +375,15 @@
    Inter, IBM Plex Sans and IBM Plex Mono are self-hosted (@fontsource, imported in
    +layout.svelte): no request to a font service; a font file is only downloaded when it is
    used. Amounts (class amount) use the text font, or --font-mono with amount-font-mono. */
+/* Zoom (Ctrl+F8, components/ZoomPanel.svelte): the open panel's width moves the page and modal
+   dialogs aside, so nothing goes under it (the panel sets --zoom-offset on <html>) */
+html.zoom-open .app-root {
+	padding-right: var(--zoom-offset, 0px);
+}
+html.zoom-open .modal-backdrop {
+	right: var(--zoom-offset, 0px);
+}
+
 html {
 	font-size: calc(var(--font-scale, 1) * 100%);
 }

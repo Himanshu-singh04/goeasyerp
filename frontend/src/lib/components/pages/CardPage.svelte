@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { assignMnemonics, menuShortcut, takenMenuLetters } from '#lib/utils/mnemonics.js';
-	import { untrack } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import Modal from '../Modal.svelte';
 	import { pageNavigator } from '#lib/utils/pageNavigator.js';
 	import type { PageDefinition, Field, FieldState, Action } from '#lib/types/pages.js';
@@ -23,7 +23,9 @@
 	import { withReturn } from '#lib/utils/returnUrl.js';
 	import { toast } from '#lib/stores/toast.js';
 	import { api } from '#lib/services/api.js';
-	import { t, ERR, MSG, LIST, CARD, HOME } from '#lib/services/i18n.svelte.js';
+	import { t, ERR, MSG, LIST, CARD, HOME, ZOOM } from '#lib/services/i18n.svelte.js';
+	import { zoom, ZOOM_KEY, type ZoomTarget } from '#lib/stores/zoom.svelte.js';
+	import { formatShortcut } from '#lib/utils/shortcutDisplay.svelte.js';
 	import PictureField from './PictureField.svelte';
 	import AttachmentsPart from './AttachmentsPart.svelte';
 	import { fileActionPath, openFile } from '#lib/utils/fileAction.js';
@@ -593,6 +595,16 @@
 		});
 	});
 
+	// Zoom (Ctrl+F8): the card's record as saved (a new record not yet: nothing), with the
+	// card's FlowFilters; read again after each save
+	const zoomTarget = $derived.by<ZoomTarget | null>(() => {
+		if (!savedRecord) return null;
+		const key = getRecordId(savedRecord, primaryKeyField, getPrimaryKeyFields(page));
+		if (key === undefined || key === null) return null;
+		return { table: page.page.source_table, key: page.page.setup_table ? '' : key, flowFilters, version: savedRecord };
+	});
+	onMount(() => zoom.register(() => cardPageElement, () => zoomTarget));
+
 	// The link of a subpage for the saved record: subpage field → the card field's value
 	function linkValues(sub: Subpage): Record<string, any> {
 		return Object.fromEntries(Object.entries(sub.link).map(([field, cardField]) => [field, savedRecord?.[cardField]]));
@@ -951,6 +963,9 @@
 					<span class="text-sm text-green-600 dark:text-green-400 font-medium">{t(MSG.SAVED)}</span>
 				</div>
 			</div>
+
+			<!-- Zoom: every field of the record (Ctrl+F8) -->
+			<ActionButton caption="" image="Info" tabindex={-1} active={zoom.open} onclick={() => zoom.toggle()} title={`${t(ZOOM.SHOW)} (${formatShortcut(ZOOM_KEY)})`} />
 
 			<!-- Customize button -->
 			<ActionButton caption={t(LIST.CUSTOMIZE)} image="Customize" tabindex={-1} onclick={handleCustomize} title={t(LIST.CUSTOMIZE_COLUMNS)} />

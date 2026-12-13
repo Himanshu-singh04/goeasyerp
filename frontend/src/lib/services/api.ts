@@ -69,6 +69,24 @@ export function recordKeyPath(id: string): string {
 	return encodeURIComponent(id).replace(/%2C/gi, ',');
 }
 
+// Zoom: one field of a record (class: "" stored, "flow_field", "flow_filter")
+export interface ZoomField {
+	no: number;
+	name: string;
+	caption: string;
+	type: string;
+	class?: '' | 'flow_field' | 'flow_filter';
+	primary_key?: boolean;
+	decimal_places?: string;
+	value: unknown;
+}
+
+export interface ZoomData {
+	table: string;
+	fields: ZoomField[];
+	options: Record<string, Record<string, string>>;
+}
+
 // Helper to build query string from filters
 export function buildQueryString(options?: ListOptions): string {
 	if (!options) return '';
@@ -250,6 +268,15 @@ export const api = {
 		const query = flowFilters && flowFilters.length > 0 ? `?flow_filters=${encodeURIComponent(JSON.stringify(flowFilters))}` : '';
 		const response = await fetch(recordUrl(tableName, 'card', id) + query);
 		return handleApiResponseWithCaptions<T>(response, `get ${tableName} ${id}`);
+	},
+
+	// Every field of one record (Zoom, Ctrl+F8): number, database name, caption, type and value,
+	// the FlowFields calculated with the FlowFilters given
+	async getZoom(tableName: string, id: string, flowFilters?: TableFilter[]): Promise<ZoomData> {
+		const query = flowFilters && flowFilters.length > 0 ? `?flow_filters=${encodeURIComponent(JSON.stringify(flowFilters))}` : '';
+		const url = id === '' ? `${API_BASE}/tables/${tableName}/zoom` : `${API_BASE}/tables/${tableName}/zoom/${recordKeyPath(id)}`;
+		const response = await fetch(url + query);
+		return handleApiResponse<ZoomData>(response, `zoom ${tableName} ${id}`);
 	},
 
 	async getTableOptions(tableName: string): Promise<Record<string, Record<string, string>>> {

@@ -191,6 +191,7 @@ func (s *Server) Setup() {
 	tables.Get("/lookup/:field", tablesHandler.LookupRows) // On-demand dropdown rows (large related tables)
 	tables.Get("/list", tablesHandler.ListRecords)
 	tables.Get("/card/:id", tablesHandler.GetRecord)
+	tables.Get("/zoom/:id", tablesHandler.GetZoom) // every field of one record (Zoom, Ctrl+F8)
 	tables.Post("/insert", tablesHandler.InsertRecord)
 	tables.Post("/insert-many", tablesHandler.InsertRecords) // list paste (insert permission)
 	tables.Post("/copy", tablesHandler.CopyRecords)          // list copy (read permission)
@@ -211,6 +212,7 @@ func (s *Server) Setup() {
 	tables.Delete("/blob/:field", tablesHandler.DeleteBlob)
 	// No-id variants for setup tables (single record with a blank primary key)
 	tables.Get("/card", tablesHandler.GetRecord)
+	tables.Get("/zoom", tablesHandler.GetZoom)
 	tables.Put("/modify", tablesHandler.ModifyRecord)
 	tables.Delete("/delete", tablesHandler.DeleteRecord)
 

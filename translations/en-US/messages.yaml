@@ -258,6 +258,7 @@ messages:
   HELP_LIST_SELECT_DRAG: "Select the rows you drag over (scrolls on at the top/bottom edge)"
   HELP_LIST_COPY_RECORDS: "Copy the selected records (lists that allow it)"
   HELP_LIST_EXPORT: "Export the list (or the selected rows) to Excel or CSV"
+  HELP_ZOOM: "Zoom: show every field of the current record"
   HELP_LIST_PASTE_RECORDS: "Paste the copied records — new keys from the list filter, or into another company"
   HELP_LIST_FIRST_LAST: "First / last record of the whole list"
   HELP_LIST_PAGE: "One page up / down"
@@ -384,6 +385,22 @@ messages:
   LIST_EXPORT_XLSX: "Excel Workbook (.xlsx)"
   LIST_EXPORT_CSV: "CSV (.csv)"
   LIST_EXPORTING: "Exporting…"
+
+  # Zoom (Ctrl+F8)
+  ZOOM_TITLE: "Zoom"
+  ZOOM_SEARCH: "Search fields"
+  ZOOM_FIELD_NO: "No."
+  ZOOM_CAPTION: "Caption"
+  ZOOM_DB_NAME: "DB Name"
+  ZOOM_VALUE: "Value"
+  ZOOM_NO_RECORD: "No record selected."
+  ZOOM_NO_MATCH: "No field matches the search."
+  ZOOM_COPY_ALL: "Copy all fields"
+  ZOOM_COPIED: "Copied to the clipboard"
+  ZOOM_CLOSE: "Close"
+  ZOOM_RESIZE: "Drag to change the width"
+  ZOOM_LEGEND: "Italic: calculated (FlowField). Coloured: a filter (FlowFilter)."
+  ZOOM_SHOW: "Zoom"
 
   # Filter Pane
   FILTER_TITLE: "Filter %1"

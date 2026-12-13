@@ -22,6 +22,7 @@
 	import PrintPreview from '#lib/components/PrintPreview.svelte';
 	import QuestionDialog from '#lib/components/QuestionDialog.svelte';
 	import MaintenanceNotice from '#lib/components/MaintenanceNotice.svelte';
+	import ZoomPanel from '#lib/components/ZoomPanel.svelte';
 	import { installMaintenanceWatch } from '#lib/utils/maintenance.js';
 	import { installTabCompany } from '#lib/utils/tabCompany.js';
 	import { installAppUpdateReload, reloadForUpdate, reloadsAtOnce } from '#lib/utils/appUpdate.js';
@@ -90,7 +91,7 @@
 	<div class="wallpaper-layer" aria-hidden="true" style:background-image={`url("${$wallpaperUrl}")`}></div>
 {/if}
 
-<div class="min-h-screen flex flex-col">
+<div class="min-h-screen flex flex-col app-root">
 	{#if !detached}
 		<MenuBar />
 		<Breadcrumb />
@@ -102,6 +103,11 @@
 		{/key}
 	</main>
 </div>
+
+{#if !detached && $session.isAuthenticated}
+	<!-- Zoom (Ctrl+F8): every field of the current record, beside the page -->
+	<ZoomPanel />
+{/if}
 
 <!-- Toast notifications -->
 <ToastContainer />

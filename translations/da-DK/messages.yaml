@@ -258,6 +258,7 @@ messages:
   HELP_LIST_SELECT_DRAG: "Markér rækkerne du trækker hen over (ruller videre ved øverste/nederste kant)"
   HELP_LIST_COPY_RECORDS: "Kopiér de markerede poster (lister der tillader det)"
   HELP_LIST_EXPORT: "Eksportér listen (eller de markerede rækker) til Excel eller CSV"
+  HELP_ZOOM: "Zoom: vis alle felterne i den aktuelle post"
   HELP_LIST_PASTE_RECORDS: "Indsæt de kopierede poster — nye nøgler fra listefilteret, eller i en anden virksomhed"
   HELP_LIST_FIRST_LAST: "Første / sidste post i hele listen"
   HELP_LIST_PAGE: "Én side op / ned"
@@ -384,6 +385,22 @@ messages:
   LIST_EXPORT_XLSX: "Excel-projektmappe (.xlsx)"
   LIST_EXPORT_CSV: "CSV (.csv)"
   LIST_EXPORTING: "Eksporterer…"
+
+  # Zoom (Ctrl+F8)
+  ZOOM_TITLE: "Zoom"
+  ZOOM_SEARCH: "Søg i felterne"
+  ZOOM_FIELD_NO: "Nr."
+  ZOOM_CAPTION: "Tekst"
+  ZOOM_DB_NAME: "DB-navn"
+  ZOOM_VALUE: "Værdi"
+  ZOOM_NO_RECORD: "Ingen post er valgt."
+  ZOOM_NO_MATCH: "Intet felt passer til søgningen."
+  ZOOM_COPY_ALL: "Kopiér alle felterne"
+  ZOOM_COPIED: "Kopieret til udklipsholderen"
+  ZOOM_CLOSE: "Luk"
+  ZOOM_RESIZE: "Træk for at ændre bredden"
+  ZOOM_LEGEND: "Kursiv: beregnet (FlowField). Farvet: et filter (FlowFilter)."
+  ZOOM_SHOW: "Zoom"
 
   # Filter Pane
   FILTER_TITLE: "Filtrer %1"

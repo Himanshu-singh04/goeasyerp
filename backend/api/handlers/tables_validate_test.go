@@ -78,6 +78,7 @@ func newTablesTestAppAs(t *testing.T, sess *session.Session) *fiber.App {
 	app.Put("/api/tables/:table/modify/:id", h.ModifyRecord)
 	app.Get("/api/tables/:table/list", h.ListRecords)
 	app.Get("/api/tables/:table/ids", h.GetRecordIDs)
+	app.Get("/api/tables/:table/zoom/:id", h.GetZoom)
 	app.Delete("/api/tables/:table/delete-many", h.DeleteRecords)
 	app.Post("/api/tables/:table/copy", h.CopyRecords)
 	app.Post("/api/tables/:table/export", h.ExportRecords)

@@ -9,7 +9,8 @@
 	import { pageNavigator } from '#lib/utils/pageNavigator.js';
 	import { toast } from '#lib/stores/toast.js';
 	import { confirm } from '#lib/stores/confirm.js';
-	import { t, MSG, ERR, DLG, BTN, LIST, HOME } from '#lib/services/i18n.svelte.js';
+	import { t, MSG, ERR, DLG, BTN, LIST, HOME, ZOOM } from '#lib/services/i18n.svelte.js';
+	import { zoom, ZOOM_KEY, type ZoomTarget } from '#lib/stores/zoom.svelte.js';
 	import { formatShortcut } from '#lib/utils/shortcutDisplay.svelte.js';
 	import PageHeader from '#lib/components/PageHeader.svelte';
 	import ModalCardPage from './ModalCardPage.svelte';
@@ -46,7 +47,7 @@
 	import { getFieldCaption, formatValue, formatOptionValue, formatLookupValue, isAdvancedLookup, isItemVisible, isDateType, isDateTimeType, isDecimalType, isNumberType, isCodeType, formatDate, formatDateTime, formatDecimal, cellStyle, lookupFor, toDateTimeInput, fromDateTimeInput, type ItemCustomization } from '#lib/utils/fieldHelpers.js';
 	import { currentLanguage, currentCompany } from '#lib/stores/session.js';
 	import { loadPageCustomizations, savePageCustomizations, loadColumnWidths, saveColumnWidths, loadRowNumbersPreference, saveRowNumbersPreference, layoutVersion } from '#lib/utils/customizationStorage.js';
-	import { tick, untrack } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 	import { withReturn } from '#lib/utils/returnUrl.js';
 	import { runPagePath, openPagePath, filteredPagePath } from '#lib/utils/runPage.js';
 	import { apiFlowFilters } from '#lib/utils/flowFilter.js';
@@ -442,6 +443,8 @@
 			// are the list's)
 			// An open action menu floats on <body>, outside the list, and its keys are its own too
 			if ((event.target as Element | null)?.closest?.('[data-action-menu]')) return;
+			// … and so are the Zoom panel's (it sits beside every page)
+			if ((event.target as Element | null)?.closest?.('[data-zoom-panel]')) return;
 			const ownKeys = (event.target as Element | null)?.closest?.('[data-own-keys]');
 			if (ownKeys && listPageElement?.contains(ownKeys) && !ownKeys.closest('.filter-pane')) return;
 			// A subpage's shortcuts only while the cursor is in it (the card has its own)
@@ -689,6 +692,21 @@
 	const selectedRecord = $derived(
 		findSelectedRecord(displayRecords, selectedIndex, records, editableActive, primaryKeyField, primaryKeyFieldsList)
 	);
+
+	// Zoom (Ctrl+F8): the cursor row's record, with the list's FlowFilters. Rows of a temporary
+	// page or a posting preview are not in the database: nothing to show
+	const zoomTarget = $derived.by<ZoomTarget | null>(() => {
+		if (!selectedRecord || page.page.source_table_temporary || pageParams.preview) return null;
+		const key = getRecordId(selectedRecord, primaryKeyField, primaryKeyFieldsList);
+		if (key === undefined || key === null) return null;
+		return {
+			table: page.page.source_table,
+			key,
+			flowFilters: apiFlowFilters(currentFlowFilters, page.page.flow_filter_fields, locale),
+			version: selectedRecord
+		};
+	});
+	onMount(() => zoom.register(() => listPageElement, () => zoomTarget));
 
 	// Report the cursor's record (RunModal lookup: OK picks it)
 	$effect(() => {
@@ -1041,6 +1059,10 @@
 	// selects that row first. Navigation mode only: in a cell the browser's menu (copy, paste).
 	let rowMenu = $state<{ x: number; y: number } | null>(null);
 
+	// Zoom in the row menu (Ctrl+F8 anywhere): opens the side panel on the cursor row
+	const ZOOM_ENTRY = '__zoom';
+	const zoomEntry = $derived<MenuEntry>({ name: ZOOM_ENTRY, caption: t(ZOOM.SHOW), image: 'Info', shortcut: ZOOM_KEY });
+
 	const rowMenuEntries = $derived<MenuEntry[]>(
 		(page.page.actions ?? []).map((action, i) => {
 			const previous = (page.page.actions ?? [])[i - 1];
@@ -1050,7 +1072,7 @@
 			if (i > 0 && !isRecordAction && previous && ['New', 'Edit', 'Delete'].includes(previous.name)) entry.separator = true;
 			if (action.name === 'Delete' && multiSelected) entry.note = `(${selectedCount})`;
 			return entry;
-		}).concat([{ ...exportMenu, separator: (page.page.actions ?? []).length > 0 }])
+		}).concat([{ ...exportMenu, separator: (page.page.actions ?? []).length > 0 }, zoomEntry])
 	);
 
 	// The row menu's entries are copies: find the page's action again by its name
@@ -1059,12 +1081,14 @@
 	}
 
 	function rowMenuDisabled(item: Action): boolean {
+		if (item.name === ZOOM_ENTRY) return false;
 		if (isExportItem(item)) return exporting;
 		const action = rowMenuAction(item);
 		return topLevelActions.has(action) ? actionDisabled(action) : menuItemDisabled(item);
 	}
 
 	async function runRowMenuEntry(item: Action) {
+		if (item.name === ZOOM_ENTRY) return zoom.setOpen(true);
 		if (isExportItem(item)) return runExportItem(item);
 		const action = rowMenuAction(item);
 		if (topLevelActions.has(action)) await handleAction(action.name);
@@ -3712,6 +3736,9 @@
 
 			<!-- Export to Excel / CSV (Alt+Shift+X) -->
 			<ActionMenu bind:this={menuRefs[EXPORT_MENU]} action={exportMenu} mnemonic={exportMnemonic} disabled={exporting} onselect={runExportItem} />
+
+			<!-- Zoom: every field of the cursor row (Ctrl+F8) -->
+			<ActionButton caption="" image="Info" active={zoom.open} onclick={() => zoom.toggle()} title={`${t(ZOOM.SHOW)} (${formatShortcut(ZOOM_KEY)})`} />
 
 			<!-- Row Numbers toggle button -->
 			<ActionButton caption="" image="Rows" active={showRowNumbers} onclick={handleToggleRowNumbers} title={t(LIST.TOGGLE_ROW_NUMBERS)} />

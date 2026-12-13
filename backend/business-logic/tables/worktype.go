@@ -6,7 +6,7 @@ import (
 
 // workTypeLogic is the business logic of table 200 Work_Type.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/worktype_gen.go. The field rules of the definition
+// top of generated/tables/internal/worktype/worktype_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type workTypeLogic struct{}
 

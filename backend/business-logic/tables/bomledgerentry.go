@@ -6,7 +6,7 @@ import (
 
 // bOMLedgerEntryLogic is the business logic of table 238 BOM_Ledger_Entry.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/bomledgerentry_gen.go. The field rules of the definition
+// top of generated/tables/internal/bomledgerentry/bomledgerentry_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type bOMLedgerEntryLogic struct{}
 

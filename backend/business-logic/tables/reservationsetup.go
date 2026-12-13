@@ -6,7 +6,7 @@ import (
 
 // reservationSetupLogic is the business logic of table 336 Reservation_Setup.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/reservationsetup_gen.go. The field rules of the definition
+// top of generated/tables/internal/reservationsetup/reservationsetup_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type reservationSetupLogic struct{}
 

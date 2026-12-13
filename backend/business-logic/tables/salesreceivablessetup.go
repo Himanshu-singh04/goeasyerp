@@ -6,7 +6,7 @@ import (
 
 // salesReceivablesSetupLogic is the business logic of table 311 Sales_Receivables_Setup.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/salesreceivablessetup_gen.go. The field rules of the definition
+// top of generated/tables/internal/salesreceivablessetup/salesreceivablessetup_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type salesReceivablesSetupLogic struct{}
 

@@ -6,7 +6,7 @@ import (
 
 // physInventoryLedgerEntryLogic is the business logic of table 281 Phys_Inventory_Ledger_Entry.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/physinventoryledgerentry_gen.go. The field rules of the definition
+// top of generated/tables/internal/physinventoryledgerentry/physinventoryledgerentry_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type physInventoryLedgerEntryLogic struct{}
 

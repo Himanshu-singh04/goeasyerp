@@ -6,7 +6,7 @@ import (
 
 // transactionTypeLogic is the business logic of table 258 Transaction_Type.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/transactiontype_gen.go. The field rules of the definition
+// top of generated/tables/internal/transactiontype/transactiontype_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type transactionTypeLogic struct{}
 

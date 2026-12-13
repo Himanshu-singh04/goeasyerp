@@ -6,7 +6,7 @@ import (
 
 // transactionSpecificationLogic is the business logic of table 285 Transaction_Specification.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/transactionspecification_gen.go. The field rules of the definition
+// top of generated/tables/internal/transactionspecification/transactionspecification_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type transactionSpecificationLogic struct{}
 

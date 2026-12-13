@@ -6,7 +6,7 @@ import (
 
 // userTimeRegisterLogic is the business logic of table 51 User_Time_Register.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/usertimeregister_gen.go. The field rules of the definition
+// top of generated/tables/internal/usertimeregister/usertimeregister_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type userTimeRegisterLogic struct{}
 

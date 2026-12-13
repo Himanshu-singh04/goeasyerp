@@ -6,7 +6,7 @@ import (
 
 // finChargeCommentLineLogic is the business logic of table 306 Fin_Charge_Comment_Line.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/finchargecommentline_gen.go. The field rules of the definition
+// top of generated/tables/internal/finchargecommentline/finchargecommentline_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type finChargeCommentLineLogic struct{}
 

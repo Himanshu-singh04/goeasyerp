@@ -4,9 +4,280 @@ package tables
 
 import (
 	"fmt"
-	"reflect"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/accountingperiod"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/accschedcolumn"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/accschedcolumnlayoutname"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/accscheduleline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/accschedulename"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/aiagent"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/aiagentrun"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/aiagentskill"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/aiprovider"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/aiskill"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/apiendpoint"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/apitoken"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/appauditexception"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/appbuild"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/appbuildsetup"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/applicationarealine"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/apppackage"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/area"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/bankaccount"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/bankaccountledgerentry"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/bankaccountpostinggroup"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/bankaccountstatement"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/bankaccountstatementline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/bankaccreconciliation"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/bankaccreconciliationline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/bin"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/bomcomponent"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/bomjournalbatch"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/bomjournalline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/bomjournaltemplate"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/bomledgerentry"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/bomregister"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/bulkdeletelog"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/businessunit"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/changelogentry"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/changelogsetup"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/changelogsetupfield"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/changelogsetuptable"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/checkledgerentry"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/commentline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/company"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/companyinformation"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/countryregion"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/currency"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/currencyexchangerate"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/currencyforfinchargeterms"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/currencyforreminderlevel"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/custinvoicedisc"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/custitemdiscount"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/customer"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/customerbankaccount"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/customerdiscountgroup"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/customerledgerentry"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/customerpostinggroup"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/datecomprregister"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/depreciationbook"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/depreciationtableheader"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/depreciationtableline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/dimension1"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/dimension2"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/documentattachment"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/documententry"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/entryapplication"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/entryapplicationgl"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/entryexitpoint"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/entrysummary"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/exchrateadjmtreg"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/extendedtextheader"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/extendedtextline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/faallocation"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/faclass"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/fadepreciationbook"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/fajournalbatch"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/fajournalline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/fajournalsetup"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/fajournaltemplate"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/faledgerentry"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/falocation"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/fapostinggroup"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/fapostingtypesetup"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/fareclassjournalbatch"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/fareclassjournalline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/fareclassjournaltemplate"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/faregister"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/fasetup"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/fasubclass"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/financechargememoheader"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/financechargememoline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/financechargeterms"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/financechargetext"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/finchargecommentline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/fixedasset"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/genbusinesspostinggroup"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/generalledgersetup"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/generalpostingsetup"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/genjnlallocation"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/genjournalbatch"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/genjournalline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/genjournaltemplate"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/genproductpostinggroup"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/glaccount"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/glaccountnetchange"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/glbudgetentry"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/glbudgetname"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/glentry"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/glregister"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/inscoverageledgerentry"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/installedapp"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/insurance"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/insurancejournalbatch"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/insurancejournalline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/insurancejournaltemplate"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/insuranceregister"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/insurancetype"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/intrastatjnlbatch"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/intrastatjnlline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/intrastatjnltemplate"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/inventorypostinggroup"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/inventorysetup"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/issuedfinchargememoheader"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/issuedfinchargememoline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/issuedreminderheader"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/issuedreminderline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/item"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/itemapplicationentry"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/itemdiscountgroup"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/itemjournalbatch"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/itemjournalline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/itemjournaltemplate"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/itemledgerentry"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/itemprice"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/itempricechange"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/itempurchqtydisc"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/itemregister"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/itemsalesqtydisc"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/itemtranslation"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/itemunitofmeasure"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/itemvariant"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/itemvendor"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/jobqueue"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/jobqueueentry"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/language"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/location"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/mainassetcomponent"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/mainmenutext"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/maintenance"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/maintenanceledgerentry"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/maintenanceregistration"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/menu"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/noseries"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/noseriesline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/noseriesrelationship"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/object"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/objecttranslation"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/orderaddress"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/paymentmethod"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/paymentterms"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/permission"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/phase"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/physinventoryledgerentry"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/postcode"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/pricegroup"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/printerselection"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/project"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/projectbudgetentry"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/projectbudgetline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/projectjournalbatch"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/projectjournalline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/projectjournalquantity"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/projectjournaltemplate"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/projectledgerentry"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/projectpostinggroup"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/projectregister"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/projectssetup"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/purchaseheader"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/purchaseline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/purchasespayablessetup"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/purchcommentline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/purchcrmemohdr"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/purchcrmemoline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/purchinvheader"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/purchinvline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/purchrcptheader"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/purchrcptline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/reasoncode"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/refusedposting"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/remindercommentline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/reminderfinchargeentry"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/reminderheader"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/reminderlevel"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/reminderline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/reminderterms"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/remindertext"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/reportselections"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/requisitionline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/requisitionmethod"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/requisitionwkshname"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/reqwkshtemplate"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/rescapacityentry"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/reservationentry"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/reservationsetup"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/resjournalbatch"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/resjournalline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/resjournaltemplate"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/resledgerentry"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/resource"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/resourcecost"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/resourcegroup"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/resourceprice"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/resourcepricechange"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/resourceregister"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/resourcessetup"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/roundingmethod"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/salescommentline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/salescrmemoheader"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/salescrmemoline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/salesheader"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/salesinvoiceheader"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/salesinvoiceline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/salesline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/salespersonpurchaser"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/salesreceivablessetup"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/salesshipmentheader"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/salesshipmentline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/securityevent"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/sentemailentry"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/setupchecklistcomment"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/setupchecklistline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/shipmentmethod"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/shippingagent"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/shiptoaddress"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/smtpsetup"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/sourcecode"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/sourcecodesetup"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/standardtext"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/step"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/tariffnumber"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/task"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/taxarea"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/taxarealine"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/taxbusinesspostinggroup"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/taxdetail"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/taxentry"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/taxgroup"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/taxjurisdiction"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/taxpostingsetup"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/taxproductpostinggroup"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/taxstatementline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/taxstatementname"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/taxstatementtemplate"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/territory"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/theme"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/themeasset"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/transactionspecification"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/transactiontype"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/transportmethod"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/unitofmeasure"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/unitofmeasuretranslation"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/user"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/usermember"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/userpersonalization"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/userpreferences"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/userrole"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/usersetup"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/usertheme"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/usertimeregister"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/vendor"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/vendorbankaccount"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/vendorinvoicedisc"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/vendorledgerentry"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/vendorpostinggroup"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/worktype"
+
 	"sort"
-	"strings"
 
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/database"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/recordid"
@@ -1776,33 +2047,15929 @@ func EncryptStoredSecrets(db database.Executor, dbType database.DBType, companie
 	return total, nil
 }
 
-// captionLanguage is the language of TableCaption/FieldCaption: the one given, else en-US
-func captionLanguage(language []string) string {
-	if len(language) > 0 && language[0] != "" {
-		return language[0]
-	}
-	return "en-US"
+// Table 334 Acc_Sched_Column
+
+// AccSchedColumnColumn_type represents the column_type option field
+type AccSchedColumnColumn_type = accschedcolumn.AccSchedColumnColumn_type
+
+// AccSchedColumnLedger_entry_type represents the ledger_entry_type option field
+type AccSchedColumnLedger_entry_type = accschedcolumn.AccSchedColumnLedger_entry_type
+
+// AccSchedColumnAmount_type represents the amount_type option field
+type AccSchedColumnAmount_type = accschedcolumn.AccSchedColumnAmount_type
+
+// AccSchedColumnShow represents the show option field
+type AccSchedColumnShow = accschedcolumn.AccSchedColumnShow
+
+// AccSchedColumnRounding_factor represents the rounding_factor option field
+type AccSchedColumnRounding_factor = accschedcolumn.AccSchedColumnRounding_factor
+
+// AccSchedColumn represents Table 334: Acc_Sched_Column
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterAccSchedColumnLogic.
+type AccSchedColumn = accschedcolumn.AccSchedColumn
+
+const AccSchedColumnTableID = accschedcolumn.AccSchedColumnTableID
+const AccSchedColumnTableName = accschedcolumn.AccSchedColumnTableName
+
+var AccSchedColumn_Column_type = accschedcolumn.AccSchedColumn_Column_type
+var AccSchedColumn_Ledger_entry_type = accschedcolumn.AccSchedColumn_Ledger_entry_type
+var AccSchedColumn_Amount_type = accschedcolumn.AccSchedColumn_Amount_type
+var AccSchedColumn_Show = accschedcolumn.AccSchedColumn_Show
+var AccSchedColumn_Rounding_factor = accschedcolumn.AccSchedColumn_Rounding_factor
+var AccSchedColumn_FieldNo = accschedcolumn.AccSchedColumn_FieldNo
+
+type AccSchedColumnOnInsert = accschedcolumn.AccSchedColumnOnInsert
+
+type AccSchedColumnOnModify = accschedcolumn.AccSchedColumnOnModify
+
+type AccSchedColumnOnDelete = accschedcolumn.AccSchedColumnOnDelete
+
+type AccSchedColumnOnRename = accschedcolumn.AccSchedColumnOnRename
+
+type AccSchedColumnOnBeforeInsert = accschedcolumn.AccSchedColumnOnBeforeInsert
+
+type AccSchedColumnOnBeforeModify = accschedcolumn.AccSchedColumnOnBeforeModify
+
+type AccSchedColumnOnBeforeDelete = accschedcolumn.AccSchedColumnOnBeforeDelete
+
+type AccSchedColumnOnBeforeRename = accschedcolumn.AccSchedColumnOnBeforeRename
+
+// RegisterAccSchedColumnLogic adds business logic to Acc_Sched_Column: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterAccSchedColumnLogic(p0 any) {
+	accschedcolumn.RegisterAccSchedColumnLogic(p0)
 }
 
-// checkLogic panics when business logic registered for a table has a method named like a
-// trigger ("On…") that the table does not have, or with the wrong signature: such a
-// trigger would never run. The message names the method and the table.
-func checkLogic(table, record string, logic any, trigger func(name string, logic any) (known, ok bool)) {
-	if logic == nil {
-		panic(fmt.Sprintf("business logic of table %s is nil", table))
-	}
-	typ := reflect.TypeOf(logic)
-	for i := 0; i < typ.NumMethod(); i++ {
-		name := typ.Method(i).Name
-		if !strings.HasPrefix(name, "On") {
-			continue
-		}
-		known, ok := trigger(name, logic)
-		switch {
-		case !known:
-			panic(fmt.Sprintf("business logic %v: %s is not a trigger of table %s (misspelled, or the field was renamed or removed in the table definition)", typ, name, table))
-		case !ok:
-			panic(fmt.Sprintf("business logic %v: trigger %s of table %s must be func(rec *%s) error", typ, name, table, record))
-		}
-	}
+// GetAccSchedColumnTableSchema returns the SQLite schema
+func GetAccSchedColumnTableSchema() string {
+	return accschedcolumn.GetAccSchedColumnTableSchema()
+}
+
+// GetAccSchedColumnPostgresTableSchema returns the PostgreSQL schema
+func GetAccSchedColumnPostgresTableSchema() string {
+	return accschedcolumn.GetAccSchedColumnPostgresTableSchema()
+}
+
+// NewAccSchedColumn returns a Acc_Sched_Column record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewAccSchedColumn(p0 tables.Source) *AccSchedColumn {
+	return accschedcolumn.NewAccSchedColumn(p0)
+}
+
+// Table 333 Acc_Sched_Column_Layout_Name
+
+// AccSchedColumnLayoutName represents Table 333: Acc_Sched_Column_Layout_Name
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterAccSchedColumnLayoutNameLogic.
+type AccSchedColumnLayoutName = accschedcolumnlayoutname.AccSchedColumnLayoutName
+
+const AccSchedColumnLayoutNameTableID = accschedcolumnlayoutname.AccSchedColumnLayoutNameTableID
+const AccSchedColumnLayoutNameTableName = accschedcolumnlayoutname.AccSchedColumnLayoutNameTableName
+
+var AccSchedColumnLayoutName_FieldNo = accschedcolumnlayoutname.AccSchedColumnLayoutName_FieldNo
+
+type AccSchedColumnLayoutNameOnInsert = accschedcolumnlayoutname.AccSchedColumnLayoutNameOnInsert
+
+type AccSchedColumnLayoutNameOnModify = accschedcolumnlayoutname.AccSchedColumnLayoutNameOnModify
+
+type AccSchedColumnLayoutNameOnDelete = accschedcolumnlayoutname.AccSchedColumnLayoutNameOnDelete
+
+type AccSchedColumnLayoutNameOnRename = accschedcolumnlayoutname.AccSchedColumnLayoutNameOnRename
+
+type AccSchedColumnLayoutNameOnBeforeInsert = accschedcolumnlayoutname.AccSchedColumnLayoutNameOnBeforeInsert
+
+type AccSchedColumnLayoutNameOnBeforeModify = accschedcolumnlayoutname.AccSchedColumnLayoutNameOnBeforeModify
+
+type AccSchedColumnLayoutNameOnBeforeDelete = accschedcolumnlayoutname.AccSchedColumnLayoutNameOnBeforeDelete
+
+type AccSchedColumnLayoutNameOnBeforeRename = accschedcolumnlayoutname.AccSchedColumnLayoutNameOnBeforeRename
+
+// RegisterAccSchedColumnLayoutNameLogic adds business logic to Acc_Sched_Column_Layout_Name: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterAccSchedColumnLayoutNameLogic(p0 any) {
+	accschedcolumnlayoutname.RegisterAccSchedColumnLayoutNameLogic(p0)
+}
+
+// GetAccSchedColumnLayoutNameTableSchema returns the SQLite schema
+func GetAccSchedColumnLayoutNameTableSchema() string {
+	return accschedcolumnlayoutname.GetAccSchedColumnLayoutNameTableSchema()
+}
+
+// GetAccSchedColumnLayoutNamePostgresTableSchema returns the PostgreSQL schema
+func GetAccSchedColumnLayoutNamePostgresTableSchema() string {
+	return accschedcolumnlayoutname.GetAccSchedColumnLayoutNamePostgresTableSchema()
+}
+
+// NewAccSchedColumnLayoutName returns a Acc_Sched_Column_Layout_Name record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewAccSchedColumnLayoutName(p0 tables.Source) *AccSchedColumnLayoutName {
+	return accschedcolumnlayoutname.NewAccSchedColumnLayoutName(p0)
+}
+
+// Table 85 Acc_Schedule_Line
+
+// AccScheduleLineTotaling_type represents the totaling_type option field
+type AccScheduleLineTotaling_type = accscheduleline.AccScheduleLineTotaling_type
+
+// AccScheduleLineShow represents the show option field
+type AccScheduleLineShow = accscheduleline.AccScheduleLineShow
+
+// AccScheduleLineCalculate represents the calculate option field
+type AccScheduleLineCalculate = accscheduleline.AccScheduleLineCalculate
+
+// AccScheduleLineSign_control represents the sign_control option field
+type AccScheduleLineSign_control = accscheduleline.AccScheduleLineSign_control
+
+// AccScheduleLine represents Table 85: Acc_Schedule_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterAccScheduleLineLogic.
+type AccScheduleLine = accscheduleline.AccScheduleLine
+
+const AccScheduleLineTableID = accscheduleline.AccScheduleLineTableID
+const AccScheduleLineTableName = accscheduleline.AccScheduleLineTableName
+
+var AccScheduleLine_Totaling_type = accscheduleline.AccScheduleLine_Totaling_type
+var AccScheduleLine_Show = accscheduleline.AccScheduleLine_Show
+var AccScheduleLine_Calculate = accscheduleline.AccScheduleLine_Calculate
+var AccScheduleLine_Sign_control = accscheduleline.AccScheduleLine_Sign_control
+var AccScheduleLine_FieldNo = accscheduleline.AccScheduleLine_FieldNo
+
+type AccScheduleLineOnInsert = accscheduleline.AccScheduleLineOnInsert
+
+type AccScheduleLineOnModify = accscheduleline.AccScheduleLineOnModify
+
+type AccScheduleLineOnDelete = accscheduleline.AccScheduleLineOnDelete
+
+type AccScheduleLineOnRename = accscheduleline.AccScheduleLineOnRename
+
+type AccScheduleLineOnBeforeInsert = accscheduleline.AccScheduleLineOnBeforeInsert
+
+type AccScheduleLineOnBeforeModify = accscheduleline.AccScheduleLineOnBeforeModify
+
+type AccScheduleLineOnBeforeDelete = accscheduleline.AccScheduleLineOnBeforeDelete
+
+type AccScheduleLineOnBeforeRename = accscheduleline.AccScheduleLineOnBeforeRename
+
+// RegisterAccScheduleLineLogic adds business logic to Acc_Schedule_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterAccScheduleLineLogic(p0 any) {
+	accscheduleline.RegisterAccScheduleLineLogic(p0)
+}
+
+// GetAccScheduleLineTableSchema returns the SQLite schema
+func GetAccScheduleLineTableSchema() string {
+	return accscheduleline.GetAccScheduleLineTableSchema()
+}
+
+// GetAccScheduleLinePostgresTableSchema returns the PostgreSQL schema
+func GetAccScheduleLinePostgresTableSchema() string {
+	return accscheduleline.GetAccScheduleLinePostgresTableSchema()
+}
+
+// NewAccScheduleLine returns a Acc_Schedule_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewAccScheduleLine(p0 tables.Source) *AccScheduleLine {
+	return accscheduleline.NewAccScheduleLine(p0)
+}
+
+// Table 84 Acc_Schedule_Name
+
+// AccScheduleName represents Table 84: Acc_Schedule_Name
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterAccScheduleNameLogic.
+type AccScheduleName = accschedulename.AccScheduleName
+
+const AccScheduleNameTableID = accschedulename.AccScheduleNameTableID
+const AccScheduleNameTableName = accschedulename.AccScheduleNameTableName
+
+var AccScheduleName_FieldNo = accschedulename.AccScheduleName_FieldNo
+
+type AccScheduleNameOnInsert = accschedulename.AccScheduleNameOnInsert
+
+type AccScheduleNameOnModify = accschedulename.AccScheduleNameOnModify
+
+type AccScheduleNameOnDelete = accschedulename.AccScheduleNameOnDelete
+
+type AccScheduleNameOnRename = accschedulename.AccScheduleNameOnRename
+
+type AccScheduleNameOnBeforeInsert = accschedulename.AccScheduleNameOnBeforeInsert
+
+type AccScheduleNameOnBeforeModify = accschedulename.AccScheduleNameOnBeforeModify
+
+type AccScheduleNameOnBeforeDelete = accschedulename.AccScheduleNameOnBeforeDelete
+
+type AccScheduleNameOnBeforeRename = accschedulename.AccScheduleNameOnBeforeRename
+
+// RegisterAccScheduleNameLogic adds business logic to Acc_Schedule_Name: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterAccScheduleNameLogic(p0 any) {
+	accschedulename.RegisterAccScheduleNameLogic(p0)
+}
+
+// GetAccScheduleNameTableSchema returns the SQLite schema
+func GetAccScheduleNameTableSchema() string {
+	return accschedulename.GetAccScheduleNameTableSchema()
+}
+
+// GetAccScheduleNamePostgresTableSchema returns the PostgreSQL schema
+func GetAccScheduleNamePostgresTableSchema() string {
+	return accschedulename.GetAccScheduleNamePostgresTableSchema()
+}
+
+// NewAccScheduleName returns a Acc_Schedule_Name record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewAccScheduleName(p0 tables.Source) *AccScheduleName {
+	return accschedulename.NewAccScheduleName(p0)
+}
+
+// Table 50 Accounting_Period
+
+// AccountingPeriod represents Table 50: Accounting_Period
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterAccountingPeriodLogic.
+type AccountingPeriod = accountingperiod.AccountingPeriod
+
+const AccountingPeriodTableID = accountingperiod.AccountingPeriodTableID
+const AccountingPeriodTableName = accountingperiod.AccountingPeriodTableName
+
+var AccountingPeriod_FieldNo = accountingperiod.AccountingPeriod_FieldNo
+
+type AccountingPeriodOnInsert = accountingperiod.AccountingPeriodOnInsert
+
+type AccountingPeriodOnModify = accountingperiod.AccountingPeriodOnModify
+
+type AccountingPeriodOnDelete = accountingperiod.AccountingPeriodOnDelete
+
+type AccountingPeriodOnRename = accountingperiod.AccountingPeriodOnRename
+
+type AccountingPeriodOnBeforeInsert = accountingperiod.AccountingPeriodOnBeforeInsert
+
+type AccountingPeriodOnBeforeModify = accountingperiod.AccountingPeriodOnBeforeModify
+
+type AccountingPeriodOnBeforeDelete = accountingperiod.AccountingPeriodOnBeforeDelete
+
+type AccountingPeriodOnBeforeRename = accountingperiod.AccountingPeriodOnBeforeRename
+
+// RegisterAccountingPeriodLogic adds business logic to Accounting_Period: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterAccountingPeriodLogic(p0 any) {
+	accountingperiod.RegisterAccountingPeriodLogic(p0)
+}
+
+// GetAccountingPeriodTableSchema returns the SQLite schema
+func GetAccountingPeriodTableSchema() string {
+	return accountingperiod.GetAccountingPeriodTableSchema()
+}
+
+// GetAccountingPeriodPostgresTableSchema returns the PostgreSQL schema
+func GetAccountingPeriodPostgresTableSchema() string {
+	return accountingperiod.GetAccountingPeriodPostgresTableSchema()
+}
+
+// NewAccountingPeriod returns a Accounting_Period record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewAccountingPeriod(p0 tables.Source) *AccountingPeriod {
+	return accountingperiod.NewAccountingPeriod(p0)
+}
+
+// Table 2000000163 AI_Agent
+
+// AIAgentEffort represents the effort option field
+type AIAgentEffort = aiagent.AIAgentEffort
+
+// AIAgent represents Table 2000000163: AI_Agent
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterAIAgentLogic.
+type AIAgent = aiagent.AIAgent
+
+const AIAgentTableID = aiagent.AIAgentTableID
+const AIAgentTableName = aiagent.AIAgentTableName
+
+var AIAgent_Effort = aiagent.AIAgent_Effort
+var AIAgent_FieldNo = aiagent.AIAgent_FieldNo
+
+type AIAgentOnInsert = aiagent.AIAgentOnInsert
+
+type AIAgentOnModify = aiagent.AIAgentOnModify
+
+type AIAgentOnDelete = aiagent.AIAgentOnDelete
+
+type AIAgentOnRename = aiagent.AIAgentOnRename
+
+type AIAgentOnBeforeInsert = aiagent.AIAgentOnBeforeInsert
+
+type AIAgentOnBeforeModify = aiagent.AIAgentOnBeforeModify
+
+type AIAgentOnBeforeDelete = aiagent.AIAgentOnBeforeDelete
+
+type AIAgentOnBeforeRename = aiagent.AIAgentOnBeforeRename
+
+// RegisterAIAgentLogic adds business logic to AI_Agent: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterAIAgentLogic(p0 any) {
+	aiagent.RegisterAIAgentLogic(p0)
+}
+
+// GetAIAgentTableSchema returns the SQLite schema
+func GetAIAgentTableSchema() string {
+	return aiagent.GetAIAgentTableSchema()
+}
+
+// GetAIAgentPostgresTableSchema returns the PostgreSQL schema
+func GetAIAgentPostgresTableSchema() string {
+	return aiagent.GetAIAgentPostgresTableSchema()
+}
+
+// NewAIAgent returns a AI_Agent record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewAIAgent(p0 tables.Source) *AIAgent {
+	return aiagent.NewAIAgent(p0)
+}
+
+// Table 908 AI_Agent_Run
+
+// AIAgentRunStatus represents the status option field
+type AIAgentRunStatus = aiagentrun.AIAgentRunStatus
+
+// AIAgentRunSource represents the source option field
+type AIAgentRunSource = aiagentrun.AIAgentRunSource
+
+// AIAgentRun represents Table 908: AI_Agent_Run
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterAIAgentRunLogic.
+type AIAgentRun = aiagentrun.AIAgentRun
+
+const AIAgentRunTableID = aiagentrun.AIAgentRunTableID
+const AIAgentRunTableName = aiagentrun.AIAgentRunTableName
+
+var AIAgentRun_Status = aiagentrun.AIAgentRun_Status
+var AIAgentRun_Source = aiagentrun.AIAgentRun_Source
+var AIAgentRun_FieldNo = aiagentrun.AIAgentRun_FieldNo
+
+type AIAgentRunOnInsert = aiagentrun.AIAgentRunOnInsert
+
+type AIAgentRunOnModify = aiagentrun.AIAgentRunOnModify
+
+type AIAgentRunOnDelete = aiagentrun.AIAgentRunOnDelete
+
+type AIAgentRunOnRename = aiagentrun.AIAgentRunOnRename
+
+type AIAgentRunOnBeforeInsert = aiagentrun.AIAgentRunOnBeforeInsert
+
+type AIAgentRunOnBeforeModify = aiagentrun.AIAgentRunOnBeforeModify
+
+type AIAgentRunOnBeforeDelete = aiagentrun.AIAgentRunOnBeforeDelete
+
+type AIAgentRunOnBeforeRename = aiagentrun.AIAgentRunOnBeforeRename
+
+// RegisterAIAgentRunLogic adds business logic to AI_Agent_Run: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterAIAgentRunLogic(p0 any) {
+	aiagentrun.RegisterAIAgentRunLogic(p0)
+}
+
+// GetAIAgentRunTableSchema returns the SQLite schema
+func GetAIAgentRunTableSchema() string {
+	return aiagentrun.GetAIAgentRunTableSchema()
+}
+
+// GetAIAgentRunPostgresTableSchema returns the PostgreSQL schema
+func GetAIAgentRunPostgresTableSchema() string {
+	return aiagentrun.GetAIAgentRunPostgresTableSchema()
+}
+
+// NewAIAgentRun returns a AI_Agent_Run record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewAIAgentRun(p0 tables.Source) *AIAgentRun {
+	return aiagentrun.NewAIAgentRun(p0)
+}
+
+// Table 2000000165 AI_Agent_Skill
+
+// AIAgentSkill represents Table 2000000165: AI_Agent_Skill
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterAIAgentSkillLogic.
+type AIAgentSkill = aiagentskill.AIAgentSkill
+
+const AIAgentSkillTableID = aiagentskill.AIAgentSkillTableID
+const AIAgentSkillTableName = aiagentskill.AIAgentSkillTableName
+
+var AIAgentSkill_FieldNo = aiagentskill.AIAgentSkill_FieldNo
+
+type AIAgentSkillOnInsert = aiagentskill.AIAgentSkillOnInsert
+
+type AIAgentSkillOnModify = aiagentskill.AIAgentSkillOnModify
+
+type AIAgentSkillOnDelete = aiagentskill.AIAgentSkillOnDelete
+
+type AIAgentSkillOnRename = aiagentskill.AIAgentSkillOnRename
+
+type AIAgentSkillOnBeforeInsert = aiagentskill.AIAgentSkillOnBeforeInsert
+
+type AIAgentSkillOnBeforeModify = aiagentskill.AIAgentSkillOnBeforeModify
+
+type AIAgentSkillOnBeforeDelete = aiagentskill.AIAgentSkillOnBeforeDelete
+
+type AIAgentSkillOnBeforeRename = aiagentskill.AIAgentSkillOnBeforeRename
+
+// RegisterAIAgentSkillLogic adds business logic to AI_Agent_Skill: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterAIAgentSkillLogic(p0 any) {
+	aiagentskill.RegisterAIAgentSkillLogic(p0)
+}
+
+// GetAIAgentSkillTableSchema returns the SQLite schema
+func GetAIAgentSkillTableSchema() string {
+	return aiagentskill.GetAIAgentSkillTableSchema()
+}
+
+// GetAIAgentSkillPostgresTableSchema returns the PostgreSQL schema
+func GetAIAgentSkillPostgresTableSchema() string {
+	return aiagentskill.GetAIAgentSkillPostgresTableSchema()
+}
+
+// NewAIAgentSkill returns a AI_Agent_Skill record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewAIAgentSkill(p0 tables.Source) *AIAgentSkill {
+	return aiagentskill.NewAIAgentSkill(p0)
+}
+
+// Table 2000000162 AI_Provider
+
+// AIProviderType represents the type option field
+type AIProviderType = aiprovider.AIProviderType
+
+// AIProvider represents Table 2000000162: AI_Provider
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterAIProviderLogic.
+type AIProvider = aiprovider.AIProvider
+
+const AIProviderTableID = aiprovider.AIProviderTableID
+const AIProviderTableName = aiprovider.AIProviderTableName
+
+var AIProvider_Type = aiprovider.AIProvider_Type
+var AIProvider_FieldNo = aiprovider.AIProvider_FieldNo
+
+type AIProviderOnInsert = aiprovider.AIProviderOnInsert
+
+type AIProviderOnModify = aiprovider.AIProviderOnModify
+
+type AIProviderOnDelete = aiprovider.AIProviderOnDelete
+
+type AIProviderOnRename = aiprovider.AIProviderOnRename
+
+type AIProviderOnBeforeInsert = aiprovider.AIProviderOnBeforeInsert
+
+type AIProviderOnBeforeModify = aiprovider.AIProviderOnBeforeModify
+
+type AIProviderOnBeforeDelete = aiprovider.AIProviderOnBeforeDelete
+
+type AIProviderOnBeforeRename = aiprovider.AIProviderOnBeforeRename
+
+// RegisterAIProviderLogic adds business logic to AI_Provider: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterAIProviderLogic(p0 any) {
+	aiprovider.RegisterAIProviderLogic(p0)
+}
+
+// GetAIProviderTableSchema returns the SQLite schema
+func GetAIProviderTableSchema() string {
+	return aiprovider.GetAIProviderTableSchema()
+}
+
+// GetAIProviderPostgresTableSchema returns the PostgreSQL schema
+func GetAIProviderPostgresTableSchema() string {
+	return aiprovider.GetAIProviderPostgresTableSchema()
+}
+
+// NewAIProvider returns a AI_Provider record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewAIProvider(p0 tables.Source) *AIProvider {
+	return aiprovider.NewAIProvider(p0)
+}
+
+// Table 2000000164 AI_Skill
+
+// AISkill represents Table 2000000164: AI_Skill
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterAISkillLogic.
+type AISkill = aiskill.AISkill
+
+const AISkillTableID = aiskill.AISkillTableID
+const AISkillTableName = aiskill.AISkillTableName
+
+var AISkill_FieldNo = aiskill.AISkill_FieldNo
+
+type AISkillOnInsert = aiskill.AISkillOnInsert
+
+type AISkillOnModify = aiskill.AISkillOnModify
+
+type AISkillOnDelete = aiskill.AISkillOnDelete
+
+type AISkillOnRename = aiskill.AISkillOnRename
+
+type AISkillOnBeforeInsert = aiskill.AISkillOnBeforeInsert
+
+type AISkillOnBeforeModify = aiskill.AISkillOnBeforeModify
+
+type AISkillOnBeforeDelete = aiskill.AISkillOnBeforeDelete
+
+type AISkillOnBeforeRename = aiskill.AISkillOnBeforeRename
+
+// RegisterAISkillLogic adds business logic to AI_Skill: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterAISkillLogic(p0 any) {
+	aiskill.RegisterAISkillLogic(p0)
+}
+
+// GetAISkillTableSchema returns the SQLite schema
+func GetAISkillTableSchema() string {
+	return aiskill.GetAISkillTableSchema()
+}
+
+// GetAISkillPostgresTableSchema returns the PostgreSQL schema
+func GetAISkillPostgresTableSchema() string {
+	return aiskill.GetAISkillPostgresTableSchema()
+}
+
+// NewAISkill returns a AI_Skill record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewAISkill(p0 tables.Source) *AISkill {
+	return aiskill.NewAISkill(p0)
+}
+
+// Table 2000000161 API_Endpoint
+
+// APIEndpointPermission represents the permission option field
+type APIEndpointPermission = apiendpoint.APIEndpointPermission
+
+// APIEndpoint represents Table 2000000161: API_Endpoint
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterAPIEndpointLogic.
+type APIEndpoint = apiendpoint.APIEndpoint
+
+const APIEndpointTableID = apiendpoint.APIEndpointTableID
+const APIEndpointTableName = apiendpoint.APIEndpointTableName
+
+var APIEndpoint_Permission = apiendpoint.APIEndpoint_Permission
+var APIEndpoint_FieldNo = apiendpoint.APIEndpoint_FieldNo
+
+type APIEndpointOnInsert = apiendpoint.APIEndpointOnInsert
+
+type APIEndpointOnModify = apiendpoint.APIEndpointOnModify
+
+type APIEndpointOnDelete = apiendpoint.APIEndpointOnDelete
+
+type APIEndpointOnRename = apiendpoint.APIEndpointOnRename
+
+type APIEndpointOnBeforeInsert = apiendpoint.APIEndpointOnBeforeInsert
+
+type APIEndpointOnBeforeModify = apiendpoint.APIEndpointOnBeforeModify
+
+type APIEndpointOnBeforeDelete = apiendpoint.APIEndpointOnBeforeDelete
+
+type APIEndpointOnBeforeRename = apiendpoint.APIEndpointOnBeforeRename
+
+// RegisterAPIEndpointLogic adds business logic to API_Endpoint: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterAPIEndpointLogic(p0 any) {
+	apiendpoint.RegisterAPIEndpointLogic(p0)
+}
+
+// GetAPIEndpointTableSchema returns the SQLite schema
+func GetAPIEndpointTableSchema() string {
+	return apiendpoint.GetAPIEndpointTableSchema()
+}
+
+// GetAPIEndpointPostgresTableSchema returns the PostgreSQL schema
+func GetAPIEndpointPostgresTableSchema() string {
+	return apiendpoint.GetAPIEndpointPostgresTableSchema()
+}
+
+// NewAPIEndpoint returns a API_Endpoint record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewAPIEndpoint(p0 tables.Source) *APIEndpoint {
+	return apiendpoint.NewAPIEndpoint(p0)
+}
+
+// Table 2000000160 API_Token
+
+// APIToken represents Table 2000000160: API_Token
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterAPITokenLogic.
+type APIToken = apitoken.APIToken
+
+const APITokenTableID = apitoken.APITokenTableID
+const APITokenTableName = apitoken.APITokenTableName
+
+var APIToken_FieldNo = apitoken.APIToken_FieldNo
+
+type APITokenOnInsert = apitoken.APITokenOnInsert
+
+type APITokenOnModify = apitoken.APITokenOnModify
+
+type APITokenOnDelete = apitoken.APITokenOnDelete
+
+type APITokenOnRename = apitoken.APITokenOnRename
+
+type APITokenOnBeforeInsert = apitoken.APITokenOnBeforeInsert
+
+type APITokenOnBeforeModify = apitoken.APITokenOnBeforeModify
+
+type APITokenOnBeforeDelete = apitoken.APITokenOnBeforeDelete
+
+type APITokenOnBeforeRename = apitoken.APITokenOnBeforeRename
+
+// RegisterAPITokenLogic adds business logic to API_Token: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterAPITokenLogic(p0 any) {
+	apitoken.RegisterAPITokenLogic(p0)
+}
+
+// GetAPITokenTableSchema returns the SQLite schema
+func GetAPITokenTableSchema() string {
+	return apitoken.GetAPITokenTableSchema()
+}
+
+// GetAPITokenPostgresTableSchema returns the PostgreSQL schema
+func GetAPITokenPostgresTableSchema() string {
+	return apitoken.GetAPITokenPostgresTableSchema()
+}
+
+// NewAPIToken returns a API_Token record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewAPIToken(p0 tables.Source) *APIToken {
+	return apitoken.NewAPIToken(p0)
+}
+
+// Table 2000000159 App_Audit_Exception
+
+// AppAuditException represents Table 2000000159: App_Audit_Exception
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterAppAuditExceptionLogic.
+type AppAuditException = appauditexception.AppAuditException
+
+const AppAuditExceptionTableID = appauditexception.AppAuditExceptionTableID
+const AppAuditExceptionTableName = appauditexception.AppAuditExceptionTableName
+
+var AppAuditException_FieldNo = appauditexception.AppAuditException_FieldNo
+
+type AppAuditExceptionOnInsert = appauditexception.AppAuditExceptionOnInsert
+
+type AppAuditExceptionOnModify = appauditexception.AppAuditExceptionOnModify
+
+type AppAuditExceptionOnDelete = appauditexception.AppAuditExceptionOnDelete
+
+type AppAuditExceptionOnRename = appauditexception.AppAuditExceptionOnRename
+
+type AppAuditExceptionOnBeforeInsert = appauditexception.AppAuditExceptionOnBeforeInsert
+
+type AppAuditExceptionOnBeforeModify = appauditexception.AppAuditExceptionOnBeforeModify
+
+type AppAuditExceptionOnBeforeDelete = appauditexception.AppAuditExceptionOnBeforeDelete
+
+type AppAuditExceptionOnBeforeRename = appauditexception.AppAuditExceptionOnBeforeRename
+
+// RegisterAppAuditExceptionLogic adds business logic to App_Audit_Exception: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterAppAuditExceptionLogic(p0 any) {
+	appauditexception.RegisterAppAuditExceptionLogic(p0)
+}
+
+// GetAppAuditExceptionTableSchema returns the SQLite schema
+func GetAppAuditExceptionTableSchema() string {
+	return appauditexception.GetAppAuditExceptionTableSchema()
+}
+
+// GetAppAuditExceptionPostgresTableSchema returns the PostgreSQL schema
+func GetAppAuditExceptionPostgresTableSchema() string {
+	return appauditexception.GetAppAuditExceptionPostgresTableSchema()
+}
+
+// NewAppAuditException returns a App_Audit_Exception record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewAppAuditException(p0 tables.Source) *AppAuditException {
+	return appauditexception.NewAppAuditException(p0)
+}
+
+// Table 2000000154 App_Build
+
+// AppBuildStatus represents the status option field
+type AppBuildStatus = appbuild.AppBuildStatus
+
+// AppBuildTrigger represents the trigger option field
+type AppBuildTrigger = appbuild.AppBuildTrigger
+
+// AppBuild represents Table 2000000154: App_Build
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterAppBuildLogic.
+type AppBuild = appbuild.AppBuild
+
+const AppBuildTableID = appbuild.AppBuildTableID
+const AppBuildTableName = appbuild.AppBuildTableName
+
+var AppBuild_Status = appbuild.AppBuild_Status
+var AppBuild_Trigger = appbuild.AppBuild_Trigger
+var AppBuild_FieldNo = appbuild.AppBuild_FieldNo
+
+type AppBuildOnInsert = appbuild.AppBuildOnInsert
+
+type AppBuildOnModify = appbuild.AppBuildOnModify
+
+type AppBuildOnDelete = appbuild.AppBuildOnDelete
+
+type AppBuildOnRename = appbuild.AppBuildOnRename
+
+type AppBuildOnBeforeInsert = appbuild.AppBuildOnBeforeInsert
+
+type AppBuildOnBeforeModify = appbuild.AppBuildOnBeforeModify
+
+type AppBuildOnBeforeDelete = appbuild.AppBuildOnBeforeDelete
+
+type AppBuildOnBeforeRename = appbuild.AppBuildOnBeforeRename
+
+// RegisterAppBuildLogic adds business logic to App_Build: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterAppBuildLogic(p0 any) {
+	appbuild.RegisterAppBuildLogic(p0)
+}
+
+// GetAppBuildTableSchema returns the SQLite schema
+func GetAppBuildTableSchema() string {
+	return appbuild.GetAppBuildTableSchema()
+}
+
+// GetAppBuildPostgresTableSchema returns the PostgreSQL schema
+func GetAppBuildPostgresTableSchema() string {
+	return appbuild.GetAppBuildPostgresTableSchema()
+}
+
+// NewAppBuild returns a App_Build record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewAppBuild(p0 tables.Source) *AppBuild {
+	return appbuild.NewAppBuild(p0)
+}
+
+// Table 2000000156 App_Build_Setup
+
+// AppBuildSetupBuilds_by represents the builds_by option field
+type AppBuildSetupBuilds_by = appbuildsetup.AppBuildSetupBuilds_by
+
+// AppBuildSetup represents Table 2000000156: App_Build_Setup
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterAppBuildSetupLogic.
+type AppBuildSetup = appbuildsetup.AppBuildSetup
+
+const AppBuildSetupTableID = appbuildsetup.AppBuildSetupTableID
+const AppBuildSetupTableName = appbuildsetup.AppBuildSetupTableName
+
+var AppBuildSetup_Builds_by = appbuildsetup.AppBuildSetup_Builds_by
+var AppBuildSetup_FieldNo = appbuildsetup.AppBuildSetup_FieldNo
+
+type AppBuildSetupOnInsert = appbuildsetup.AppBuildSetupOnInsert
+
+type AppBuildSetupOnModify = appbuildsetup.AppBuildSetupOnModify
+
+type AppBuildSetupOnDelete = appbuildsetup.AppBuildSetupOnDelete
+
+type AppBuildSetupOnRename = appbuildsetup.AppBuildSetupOnRename
+
+type AppBuildSetupOnBeforeInsert = appbuildsetup.AppBuildSetupOnBeforeInsert
+
+type AppBuildSetupOnBeforeModify = appbuildsetup.AppBuildSetupOnBeforeModify
+
+type AppBuildSetupOnBeforeDelete = appbuildsetup.AppBuildSetupOnBeforeDelete
+
+type AppBuildSetupOnBeforeRename = appbuildsetup.AppBuildSetupOnBeforeRename
+
+// RegisterAppBuildSetupLogic adds business logic to App_Build_Setup: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterAppBuildSetupLogic(p0 any) {
+	appbuildsetup.RegisterAppBuildSetupLogic(p0)
+}
+
+// GetAppBuildSetup reads the single App_Build_Setup record (classic SETUP.GET) in the database
+// and company of another record (from, e.g. the record a trigger works on) — a blank one, with
+// the definition's defaults, when it does not exist yet
+func GetAppBuildSetup(p0 tables.Source) *AppBuildSetup {
+	return appbuildsetup.GetAppBuildSetup(p0)
+}
+
+// GetAppBuildSetupTableSchema returns the SQLite schema
+func GetAppBuildSetupTableSchema() string {
+	return appbuildsetup.GetAppBuildSetupTableSchema()
+}
+
+// GetAppBuildSetupPostgresTableSchema returns the PostgreSQL schema
+func GetAppBuildSetupPostgresTableSchema() string {
+	return appbuildsetup.GetAppBuildSetupPostgresTableSchema()
+}
+
+// NewAppBuildSetup returns a App_Build_Setup record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewAppBuildSetup(p0 tables.Source) *AppBuildSetup {
+	return appbuildsetup.NewAppBuildSetup(p0)
+}
+
+// Table 2000000155 App_Package
+
+// AppPackage represents Table 2000000155: App_Package
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterAppPackageLogic.
+type AppPackage = apppackage.AppPackage
+
+const AppPackageTableID = apppackage.AppPackageTableID
+const AppPackageTableName = apppackage.AppPackageTableName
+
+var AppPackage_FieldNo = apppackage.AppPackage_FieldNo
+
+type AppPackageOnInsert = apppackage.AppPackageOnInsert
+
+type AppPackageOnModify = apppackage.AppPackageOnModify
+
+type AppPackageOnDelete = apppackage.AppPackageOnDelete
+
+type AppPackageOnRename = apppackage.AppPackageOnRename
+
+type AppPackageOnBeforeInsert = apppackage.AppPackageOnBeforeInsert
+
+type AppPackageOnBeforeModify = apppackage.AppPackageOnBeforeModify
+
+type AppPackageOnBeforeDelete = apppackage.AppPackageOnBeforeDelete
+
+type AppPackageOnBeforeRename = apppackage.AppPackageOnBeforeRename
+
+// RegisterAppPackageLogic adds business logic to App_Package: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterAppPackageLogic(p0 any) {
+	apppackage.RegisterAppPackageLogic(p0)
+}
+
+// GetAppPackageTableSchema returns the SQLite schema
+func GetAppPackageTableSchema() string {
+	return apppackage.GetAppPackageTableSchema()
+}
+
+// GetAppPackagePostgresTableSchema returns the PostgreSQL schema
+func GetAppPackagePostgresTableSchema() string {
+	return apppackage.GetAppPackagePostgresTableSchema()
+}
+
+// NewAppPackage returns a App_Package record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewAppPackage(p0 tables.Source) *AppPackage {
+	return apppackage.NewAppPackage(p0)
+}
+
+// Table 346 Application_Area_Line
+
+// ApplicationAreaLine represents Table 346: Application_Area_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterApplicationAreaLineLogic.
+type ApplicationAreaLine = applicationarealine.ApplicationAreaLine
+
+const ApplicationAreaLineTableID = applicationarealine.ApplicationAreaLineTableID
+const ApplicationAreaLineTableName = applicationarealine.ApplicationAreaLineTableName
+
+var ApplicationAreaLine_FieldNo = applicationarealine.ApplicationAreaLine_FieldNo
+
+type ApplicationAreaLineOnInsert = applicationarealine.ApplicationAreaLineOnInsert
+
+type ApplicationAreaLineOnModify = applicationarealine.ApplicationAreaLineOnModify
+
+type ApplicationAreaLineOnDelete = applicationarealine.ApplicationAreaLineOnDelete
+
+type ApplicationAreaLineOnRename = applicationarealine.ApplicationAreaLineOnRename
+
+type ApplicationAreaLineOnBeforeInsert = applicationarealine.ApplicationAreaLineOnBeforeInsert
+
+type ApplicationAreaLineOnBeforeModify = applicationarealine.ApplicationAreaLineOnBeforeModify
+
+type ApplicationAreaLineOnBeforeDelete = applicationarealine.ApplicationAreaLineOnBeforeDelete
+
+type ApplicationAreaLineOnBeforeRename = applicationarealine.ApplicationAreaLineOnBeforeRename
+
+// RegisterApplicationAreaLineLogic adds business logic to Application_Area_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterApplicationAreaLineLogic(p0 any) {
+	applicationarealine.RegisterApplicationAreaLineLogic(p0)
+}
+
+// GetApplicationAreaLineTableSchema returns the SQLite schema
+func GetApplicationAreaLineTableSchema() string {
+	return applicationarealine.GetApplicationAreaLineTableSchema()
+}
+
+// GetApplicationAreaLinePostgresTableSchema returns the PostgreSQL schema
+func GetApplicationAreaLinePostgresTableSchema() string {
+	return applicationarealine.GetApplicationAreaLinePostgresTableSchema()
+}
+
+// NewApplicationAreaLine returns a Application_Area_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewApplicationAreaLine(p0 tables.Source) *ApplicationAreaLine {
+	return applicationarealine.NewApplicationAreaLine(p0)
+}
+
+// Table 284 Area
+
+// Area represents Table 284: Area
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterAreaLogic.
+type Area = area.Area
+
+const AreaTableID = area.AreaTableID
+const AreaTableName = area.AreaTableName
+
+var Area_FieldNo = area.Area_FieldNo
+
+type AreaOnInsert = area.AreaOnInsert
+
+type AreaOnModify = area.AreaOnModify
+
+type AreaOnDelete = area.AreaOnDelete
+
+type AreaOnRename = area.AreaOnRename
+
+type AreaOnBeforeInsert = area.AreaOnBeforeInsert
+
+type AreaOnBeforeModify = area.AreaOnBeforeModify
+
+type AreaOnBeforeDelete = area.AreaOnBeforeDelete
+
+type AreaOnBeforeRename = area.AreaOnBeforeRename
+
+// RegisterAreaLogic adds business logic to Area: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterAreaLogic(p0 any) {
+	area.RegisterAreaLogic(p0)
+}
+
+// GetAreaTableSchema returns the SQLite schema
+func GetAreaTableSchema() string {
+	return area.GetAreaTableSchema()
+}
+
+// GetAreaPostgresTableSchema returns the PostgreSQL schema
+func GetAreaPostgresTableSchema() string {
+	return area.GetAreaPostgresTableSchema()
+}
+
+// NewArea returns a Area record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewArea(p0 tables.Source) *Area {
+	return area.NewArea(p0)
+}
+
+// Table 273 Bank_Acc_Reconciliation
+
+// BankAccReconciliation represents Table 273: Bank_Acc_Reconciliation
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterBankAccReconciliationLogic.
+type BankAccReconciliation = bankaccreconciliation.BankAccReconciliation
+
+const BankAccReconciliationTableID = bankaccreconciliation.BankAccReconciliationTableID
+const BankAccReconciliationTableName = bankaccreconciliation.BankAccReconciliationTableName
+
+var BankAccReconciliation_FieldNo = bankaccreconciliation.BankAccReconciliation_FieldNo
+
+type BankAccReconciliationOnInsert = bankaccreconciliation.BankAccReconciliationOnInsert
+
+type BankAccReconciliationOnModify = bankaccreconciliation.BankAccReconciliationOnModify
+
+type BankAccReconciliationOnDelete = bankaccreconciliation.BankAccReconciliationOnDelete
+
+type BankAccReconciliationOnRename = bankaccreconciliation.BankAccReconciliationOnRename
+
+type BankAccReconciliationOnBeforeInsert = bankaccreconciliation.BankAccReconciliationOnBeforeInsert
+
+type BankAccReconciliationOnBeforeModify = bankaccreconciliation.BankAccReconciliationOnBeforeModify
+
+type BankAccReconciliationOnBeforeDelete = bankaccreconciliation.BankAccReconciliationOnBeforeDelete
+
+type BankAccReconciliationOnBeforeRename = bankaccreconciliation.BankAccReconciliationOnBeforeRename
+
+// RegisterBankAccReconciliationLogic adds business logic to Bank_Acc_Reconciliation: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterBankAccReconciliationLogic(p0 any) {
+	bankaccreconciliation.RegisterBankAccReconciliationLogic(p0)
+}
+
+// GetBankAccReconciliationTableSchema returns the SQLite schema
+func GetBankAccReconciliationTableSchema() string {
+	return bankaccreconciliation.GetBankAccReconciliationTableSchema()
+}
+
+// GetBankAccReconciliationPostgresTableSchema returns the PostgreSQL schema
+func GetBankAccReconciliationPostgresTableSchema() string {
+	return bankaccreconciliation.GetBankAccReconciliationPostgresTableSchema()
+}
+
+// NewBankAccReconciliation returns a Bank_Acc_Reconciliation record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewBankAccReconciliation(p0 tables.Source) *BankAccReconciliation {
+	return bankaccreconciliation.NewBankAccReconciliation(p0)
+}
+
+// Table 274 Bank_Acc_Reconciliation_Line
+
+// BankAccReconciliationLineType represents the type option field
+type BankAccReconciliationLineType = bankaccreconciliationline.BankAccReconciliationLineType
+
+// BankAccReconciliationLine represents Table 274: Bank_Acc_Reconciliation_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterBankAccReconciliationLineLogic.
+type BankAccReconciliationLine = bankaccreconciliationline.BankAccReconciliationLine
+
+const BankAccReconciliationLineTableID = bankaccreconciliationline.BankAccReconciliationLineTableID
+const BankAccReconciliationLineTableName = bankaccreconciliationline.BankAccReconciliationLineTableName
+
+var BankAccReconciliationLine_Type = bankaccreconciliationline.BankAccReconciliationLine_Type
+var BankAccReconciliationLine_FieldNo = bankaccreconciliationline.BankAccReconciliationLine_FieldNo
+
+type BankAccReconciliationLineOnInsert = bankaccreconciliationline.BankAccReconciliationLineOnInsert
+
+type BankAccReconciliationLineOnModify = bankaccreconciliationline.BankAccReconciliationLineOnModify
+
+type BankAccReconciliationLineOnDelete = bankaccreconciliationline.BankAccReconciliationLineOnDelete
+
+type BankAccReconciliationLineOnRename = bankaccreconciliationline.BankAccReconciliationLineOnRename
+
+type BankAccReconciliationLineOnBeforeInsert = bankaccreconciliationline.BankAccReconciliationLineOnBeforeInsert
+
+type BankAccReconciliationLineOnBeforeModify = bankaccreconciliationline.BankAccReconciliationLineOnBeforeModify
+
+type BankAccReconciliationLineOnBeforeDelete = bankaccreconciliationline.BankAccReconciliationLineOnBeforeDelete
+
+type BankAccReconciliationLineOnBeforeRename = bankaccreconciliationline.BankAccReconciliationLineOnBeforeRename
+
+// RegisterBankAccReconciliationLineLogic adds business logic to Bank_Acc_Reconciliation_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterBankAccReconciliationLineLogic(p0 any) {
+	bankaccreconciliationline.RegisterBankAccReconciliationLineLogic(p0)
+}
+
+// GetBankAccReconciliationLineTableSchema returns the SQLite schema
+func GetBankAccReconciliationLineTableSchema() string {
+	return bankaccreconciliationline.GetBankAccReconciliationLineTableSchema()
+}
+
+// GetBankAccReconciliationLinePostgresTableSchema returns the PostgreSQL schema
+func GetBankAccReconciliationLinePostgresTableSchema() string {
+	return bankaccreconciliationline.GetBankAccReconciliationLinePostgresTableSchema()
+}
+
+// NewBankAccReconciliationLine returns a Bank_Acc_Reconciliation_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewBankAccReconciliationLine(p0 tables.Source) *BankAccReconciliationLine {
+	return bankaccreconciliationline.NewBankAccReconciliationLine(p0)
+}
+
+// Table 270 Bank_Account
+
+// BankAccount represents Table 270: Bank_Account
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterBankAccountLogic.
+type BankAccount = bankaccount.BankAccount
+
+const BankAccountTableID = bankaccount.BankAccountTableID
+const BankAccountTableName = bankaccount.BankAccountTableName
+
+var BankAccount_FieldNo = bankaccount.BankAccount_FieldNo
+
+type BankAccountOnInsert = bankaccount.BankAccountOnInsert
+
+type BankAccountOnModify = bankaccount.BankAccountOnModify
+
+type BankAccountOnDelete = bankaccount.BankAccountOnDelete
+
+type BankAccountOnRename = bankaccount.BankAccountOnRename
+
+type BankAccountOnBeforeInsert = bankaccount.BankAccountOnBeforeInsert
+
+type BankAccountOnBeforeModify = bankaccount.BankAccountOnBeforeModify
+
+type BankAccountOnBeforeDelete = bankaccount.BankAccountOnBeforeDelete
+
+type BankAccountOnBeforeRename = bankaccount.BankAccountOnBeforeRename
+
+// RegisterBankAccountLogic adds business logic to Bank_Account: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterBankAccountLogic(p0 any) {
+	bankaccount.RegisterBankAccountLogic(p0)
+}
+
+// GetBankAccountTableSchema returns the SQLite schema
+func GetBankAccountTableSchema() string {
+	return bankaccount.GetBankAccountTableSchema()
+}
+
+// GetBankAccountPostgresTableSchema returns the PostgreSQL schema
+func GetBankAccountPostgresTableSchema() string {
+	return bankaccount.GetBankAccountPostgresTableSchema()
+}
+
+// NewBankAccount returns a Bank_Account record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewBankAccount(p0 tables.Source) *BankAccount {
+	return bankaccount.NewBankAccount(p0)
+}
+
+// Table 277 Bank_Account_Posting_Group
+
+// BankAccountPostingGroup represents Table 277: Bank_Account_Posting_Group
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterBankAccountPostingGroupLogic.
+type BankAccountPostingGroup = bankaccountpostinggroup.BankAccountPostingGroup
+
+const BankAccountPostingGroupTableID = bankaccountpostinggroup.BankAccountPostingGroupTableID
+const BankAccountPostingGroupTableName = bankaccountpostinggroup.BankAccountPostingGroupTableName
+
+var BankAccountPostingGroup_FieldNo = bankaccountpostinggroup.BankAccountPostingGroup_FieldNo
+
+type BankAccountPostingGroupOnInsert = bankaccountpostinggroup.BankAccountPostingGroupOnInsert
+
+type BankAccountPostingGroupOnModify = bankaccountpostinggroup.BankAccountPostingGroupOnModify
+
+type BankAccountPostingGroupOnDelete = bankaccountpostinggroup.BankAccountPostingGroupOnDelete
+
+type BankAccountPostingGroupOnRename = bankaccountpostinggroup.BankAccountPostingGroupOnRename
+
+type BankAccountPostingGroupOnBeforeInsert = bankaccountpostinggroup.BankAccountPostingGroupOnBeforeInsert
+
+type BankAccountPostingGroupOnBeforeModify = bankaccountpostinggroup.BankAccountPostingGroupOnBeforeModify
+
+type BankAccountPostingGroupOnBeforeDelete = bankaccountpostinggroup.BankAccountPostingGroupOnBeforeDelete
+
+type BankAccountPostingGroupOnBeforeRename = bankaccountpostinggroup.BankAccountPostingGroupOnBeforeRename
+
+// RegisterBankAccountPostingGroupLogic adds business logic to Bank_Account_Posting_Group: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterBankAccountPostingGroupLogic(p0 any) {
+	bankaccountpostinggroup.RegisterBankAccountPostingGroupLogic(p0)
+}
+
+// GetBankAccountPostingGroupTableSchema returns the SQLite schema
+func GetBankAccountPostingGroupTableSchema() string {
+	return bankaccountpostinggroup.GetBankAccountPostingGroupTableSchema()
+}
+
+// GetBankAccountPostingGroupPostgresTableSchema returns the PostgreSQL schema
+func GetBankAccountPostingGroupPostgresTableSchema() string {
+	return bankaccountpostinggroup.GetBankAccountPostingGroupPostgresTableSchema()
+}
+
+// NewBankAccountPostingGroup returns a Bank_Account_Posting_Group record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewBankAccountPostingGroup(p0 tables.Source) *BankAccountPostingGroup {
+	return bankaccountpostinggroup.NewBankAccountPostingGroup(p0)
+}
+
+// Table 275 Bank_Account_Statement
+
+// BankAccountStatement represents Table 275: Bank_Account_Statement
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterBankAccountStatementLogic.
+type BankAccountStatement = bankaccountstatement.BankAccountStatement
+
+const BankAccountStatementTableID = bankaccountstatement.BankAccountStatementTableID
+const BankAccountStatementTableName = bankaccountstatement.BankAccountStatementTableName
+
+var BankAccountStatement_FieldNo = bankaccountstatement.BankAccountStatement_FieldNo
+
+type BankAccountStatementOnInsert = bankaccountstatement.BankAccountStatementOnInsert
+
+type BankAccountStatementOnModify = bankaccountstatement.BankAccountStatementOnModify
+
+type BankAccountStatementOnDelete = bankaccountstatement.BankAccountStatementOnDelete
+
+type BankAccountStatementOnRename = bankaccountstatement.BankAccountStatementOnRename
+
+type BankAccountStatementOnBeforeInsert = bankaccountstatement.BankAccountStatementOnBeforeInsert
+
+type BankAccountStatementOnBeforeModify = bankaccountstatement.BankAccountStatementOnBeforeModify
+
+type BankAccountStatementOnBeforeDelete = bankaccountstatement.BankAccountStatementOnBeforeDelete
+
+type BankAccountStatementOnBeforeRename = bankaccountstatement.BankAccountStatementOnBeforeRename
+
+// RegisterBankAccountStatementLogic adds business logic to Bank_Account_Statement: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterBankAccountStatementLogic(p0 any) {
+	bankaccountstatement.RegisterBankAccountStatementLogic(p0)
+}
+
+// GetBankAccountStatementTableSchema returns the SQLite schema
+func GetBankAccountStatementTableSchema() string {
+	return bankaccountstatement.GetBankAccountStatementTableSchema()
+}
+
+// GetBankAccountStatementPostgresTableSchema returns the PostgreSQL schema
+func GetBankAccountStatementPostgresTableSchema() string {
+	return bankaccountstatement.GetBankAccountStatementPostgresTableSchema()
+}
+
+// NewBankAccountStatement returns a Bank_Account_Statement record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewBankAccountStatement(p0 tables.Source) *BankAccountStatement {
+	return bankaccountstatement.NewBankAccountStatement(p0)
+}
+
+// Table 276 Bank_Account_Statement_Line
+
+// BankAccountStatementLineType represents the type option field
+type BankAccountStatementLineType = bankaccountstatementline.BankAccountStatementLineType
+
+// BankAccountStatementLine represents Table 276: Bank_Account_Statement_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterBankAccountStatementLineLogic.
+type BankAccountStatementLine = bankaccountstatementline.BankAccountStatementLine
+
+const BankAccountStatementLineTableID = bankaccountstatementline.BankAccountStatementLineTableID
+const BankAccountStatementLineTableName = bankaccountstatementline.BankAccountStatementLineTableName
+
+var BankAccountStatementLine_Type = bankaccountstatementline.BankAccountStatementLine_Type
+var BankAccountStatementLine_FieldNo = bankaccountstatementline.BankAccountStatementLine_FieldNo
+
+type BankAccountStatementLineOnInsert = bankaccountstatementline.BankAccountStatementLineOnInsert
+
+type BankAccountStatementLineOnModify = bankaccountstatementline.BankAccountStatementLineOnModify
+
+type BankAccountStatementLineOnDelete = bankaccountstatementline.BankAccountStatementLineOnDelete
+
+type BankAccountStatementLineOnRename = bankaccountstatementline.BankAccountStatementLineOnRename
+
+type BankAccountStatementLineOnBeforeInsert = bankaccountstatementline.BankAccountStatementLineOnBeforeInsert
+
+type BankAccountStatementLineOnBeforeModify = bankaccountstatementline.BankAccountStatementLineOnBeforeModify
+
+type BankAccountStatementLineOnBeforeDelete = bankaccountstatementline.BankAccountStatementLineOnBeforeDelete
+
+type BankAccountStatementLineOnBeforeRename = bankaccountstatementline.BankAccountStatementLineOnBeforeRename
+
+// RegisterBankAccountStatementLineLogic adds business logic to Bank_Account_Statement_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterBankAccountStatementLineLogic(p0 any) {
+	bankaccountstatementline.RegisterBankAccountStatementLineLogic(p0)
+}
+
+// GetBankAccountStatementLineTableSchema returns the SQLite schema
+func GetBankAccountStatementLineTableSchema() string {
+	return bankaccountstatementline.GetBankAccountStatementLineTableSchema()
+}
+
+// GetBankAccountStatementLinePostgresTableSchema returns the PostgreSQL schema
+func GetBankAccountStatementLinePostgresTableSchema() string {
+	return bankaccountstatementline.GetBankAccountStatementLinePostgresTableSchema()
+}
+
+// NewBankAccountStatementLine returns a Bank_Account_Statement_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewBankAccountStatementLine(p0 tables.Source) *BankAccountStatementLine {
+	return bankaccountstatementline.NewBankAccountStatementLine(p0)
+}
+
+// Table 271 Bank_Account_Ledger_Entry
+
+// BankAccountLedgerEntryDocument_type represents the document_type option field
+type BankAccountLedgerEntryDocument_type = bankaccountledgerentry.BankAccountLedgerEntryDocument_type
+
+// BankAccountLedgerEntryBal_account_type represents the bal_account_type option field
+type BankAccountLedgerEntryBal_account_type = bankaccountledgerentry.BankAccountLedgerEntryBal_account_type
+
+// BankAccountLedgerEntryStatement_status represents the statement_status option field
+type BankAccountLedgerEntryStatement_status = bankaccountledgerentry.BankAccountLedgerEntryStatement_status
+
+// BankAccountLedgerEntry represents Table 271: Bank_Account_Ledger_Entry
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterBankAccountLedgerEntryLogic.
+type BankAccountLedgerEntry = bankaccountledgerentry.BankAccountLedgerEntry
+
+const BankAccountLedgerEntryTableID = bankaccountledgerentry.BankAccountLedgerEntryTableID
+const BankAccountLedgerEntryTableName = bankaccountledgerentry.BankAccountLedgerEntryTableName
+
+var BankAccountLedgerEntry_Document_type = bankaccountledgerentry.BankAccountLedgerEntry_Document_type
+var BankAccountLedgerEntry_Bal_account_type = bankaccountledgerentry.BankAccountLedgerEntry_Bal_account_type
+var BankAccountLedgerEntry_Statement_status = bankaccountledgerentry.BankAccountLedgerEntry_Statement_status
+var BankAccountLedgerEntry_FieldNo = bankaccountledgerentry.BankAccountLedgerEntry_FieldNo
+
+type BankAccountLedgerEntryOnInsert = bankaccountledgerentry.BankAccountLedgerEntryOnInsert
+
+type BankAccountLedgerEntryOnModify = bankaccountledgerentry.BankAccountLedgerEntryOnModify
+
+type BankAccountLedgerEntryOnDelete = bankaccountledgerentry.BankAccountLedgerEntryOnDelete
+
+type BankAccountLedgerEntryOnRename = bankaccountledgerentry.BankAccountLedgerEntryOnRename
+
+type BankAccountLedgerEntryOnBeforeInsert = bankaccountledgerentry.BankAccountLedgerEntryOnBeforeInsert
+
+type BankAccountLedgerEntryOnBeforeModify = bankaccountledgerentry.BankAccountLedgerEntryOnBeforeModify
+
+type BankAccountLedgerEntryOnBeforeDelete = bankaccountledgerentry.BankAccountLedgerEntryOnBeforeDelete
+
+type BankAccountLedgerEntryOnBeforeRename = bankaccountledgerentry.BankAccountLedgerEntryOnBeforeRename
+
+// RegisterBankAccountLedgerEntryLogic adds business logic to Bank_Account_Ledger_Entry: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterBankAccountLedgerEntryLogic(p0 any) {
+	bankaccountledgerentry.RegisterBankAccountLedgerEntryLogic(p0)
+}
+
+// GetBankAccountLedgerEntryTableSchema returns the SQLite schema
+func GetBankAccountLedgerEntryTableSchema() string {
+	return bankaccountledgerentry.GetBankAccountLedgerEntryTableSchema()
+}
+
+// GetBankAccountLedgerEntryPostgresTableSchema returns the PostgreSQL schema
+func GetBankAccountLedgerEntryPostgresTableSchema() string {
+	return bankaccountledgerentry.GetBankAccountLedgerEntryPostgresTableSchema()
+}
+
+// NewBankAccountLedgerEntry returns a Bank_Account_Ledger_Entry record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewBankAccountLedgerEntry(p0 tables.Source) *BankAccountLedgerEntry {
+	return bankaccountledgerentry.NewBankAccountLedgerEntry(p0)
+}
+
+// Table 5400 Bin
+
+// Bin represents Table 5400: Bin
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterBinLogic.
+type Bin = bin.Bin
+
+const BinTableID = bin.BinTableID
+const BinTableName = bin.BinTableName
+
+var Bin_FieldNo = bin.Bin_FieldNo
+
+type BinOnInsert = bin.BinOnInsert
+
+type BinOnModify = bin.BinOnModify
+
+type BinOnDelete = bin.BinOnDelete
+
+type BinOnRename = bin.BinOnRename
+
+type BinOnBeforeInsert = bin.BinOnBeforeInsert
+
+type BinOnBeforeModify = bin.BinOnBeforeModify
+
+type BinOnBeforeDelete = bin.BinOnBeforeDelete
+
+type BinOnBeforeRename = bin.BinOnBeforeRename
+
+// RegisterBinLogic adds business logic to Bin: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterBinLogic(p0 any) {
+	bin.RegisterBinLogic(p0)
+}
+
+// GetBinTableSchema returns the SQLite schema
+func GetBinTableSchema() string {
+	return bin.GetBinTableSchema()
+}
+
+// GetBinPostgresTableSchema returns the PostgreSQL schema
+func GetBinPostgresTableSchema() string {
+	return bin.GetBinPostgresTableSchema()
+}
+
+// NewBin returns a Bin record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewBin(p0 tables.Source) *Bin {
+	return bin.NewBin(p0)
+}
+
+// Table 90 BOM_Component
+
+// BOMComponentType represents the type option field
+type BOMComponentType = bomcomponent.BOMComponentType
+
+// BOMComponent represents Table 90: BOM_Component
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterBOMComponentLogic.
+type BOMComponent = bomcomponent.BOMComponent
+
+const BOMComponentTableID = bomcomponent.BOMComponentTableID
+const BOMComponentTableName = bomcomponent.BOMComponentTableName
+
+var BOMComponent_Type = bomcomponent.BOMComponent_Type
+var BOMComponent_FieldNo = bomcomponent.BOMComponent_FieldNo
+
+type BOMComponentOnInsert = bomcomponent.BOMComponentOnInsert
+
+type BOMComponentOnModify = bomcomponent.BOMComponentOnModify
+
+type BOMComponentOnDelete = bomcomponent.BOMComponentOnDelete
+
+type BOMComponentOnRename = bomcomponent.BOMComponentOnRename
+
+type BOMComponentOnBeforeInsert = bomcomponent.BOMComponentOnBeforeInsert
+
+type BOMComponentOnBeforeModify = bomcomponent.BOMComponentOnBeforeModify
+
+type BOMComponentOnBeforeDelete = bomcomponent.BOMComponentOnBeforeDelete
+
+type BOMComponentOnBeforeRename = bomcomponent.BOMComponentOnBeforeRename
+
+// RegisterBOMComponentLogic adds business logic to BOM_Component: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterBOMComponentLogic(p0 any) {
+	bomcomponent.RegisterBOMComponentLogic(p0)
+}
+
+// GetBOMComponentTableSchema returns the SQLite schema
+func GetBOMComponentTableSchema() string {
+	return bomcomponent.GetBOMComponentTableSchema()
+}
+
+// GetBOMComponentPostgresTableSchema returns the PostgreSQL schema
+func GetBOMComponentPostgresTableSchema() string {
+	return bomcomponent.GetBOMComponentPostgresTableSchema()
+}
+
+// NewBOMComponent returns a BOM_Component record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewBOMComponent(p0 tables.Source) *BOMComponent {
+	return bomcomponent.NewBOMComponent(p0)
+}
+
+// Table 234 BOM_Journal_Batch
+
+// BOMJournalBatch represents Table 234: BOM_Journal_Batch
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterBOMJournalBatchLogic.
+type BOMJournalBatch = bomjournalbatch.BOMJournalBatch
+
+const BOMJournalBatchTableID = bomjournalbatch.BOMJournalBatchTableID
+const BOMJournalBatchTableName = bomjournalbatch.BOMJournalBatchTableName
+
+var BOMJournalBatch_FieldNo = bomjournalbatch.BOMJournalBatch_FieldNo
+
+type BOMJournalBatchOnInsert = bomjournalbatch.BOMJournalBatchOnInsert
+
+type BOMJournalBatchOnModify = bomjournalbatch.BOMJournalBatchOnModify
+
+type BOMJournalBatchOnDelete = bomjournalbatch.BOMJournalBatchOnDelete
+
+type BOMJournalBatchOnRename = bomjournalbatch.BOMJournalBatchOnRename
+
+type BOMJournalBatchOnBeforeInsert = bomjournalbatch.BOMJournalBatchOnBeforeInsert
+
+type BOMJournalBatchOnBeforeModify = bomjournalbatch.BOMJournalBatchOnBeforeModify
+
+type BOMJournalBatchOnBeforeDelete = bomjournalbatch.BOMJournalBatchOnBeforeDelete
+
+type BOMJournalBatchOnBeforeRename = bomjournalbatch.BOMJournalBatchOnBeforeRename
+
+// RegisterBOMJournalBatchLogic adds business logic to BOM_Journal_Batch: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterBOMJournalBatchLogic(p0 any) {
+	bomjournalbatch.RegisterBOMJournalBatchLogic(p0)
+}
+
+// GetBOMJournalBatchTableSchema returns the SQLite schema
+func GetBOMJournalBatchTableSchema() string {
+	return bomjournalbatch.GetBOMJournalBatchTableSchema()
+}
+
+// GetBOMJournalBatchPostgresTableSchema returns the PostgreSQL schema
+func GetBOMJournalBatchPostgresTableSchema() string {
+	return bomjournalbatch.GetBOMJournalBatchPostgresTableSchema()
+}
+
+// NewBOMJournalBatch returns a BOM_Journal_Batch record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewBOMJournalBatch(p0 tables.Source) *BOMJournalBatch {
+	return bomjournalbatch.NewBOMJournalBatch(p0)
+}
+
+// Table 89 BOM_Journal_Line
+
+// BOMJournalLineRecurring_method represents the recurring_method option field
+type BOMJournalLineRecurring_method = bomjournalline.BOMJournalLineRecurring_method
+
+// BOMJournalLineReserve represents the reserve option field
+type BOMJournalLineReserve = bomjournalline.BOMJournalLineReserve
+
+// BOMJournalLine represents Table 89: BOM_Journal_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterBOMJournalLineLogic.
+type BOMJournalLine = bomjournalline.BOMJournalLine
+
+const BOMJournalLineTableID = bomjournalline.BOMJournalLineTableID
+const BOMJournalLineTableName = bomjournalline.BOMJournalLineTableName
+
+var BOMJournalLine_Recurring_method = bomjournalline.BOMJournalLine_Recurring_method
+var BOMJournalLine_Reserve = bomjournalline.BOMJournalLine_Reserve
+var BOMJournalLine_FieldNo = bomjournalline.BOMJournalLine_FieldNo
+
+type BOMJournalLineOnInsert = bomjournalline.BOMJournalLineOnInsert
+
+type BOMJournalLineOnModify = bomjournalline.BOMJournalLineOnModify
+
+type BOMJournalLineOnDelete = bomjournalline.BOMJournalLineOnDelete
+
+type BOMJournalLineOnRename = bomjournalline.BOMJournalLineOnRename
+
+type BOMJournalLineOnBeforeInsert = bomjournalline.BOMJournalLineOnBeforeInsert
+
+type BOMJournalLineOnBeforeModify = bomjournalline.BOMJournalLineOnBeforeModify
+
+type BOMJournalLineOnBeforeDelete = bomjournalline.BOMJournalLineOnBeforeDelete
+
+type BOMJournalLineOnBeforeRename = bomjournalline.BOMJournalLineOnBeforeRename
+
+// RegisterBOMJournalLineLogic adds business logic to BOM_Journal_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterBOMJournalLineLogic(p0 any) {
+	bomjournalline.RegisterBOMJournalLineLogic(p0)
+}
+
+// GetBOMJournalLineTableSchema returns the SQLite schema
+func GetBOMJournalLineTableSchema() string {
+	return bomjournalline.GetBOMJournalLineTableSchema()
+}
+
+// GetBOMJournalLinePostgresTableSchema returns the PostgreSQL schema
+func GetBOMJournalLinePostgresTableSchema() string {
+	return bomjournalline.GetBOMJournalLinePostgresTableSchema()
+}
+
+// NewBOMJournalLine returns a BOM_Journal_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewBOMJournalLine(p0 tables.Source) *BOMJournalLine {
+	return bomjournalline.NewBOMJournalLine(p0)
+}
+
+// Table 88 BOM_Journal_Template
+
+// BOMJournalTemplate represents Table 88: BOM_Journal_Template
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterBOMJournalTemplateLogic.
+type BOMJournalTemplate = bomjournaltemplate.BOMJournalTemplate
+
+const BOMJournalTemplateTableID = bomjournaltemplate.BOMJournalTemplateTableID
+const BOMJournalTemplateTableName = bomjournaltemplate.BOMJournalTemplateTableName
+
+var BOMJournalTemplate_FieldNo = bomjournaltemplate.BOMJournalTemplate_FieldNo
+
+type BOMJournalTemplateOnInsert = bomjournaltemplate.BOMJournalTemplateOnInsert
+
+type BOMJournalTemplateOnModify = bomjournaltemplate.BOMJournalTemplateOnModify
+
+type BOMJournalTemplateOnDelete = bomjournaltemplate.BOMJournalTemplateOnDelete
+
+type BOMJournalTemplateOnRename = bomjournaltemplate.BOMJournalTemplateOnRename
+
+type BOMJournalTemplateOnBeforeInsert = bomjournaltemplate.BOMJournalTemplateOnBeforeInsert
+
+type BOMJournalTemplateOnBeforeModify = bomjournaltemplate.BOMJournalTemplateOnBeforeModify
+
+type BOMJournalTemplateOnBeforeDelete = bomjournaltemplate.BOMJournalTemplateOnBeforeDelete
+
+type BOMJournalTemplateOnBeforeRename = bomjournaltemplate.BOMJournalTemplateOnBeforeRename
+
+// RegisterBOMJournalTemplateLogic adds business logic to BOM_Journal_Template: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterBOMJournalTemplateLogic(p0 any) {
+	bomjournaltemplate.RegisterBOMJournalTemplateLogic(p0)
+}
+
+// GetBOMJournalTemplateTableSchema returns the SQLite schema
+func GetBOMJournalTemplateTableSchema() string {
+	return bomjournaltemplate.GetBOMJournalTemplateTableSchema()
+}
+
+// GetBOMJournalTemplatePostgresTableSchema returns the PostgreSQL schema
+func GetBOMJournalTemplatePostgresTableSchema() string {
+	return bomjournaltemplate.GetBOMJournalTemplatePostgresTableSchema()
+}
+
+// NewBOMJournalTemplate returns a BOM_Journal_Template record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewBOMJournalTemplate(p0 tables.Source) *BOMJournalTemplate {
+	return bomjournaltemplate.NewBOMJournalTemplate(p0)
+}
+
+// Table 238 BOM_Ledger_Entry
+
+// BOMLedgerEntryReference_type represents the reference_type option field
+type BOMLedgerEntryReference_type = bomledgerentry.BOMLedgerEntryReference_type
+
+// BOMLedgerEntryEntry_type represents the entry_type option field
+type BOMLedgerEntryEntry_type = bomledgerentry.BOMLedgerEntryEntry_type
+
+// BOMLedgerEntry represents Table 238: BOM_Ledger_Entry
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterBOMLedgerEntryLogic.
+type BOMLedgerEntry = bomledgerentry.BOMLedgerEntry
+
+const BOMLedgerEntryTableID = bomledgerentry.BOMLedgerEntryTableID
+const BOMLedgerEntryTableName = bomledgerentry.BOMLedgerEntryTableName
+
+var BOMLedgerEntry_Reference_type = bomledgerentry.BOMLedgerEntry_Reference_type
+var BOMLedgerEntry_Entry_type = bomledgerentry.BOMLedgerEntry_Entry_type
+var BOMLedgerEntry_FieldNo = bomledgerentry.BOMLedgerEntry_FieldNo
+
+type BOMLedgerEntryOnInsert = bomledgerentry.BOMLedgerEntryOnInsert
+
+type BOMLedgerEntryOnModify = bomledgerentry.BOMLedgerEntryOnModify
+
+type BOMLedgerEntryOnDelete = bomledgerentry.BOMLedgerEntryOnDelete
+
+type BOMLedgerEntryOnRename = bomledgerentry.BOMLedgerEntryOnRename
+
+type BOMLedgerEntryOnBeforeInsert = bomledgerentry.BOMLedgerEntryOnBeforeInsert
+
+type BOMLedgerEntryOnBeforeModify = bomledgerentry.BOMLedgerEntryOnBeforeModify
+
+type BOMLedgerEntryOnBeforeDelete = bomledgerentry.BOMLedgerEntryOnBeforeDelete
+
+type BOMLedgerEntryOnBeforeRename = bomledgerentry.BOMLedgerEntryOnBeforeRename
+
+// RegisterBOMLedgerEntryLogic adds business logic to BOM_Ledger_Entry: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterBOMLedgerEntryLogic(p0 any) {
+	bomledgerentry.RegisterBOMLedgerEntryLogic(p0)
+}
+
+// GetBOMLedgerEntryTableSchema returns the SQLite schema
+func GetBOMLedgerEntryTableSchema() string {
+	return bomledgerentry.GetBOMLedgerEntryTableSchema()
+}
+
+// GetBOMLedgerEntryPostgresTableSchema returns the PostgreSQL schema
+func GetBOMLedgerEntryPostgresTableSchema() string {
+	return bomledgerentry.GetBOMLedgerEntryPostgresTableSchema()
+}
+
+// NewBOMLedgerEntry returns a BOM_Ledger_Entry record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewBOMLedgerEntry(p0 tables.Source) *BOMLedgerEntry {
+	return bomledgerentry.NewBOMLedgerEntry(p0)
+}
+
+// Table 239 BOM_Register
+
+// BOMRegister represents Table 239: BOM_Register
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterBOMRegisterLogic.
+type BOMRegister = bomregister.BOMRegister
+
+const BOMRegisterTableID = bomregister.BOMRegisterTableID
+const BOMRegisterTableName = bomregister.BOMRegisterTableName
+
+var BOMRegister_FieldNo = bomregister.BOMRegister_FieldNo
+
+type BOMRegisterOnInsert = bomregister.BOMRegisterOnInsert
+
+type BOMRegisterOnModify = bomregister.BOMRegisterOnModify
+
+type BOMRegisterOnDelete = bomregister.BOMRegisterOnDelete
+
+type BOMRegisterOnRename = bomregister.BOMRegisterOnRename
+
+type BOMRegisterOnBeforeInsert = bomregister.BOMRegisterOnBeforeInsert
+
+type BOMRegisterOnBeforeModify = bomregister.BOMRegisterOnBeforeModify
+
+type BOMRegisterOnBeforeDelete = bomregister.BOMRegisterOnBeforeDelete
+
+type BOMRegisterOnBeforeRename = bomregister.BOMRegisterOnBeforeRename
+
+// RegisterBOMRegisterLogic adds business logic to BOM_Register: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterBOMRegisterLogic(p0 any) {
+	bomregister.RegisterBOMRegisterLogic(p0)
+}
+
+// GetBOMRegisterTableSchema returns the SQLite schema
+func GetBOMRegisterTableSchema() string {
+	return bomregister.GetBOMRegisterTableSchema()
+}
+
+// GetBOMRegisterPostgresTableSchema returns the PostgreSQL schema
+func GetBOMRegisterPostgresTableSchema() string {
+	return bomregister.GetBOMRegisterPostgresTableSchema()
+}
+
+// NewBOMRegister returns a BOM_Register record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewBOMRegister(p0 tables.Source) *BOMRegister {
+	return bomregister.NewBOMRegister(p0)
+}
+
+// Table 2000000157 Bulk_Delete_Log
+
+// BulkDeleteLog represents Table 2000000157: Bulk_Delete_Log
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterBulkDeleteLogLogic.
+type BulkDeleteLog = bulkdeletelog.BulkDeleteLog
+
+const BulkDeleteLogTableID = bulkdeletelog.BulkDeleteLogTableID
+const BulkDeleteLogTableName = bulkdeletelog.BulkDeleteLogTableName
+
+var BulkDeleteLog_FieldNo = bulkdeletelog.BulkDeleteLog_FieldNo
+
+type BulkDeleteLogOnInsert = bulkdeletelog.BulkDeleteLogOnInsert
+
+type BulkDeleteLogOnModify = bulkdeletelog.BulkDeleteLogOnModify
+
+type BulkDeleteLogOnDelete = bulkdeletelog.BulkDeleteLogOnDelete
+
+type BulkDeleteLogOnRename = bulkdeletelog.BulkDeleteLogOnRename
+
+type BulkDeleteLogOnBeforeInsert = bulkdeletelog.BulkDeleteLogOnBeforeInsert
+
+type BulkDeleteLogOnBeforeModify = bulkdeletelog.BulkDeleteLogOnBeforeModify
+
+type BulkDeleteLogOnBeforeDelete = bulkdeletelog.BulkDeleteLogOnBeforeDelete
+
+type BulkDeleteLogOnBeforeRename = bulkdeletelog.BulkDeleteLogOnBeforeRename
+
+// RegisterBulkDeleteLogLogic adds business logic to Bulk_Delete_Log: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterBulkDeleteLogLogic(p0 any) {
+	bulkdeletelog.RegisterBulkDeleteLogLogic(p0)
+}
+
+// GetBulkDeleteLogTableSchema returns the SQLite schema
+func GetBulkDeleteLogTableSchema() string {
+	return bulkdeletelog.GetBulkDeleteLogTableSchema()
+}
+
+// GetBulkDeleteLogPostgresTableSchema returns the PostgreSQL schema
+func GetBulkDeleteLogPostgresTableSchema() string {
+	return bulkdeletelog.GetBulkDeleteLogPostgresTableSchema()
+}
+
+// NewBulkDeleteLog returns a Bulk_Delete_Log record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewBulkDeleteLog(p0 tables.Source) *BulkDeleteLog {
+	return bulkdeletelog.NewBulkDeleteLog(p0)
+}
+
+// Table 220 Business_Unit
+
+// BusinessUnitData_source represents the data_source option field
+type BusinessUnitData_source = businessunit.BusinessUnitData_source
+
+// BusinessUnit represents Table 220: Business_Unit
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterBusinessUnitLogic.
+type BusinessUnit = businessunit.BusinessUnit
+
+const BusinessUnitTableID = businessunit.BusinessUnitTableID
+const BusinessUnitTableName = businessunit.BusinessUnitTableName
+
+var BusinessUnit_Data_source = businessunit.BusinessUnit_Data_source
+var BusinessUnit_FieldNo = businessunit.BusinessUnit_FieldNo
+
+type BusinessUnitOnInsert = businessunit.BusinessUnitOnInsert
+
+type BusinessUnitOnModify = businessunit.BusinessUnitOnModify
+
+type BusinessUnitOnDelete = businessunit.BusinessUnitOnDelete
+
+type BusinessUnitOnRename = businessunit.BusinessUnitOnRename
+
+type BusinessUnitOnBeforeInsert = businessunit.BusinessUnitOnBeforeInsert
+
+type BusinessUnitOnBeforeModify = businessunit.BusinessUnitOnBeforeModify
+
+type BusinessUnitOnBeforeDelete = businessunit.BusinessUnitOnBeforeDelete
+
+type BusinessUnitOnBeforeRename = businessunit.BusinessUnitOnBeforeRename
+
+// RegisterBusinessUnitLogic adds business logic to Business_Unit: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterBusinessUnitLogic(p0 any) {
+	businessunit.RegisterBusinessUnitLogic(p0)
+}
+
+// GetBusinessUnitTableSchema returns the SQLite schema
+func GetBusinessUnitTableSchema() string {
+	return businessunit.GetBusinessUnitTableSchema()
+}
+
+// GetBusinessUnitPostgresTableSchema returns the PostgreSQL schema
+func GetBusinessUnitPostgresTableSchema() string {
+	return businessunit.GetBusinessUnitPostgresTableSchema()
+}
+
+// NewBusinessUnit returns a Business_Unit record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewBusinessUnit(p0 tables.Source) *BusinessUnit {
+	return businessunit.NewBusinessUnit(p0)
+}
+
+// Table 405 Change_Log_Entry
+
+// ChangeLogEntryType_of_change represents the type_of_change option field
+type ChangeLogEntryType_of_change = changelogentry.ChangeLogEntryType_of_change
+
+// ChangeLogEntry represents Table 405: Change_Log_Entry
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterChangeLogEntryLogic.
+type ChangeLogEntry = changelogentry.ChangeLogEntry
+
+const ChangeLogEntryTableID = changelogentry.ChangeLogEntryTableID
+const ChangeLogEntryTableName = changelogentry.ChangeLogEntryTableName
+
+var ChangeLogEntry_Type_of_change = changelogentry.ChangeLogEntry_Type_of_change
+var ChangeLogEntry_FieldNo = changelogentry.ChangeLogEntry_FieldNo
+
+type ChangeLogEntryOnInsert = changelogentry.ChangeLogEntryOnInsert
+
+type ChangeLogEntryOnModify = changelogentry.ChangeLogEntryOnModify
+
+type ChangeLogEntryOnDelete = changelogentry.ChangeLogEntryOnDelete
+
+type ChangeLogEntryOnRename = changelogentry.ChangeLogEntryOnRename
+
+type ChangeLogEntryOnBeforeInsert = changelogentry.ChangeLogEntryOnBeforeInsert
+
+type ChangeLogEntryOnBeforeModify = changelogentry.ChangeLogEntryOnBeforeModify
+
+type ChangeLogEntryOnBeforeDelete = changelogentry.ChangeLogEntryOnBeforeDelete
+
+type ChangeLogEntryOnBeforeRename = changelogentry.ChangeLogEntryOnBeforeRename
+
+// RegisterChangeLogEntryLogic adds business logic to Change_Log_Entry: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterChangeLogEntryLogic(p0 any) {
+	changelogentry.RegisterChangeLogEntryLogic(p0)
+}
+
+// GetChangeLogEntryTableSchema returns the SQLite schema
+func GetChangeLogEntryTableSchema() string {
+	return changelogentry.GetChangeLogEntryTableSchema()
+}
+
+// GetChangeLogEntryPostgresTableSchema returns the PostgreSQL schema
+func GetChangeLogEntryPostgresTableSchema() string {
+	return changelogentry.GetChangeLogEntryPostgresTableSchema()
+}
+
+// NewChangeLogEntry returns a Change_Log_Entry record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewChangeLogEntry(p0 tables.Source) *ChangeLogEntry {
+	return changelogentry.NewChangeLogEntry(p0)
+}
+
+// Table 402 Change_Log_Setup
+
+// ChangeLogSetup represents Table 402: Change_Log_Setup
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterChangeLogSetupLogic.
+type ChangeLogSetup = changelogsetup.ChangeLogSetup
+
+const ChangeLogSetupTableID = changelogsetup.ChangeLogSetupTableID
+const ChangeLogSetupTableName = changelogsetup.ChangeLogSetupTableName
+
+var ChangeLogSetup_FieldNo = changelogsetup.ChangeLogSetup_FieldNo
+
+type ChangeLogSetupOnInsert = changelogsetup.ChangeLogSetupOnInsert
+
+type ChangeLogSetupOnModify = changelogsetup.ChangeLogSetupOnModify
+
+type ChangeLogSetupOnDelete = changelogsetup.ChangeLogSetupOnDelete
+
+type ChangeLogSetupOnRename = changelogsetup.ChangeLogSetupOnRename
+
+type ChangeLogSetupOnBeforeInsert = changelogsetup.ChangeLogSetupOnBeforeInsert
+
+type ChangeLogSetupOnBeforeModify = changelogsetup.ChangeLogSetupOnBeforeModify
+
+type ChangeLogSetupOnBeforeDelete = changelogsetup.ChangeLogSetupOnBeforeDelete
+
+type ChangeLogSetupOnBeforeRename = changelogsetup.ChangeLogSetupOnBeforeRename
+
+// RegisterChangeLogSetupLogic adds business logic to Change_Log_Setup: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterChangeLogSetupLogic(p0 any) {
+	changelogsetup.RegisterChangeLogSetupLogic(p0)
+}
+
+// GetChangeLogSetup reads the single Change_Log_Setup record (classic SETUP.GET) in the database
+// and company of another record (from, e.g. the record a trigger works on) — a blank one, with
+// the definition's defaults, when it does not exist yet
+func GetChangeLogSetup(p0 tables.Source) *ChangeLogSetup {
+	return changelogsetup.GetChangeLogSetup(p0)
+}
+
+// GetChangeLogSetupTableSchema returns the SQLite schema
+func GetChangeLogSetupTableSchema() string {
+	return changelogsetup.GetChangeLogSetupTableSchema()
+}
+
+// GetChangeLogSetupPostgresTableSchema returns the PostgreSQL schema
+func GetChangeLogSetupPostgresTableSchema() string {
+	return changelogsetup.GetChangeLogSetupPostgresTableSchema()
+}
+
+// NewChangeLogSetup returns a Change_Log_Setup record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewChangeLogSetup(p0 tables.Source) *ChangeLogSetup {
+	return changelogsetup.NewChangeLogSetup(p0)
+}
+
+// Table 404 Change_Log_Setup_Field
+
+// ChangeLogSetupField represents Table 404: Change_Log_Setup_Field
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterChangeLogSetupFieldLogic.
+type ChangeLogSetupField = changelogsetupfield.ChangeLogSetupField
+
+const ChangeLogSetupFieldTableID = changelogsetupfield.ChangeLogSetupFieldTableID
+const ChangeLogSetupFieldTableName = changelogsetupfield.ChangeLogSetupFieldTableName
+
+var ChangeLogSetupField_FieldNo = changelogsetupfield.ChangeLogSetupField_FieldNo
+
+type ChangeLogSetupFieldOnInsert = changelogsetupfield.ChangeLogSetupFieldOnInsert
+
+type ChangeLogSetupFieldOnModify = changelogsetupfield.ChangeLogSetupFieldOnModify
+
+type ChangeLogSetupFieldOnDelete = changelogsetupfield.ChangeLogSetupFieldOnDelete
+
+type ChangeLogSetupFieldOnRename = changelogsetupfield.ChangeLogSetupFieldOnRename
+
+type ChangeLogSetupFieldOnBeforeInsert = changelogsetupfield.ChangeLogSetupFieldOnBeforeInsert
+
+type ChangeLogSetupFieldOnBeforeModify = changelogsetupfield.ChangeLogSetupFieldOnBeforeModify
+
+type ChangeLogSetupFieldOnBeforeDelete = changelogsetupfield.ChangeLogSetupFieldOnBeforeDelete
+
+type ChangeLogSetupFieldOnBeforeRename = changelogsetupfield.ChangeLogSetupFieldOnBeforeRename
+
+// RegisterChangeLogSetupFieldLogic adds business logic to Change_Log_Setup_Field: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterChangeLogSetupFieldLogic(p0 any) {
+	changelogsetupfield.RegisterChangeLogSetupFieldLogic(p0)
+}
+
+// GetChangeLogSetupFieldTableSchema returns the SQLite schema
+func GetChangeLogSetupFieldTableSchema() string {
+	return changelogsetupfield.GetChangeLogSetupFieldTableSchema()
+}
+
+// GetChangeLogSetupFieldPostgresTableSchema returns the PostgreSQL schema
+func GetChangeLogSetupFieldPostgresTableSchema() string {
+	return changelogsetupfield.GetChangeLogSetupFieldPostgresTableSchema()
+}
+
+// NewChangeLogSetupField returns a Change_Log_Setup_Field record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewChangeLogSetupField(p0 tables.Source) *ChangeLogSetupField {
+	return changelogsetupfield.NewChangeLogSetupField(p0)
+}
+
+// Table 403 Change_Log_Setup_Table
+
+// ChangeLogSetupTableLog_insertion represents the log_insertion option field
+type ChangeLogSetupTableLog_insertion = changelogsetuptable.ChangeLogSetupTableLog_insertion
+
+// ChangeLogSetupTableLog_modification represents the log_modification option field
+type ChangeLogSetupTableLog_modification = changelogsetuptable.ChangeLogSetupTableLog_modification
+
+// ChangeLogSetupTableLog_deletion represents the log_deletion option field
+type ChangeLogSetupTableLog_deletion = changelogsetuptable.ChangeLogSetupTableLog_deletion
+
+// ChangeLogSetupTable represents Table 403: Change_Log_Setup_Table
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterChangeLogSetupTableLogic.
+type ChangeLogSetupTable = changelogsetuptable.ChangeLogSetupTable
+
+const ChangeLogSetupTableTableID = changelogsetuptable.ChangeLogSetupTableTableID
+const ChangeLogSetupTableTableName = changelogsetuptable.ChangeLogSetupTableTableName
+
+var ChangeLogSetupTable_Log_insertion = changelogsetuptable.ChangeLogSetupTable_Log_insertion
+var ChangeLogSetupTable_Log_modification = changelogsetuptable.ChangeLogSetupTable_Log_modification
+var ChangeLogSetupTable_Log_deletion = changelogsetuptable.ChangeLogSetupTable_Log_deletion
+var ChangeLogSetupTable_FieldNo = changelogsetuptable.ChangeLogSetupTable_FieldNo
+
+type ChangeLogSetupTableOnInsert = changelogsetuptable.ChangeLogSetupTableOnInsert
+
+type ChangeLogSetupTableOnModify = changelogsetuptable.ChangeLogSetupTableOnModify
+
+type ChangeLogSetupTableOnDelete = changelogsetuptable.ChangeLogSetupTableOnDelete
+
+type ChangeLogSetupTableOnRename = changelogsetuptable.ChangeLogSetupTableOnRename
+
+type ChangeLogSetupTableOnBeforeInsert = changelogsetuptable.ChangeLogSetupTableOnBeforeInsert
+
+type ChangeLogSetupTableOnBeforeModify = changelogsetuptable.ChangeLogSetupTableOnBeforeModify
+
+type ChangeLogSetupTableOnBeforeDelete = changelogsetuptable.ChangeLogSetupTableOnBeforeDelete
+
+type ChangeLogSetupTableOnBeforeRename = changelogsetuptable.ChangeLogSetupTableOnBeforeRename
+
+// RegisterChangeLogSetupTableLogic adds business logic to Change_Log_Setup_Table: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterChangeLogSetupTableLogic(p0 any) {
+	changelogsetuptable.RegisterChangeLogSetupTableLogic(p0)
+}
+
+// GetChangeLogSetupTableTableSchema returns the SQLite schema
+func GetChangeLogSetupTableTableSchema() string {
+	return changelogsetuptable.GetChangeLogSetupTableTableSchema()
+}
+
+// GetChangeLogSetupTablePostgresTableSchema returns the PostgreSQL schema
+func GetChangeLogSetupTablePostgresTableSchema() string {
+	return changelogsetuptable.GetChangeLogSetupTablePostgresTableSchema()
+}
+
+// NewChangeLogSetupTable returns a Change_Log_Setup_Table record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewChangeLogSetupTable(p0 tables.Source) *ChangeLogSetupTable {
+	return changelogsetuptable.NewChangeLogSetupTable(p0)
+}
+
+// Table 272 Check_Ledger_Entry
+
+// CheckLedgerEntryDocument_type represents the document_type option field
+type CheckLedgerEntryDocument_type = checkledgerentry.CheckLedgerEntryDocument_type
+
+// CheckLedgerEntryCheck_type represents the check_type option field
+type CheckLedgerEntryCheck_type = checkledgerentry.CheckLedgerEntryCheck_type
+
+// CheckLedgerEntryBank_payment_type represents the bank_payment_type option field
+type CheckLedgerEntryBank_payment_type = checkledgerentry.CheckLedgerEntryBank_payment_type
+
+// CheckLedgerEntryEntry_status represents the entry_status option field
+type CheckLedgerEntryEntry_status = checkledgerentry.CheckLedgerEntryEntry_status
+
+// CheckLedgerEntryOriginal_entry_status represents the original_entry_status option field
+type CheckLedgerEntryOriginal_entry_status = checkledgerentry.CheckLedgerEntryOriginal_entry_status
+
+// CheckLedgerEntryBal_account_type represents the bal_account_type option field
+type CheckLedgerEntryBal_account_type = checkledgerentry.CheckLedgerEntryBal_account_type
+
+// CheckLedgerEntryStatement_status represents the statement_status option field
+type CheckLedgerEntryStatement_status = checkledgerentry.CheckLedgerEntryStatement_status
+
+// CheckLedgerEntry represents Table 272: Check_Ledger_Entry
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterCheckLedgerEntryLogic.
+type CheckLedgerEntry = checkledgerentry.CheckLedgerEntry
+
+const CheckLedgerEntryTableID = checkledgerentry.CheckLedgerEntryTableID
+const CheckLedgerEntryTableName = checkledgerentry.CheckLedgerEntryTableName
+
+var CheckLedgerEntry_Document_type = checkledgerentry.CheckLedgerEntry_Document_type
+var CheckLedgerEntry_Check_type = checkledgerentry.CheckLedgerEntry_Check_type
+var CheckLedgerEntry_Bank_payment_type = checkledgerentry.CheckLedgerEntry_Bank_payment_type
+var CheckLedgerEntry_Entry_status = checkledgerentry.CheckLedgerEntry_Entry_status
+var CheckLedgerEntry_Original_entry_status = checkledgerentry.CheckLedgerEntry_Original_entry_status
+var CheckLedgerEntry_Bal_account_type = checkledgerentry.CheckLedgerEntry_Bal_account_type
+var CheckLedgerEntry_Statement_status = checkledgerentry.CheckLedgerEntry_Statement_status
+var CheckLedgerEntry_FieldNo = checkledgerentry.CheckLedgerEntry_FieldNo
+
+type CheckLedgerEntryOnInsert = checkledgerentry.CheckLedgerEntryOnInsert
+
+type CheckLedgerEntryOnModify = checkledgerentry.CheckLedgerEntryOnModify
+
+type CheckLedgerEntryOnDelete = checkledgerentry.CheckLedgerEntryOnDelete
+
+type CheckLedgerEntryOnRename = checkledgerentry.CheckLedgerEntryOnRename
+
+type CheckLedgerEntryOnBeforeInsert = checkledgerentry.CheckLedgerEntryOnBeforeInsert
+
+type CheckLedgerEntryOnBeforeModify = checkledgerentry.CheckLedgerEntryOnBeforeModify
+
+type CheckLedgerEntryOnBeforeDelete = checkledgerentry.CheckLedgerEntryOnBeforeDelete
+
+type CheckLedgerEntryOnBeforeRename = checkledgerentry.CheckLedgerEntryOnBeforeRename
+
+// RegisterCheckLedgerEntryLogic adds business logic to Check_Ledger_Entry: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterCheckLedgerEntryLogic(p0 any) {
+	checkledgerentry.RegisterCheckLedgerEntryLogic(p0)
+}
+
+// GetCheckLedgerEntryTableSchema returns the SQLite schema
+func GetCheckLedgerEntryTableSchema() string {
+	return checkledgerentry.GetCheckLedgerEntryTableSchema()
+}
+
+// GetCheckLedgerEntryPostgresTableSchema returns the PostgreSQL schema
+func GetCheckLedgerEntryPostgresTableSchema() string {
+	return checkledgerentry.GetCheckLedgerEntryPostgresTableSchema()
+}
+
+// NewCheckLedgerEntry returns a Check_Ledger_Entry record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewCheckLedgerEntry(p0 tables.Source) *CheckLedgerEntry {
+	return checkledgerentry.NewCheckLedgerEntry(p0)
+}
+
+// Table 97 Comment_Line
+
+// CommentLineTable_name represents the table_name option field
+type CommentLineTable_name = commentline.CommentLineTable_name
+
+// CommentLine represents Table 97: Comment_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterCommentLineLogic.
+type CommentLine = commentline.CommentLine
+
+const CommentLineTableID = commentline.CommentLineTableID
+const CommentLineTableName = commentline.CommentLineTableName
+
+var CommentLine_Table_name = commentline.CommentLine_Table_name
+var CommentLine_FieldNo = commentline.CommentLine_FieldNo
+
+type CommentLineOnInsert = commentline.CommentLineOnInsert
+
+type CommentLineOnModify = commentline.CommentLineOnModify
+
+type CommentLineOnDelete = commentline.CommentLineOnDelete
+
+type CommentLineOnRename = commentline.CommentLineOnRename
+
+type CommentLineOnBeforeInsert = commentline.CommentLineOnBeforeInsert
+
+type CommentLineOnBeforeModify = commentline.CommentLineOnBeforeModify
+
+type CommentLineOnBeforeDelete = commentline.CommentLineOnBeforeDelete
+
+type CommentLineOnBeforeRename = commentline.CommentLineOnBeforeRename
+
+// RegisterCommentLineLogic adds business logic to Comment_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterCommentLineLogic(p0 any) {
+	commentline.RegisterCommentLineLogic(p0)
+}
+
+// GetCommentLineTableSchema returns the SQLite schema
+func GetCommentLineTableSchema() string {
+	return commentline.GetCommentLineTableSchema()
+}
+
+// GetCommentLinePostgresTableSchema returns the PostgreSQL schema
+func GetCommentLinePostgresTableSchema() string {
+	return commentline.GetCommentLinePostgresTableSchema()
+}
+
+// NewCommentLine returns a Comment_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewCommentLine(p0 tables.Source) *CommentLine {
+	return commentline.NewCommentLine(p0)
+}
+
+// Table 2000000006 Company
+
+// Company represents Table 2000000006: Company
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterCompanyLogic.
+type Company = company.Company
+
+const CompanyTableID = company.CompanyTableID
+const CompanyTableName = company.CompanyTableName
+
+var Company_FieldNo = company.Company_FieldNo
+
+type CompanyOnInsert = company.CompanyOnInsert
+
+type CompanyOnModify = company.CompanyOnModify
+
+type CompanyOnDelete = company.CompanyOnDelete
+
+type CompanyOnRename = company.CompanyOnRename
+
+type CompanyOnBeforeInsert = company.CompanyOnBeforeInsert
+
+type CompanyOnBeforeModify = company.CompanyOnBeforeModify
+
+type CompanyOnBeforeDelete = company.CompanyOnBeforeDelete
+
+type CompanyOnBeforeRename = company.CompanyOnBeforeRename
+
+// RegisterCompanyLogic adds business logic to Company: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterCompanyLogic(p0 any) {
+	company.RegisterCompanyLogic(p0)
+}
+
+// GetCompanyTableSchema returns the SQLite schema
+func GetCompanyTableSchema() string {
+	return company.GetCompanyTableSchema()
+}
+
+// GetCompanyPostgresTableSchema returns the PostgreSQL schema
+func GetCompanyPostgresTableSchema() string {
+	return company.GetCompanyPostgresTableSchema()
+}
+
+// NewCompany returns a Company record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewCompany(p0 tables.Source) *Company {
+	return company.NewCompany(p0)
+}
+
+// Table 79 Company_Information
+
+// CompanyInformation represents Table 79: Company_Information
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterCompanyInformationLogic.
+type CompanyInformation = companyinformation.CompanyInformation
+
+const CompanyInformationTableID = companyinformation.CompanyInformationTableID
+const CompanyInformationTableName = companyinformation.CompanyInformationTableName
+
+var CompanyInformation_FieldNo = companyinformation.CompanyInformation_FieldNo
+
+type CompanyInformationOnInsert = companyinformation.CompanyInformationOnInsert
+
+type CompanyInformationOnModify = companyinformation.CompanyInformationOnModify
+
+type CompanyInformationOnDelete = companyinformation.CompanyInformationOnDelete
+
+type CompanyInformationOnRename = companyinformation.CompanyInformationOnRename
+
+type CompanyInformationOnBeforeInsert = companyinformation.CompanyInformationOnBeforeInsert
+
+type CompanyInformationOnBeforeModify = companyinformation.CompanyInformationOnBeforeModify
+
+type CompanyInformationOnBeforeDelete = companyinformation.CompanyInformationOnBeforeDelete
+
+type CompanyInformationOnBeforeRename = companyinformation.CompanyInformationOnBeforeRename
+
+// RegisterCompanyInformationLogic adds business logic to Company_Information: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterCompanyInformationLogic(p0 any) {
+	companyinformation.RegisterCompanyInformationLogic(p0)
+}
+
+// GetCompanyInformation reads the single Company_Information record (classic SETUP.GET) in the database
+// and company of another record (from, e.g. the record a trigger works on) — a blank one, with
+// the definition's defaults, when it does not exist yet
+func GetCompanyInformation(p0 tables.Source) *CompanyInformation {
+	return companyinformation.GetCompanyInformation(p0)
+}
+
+// GetCompanyInformationTableSchema returns the SQLite schema
+func GetCompanyInformationTableSchema() string {
+	return companyinformation.GetCompanyInformationTableSchema()
+}
+
+// GetCompanyInformationPostgresTableSchema returns the PostgreSQL schema
+func GetCompanyInformationPostgresTableSchema() string {
+	return companyinformation.GetCompanyInformationPostgresTableSchema()
+}
+
+// NewCompanyInformation returns a Company_Information record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewCompanyInformation(p0 tables.Source) *CompanyInformation {
+	return companyinformation.NewCompanyInformation(p0)
+}
+
+// Table 9 Country_Region
+
+// CountryRegionAddress_format represents the address_format option field
+type CountryRegionAddress_format = countryregion.CountryRegionAddress_format
+
+// CountryRegionContact_address_format represents the contact_address_format option field
+type CountryRegionContact_address_format = countryregion.CountryRegionContact_address_format
+
+// CountryRegion represents Table 9: Country_Region
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterCountryRegionLogic.
+type CountryRegion = countryregion.CountryRegion
+
+const CountryRegionTableID = countryregion.CountryRegionTableID
+const CountryRegionTableName = countryregion.CountryRegionTableName
+
+var CountryRegion_Address_format = countryregion.CountryRegion_Address_format
+var CountryRegion_Contact_address_format = countryregion.CountryRegion_Contact_address_format
+var CountryRegion_FieldNo = countryregion.CountryRegion_FieldNo
+
+type CountryRegionOnInsert = countryregion.CountryRegionOnInsert
+
+type CountryRegionOnModify = countryregion.CountryRegionOnModify
+
+type CountryRegionOnDelete = countryregion.CountryRegionOnDelete
+
+type CountryRegionOnRename = countryregion.CountryRegionOnRename
+
+type CountryRegionOnBeforeInsert = countryregion.CountryRegionOnBeforeInsert
+
+type CountryRegionOnBeforeModify = countryregion.CountryRegionOnBeforeModify
+
+type CountryRegionOnBeforeDelete = countryregion.CountryRegionOnBeforeDelete
+
+type CountryRegionOnBeforeRename = countryregion.CountryRegionOnBeforeRename
+
+// RegisterCountryRegionLogic adds business logic to Country_Region: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterCountryRegionLogic(p0 any) {
+	countryregion.RegisterCountryRegionLogic(p0)
+}
+
+// GetCountryRegionTableSchema returns the SQLite schema
+func GetCountryRegionTableSchema() string {
+	return countryregion.GetCountryRegionTableSchema()
+}
+
+// GetCountryRegionPostgresTableSchema returns the PostgreSQL schema
+func GetCountryRegionPostgresTableSchema() string {
+	return countryregion.GetCountryRegionPostgresTableSchema()
+}
+
+// NewCountryRegion returns a Country_Region record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewCountryRegion(p0 tables.Source) *CountryRegion {
+	return countryregion.NewCountryRegion(p0)
+}
+
+// Table 4 Currency
+
+// CurrencyInvoice_rounding_type represents the invoice_rounding_type option field
+type CurrencyInvoice_rounding_type = currency.CurrencyInvoice_rounding_type
+
+// Currency represents Table 4: Currency
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterCurrencyLogic.
+type Currency = currency.Currency
+
+const CurrencyTableID = currency.CurrencyTableID
+const CurrencyTableName = currency.CurrencyTableName
+
+var Currency_Invoice_rounding_type = currency.Currency_Invoice_rounding_type
+var Currency_FieldNo = currency.Currency_FieldNo
+
+type CurrencyOnInsert = currency.CurrencyOnInsert
+
+type CurrencyOnModify = currency.CurrencyOnModify
+
+type CurrencyOnDelete = currency.CurrencyOnDelete
+
+type CurrencyOnRename = currency.CurrencyOnRename
+
+type CurrencyOnBeforeInsert = currency.CurrencyOnBeforeInsert
+
+type CurrencyOnBeforeModify = currency.CurrencyOnBeforeModify
+
+type CurrencyOnBeforeDelete = currency.CurrencyOnBeforeDelete
+
+type CurrencyOnBeforeRename = currency.CurrencyOnBeforeRename
+
+// RegisterCurrencyLogic adds business logic to Currency: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterCurrencyLogic(p0 any) {
+	currency.RegisterCurrencyLogic(p0)
+}
+
+// GetCurrencyTableSchema returns the SQLite schema
+func GetCurrencyTableSchema() string {
+	return currency.GetCurrencyTableSchema()
+}
+
+// GetCurrencyPostgresTableSchema returns the PostgreSQL schema
+func GetCurrencyPostgresTableSchema() string {
+	return currency.GetCurrencyPostgresTableSchema()
+}
+
+// NewCurrency returns a Currency record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewCurrency(p0 tables.Source) *Currency {
+	return currency.NewCurrency(p0)
+}
+
+// Table 330 Currency_Exchange_Rate
+
+// CurrencyExchangeRateFix_exchange_rate_amount represents the fix_exchange_rate_amount option field
+type CurrencyExchangeRateFix_exchange_rate_amount = currencyexchangerate.CurrencyExchangeRateFix_exchange_rate_amount
+
+// CurrencyExchangeRate represents Table 330: Currency_Exchange_Rate
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterCurrencyExchangeRateLogic.
+type CurrencyExchangeRate = currencyexchangerate.CurrencyExchangeRate
+
+const CurrencyExchangeRateTableID = currencyexchangerate.CurrencyExchangeRateTableID
+const CurrencyExchangeRateTableName = currencyexchangerate.CurrencyExchangeRateTableName
+
+var CurrencyExchangeRate_Fix_exchange_rate_amount = currencyexchangerate.CurrencyExchangeRate_Fix_exchange_rate_amount
+var CurrencyExchangeRate_FieldNo = currencyexchangerate.CurrencyExchangeRate_FieldNo
+
+type CurrencyExchangeRateOnInsert = currencyexchangerate.CurrencyExchangeRateOnInsert
+
+type CurrencyExchangeRateOnModify = currencyexchangerate.CurrencyExchangeRateOnModify
+
+type CurrencyExchangeRateOnDelete = currencyexchangerate.CurrencyExchangeRateOnDelete
+
+type CurrencyExchangeRateOnRename = currencyexchangerate.CurrencyExchangeRateOnRename
+
+type CurrencyExchangeRateOnBeforeInsert = currencyexchangerate.CurrencyExchangeRateOnBeforeInsert
+
+type CurrencyExchangeRateOnBeforeModify = currencyexchangerate.CurrencyExchangeRateOnBeforeModify
+
+type CurrencyExchangeRateOnBeforeDelete = currencyexchangerate.CurrencyExchangeRateOnBeforeDelete
+
+type CurrencyExchangeRateOnBeforeRename = currencyexchangerate.CurrencyExchangeRateOnBeforeRename
+
+// RegisterCurrencyExchangeRateLogic adds business logic to Currency_Exchange_Rate: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterCurrencyExchangeRateLogic(p0 any) {
+	currencyexchangerate.RegisterCurrencyExchangeRateLogic(p0)
+}
+
+// GetCurrencyExchangeRateTableSchema returns the SQLite schema
+func GetCurrencyExchangeRateTableSchema() string {
+	return currencyexchangerate.GetCurrencyExchangeRateTableSchema()
+}
+
+// GetCurrencyExchangeRatePostgresTableSchema returns the PostgreSQL schema
+func GetCurrencyExchangeRatePostgresTableSchema() string {
+	return currencyexchangerate.GetCurrencyExchangeRatePostgresTableSchema()
+}
+
+// NewCurrencyExchangeRate returns a Currency_Exchange_Rate record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewCurrencyExchangeRate(p0 tables.Source) *CurrencyExchangeRate {
+	return currencyexchangerate.NewCurrencyExchangeRate(p0)
+}
+
+// Table 328 Currency_for_Fin_Charge_Terms
+
+// CurrencyForFinChargeTerms represents Table 328: Currency_for_Fin_Charge_Terms
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterCurrencyForFinChargeTermsLogic.
+type CurrencyForFinChargeTerms = currencyforfinchargeterms.CurrencyForFinChargeTerms
+
+const CurrencyForFinChargeTermsTableID = currencyforfinchargeterms.CurrencyForFinChargeTermsTableID
+const CurrencyForFinChargeTermsTableName = currencyforfinchargeterms.CurrencyForFinChargeTermsTableName
+
+var CurrencyForFinChargeTerms_FieldNo = currencyforfinchargeterms.CurrencyForFinChargeTerms_FieldNo
+
+type CurrencyForFinChargeTermsOnInsert = currencyforfinchargeterms.CurrencyForFinChargeTermsOnInsert
+
+type CurrencyForFinChargeTermsOnModify = currencyforfinchargeterms.CurrencyForFinChargeTermsOnModify
+
+type CurrencyForFinChargeTermsOnDelete = currencyforfinchargeterms.CurrencyForFinChargeTermsOnDelete
+
+type CurrencyForFinChargeTermsOnRename = currencyforfinchargeterms.CurrencyForFinChargeTermsOnRename
+
+type CurrencyForFinChargeTermsOnBeforeInsert = currencyforfinchargeterms.CurrencyForFinChargeTermsOnBeforeInsert
+
+type CurrencyForFinChargeTermsOnBeforeModify = currencyforfinchargeterms.CurrencyForFinChargeTermsOnBeforeModify
+
+type CurrencyForFinChargeTermsOnBeforeDelete = currencyforfinchargeterms.CurrencyForFinChargeTermsOnBeforeDelete
+
+type CurrencyForFinChargeTermsOnBeforeRename = currencyforfinchargeterms.CurrencyForFinChargeTermsOnBeforeRename
+
+// RegisterCurrencyForFinChargeTermsLogic adds business logic to Currency_for_Fin_Charge_Terms: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterCurrencyForFinChargeTermsLogic(p0 any) {
+	currencyforfinchargeterms.RegisterCurrencyForFinChargeTermsLogic(p0)
+}
+
+// GetCurrencyForFinChargeTermsTableSchema returns the SQLite schema
+func GetCurrencyForFinChargeTermsTableSchema() string {
+	return currencyforfinchargeterms.GetCurrencyForFinChargeTermsTableSchema()
+}
+
+// GetCurrencyForFinChargeTermsPostgresTableSchema returns the PostgreSQL schema
+func GetCurrencyForFinChargeTermsPostgresTableSchema() string {
+	return currencyforfinchargeterms.GetCurrencyForFinChargeTermsPostgresTableSchema()
+}
+
+// NewCurrencyForFinChargeTerms returns a Currency_for_Fin_Charge_Terms record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewCurrencyForFinChargeTerms(p0 tables.Source) *CurrencyForFinChargeTerms {
+	return currencyforfinchargeterms.NewCurrencyForFinChargeTerms(p0)
+}
+
+// Table 329 Currency_for_Reminder_Level
+
+// CurrencyForReminderLevel represents Table 329: Currency_for_Reminder_Level
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterCurrencyForReminderLevelLogic.
+type CurrencyForReminderLevel = currencyforreminderlevel.CurrencyForReminderLevel
+
+const CurrencyForReminderLevelTableID = currencyforreminderlevel.CurrencyForReminderLevelTableID
+const CurrencyForReminderLevelTableName = currencyforreminderlevel.CurrencyForReminderLevelTableName
+
+var CurrencyForReminderLevel_FieldNo = currencyforreminderlevel.CurrencyForReminderLevel_FieldNo
+
+type CurrencyForReminderLevelOnInsert = currencyforreminderlevel.CurrencyForReminderLevelOnInsert
+
+type CurrencyForReminderLevelOnModify = currencyforreminderlevel.CurrencyForReminderLevelOnModify
+
+type CurrencyForReminderLevelOnDelete = currencyforreminderlevel.CurrencyForReminderLevelOnDelete
+
+type CurrencyForReminderLevelOnRename = currencyforreminderlevel.CurrencyForReminderLevelOnRename
+
+type CurrencyForReminderLevelOnBeforeInsert = currencyforreminderlevel.CurrencyForReminderLevelOnBeforeInsert
+
+type CurrencyForReminderLevelOnBeforeModify = currencyforreminderlevel.CurrencyForReminderLevelOnBeforeModify
+
+type CurrencyForReminderLevelOnBeforeDelete = currencyforreminderlevel.CurrencyForReminderLevelOnBeforeDelete
+
+type CurrencyForReminderLevelOnBeforeRename = currencyforreminderlevel.CurrencyForReminderLevelOnBeforeRename
+
+// RegisterCurrencyForReminderLevelLogic adds business logic to Currency_for_Reminder_Level: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterCurrencyForReminderLevelLogic(p0 any) {
+	currencyforreminderlevel.RegisterCurrencyForReminderLevelLogic(p0)
+}
+
+// GetCurrencyForReminderLevelTableSchema returns the SQLite schema
+func GetCurrencyForReminderLevelTableSchema() string {
+	return currencyforreminderlevel.GetCurrencyForReminderLevelTableSchema()
+}
+
+// GetCurrencyForReminderLevelPostgresTableSchema returns the PostgreSQL schema
+func GetCurrencyForReminderLevelPostgresTableSchema() string {
+	return currencyforreminderlevel.GetCurrencyForReminderLevelPostgresTableSchema()
+}
+
+// NewCurrencyForReminderLevel returns a Currency_for_Reminder_Level record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewCurrencyForReminderLevel(p0 tables.Source) *CurrencyForReminderLevel {
+	return currencyforreminderlevel.NewCurrencyForReminderLevel(p0)
+}
+
+// Table 19 Cust_Invoice_Disc
+
+// CustInvoiceDisc represents Table 19: Cust_Invoice_Disc
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterCustInvoiceDiscLogic.
+type CustInvoiceDisc = custinvoicedisc.CustInvoiceDisc
+
+const CustInvoiceDiscTableID = custinvoicedisc.CustInvoiceDiscTableID
+const CustInvoiceDiscTableName = custinvoicedisc.CustInvoiceDiscTableName
+
+var CustInvoiceDisc_FieldNo = custinvoicedisc.CustInvoiceDisc_FieldNo
+
+type CustInvoiceDiscOnInsert = custinvoicedisc.CustInvoiceDiscOnInsert
+
+type CustInvoiceDiscOnModify = custinvoicedisc.CustInvoiceDiscOnModify
+
+type CustInvoiceDiscOnDelete = custinvoicedisc.CustInvoiceDiscOnDelete
+
+type CustInvoiceDiscOnRename = custinvoicedisc.CustInvoiceDiscOnRename
+
+type CustInvoiceDiscOnBeforeInsert = custinvoicedisc.CustInvoiceDiscOnBeforeInsert
+
+type CustInvoiceDiscOnBeforeModify = custinvoicedisc.CustInvoiceDiscOnBeforeModify
+
+type CustInvoiceDiscOnBeforeDelete = custinvoicedisc.CustInvoiceDiscOnBeforeDelete
+
+type CustInvoiceDiscOnBeforeRename = custinvoicedisc.CustInvoiceDiscOnBeforeRename
+
+// RegisterCustInvoiceDiscLogic adds business logic to Cust_Invoice_Disc: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterCustInvoiceDiscLogic(p0 any) {
+	custinvoicedisc.RegisterCustInvoiceDiscLogic(p0)
+}
+
+// GetCustInvoiceDiscTableSchema returns the SQLite schema
+func GetCustInvoiceDiscTableSchema() string {
+	return custinvoicedisc.GetCustInvoiceDiscTableSchema()
+}
+
+// GetCustInvoiceDiscPostgresTableSchema returns the PostgreSQL schema
+func GetCustInvoiceDiscPostgresTableSchema() string {
+	return custinvoicedisc.GetCustInvoiceDiscPostgresTableSchema()
+}
+
+// NewCustInvoiceDisc returns a Cust_Invoice_Disc record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewCustInvoiceDisc(p0 tables.Source) *CustInvoiceDisc {
+	return custinvoicedisc.NewCustInvoiceDisc(p0)
+}
+
+// Table 20 Cust_Item_Discount
+
+// CustItemDiscount represents Table 20: Cust_Item_Discount
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterCustItemDiscountLogic.
+type CustItemDiscount = custitemdiscount.CustItemDiscount
+
+const CustItemDiscountTableID = custitemdiscount.CustItemDiscountTableID
+const CustItemDiscountTableName = custitemdiscount.CustItemDiscountTableName
+
+var CustItemDiscount_FieldNo = custitemdiscount.CustItemDiscount_FieldNo
+
+type CustItemDiscountOnInsert = custitemdiscount.CustItemDiscountOnInsert
+
+type CustItemDiscountOnModify = custitemdiscount.CustItemDiscountOnModify
+
+type CustItemDiscountOnDelete = custitemdiscount.CustItemDiscountOnDelete
+
+type CustItemDiscountOnRename = custitemdiscount.CustItemDiscountOnRename
+
+type CustItemDiscountOnBeforeInsert = custitemdiscount.CustItemDiscountOnBeforeInsert
+
+type CustItemDiscountOnBeforeModify = custitemdiscount.CustItemDiscountOnBeforeModify
+
+type CustItemDiscountOnBeforeDelete = custitemdiscount.CustItemDiscountOnBeforeDelete
+
+type CustItemDiscountOnBeforeRename = custitemdiscount.CustItemDiscountOnBeforeRename
+
+// RegisterCustItemDiscountLogic adds business logic to Cust_Item_Discount: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterCustItemDiscountLogic(p0 any) {
+	custitemdiscount.RegisterCustItemDiscountLogic(p0)
+}
+
+// GetCustItemDiscountTableSchema returns the SQLite schema
+func GetCustItemDiscountTableSchema() string {
+	return custitemdiscount.GetCustItemDiscountTableSchema()
+}
+
+// GetCustItemDiscountPostgresTableSchema returns the PostgreSQL schema
+func GetCustItemDiscountPostgresTableSchema() string {
+	return custitemdiscount.GetCustItemDiscountPostgresTableSchema()
+}
+
+// NewCustItemDiscount returns a Cust_Item_Discount record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewCustItemDiscount(p0 tables.Source) *CustItemDiscount {
+	return custitemdiscount.NewCustItemDiscount(p0)
+}
+
+// Table 21 Customer Ledger Entry
+
+// CustomerLedgerEntryDocument_type represents the document_type option field
+type CustomerLedgerEntryDocument_type = customerledgerentry.CustomerLedgerEntryDocument_type
+
+// CustomerLedgerEntryApplies_to_doc_type represents the applies_to_doc_type option field
+type CustomerLedgerEntryApplies_to_doc_type = customerledgerentry.CustomerLedgerEntryApplies_to_doc_type
+
+// CustomerLedgerEntryBal_account_type represents the bal_account_type option field
+type CustomerLedgerEntryBal_account_type = customerledgerentry.CustomerLedgerEntryBal_account_type
+
+// CustomerLedgerEntry represents Table 21: Customer Ledger Entry
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterCustomerLedgerEntryLogic.
+type CustomerLedgerEntry = customerledgerentry.CustomerLedgerEntry
+
+const CustomerLedgerEntryTableID = customerledgerentry.CustomerLedgerEntryTableID
+const CustomerLedgerEntryTableName = customerledgerentry.CustomerLedgerEntryTableName
+
+var CustomerLedgerEntry_Document_type = customerledgerentry.CustomerLedgerEntry_Document_type
+var CustomerLedgerEntry_Applies_to_doc_type = customerledgerentry.CustomerLedgerEntry_Applies_to_doc_type
+var CustomerLedgerEntry_Bal_account_type = customerledgerentry.CustomerLedgerEntry_Bal_account_type
+var CustomerLedgerEntry_FieldNo = customerledgerentry.CustomerLedgerEntry_FieldNo
+
+type CustomerLedgerEntryOnInsert = customerledgerentry.CustomerLedgerEntryOnInsert
+
+type CustomerLedgerEntryOnModify = customerledgerentry.CustomerLedgerEntryOnModify
+
+type CustomerLedgerEntryOnDelete = customerledgerentry.CustomerLedgerEntryOnDelete
+
+type CustomerLedgerEntryOnRename = customerledgerentry.CustomerLedgerEntryOnRename
+
+type CustomerLedgerEntryOnBeforeInsert = customerledgerentry.CustomerLedgerEntryOnBeforeInsert
+
+type CustomerLedgerEntryOnBeforeModify = customerledgerentry.CustomerLedgerEntryOnBeforeModify
+
+type CustomerLedgerEntryOnBeforeDelete = customerledgerentry.CustomerLedgerEntryOnBeforeDelete
+
+type CustomerLedgerEntryOnBeforeRename = customerledgerentry.CustomerLedgerEntryOnBeforeRename
+
+// RegisterCustomerLedgerEntryLogic adds business logic to Customer Ledger Entry: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterCustomerLedgerEntryLogic(p0 any) {
+	customerledgerentry.RegisterCustomerLedgerEntryLogic(p0)
+}
+
+// GetCustomerLedgerEntryTableSchema returns the SQLite schema
+func GetCustomerLedgerEntryTableSchema() string {
+	return customerledgerentry.GetCustomerLedgerEntryTableSchema()
+}
+
+// GetCustomerLedgerEntryPostgresTableSchema returns the PostgreSQL schema
+func GetCustomerLedgerEntryPostgresTableSchema() string {
+	return customerledgerentry.GetCustomerLedgerEntryPostgresTableSchema()
+}
+
+// NewCustomerLedgerEntry returns a Customer Ledger Entry record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewCustomerLedgerEntry(p0 tables.Source) *CustomerLedgerEntry {
+	return customerledgerentry.NewCustomerLedgerEntry(p0)
+}
+
+// Table 18 Customer
+
+// CustomerApplication_method represents the application_method option field
+type CustomerApplication_method = customer.CustomerApplication_method
+
+// CustomerReserve represents the reserve option field
+type CustomerReserve = customer.CustomerReserve
+
+// Customer represents Table 18: Customer
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterCustomerLogic.
+type Customer = customer.Customer
+
+const CustomerTableID = customer.CustomerTableID
+const CustomerTableName = customer.CustomerTableName
+
+var Customer_Application_method = customer.Customer_Application_method
+var Customer_Reserve = customer.Customer_Reserve
+var Customer_FieldNo = customer.Customer_FieldNo
+
+type CustomerOnInsert = customer.CustomerOnInsert
+
+type CustomerOnModify = customer.CustomerOnModify
+
+type CustomerOnDelete = customer.CustomerOnDelete
+
+type CustomerOnRename = customer.CustomerOnRename
+
+type CustomerOnBeforeInsert = customer.CustomerOnBeforeInsert
+
+type CustomerOnBeforeModify = customer.CustomerOnBeforeModify
+
+type CustomerOnBeforeDelete = customer.CustomerOnBeforeDelete
+
+type CustomerOnBeforeRename = customer.CustomerOnBeforeRename
+
+// RegisterCustomerLogic adds business logic to Customer: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterCustomerLogic(p0 any) {
+	customer.RegisterCustomerLogic(p0)
+}
+
+// GetCustomerTableSchema returns the SQLite schema
+func GetCustomerTableSchema() string {
+	return customer.GetCustomerTableSchema()
+}
+
+// GetCustomerPostgresTableSchema returns the PostgreSQL schema
+func GetCustomerPostgresTableSchema() string {
+	return customer.GetCustomerPostgresTableSchema()
+}
+
+// NewCustomer returns a Customer record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewCustomer(p0 tables.Source) *Customer {
+	return customer.NewCustomer(p0)
+}
+
+// Table 287 Customer_Bank_Account
+
+// CustomerBankAccount represents Table 287: Customer_Bank_Account
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterCustomerBankAccountLogic.
+type CustomerBankAccount = customerbankaccount.CustomerBankAccount
+
+const CustomerBankAccountTableID = customerbankaccount.CustomerBankAccountTableID
+const CustomerBankAccountTableName = customerbankaccount.CustomerBankAccountTableName
+
+var CustomerBankAccount_FieldNo = customerbankaccount.CustomerBankAccount_FieldNo
+
+type CustomerBankAccountOnInsert = customerbankaccount.CustomerBankAccountOnInsert
+
+type CustomerBankAccountOnModify = customerbankaccount.CustomerBankAccountOnModify
+
+type CustomerBankAccountOnDelete = customerbankaccount.CustomerBankAccountOnDelete
+
+type CustomerBankAccountOnRename = customerbankaccount.CustomerBankAccountOnRename
+
+type CustomerBankAccountOnBeforeInsert = customerbankaccount.CustomerBankAccountOnBeforeInsert
+
+type CustomerBankAccountOnBeforeModify = customerbankaccount.CustomerBankAccountOnBeforeModify
+
+type CustomerBankAccountOnBeforeDelete = customerbankaccount.CustomerBankAccountOnBeforeDelete
+
+type CustomerBankAccountOnBeforeRename = customerbankaccount.CustomerBankAccountOnBeforeRename
+
+// RegisterCustomerBankAccountLogic adds business logic to Customer_Bank_Account: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterCustomerBankAccountLogic(p0 any) {
+	customerbankaccount.RegisterCustomerBankAccountLogic(p0)
+}
+
+// GetCustomerBankAccountTableSchema returns the SQLite schema
+func GetCustomerBankAccountTableSchema() string {
+	return customerbankaccount.GetCustomerBankAccountTableSchema()
+}
+
+// GetCustomerBankAccountPostgresTableSchema returns the PostgreSQL schema
+func GetCustomerBankAccountPostgresTableSchema() string {
+	return customerbankaccount.GetCustomerBankAccountPostgresTableSchema()
+}
+
+// NewCustomerBankAccount returns a Customer_Bank_Account record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewCustomerBankAccount(p0 tables.Source) *CustomerBankAccount {
+	return customerbankaccount.NewCustomerBankAccount(p0)
+}
+
+// Table 340 Customer_Discount_Group
+
+// CustomerDiscountGroup represents Table 340: Customer_Discount_Group
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterCustomerDiscountGroupLogic.
+type CustomerDiscountGroup = customerdiscountgroup.CustomerDiscountGroup
+
+const CustomerDiscountGroupTableID = customerdiscountgroup.CustomerDiscountGroupTableID
+const CustomerDiscountGroupTableName = customerdiscountgroup.CustomerDiscountGroupTableName
+
+var CustomerDiscountGroup_FieldNo = customerdiscountgroup.CustomerDiscountGroup_FieldNo
+
+type CustomerDiscountGroupOnInsert = customerdiscountgroup.CustomerDiscountGroupOnInsert
+
+type CustomerDiscountGroupOnModify = customerdiscountgroup.CustomerDiscountGroupOnModify
+
+type CustomerDiscountGroupOnDelete = customerdiscountgroup.CustomerDiscountGroupOnDelete
+
+type CustomerDiscountGroupOnRename = customerdiscountgroup.CustomerDiscountGroupOnRename
+
+type CustomerDiscountGroupOnBeforeInsert = customerdiscountgroup.CustomerDiscountGroupOnBeforeInsert
+
+type CustomerDiscountGroupOnBeforeModify = customerdiscountgroup.CustomerDiscountGroupOnBeforeModify
+
+type CustomerDiscountGroupOnBeforeDelete = customerdiscountgroup.CustomerDiscountGroupOnBeforeDelete
+
+type CustomerDiscountGroupOnBeforeRename = customerdiscountgroup.CustomerDiscountGroupOnBeforeRename
+
+// RegisterCustomerDiscountGroupLogic adds business logic to Customer_Discount_Group: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterCustomerDiscountGroupLogic(p0 any) {
+	customerdiscountgroup.RegisterCustomerDiscountGroupLogic(p0)
+}
+
+// GetCustomerDiscountGroupTableSchema returns the SQLite schema
+func GetCustomerDiscountGroupTableSchema() string {
+	return customerdiscountgroup.GetCustomerDiscountGroupTableSchema()
+}
+
+// GetCustomerDiscountGroupPostgresTableSchema returns the PostgreSQL schema
+func GetCustomerDiscountGroupPostgresTableSchema() string {
+	return customerdiscountgroup.GetCustomerDiscountGroupPostgresTableSchema()
+}
+
+// NewCustomerDiscountGroup returns a Customer_Discount_Group record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewCustomerDiscountGroup(p0 tables.Source) *CustomerDiscountGroup {
+	return customerdiscountgroup.NewCustomerDiscountGroup(p0)
+}
+
+// Table 92 Customer_Posting_Group
+
+// CustomerPostingGroup represents Table 92: Customer_Posting_Group
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterCustomerPostingGroupLogic.
+type CustomerPostingGroup = customerpostinggroup.CustomerPostingGroup
+
+const CustomerPostingGroupTableID = customerpostinggroup.CustomerPostingGroupTableID
+const CustomerPostingGroupTableName = customerpostinggroup.CustomerPostingGroupTableName
+
+var CustomerPostingGroup_FieldNo = customerpostinggroup.CustomerPostingGroup_FieldNo
+
+type CustomerPostingGroupOnInsert = customerpostinggroup.CustomerPostingGroupOnInsert
+
+type CustomerPostingGroupOnModify = customerpostinggroup.CustomerPostingGroupOnModify
+
+type CustomerPostingGroupOnDelete = customerpostinggroup.CustomerPostingGroupOnDelete
+
+type CustomerPostingGroupOnRename = customerpostinggroup.CustomerPostingGroupOnRename
+
+type CustomerPostingGroupOnBeforeInsert = customerpostinggroup.CustomerPostingGroupOnBeforeInsert
+
+type CustomerPostingGroupOnBeforeModify = customerpostinggroup.CustomerPostingGroupOnBeforeModify
+
+type CustomerPostingGroupOnBeforeDelete = customerpostinggroup.CustomerPostingGroupOnBeforeDelete
+
+type CustomerPostingGroupOnBeforeRename = customerpostinggroup.CustomerPostingGroupOnBeforeRename
+
+// RegisterCustomerPostingGroupLogic adds business logic to Customer_Posting_Group: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterCustomerPostingGroupLogic(p0 any) {
+	customerpostinggroup.RegisterCustomerPostingGroupLogic(p0)
+}
+
+// GetCustomerPostingGroupTableSchema returns the SQLite schema
+func GetCustomerPostingGroupTableSchema() string {
+	return customerpostinggroup.GetCustomerPostingGroupTableSchema()
+}
+
+// GetCustomerPostingGroupPostgresTableSchema returns the PostgreSQL schema
+func GetCustomerPostingGroupPostgresTableSchema() string {
+	return customerpostinggroup.GetCustomerPostingGroupPostgresTableSchema()
+}
+
+// NewCustomerPostingGroup returns a Customer_Posting_Group record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewCustomerPostingGroup(p0 tables.Source) *CustomerPostingGroup {
+	return customerpostinggroup.NewCustomerPostingGroup(p0)
+}
+
+// Table 87 Date_Compr_Register
+
+// DateComprRegisterPeriod_length represents the period_length option field
+type DateComprRegisterPeriod_length = datecomprregister.DateComprRegisterPeriod_length
+
+// DateComprRegister represents Table 87: Date_Compr_Register
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterDateComprRegisterLogic.
+type DateComprRegister = datecomprregister.DateComprRegister
+
+const DateComprRegisterTableID = datecomprregister.DateComprRegisterTableID
+const DateComprRegisterTableName = datecomprregister.DateComprRegisterTableName
+
+var DateComprRegister_Period_length = datecomprregister.DateComprRegister_Period_length
+var DateComprRegister_FieldNo = datecomprregister.DateComprRegister_FieldNo
+
+type DateComprRegisterOnInsert = datecomprregister.DateComprRegisterOnInsert
+
+type DateComprRegisterOnModify = datecomprregister.DateComprRegisterOnModify
+
+type DateComprRegisterOnDelete = datecomprregister.DateComprRegisterOnDelete
+
+type DateComprRegisterOnRename = datecomprregister.DateComprRegisterOnRename
+
+type DateComprRegisterOnBeforeInsert = datecomprregister.DateComprRegisterOnBeforeInsert
+
+type DateComprRegisterOnBeforeModify = datecomprregister.DateComprRegisterOnBeforeModify
+
+type DateComprRegisterOnBeforeDelete = datecomprregister.DateComprRegisterOnBeforeDelete
+
+type DateComprRegisterOnBeforeRename = datecomprregister.DateComprRegisterOnBeforeRename
+
+// RegisterDateComprRegisterLogic adds business logic to Date_Compr_Register: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterDateComprRegisterLogic(p0 any) {
+	datecomprregister.RegisterDateComprRegisterLogic(p0)
+}
+
+// GetDateComprRegisterTableSchema returns the SQLite schema
+func GetDateComprRegisterTableSchema() string {
+	return datecomprregister.GetDateComprRegisterTableSchema()
+}
+
+// GetDateComprRegisterPostgresTableSchema returns the PostgreSQL schema
+func GetDateComprRegisterPostgresTableSchema() string {
+	return datecomprregister.GetDateComprRegisterPostgresTableSchema()
+}
+
+// NewDateComprRegister returns a Date_Compr_Register record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewDateComprRegister(p0 tables.Source) *DateComprRegister {
+	return datecomprregister.NewDateComprRegister(p0)
+}
+
+// Table 5611 Depreciation_Book
+
+// DepreciationBookDisposal_calculation_method represents the disposal_calculation_method option field
+type DepreciationBookDisposal_calculation_method = depreciationbook.DepreciationBookDisposal_calculation_method
+
+// DepreciationBookPeriodic_depr_date_calc represents the periodic_depr_date_calc option field
+type DepreciationBookPeriodic_depr_date_calc = depreciationbook.DepreciationBookPeriodic_depr_date_calc
+
+// DepreciationBook represents Table 5611: Depreciation_Book
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterDepreciationBookLogic.
+type DepreciationBook = depreciationbook.DepreciationBook
+
+const DepreciationBookTableID = depreciationbook.DepreciationBookTableID
+const DepreciationBookTableName = depreciationbook.DepreciationBookTableName
+
+var DepreciationBook_Disposal_calculation_method = depreciationbook.DepreciationBook_Disposal_calculation_method
+var DepreciationBook_Periodic_depr_date_calc = depreciationbook.DepreciationBook_Periodic_depr_date_calc
+var DepreciationBook_FieldNo = depreciationbook.DepreciationBook_FieldNo
+
+type DepreciationBookOnInsert = depreciationbook.DepreciationBookOnInsert
+
+type DepreciationBookOnModify = depreciationbook.DepreciationBookOnModify
+
+type DepreciationBookOnDelete = depreciationbook.DepreciationBookOnDelete
+
+type DepreciationBookOnRename = depreciationbook.DepreciationBookOnRename
+
+type DepreciationBookOnBeforeInsert = depreciationbook.DepreciationBookOnBeforeInsert
+
+type DepreciationBookOnBeforeModify = depreciationbook.DepreciationBookOnBeforeModify
+
+type DepreciationBookOnBeforeDelete = depreciationbook.DepreciationBookOnBeforeDelete
+
+type DepreciationBookOnBeforeRename = depreciationbook.DepreciationBookOnBeforeRename
+
+// RegisterDepreciationBookLogic adds business logic to Depreciation_Book: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterDepreciationBookLogic(p0 any) {
+	depreciationbook.RegisterDepreciationBookLogic(p0)
+}
+
+// GetDepreciationBookTableSchema returns the SQLite schema
+func GetDepreciationBookTableSchema() string {
+	return depreciationbook.GetDepreciationBookTableSchema()
+}
+
+// GetDepreciationBookPostgresTableSchema returns the PostgreSQL schema
+func GetDepreciationBookPostgresTableSchema() string {
+	return depreciationbook.GetDepreciationBookPostgresTableSchema()
+}
+
+// NewDepreciationBook returns a Depreciation_Book record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewDepreciationBook(p0 tables.Source) *DepreciationBook {
+	return depreciationbook.NewDepreciationBook(p0)
+}
+
+// Table 5642 Depreciation_Table_Header
+
+// DepreciationTableHeaderPeriod_length represents the period_length option field
+type DepreciationTableHeaderPeriod_length = depreciationtableheader.DepreciationTableHeaderPeriod_length
+
+// DepreciationTableHeader represents Table 5642: Depreciation_Table_Header
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterDepreciationTableHeaderLogic.
+type DepreciationTableHeader = depreciationtableheader.DepreciationTableHeader
+
+const DepreciationTableHeaderTableID = depreciationtableheader.DepreciationTableHeaderTableID
+const DepreciationTableHeaderTableName = depreciationtableheader.DepreciationTableHeaderTableName
+
+var DepreciationTableHeader_Period_length = depreciationtableheader.DepreciationTableHeader_Period_length
+var DepreciationTableHeader_FieldNo = depreciationtableheader.DepreciationTableHeader_FieldNo
+
+type DepreciationTableHeaderOnInsert = depreciationtableheader.DepreciationTableHeaderOnInsert
+
+type DepreciationTableHeaderOnModify = depreciationtableheader.DepreciationTableHeaderOnModify
+
+type DepreciationTableHeaderOnDelete = depreciationtableheader.DepreciationTableHeaderOnDelete
+
+type DepreciationTableHeaderOnRename = depreciationtableheader.DepreciationTableHeaderOnRename
+
+type DepreciationTableHeaderOnBeforeInsert = depreciationtableheader.DepreciationTableHeaderOnBeforeInsert
+
+type DepreciationTableHeaderOnBeforeModify = depreciationtableheader.DepreciationTableHeaderOnBeforeModify
+
+type DepreciationTableHeaderOnBeforeDelete = depreciationtableheader.DepreciationTableHeaderOnBeforeDelete
+
+type DepreciationTableHeaderOnBeforeRename = depreciationtableheader.DepreciationTableHeaderOnBeforeRename
+
+// RegisterDepreciationTableHeaderLogic adds business logic to Depreciation_Table_Header: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterDepreciationTableHeaderLogic(p0 any) {
+	depreciationtableheader.RegisterDepreciationTableHeaderLogic(p0)
+}
+
+// GetDepreciationTableHeaderTableSchema returns the SQLite schema
+func GetDepreciationTableHeaderTableSchema() string {
+	return depreciationtableheader.GetDepreciationTableHeaderTableSchema()
+}
+
+// GetDepreciationTableHeaderPostgresTableSchema returns the PostgreSQL schema
+func GetDepreciationTableHeaderPostgresTableSchema() string {
+	return depreciationtableheader.GetDepreciationTableHeaderPostgresTableSchema()
+}
+
+// NewDepreciationTableHeader returns a Depreciation_Table_Header record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewDepreciationTableHeader(p0 tables.Source) *DepreciationTableHeader {
+	return depreciationtableheader.NewDepreciationTableHeader(p0)
+}
+
+// Table 5643 Depreciation_Table_Line
+
+// DepreciationTableLine represents Table 5643: Depreciation_Table_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterDepreciationTableLineLogic.
+type DepreciationTableLine = depreciationtableline.DepreciationTableLine
+
+const DepreciationTableLineTableID = depreciationtableline.DepreciationTableLineTableID
+const DepreciationTableLineTableName = depreciationtableline.DepreciationTableLineTableName
+
+var DepreciationTableLine_FieldNo = depreciationtableline.DepreciationTableLine_FieldNo
+
+type DepreciationTableLineOnInsert = depreciationtableline.DepreciationTableLineOnInsert
+
+type DepreciationTableLineOnModify = depreciationtableline.DepreciationTableLineOnModify
+
+type DepreciationTableLineOnDelete = depreciationtableline.DepreciationTableLineOnDelete
+
+type DepreciationTableLineOnRename = depreciationtableline.DepreciationTableLineOnRename
+
+type DepreciationTableLineOnBeforeInsert = depreciationtableline.DepreciationTableLineOnBeforeInsert
+
+type DepreciationTableLineOnBeforeModify = depreciationtableline.DepreciationTableLineOnBeforeModify
+
+type DepreciationTableLineOnBeforeDelete = depreciationtableline.DepreciationTableLineOnBeforeDelete
+
+type DepreciationTableLineOnBeforeRename = depreciationtableline.DepreciationTableLineOnBeforeRename
+
+// RegisterDepreciationTableLineLogic adds business logic to Depreciation_Table_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterDepreciationTableLineLogic(p0 any) {
+	depreciationtableline.RegisterDepreciationTableLineLogic(p0)
+}
+
+// GetDepreciationTableLineTableSchema returns the SQLite schema
+func GetDepreciationTableLineTableSchema() string {
+	return depreciationtableline.GetDepreciationTableLineTableSchema()
+}
+
+// GetDepreciationTableLinePostgresTableSchema returns the PostgreSQL schema
+func GetDepreciationTableLinePostgresTableSchema() string {
+	return depreciationtableline.GetDepreciationTableLinePostgresTableSchema()
+}
+
+// NewDepreciationTableLine returns a Depreciation_Table_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewDepreciationTableLine(p0 tables.Source) *DepreciationTableLine {
+	return depreciationtableline.NewDepreciationTableLine(p0)
+}
+
+// Table 11 Dimension_1
+
+// Dimension1 represents Table 11: Dimension_1
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterDimension1Logic.
+type Dimension1 = dimension1.Dimension1
+
+const Dimension1TableID = dimension1.Dimension1TableID
+const Dimension1TableName = dimension1.Dimension1TableName
+
+var Dimension1_FieldNo = dimension1.Dimension1_FieldNo
+
+type Dimension1OnInsert = dimension1.Dimension1OnInsert
+
+type Dimension1OnModify = dimension1.Dimension1OnModify
+
+type Dimension1OnDelete = dimension1.Dimension1OnDelete
+
+type Dimension1OnRename = dimension1.Dimension1OnRename
+
+type Dimension1OnBeforeInsert = dimension1.Dimension1OnBeforeInsert
+
+type Dimension1OnBeforeModify = dimension1.Dimension1OnBeforeModify
+
+type Dimension1OnBeforeDelete = dimension1.Dimension1OnBeforeDelete
+
+type Dimension1OnBeforeRename = dimension1.Dimension1OnBeforeRename
+
+// RegisterDimension1Logic adds business logic to Dimension_1: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterDimension1Logic(p0 any) {
+	dimension1.RegisterDimension1Logic(p0)
+}
+
+// GetDimension1TableSchema returns the SQLite schema
+func GetDimension1TableSchema() string {
+	return dimension1.GetDimension1TableSchema()
+}
+
+// GetDimension1PostgresTableSchema returns the PostgreSQL schema
+func GetDimension1PostgresTableSchema() string {
+	return dimension1.GetDimension1PostgresTableSchema()
+}
+
+// NewDimension1 returns a Dimension_1 record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewDimension1(p0 tables.Source) *Dimension1 {
+	return dimension1.NewDimension1(p0)
+}
+
+// Table 12 Dimension_2
+
+// Dimension2 represents Table 12: Dimension_2
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterDimension2Logic.
+type Dimension2 = dimension2.Dimension2
+
+const Dimension2TableID = dimension2.Dimension2TableID
+const Dimension2TableName = dimension2.Dimension2TableName
+
+var Dimension2_FieldNo = dimension2.Dimension2_FieldNo
+
+type Dimension2OnInsert = dimension2.Dimension2OnInsert
+
+type Dimension2OnModify = dimension2.Dimension2OnModify
+
+type Dimension2OnDelete = dimension2.Dimension2OnDelete
+
+type Dimension2OnRename = dimension2.Dimension2OnRename
+
+type Dimension2OnBeforeInsert = dimension2.Dimension2OnBeforeInsert
+
+type Dimension2OnBeforeModify = dimension2.Dimension2OnBeforeModify
+
+type Dimension2OnBeforeDelete = dimension2.Dimension2OnBeforeDelete
+
+type Dimension2OnBeforeRename = dimension2.Dimension2OnBeforeRename
+
+// RegisterDimension2Logic adds business logic to Dimension_2: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterDimension2Logic(p0 any) {
+	dimension2.RegisterDimension2Logic(p0)
+}
+
+// GetDimension2TableSchema returns the SQLite schema
+func GetDimension2TableSchema() string {
+	return dimension2.GetDimension2TableSchema()
+}
+
+// GetDimension2PostgresTableSchema returns the PostgreSQL schema
+func GetDimension2PostgresTableSchema() string {
+	return dimension2.GetDimension2PostgresTableSchema()
+}
+
+// NewDimension2 returns a Dimension_2 record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewDimension2(p0 tables.Source) *Dimension2 {
+	return dimension2.NewDimension2(p0)
+}
+
+// Table 1173 Document_Attachment
+
+// DocumentAttachment represents Table 1173: Document_Attachment
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterDocumentAttachmentLogic.
+type DocumentAttachment = documentattachment.DocumentAttachment
+
+const DocumentAttachmentTableID = documentattachment.DocumentAttachmentTableID
+const DocumentAttachmentTableName = documentattachment.DocumentAttachmentTableName
+
+var DocumentAttachment_FieldNo = documentattachment.DocumentAttachment_FieldNo
+
+type DocumentAttachmentOnInsert = documentattachment.DocumentAttachmentOnInsert
+
+type DocumentAttachmentOnModify = documentattachment.DocumentAttachmentOnModify
+
+type DocumentAttachmentOnDelete = documentattachment.DocumentAttachmentOnDelete
+
+type DocumentAttachmentOnRename = documentattachment.DocumentAttachmentOnRename
+
+type DocumentAttachmentOnBeforeInsert = documentattachment.DocumentAttachmentOnBeforeInsert
+
+type DocumentAttachmentOnBeforeModify = documentattachment.DocumentAttachmentOnBeforeModify
+
+type DocumentAttachmentOnBeforeDelete = documentattachment.DocumentAttachmentOnBeforeDelete
+
+type DocumentAttachmentOnBeforeRename = documentattachment.DocumentAttachmentOnBeforeRename
+
+// RegisterDocumentAttachmentLogic adds business logic to Document_Attachment: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterDocumentAttachmentLogic(p0 any) {
+	documentattachment.RegisterDocumentAttachmentLogic(p0)
+}
+
+// GetDocumentAttachmentTableSchema returns the SQLite schema
+func GetDocumentAttachmentTableSchema() string {
+	return documentattachment.GetDocumentAttachmentTableSchema()
+}
+
+// GetDocumentAttachmentPostgresTableSchema returns the PostgreSQL schema
+func GetDocumentAttachmentPostgresTableSchema() string {
+	return documentattachment.GetDocumentAttachmentPostgresTableSchema()
+}
+
+// NewDocumentAttachment returns a Document_Attachment record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewDocumentAttachment(p0 tables.Source) *DocumentAttachment {
+	return documentattachment.NewDocumentAttachment(p0)
+}
+
+// Table 265 Document_Entry
+
+// DocumentEntry represents Table 265: Document_Entry
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterDocumentEntryLogic.
+type DocumentEntry = documententry.DocumentEntry
+
+const DocumentEntryTableID = documententry.DocumentEntryTableID
+const DocumentEntryTableName = documententry.DocumentEntryTableName
+
+var DocumentEntry_FieldNo = documententry.DocumentEntry_FieldNo
+
+type DocumentEntryOnInsert = documententry.DocumentEntryOnInsert
+
+type DocumentEntryOnModify = documententry.DocumentEntryOnModify
+
+type DocumentEntryOnDelete = documententry.DocumentEntryOnDelete
+
+type DocumentEntryOnRename = documententry.DocumentEntryOnRename
+
+type DocumentEntryOnBeforeInsert = documententry.DocumentEntryOnBeforeInsert
+
+type DocumentEntryOnBeforeModify = documententry.DocumentEntryOnBeforeModify
+
+type DocumentEntryOnBeforeDelete = documententry.DocumentEntryOnBeforeDelete
+
+type DocumentEntryOnBeforeRename = documententry.DocumentEntryOnBeforeRename
+
+// RegisterDocumentEntryLogic adds business logic to Document_Entry: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterDocumentEntryLogic(p0 any) {
+	documententry.RegisterDocumentEntryLogic(p0)
+}
+
+// GetDocumentEntryTableSchema returns the SQLite schema
+func GetDocumentEntryTableSchema() string {
+	return documententry.GetDocumentEntryTableSchema()
+}
+
+// GetDocumentEntryPostgresTableSchema returns the PostgreSQL schema
+func GetDocumentEntryPostgresTableSchema() string {
+	return documententry.GetDocumentEntryPostgresTableSchema()
+}
+
+// NewDocumentEntry returns a Document_Entry record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewDocumentEntry(p0 tables.Source) *DocumentEntry {
+	return documententry.NewDocumentEntry(p0)
+}
+
+// Table 905 Entry_Application
+
+// EntryApplicationAccount_type represents the account_type option field
+type EntryApplicationAccount_type = entryapplication.EntryApplicationAccount_type
+
+// EntryApplication represents Table 905: Entry_Application
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterEntryApplicationLogic.
+type EntryApplication = entryapplication.EntryApplication
+
+const EntryApplicationTableID = entryapplication.EntryApplicationTableID
+const EntryApplicationTableName = entryapplication.EntryApplicationTableName
+
+var EntryApplication_Account_type = entryapplication.EntryApplication_Account_type
+var EntryApplication_FieldNo = entryapplication.EntryApplication_FieldNo
+
+type EntryApplicationOnInsert = entryapplication.EntryApplicationOnInsert
+
+type EntryApplicationOnModify = entryapplication.EntryApplicationOnModify
+
+type EntryApplicationOnDelete = entryapplication.EntryApplicationOnDelete
+
+type EntryApplicationOnRename = entryapplication.EntryApplicationOnRename
+
+type EntryApplicationOnBeforeInsert = entryapplication.EntryApplicationOnBeforeInsert
+
+type EntryApplicationOnBeforeModify = entryapplication.EntryApplicationOnBeforeModify
+
+type EntryApplicationOnBeforeDelete = entryapplication.EntryApplicationOnBeforeDelete
+
+type EntryApplicationOnBeforeRename = entryapplication.EntryApplicationOnBeforeRename
+
+// RegisterEntryApplicationLogic adds business logic to Entry_Application: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterEntryApplicationLogic(p0 any) {
+	entryapplication.RegisterEntryApplicationLogic(p0)
+}
+
+// GetEntryApplicationTableSchema returns the SQLite schema
+func GetEntryApplicationTableSchema() string {
+	return entryapplication.GetEntryApplicationTableSchema()
+}
+
+// GetEntryApplicationPostgresTableSchema returns the PostgreSQL schema
+func GetEntryApplicationPostgresTableSchema() string {
+	return entryapplication.GetEntryApplicationPostgresTableSchema()
+}
+
+// NewEntryApplication returns a Entry_Application record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewEntryApplication(p0 tables.Source) *EntryApplication {
+	return entryapplication.NewEntryApplication(p0)
+}
+
+// Table 906 Entry_Application_GL
+
+// EntryApplicationGL represents Table 906: Entry_Application_GL
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterEntryApplicationGLLogic.
+type EntryApplicationGL = entryapplicationgl.EntryApplicationGL
+
+const EntryApplicationGLTableID = entryapplicationgl.EntryApplicationGLTableID
+const EntryApplicationGLTableName = entryapplicationgl.EntryApplicationGLTableName
+
+var EntryApplicationGL_FieldNo = entryapplicationgl.EntryApplicationGL_FieldNo
+
+type EntryApplicationGLOnInsert = entryapplicationgl.EntryApplicationGLOnInsert
+
+type EntryApplicationGLOnModify = entryapplicationgl.EntryApplicationGLOnModify
+
+type EntryApplicationGLOnDelete = entryapplicationgl.EntryApplicationGLOnDelete
+
+type EntryApplicationGLOnRename = entryapplicationgl.EntryApplicationGLOnRename
+
+type EntryApplicationGLOnBeforeInsert = entryapplicationgl.EntryApplicationGLOnBeforeInsert
+
+type EntryApplicationGLOnBeforeModify = entryapplicationgl.EntryApplicationGLOnBeforeModify
+
+type EntryApplicationGLOnBeforeDelete = entryapplicationgl.EntryApplicationGLOnBeforeDelete
+
+type EntryApplicationGLOnBeforeRename = entryapplicationgl.EntryApplicationGLOnBeforeRename
+
+// RegisterEntryApplicationGLLogic adds business logic to Entry_Application_GL: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterEntryApplicationGLLogic(p0 any) {
+	entryapplicationgl.RegisterEntryApplicationGLLogic(p0)
+}
+
+// GetEntryApplicationGLTableSchema returns the SQLite schema
+func GetEntryApplicationGLTableSchema() string {
+	return entryapplicationgl.GetEntryApplicationGLTableSchema()
+}
+
+// GetEntryApplicationGLPostgresTableSchema returns the PostgreSQL schema
+func GetEntryApplicationGLPostgresTableSchema() string {
+	return entryapplicationgl.GetEntryApplicationGLPostgresTableSchema()
+}
+
+// NewEntryApplicationGL returns a Entry_Application_GL record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewEntryApplicationGL(p0 tables.Source) *EntryApplicationGL {
+	return entryapplicationgl.NewEntryApplicationGL(p0)
+}
+
+// Table 282 Entry_Exit_Point
+
+// EntryExitPoint represents Table 282: Entry_Exit_Point
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterEntryExitPointLogic.
+type EntryExitPoint = entryexitpoint.EntryExitPoint
+
+const EntryExitPointTableID = entryexitpoint.EntryExitPointTableID
+const EntryExitPointTableName = entryexitpoint.EntryExitPointTableName
+
+var EntryExitPoint_FieldNo = entryexitpoint.EntryExitPoint_FieldNo
+
+type EntryExitPointOnInsert = entryexitpoint.EntryExitPointOnInsert
+
+type EntryExitPointOnModify = entryexitpoint.EntryExitPointOnModify
+
+type EntryExitPointOnDelete = entryexitpoint.EntryExitPointOnDelete
+
+type EntryExitPointOnRename = entryexitpoint.EntryExitPointOnRename
+
+type EntryExitPointOnBeforeInsert = entryexitpoint.EntryExitPointOnBeforeInsert
+
+type EntryExitPointOnBeforeModify = entryexitpoint.EntryExitPointOnBeforeModify
+
+type EntryExitPointOnBeforeDelete = entryexitpoint.EntryExitPointOnBeforeDelete
+
+type EntryExitPointOnBeforeRename = entryexitpoint.EntryExitPointOnBeforeRename
+
+// RegisterEntryExitPointLogic adds business logic to Entry_Exit_Point: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterEntryExitPointLogic(p0 any) {
+	entryexitpoint.RegisterEntryExitPointLogic(p0)
+}
+
+// GetEntryExitPointTableSchema returns the SQLite schema
+func GetEntryExitPointTableSchema() string {
+	return entryexitpoint.GetEntryExitPointTableSchema()
+}
+
+// GetEntryExitPointPostgresTableSchema returns the PostgreSQL schema
+func GetEntryExitPointPostgresTableSchema() string {
+	return entryexitpoint.GetEntryExitPointPostgresTableSchema()
+}
+
+// NewEntryExitPoint returns a Entry_Exit_Point record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewEntryExitPoint(p0 tables.Source) *EntryExitPoint {
+	return entryexitpoint.NewEntryExitPoint(p0)
+}
+
+// Table 338 Entry_Summary
+
+// EntrySummary represents Table 338: Entry_Summary
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterEntrySummaryLogic.
+type EntrySummary = entrysummary.EntrySummary
+
+const EntrySummaryTableID = entrysummary.EntrySummaryTableID
+const EntrySummaryTableName = entrysummary.EntrySummaryTableName
+
+var EntrySummary_FieldNo = entrysummary.EntrySummary_FieldNo
+
+type EntrySummaryOnInsert = entrysummary.EntrySummaryOnInsert
+
+type EntrySummaryOnModify = entrysummary.EntrySummaryOnModify
+
+type EntrySummaryOnDelete = entrysummary.EntrySummaryOnDelete
+
+type EntrySummaryOnRename = entrysummary.EntrySummaryOnRename
+
+type EntrySummaryOnBeforeInsert = entrysummary.EntrySummaryOnBeforeInsert
+
+type EntrySummaryOnBeforeModify = entrysummary.EntrySummaryOnBeforeModify
+
+type EntrySummaryOnBeforeDelete = entrysummary.EntrySummaryOnBeforeDelete
+
+type EntrySummaryOnBeforeRename = entrysummary.EntrySummaryOnBeforeRename
+
+// RegisterEntrySummaryLogic adds business logic to Entry_Summary: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterEntrySummaryLogic(p0 any) {
+	entrysummary.RegisterEntrySummaryLogic(p0)
+}
+
+// GetEntrySummaryTableSchema returns the SQLite schema
+func GetEntrySummaryTableSchema() string {
+	return entrysummary.GetEntrySummaryTableSchema()
+}
+
+// GetEntrySummaryPostgresTableSchema returns the PostgreSQL schema
+func GetEntrySummaryPostgresTableSchema() string {
+	return entrysummary.GetEntrySummaryPostgresTableSchema()
+}
+
+// NewEntrySummary returns a Entry_Summary record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewEntrySummary(p0 tables.Source) *EntrySummary {
+	return entrysummary.NewEntrySummary(p0)
+}
+
+// Table 86 Exch_Rate_Adjmt_Reg
+
+// ExchRateAdjmtRegAccount_type represents the account_type option field
+type ExchRateAdjmtRegAccount_type = exchrateadjmtreg.ExchRateAdjmtRegAccount_type
+
+// ExchRateAdjmtReg represents Table 86: Exch_Rate_Adjmt_Reg
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterExchRateAdjmtRegLogic.
+type ExchRateAdjmtReg = exchrateadjmtreg.ExchRateAdjmtReg
+
+const ExchRateAdjmtRegTableID = exchrateadjmtreg.ExchRateAdjmtRegTableID
+const ExchRateAdjmtRegTableName = exchrateadjmtreg.ExchRateAdjmtRegTableName
+
+var ExchRateAdjmtReg_Account_type = exchrateadjmtreg.ExchRateAdjmtReg_Account_type
+var ExchRateAdjmtReg_FieldNo = exchrateadjmtreg.ExchRateAdjmtReg_FieldNo
+
+type ExchRateAdjmtRegOnInsert = exchrateadjmtreg.ExchRateAdjmtRegOnInsert
+
+type ExchRateAdjmtRegOnModify = exchrateadjmtreg.ExchRateAdjmtRegOnModify
+
+type ExchRateAdjmtRegOnDelete = exchrateadjmtreg.ExchRateAdjmtRegOnDelete
+
+type ExchRateAdjmtRegOnRename = exchrateadjmtreg.ExchRateAdjmtRegOnRename
+
+type ExchRateAdjmtRegOnBeforeInsert = exchrateadjmtreg.ExchRateAdjmtRegOnBeforeInsert
+
+type ExchRateAdjmtRegOnBeforeModify = exchrateadjmtreg.ExchRateAdjmtRegOnBeforeModify
+
+type ExchRateAdjmtRegOnBeforeDelete = exchrateadjmtreg.ExchRateAdjmtRegOnBeforeDelete
+
+type ExchRateAdjmtRegOnBeforeRename = exchrateadjmtreg.ExchRateAdjmtRegOnBeforeRename
+
+// RegisterExchRateAdjmtRegLogic adds business logic to Exch_Rate_Adjmt_Reg: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterExchRateAdjmtRegLogic(p0 any) {
+	exchrateadjmtreg.RegisterExchRateAdjmtRegLogic(p0)
+}
+
+// GetExchRateAdjmtRegTableSchema returns the SQLite schema
+func GetExchRateAdjmtRegTableSchema() string {
+	return exchrateadjmtreg.GetExchRateAdjmtRegTableSchema()
+}
+
+// GetExchRateAdjmtRegPostgresTableSchema returns the PostgreSQL schema
+func GetExchRateAdjmtRegPostgresTableSchema() string {
+	return exchrateadjmtreg.GetExchRateAdjmtRegPostgresTableSchema()
+}
+
+// NewExchRateAdjmtReg returns a Exch_Rate_Adjmt_Reg record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewExchRateAdjmtReg(p0 tables.Source) *ExchRateAdjmtReg {
+	return exchrateadjmtreg.NewExchRateAdjmtReg(p0)
+}
+
+// Table 279 Extended_Text_Header
+
+// ExtendedTextHeaderTable_name represents the table_name option field
+type ExtendedTextHeaderTable_name = extendedtextheader.ExtendedTextHeaderTable_name
+
+// ExtendedTextHeader represents Table 279: Extended_Text_Header
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterExtendedTextHeaderLogic.
+type ExtendedTextHeader = extendedtextheader.ExtendedTextHeader
+
+const ExtendedTextHeaderTableID = extendedtextheader.ExtendedTextHeaderTableID
+const ExtendedTextHeaderTableName = extendedtextheader.ExtendedTextHeaderTableName
+
+var ExtendedTextHeader_Table_name = extendedtextheader.ExtendedTextHeader_Table_name
+var ExtendedTextHeader_FieldNo = extendedtextheader.ExtendedTextHeader_FieldNo
+
+type ExtendedTextHeaderOnInsert = extendedtextheader.ExtendedTextHeaderOnInsert
+
+type ExtendedTextHeaderOnModify = extendedtextheader.ExtendedTextHeaderOnModify
+
+type ExtendedTextHeaderOnDelete = extendedtextheader.ExtendedTextHeaderOnDelete
+
+type ExtendedTextHeaderOnRename = extendedtextheader.ExtendedTextHeaderOnRename
+
+type ExtendedTextHeaderOnBeforeInsert = extendedtextheader.ExtendedTextHeaderOnBeforeInsert
+
+type ExtendedTextHeaderOnBeforeModify = extendedtextheader.ExtendedTextHeaderOnBeforeModify
+
+type ExtendedTextHeaderOnBeforeDelete = extendedtextheader.ExtendedTextHeaderOnBeforeDelete
+
+type ExtendedTextHeaderOnBeforeRename = extendedtextheader.ExtendedTextHeaderOnBeforeRename
+
+// RegisterExtendedTextHeaderLogic adds business logic to Extended_Text_Header: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterExtendedTextHeaderLogic(p0 any) {
+	extendedtextheader.RegisterExtendedTextHeaderLogic(p0)
+}
+
+// GetExtendedTextHeaderTableSchema returns the SQLite schema
+func GetExtendedTextHeaderTableSchema() string {
+	return extendedtextheader.GetExtendedTextHeaderTableSchema()
+}
+
+// GetExtendedTextHeaderPostgresTableSchema returns the PostgreSQL schema
+func GetExtendedTextHeaderPostgresTableSchema() string {
+	return extendedtextheader.GetExtendedTextHeaderPostgresTableSchema()
+}
+
+// NewExtendedTextHeader returns a Extended_Text_Header record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewExtendedTextHeader(p0 tables.Source) *ExtendedTextHeader {
+	return extendedtextheader.NewExtendedTextHeader(p0)
+}
+
+// Table 280 Extended_Text_Line
+
+// ExtendedTextLineTable_name represents the table_name option field
+type ExtendedTextLineTable_name = extendedtextline.ExtendedTextLineTable_name
+
+// ExtendedTextLine represents Table 280: Extended_Text_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterExtendedTextLineLogic.
+type ExtendedTextLine = extendedtextline.ExtendedTextLine
+
+const ExtendedTextLineTableID = extendedtextline.ExtendedTextLineTableID
+const ExtendedTextLineTableName = extendedtextline.ExtendedTextLineTableName
+
+var ExtendedTextLine_Table_name = extendedtextline.ExtendedTextLine_Table_name
+var ExtendedTextLine_FieldNo = extendedtextline.ExtendedTextLine_FieldNo
+
+type ExtendedTextLineOnInsert = extendedtextline.ExtendedTextLineOnInsert
+
+type ExtendedTextLineOnModify = extendedtextline.ExtendedTextLineOnModify
+
+type ExtendedTextLineOnDelete = extendedtextline.ExtendedTextLineOnDelete
+
+type ExtendedTextLineOnRename = extendedtextline.ExtendedTextLineOnRename
+
+type ExtendedTextLineOnBeforeInsert = extendedtextline.ExtendedTextLineOnBeforeInsert
+
+type ExtendedTextLineOnBeforeModify = extendedtextline.ExtendedTextLineOnBeforeModify
+
+type ExtendedTextLineOnBeforeDelete = extendedtextline.ExtendedTextLineOnBeforeDelete
+
+type ExtendedTextLineOnBeforeRename = extendedtextline.ExtendedTextLineOnBeforeRename
+
+// RegisterExtendedTextLineLogic adds business logic to Extended_Text_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterExtendedTextLineLogic(p0 any) {
+	extendedtextline.RegisterExtendedTextLineLogic(p0)
+}
+
+// GetExtendedTextLineTableSchema returns the SQLite schema
+func GetExtendedTextLineTableSchema() string {
+	return extendedtextline.GetExtendedTextLineTableSchema()
+}
+
+// GetExtendedTextLinePostgresTableSchema returns the PostgreSQL schema
+func GetExtendedTextLinePostgresTableSchema() string {
+	return extendedtextline.GetExtendedTextLinePostgresTableSchema()
+}
+
+// NewExtendedTextLine returns a Extended_Text_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewExtendedTextLine(p0 tables.Source) *ExtendedTextLine {
+	return extendedtextline.NewExtendedTextLine(p0)
+}
+
+// Table 5615 FA_Allocation
+
+// FAAllocationAllocation_type represents the allocation_type option field
+type FAAllocationAllocation_type = faallocation.FAAllocationAllocation_type
+
+// FAAllocation represents Table 5615: FA_Allocation
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterFAAllocationLogic.
+type FAAllocation = faallocation.FAAllocation
+
+const FAAllocationTableID = faallocation.FAAllocationTableID
+const FAAllocationTableName = faallocation.FAAllocationTableName
+
+var FAAllocation_Allocation_type = faallocation.FAAllocation_Allocation_type
+var FAAllocation_FieldNo = faallocation.FAAllocation_FieldNo
+
+type FAAllocationOnInsert = faallocation.FAAllocationOnInsert
+
+type FAAllocationOnModify = faallocation.FAAllocationOnModify
+
+type FAAllocationOnDelete = faallocation.FAAllocationOnDelete
+
+type FAAllocationOnRename = faallocation.FAAllocationOnRename
+
+type FAAllocationOnBeforeInsert = faallocation.FAAllocationOnBeforeInsert
+
+type FAAllocationOnBeforeModify = faallocation.FAAllocationOnBeforeModify
+
+type FAAllocationOnBeforeDelete = faallocation.FAAllocationOnBeforeDelete
+
+type FAAllocationOnBeforeRename = faallocation.FAAllocationOnBeforeRename
+
+// RegisterFAAllocationLogic adds business logic to FA_Allocation: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterFAAllocationLogic(p0 any) {
+	faallocation.RegisterFAAllocationLogic(p0)
+}
+
+// GetFAAllocationTableSchema returns the SQLite schema
+func GetFAAllocationTableSchema() string {
+	return faallocation.GetFAAllocationTableSchema()
+}
+
+// GetFAAllocationPostgresTableSchema returns the PostgreSQL schema
+func GetFAAllocationPostgresTableSchema() string {
+	return faallocation.GetFAAllocationPostgresTableSchema()
+}
+
+// NewFAAllocation returns a FA_Allocation record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewFAAllocation(p0 tables.Source) *FAAllocation {
+	return faallocation.NewFAAllocation(p0)
+}
+
+// Table 5607 FA_Class
+
+// FAClass represents Table 5607: FA_Class
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterFAClassLogic.
+type FAClass = faclass.FAClass
+
+const FAClassTableID = faclass.FAClassTableID
+const FAClassTableName = faclass.FAClassTableName
+
+var FAClass_FieldNo = faclass.FAClass_FieldNo
+
+type FAClassOnInsert = faclass.FAClassOnInsert
+
+type FAClassOnModify = faclass.FAClassOnModify
+
+type FAClassOnDelete = faclass.FAClassOnDelete
+
+type FAClassOnRename = faclass.FAClassOnRename
+
+type FAClassOnBeforeInsert = faclass.FAClassOnBeforeInsert
+
+type FAClassOnBeforeModify = faclass.FAClassOnBeforeModify
+
+type FAClassOnBeforeDelete = faclass.FAClassOnBeforeDelete
+
+type FAClassOnBeforeRename = faclass.FAClassOnBeforeRename
+
+// RegisterFAClassLogic adds business logic to FA_Class: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterFAClassLogic(p0 any) {
+	faclass.RegisterFAClassLogic(p0)
+}
+
+// GetFAClassTableSchema returns the SQLite schema
+func GetFAClassTableSchema() string {
+	return faclass.GetFAClassTableSchema()
+}
+
+// GetFAClassPostgresTableSchema returns the PostgreSQL schema
+func GetFAClassPostgresTableSchema() string {
+	return faclass.GetFAClassPostgresTableSchema()
+}
+
+// NewFAClass returns a FA_Class record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewFAClass(p0 tables.Source) *FAClass {
+	return faclass.NewFAClass(p0)
+}
+
+// Table 5612 FA_Depreciation_Book
+
+// FADepreciationBookDepreciation_method represents the depreciation_method option field
+type FADepreciationBookDepreciation_method = fadepreciationbook.FADepreciationBookDepreciation_method
+
+// FADepreciationBookProperty_class_custom_1 represents the property_class_custom_1 option field
+type FADepreciationBookProperty_class_custom_1 = fadepreciationbook.FADepreciationBookProperty_class_custom_1
+
+// FADepreciationBookMain_asset_component represents the main_asset_component option field
+type FADepreciationBookMain_asset_component = fadepreciationbook.FADepreciationBookMain_asset_component
+
+// FADepreciationBook represents Table 5612: FA_Depreciation_Book
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterFADepreciationBookLogic.
+type FADepreciationBook = fadepreciationbook.FADepreciationBook
+
+const FADepreciationBookTableID = fadepreciationbook.FADepreciationBookTableID
+const FADepreciationBookTableName = fadepreciationbook.FADepreciationBookTableName
+
+var FADepreciationBook_Depreciation_method = fadepreciationbook.FADepreciationBook_Depreciation_method
+var FADepreciationBook_Property_class_custom_1 = fadepreciationbook.FADepreciationBook_Property_class_custom_1
+var FADepreciationBook_Main_asset_component = fadepreciationbook.FADepreciationBook_Main_asset_component
+var FADepreciationBook_FieldNo = fadepreciationbook.FADepreciationBook_FieldNo
+
+type FADepreciationBookOnInsert = fadepreciationbook.FADepreciationBookOnInsert
+
+type FADepreciationBookOnModify = fadepreciationbook.FADepreciationBookOnModify
+
+type FADepreciationBookOnDelete = fadepreciationbook.FADepreciationBookOnDelete
+
+type FADepreciationBookOnRename = fadepreciationbook.FADepreciationBookOnRename
+
+type FADepreciationBookOnBeforeInsert = fadepreciationbook.FADepreciationBookOnBeforeInsert
+
+type FADepreciationBookOnBeforeModify = fadepreciationbook.FADepreciationBookOnBeforeModify
+
+type FADepreciationBookOnBeforeDelete = fadepreciationbook.FADepreciationBookOnBeforeDelete
+
+type FADepreciationBookOnBeforeRename = fadepreciationbook.FADepreciationBookOnBeforeRename
+
+// RegisterFADepreciationBookLogic adds business logic to FA_Depreciation_Book: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterFADepreciationBookLogic(p0 any) {
+	fadepreciationbook.RegisterFADepreciationBookLogic(p0)
+}
+
+// GetFADepreciationBookTableSchema returns the SQLite schema
+func GetFADepreciationBookTableSchema() string {
+	return fadepreciationbook.GetFADepreciationBookTableSchema()
+}
+
+// GetFADepreciationBookPostgresTableSchema returns the PostgreSQL schema
+func GetFADepreciationBookPostgresTableSchema() string {
+	return fadepreciationbook.GetFADepreciationBookPostgresTableSchema()
+}
+
+// NewFADepreciationBook returns a FA_Depreciation_Book record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewFADepreciationBook(p0 tables.Source) *FADepreciationBook {
+	return fadepreciationbook.NewFADepreciationBook(p0)
+}
+
+// Table 5620 FA_Journal_Batch
+
+// FAJournalBatch represents Table 5620: FA_Journal_Batch
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterFAJournalBatchLogic.
+type FAJournalBatch = fajournalbatch.FAJournalBatch
+
+const FAJournalBatchTableID = fajournalbatch.FAJournalBatchTableID
+const FAJournalBatchTableName = fajournalbatch.FAJournalBatchTableName
+
+var FAJournalBatch_FieldNo = fajournalbatch.FAJournalBatch_FieldNo
+
+type FAJournalBatchOnInsert = fajournalbatch.FAJournalBatchOnInsert
+
+type FAJournalBatchOnModify = fajournalbatch.FAJournalBatchOnModify
+
+type FAJournalBatchOnDelete = fajournalbatch.FAJournalBatchOnDelete
+
+type FAJournalBatchOnRename = fajournalbatch.FAJournalBatchOnRename
+
+type FAJournalBatchOnBeforeInsert = fajournalbatch.FAJournalBatchOnBeforeInsert
+
+type FAJournalBatchOnBeforeModify = fajournalbatch.FAJournalBatchOnBeforeModify
+
+type FAJournalBatchOnBeforeDelete = fajournalbatch.FAJournalBatchOnBeforeDelete
+
+type FAJournalBatchOnBeforeRename = fajournalbatch.FAJournalBatchOnBeforeRename
+
+// RegisterFAJournalBatchLogic adds business logic to FA_Journal_Batch: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterFAJournalBatchLogic(p0 any) {
+	fajournalbatch.RegisterFAJournalBatchLogic(p0)
+}
+
+// GetFAJournalBatchTableSchema returns the SQLite schema
+func GetFAJournalBatchTableSchema() string {
+	return fajournalbatch.GetFAJournalBatchTableSchema()
+}
+
+// GetFAJournalBatchPostgresTableSchema returns the PostgreSQL schema
+func GetFAJournalBatchPostgresTableSchema() string {
+	return fajournalbatch.GetFAJournalBatchPostgresTableSchema()
+}
+
+// NewFAJournalBatch returns a FA_Journal_Batch record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewFAJournalBatch(p0 tables.Source) *FAJournalBatch {
+	return fajournalbatch.NewFAJournalBatch(p0)
+}
+
+// Table 5621 FA_Journal_Line
+
+// FAJournalLineFa_posting_type represents the fa_posting_type option field
+type FAJournalLineFa_posting_type = fajournalline.FAJournalLineFa_posting_type
+
+// FAJournalLineDocument_type represents the document_type option field
+type FAJournalLineDocument_type = fajournalline.FAJournalLineDocument_type
+
+// FAJournalLineRecurring_method represents the recurring_method option field
+type FAJournalLineRecurring_method = fajournalline.FAJournalLineRecurring_method
+
+// FAJournalLine represents Table 5621: FA_Journal_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterFAJournalLineLogic.
+type FAJournalLine = fajournalline.FAJournalLine
+
+const FAJournalLineTableID = fajournalline.FAJournalLineTableID
+const FAJournalLineTableName = fajournalline.FAJournalLineTableName
+
+var FAJournalLine_Fa_posting_type = fajournalline.FAJournalLine_Fa_posting_type
+var FAJournalLine_Document_type = fajournalline.FAJournalLine_Document_type
+var FAJournalLine_Recurring_method = fajournalline.FAJournalLine_Recurring_method
+var FAJournalLine_FieldNo = fajournalline.FAJournalLine_FieldNo
+
+type FAJournalLineOnInsert = fajournalline.FAJournalLineOnInsert
+
+type FAJournalLineOnModify = fajournalline.FAJournalLineOnModify
+
+type FAJournalLineOnDelete = fajournalline.FAJournalLineOnDelete
+
+type FAJournalLineOnRename = fajournalline.FAJournalLineOnRename
+
+type FAJournalLineOnBeforeInsert = fajournalline.FAJournalLineOnBeforeInsert
+
+type FAJournalLineOnBeforeModify = fajournalline.FAJournalLineOnBeforeModify
+
+type FAJournalLineOnBeforeDelete = fajournalline.FAJournalLineOnBeforeDelete
+
+type FAJournalLineOnBeforeRename = fajournalline.FAJournalLineOnBeforeRename
+
+// RegisterFAJournalLineLogic adds business logic to FA_Journal_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterFAJournalLineLogic(p0 any) {
+	fajournalline.RegisterFAJournalLineLogic(p0)
+}
+
+// GetFAJournalLineTableSchema returns the SQLite schema
+func GetFAJournalLineTableSchema() string {
+	return fajournalline.GetFAJournalLineTableSchema()
+}
+
+// GetFAJournalLinePostgresTableSchema returns the PostgreSQL schema
+func GetFAJournalLinePostgresTableSchema() string {
+	return fajournalline.GetFAJournalLinePostgresTableSchema()
+}
+
+// NewFAJournalLine returns a FA_Journal_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewFAJournalLine(p0 tables.Source) *FAJournalLine {
+	return fajournalline.NewFAJournalLine(p0)
+}
+
+// Table 5605 FA_Journal_Setup
+
+// FAJournalSetup represents Table 5605: FA_Journal_Setup
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterFAJournalSetupLogic.
+type FAJournalSetup = fajournalsetup.FAJournalSetup
+
+const FAJournalSetupTableID = fajournalsetup.FAJournalSetupTableID
+const FAJournalSetupTableName = fajournalsetup.FAJournalSetupTableName
+
+var FAJournalSetup_FieldNo = fajournalsetup.FAJournalSetup_FieldNo
+
+type FAJournalSetupOnInsert = fajournalsetup.FAJournalSetupOnInsert
+
+type FAJournalSetupOnModify = fajournalsetup.FAJournalSetupOnModify
+
+type FAJournalSetupOnDelete = fajournalsetup.FAJournalSetupOnDelete
+
+type FAJournalSetupOnRename = fajournalsetup.FAJournalSetupOnRename
+
+type FAJournalSetupOnBeforeInsert = fajournalsetup.FAJournalSetupOnBeforeInsert
+
+type FAJournalSetupOnBeforeModify = fajournalsetup.FAJournalSetupOnBeforeModify
+
+type FAJournalSetupOnBeforeDelete = fajournalsetup.FAJournalSetupOnBeforeDelete
+
+type FAJournalSetupOnBeforeRename = fajournalsetup.FAJournalSetupOnBeforeRename
+
+// RegisterFAJournalSetupLogic adds business logic to FA_Journal_Setup: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterFAJournalSetupLogic(p0 any) {
+	fajournalsetup.RegisterFAJournalSetupLogic(p0)
+}
+
+// GetFAJournalSetupTableSchema returns the SQLite schema
+func GetFAJournalSetupTableSchema() string {
+	return fajournalsetup.GetFAJournalSetupTableSchema()
+}
+
+// GetFAJournalSetupPostgresTableSchema returns the PostgreSQL schema
+func GetFAJournalSetupPostgresTableSchema() string {
+	return fajournalsetup.GetFAJournalSetupPostgresTableSchema()
+}
+
+// NewFAJournalSetup returns a FA_Journal_Setup record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewFAJournalSetup(p0 tables.Source) *FAJournalSetup {
+	return fajournalsetup.NewFAJournalSetup(p0)
+}
+
+// Table 5619 FA_Journal_Template
+
+// FAJournalTemplate represents Table 5619: FA_Journal_Template
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterFAJournalTemplateLogic.
+type FAJournalTemplate = fajournaltemplate.FAJournalTemplate
+
+const FAJournalTemplateTableID = fajournaltemplate.FAJournalTemplateTableID
+const FAJournalTemplateTableName = fajournaltemplate.FAJournalTemplateTableName
+
+var FAJournalTemplate_FieldNo = fajournaltemplate.FAJournalTemplate_FieldNo
+
+type FAJournalTemplateOnInsert = fajournaltemplate.FAJournalTemplateOnInsert
+
+type FAJournalTemplateOnModify = fajournaltemplate.FAJournalTemplateOnModify
+
+type FAJournalTemplateOnDelete = fajournaltemplate.FAJournalTemplateOnDelete
+
+type FAJournalTemplateOnRename = fajournaltemplate.FAJournalTemplateOnRename
+
+type FAJournalTemplateOnBeforeInsert = fajournaltemplate.FAJournalTemplateOnBeforeInsert
+
+type FAJournalTemplateOnBeforeModify = fajournaltemplate.FAJournalTemplateOnBeforeModify
+
+type FAJournalTemplateOnBeforeDelete = fajournaltemplate.FAJournalTemplateOnBeforeDelete
+
+type FAJournalTemplateOnBeforeRename = fajournaltemplate.FAJournalTemplateOnBeforeRename
+
+// RegisterFAJournalTemplateLogic adds business logic to FA_Journal_Template: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterFAJournalTemplateLogic(p0 any) {
+	fajournaltemplate.RegisterFAJournalTemplateLogic(p0)
+}
+
+// GetFAJournalTemplateTableSchema returns the SQLite schema
+func GetFAJournalTemplateTableSchema() string {
+	return fajournaltemplate.GetFAJournalTemplateTableSchema()
+}
+
+// GetFAJournalTemplatePostgresTableSchema returns the PostgreSQL schema
+func GetFAJournalTemplatePostgresTableSchema() string {
+	return fajournaltemplate.GetFAJournalTemplatePostgresTableSchema()
+}
+
+// NewFAJournalTemplate returns a FA_Journal_Template record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewFAJournalTemplate(p0 tables.Source) *FAJournalTemplate {
+	return fajournaltemplate.NewFAJournalTemplate(p0)
+}
+
+// Table 5609 FA_Location
+
+// FALocation represents Table 5609: FA_Location
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterFALocationLogic.
+type FALocation = falocation.FALocation
+
+const FALocationTableID = falocation.FALocationTableID
+const FALocationTableName = falocation.FALocationTableName
+
+var FALocation_FieldNo = falocation.FALocation_FieldNo
+
+type FALocationOnInsert = falocation.FALocationOnInsert
+
+type FALocationOnModify = falocation.FALocationOnModify
+
+type FALocationOnDelete = falocation.FALocationOnDelete
+
+type FALocationOnRename = falocation.FALocationOnRename
+
+type FALocationOnBeforeInsert = falocation.FALocationOnBeforeInsert
+
+type FALocationOnBeforeModify = falocation.FALocationOnBeforeModify
+
+type FALocationOnBeforeDelete = falocation.FALocationOnBeforeDelete
+
+type FALocationOnBeforeRename = falocation.FALocationOnBeforeRename
+
+// RegisterFALocationLogic adds business logic to FA_Location: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterFALocationLogic(p0 any) {
+	falocation.RegisterFALocationLogic(p0)
+}
+
+// GetFALocationTableSchema returns the SQLite schema
+func GetFALocationTableSchema() string {
+	return falocation.GetFALocationTableSchema()
+}
+
+// GetFALocationPostgresTableSchema returns the PostgreSQL schema
+func GetFALocationPostgresTableSchema() string {
+	return falocation.GetFALocationPostgresTableSchema()
+}
+
+// NewFALocation returns a FA_Location record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewFALocation(p0 tables.Source) *FALocation {
+	return falocation.NewFALocation(p0)
+}
+
+// Table 5606 FA_Posting_Group
+
+// FAPostingGroup represents Table 5606: FA_Posting_Group
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterFAPostingGroupLogic.
+type FAPostingGroup = fapostinggroup.FAPostingGroup
+
+const FAPostingGroupTableID = fapostinggroup.FAPostingGroupTableID
+const FAPostingGroupTableName = fapostinggroup.FAPostingGroupTableName
+
+var FAPostingGroup_FieldNo = fapostinggroup.FAPostingGroup_FieldNo
+
+type FAPostingGroupOnInsert = fapostinggroup.FAPostingGroupOnInsert
+
+type FAPostingGroupOnModify = fapostinggroup.FAPostingGroupOnModify
+
+type FAPostingGroupOnDelete = fapostinggroup.FAPostingGroupOnDelete
+
+type FAPostingGroupOnRename = fapostinggroup.FAPostingGroupOnRename
+
+type FAPostingGroupOnBeforeInsert = fapostinggroup.FAPostingGroupOnBeforeInsert
+
+type FAPostingGroupOnBeforeModify = fapostinggroup.FAPostingGroupOnBeforeModify
+
+type FAPostingGroupOnBeforeDelete = fapostinggroup.FAPostingGroupOnBeforeDelete
+
+type FAPostingGroupOnBeforeRename = fapostinggroup.FAPostingGroupOnBeforeRename
+
+// RegisterFAPostingGroupLogic adds business logic to FA_Posting_Group: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterFAPostingGroupLogic(p0 any) {
+	fapostinggroup.RegisterFAPostingGroupLogic(p0)
+}
+
+// GetFAPostingGroupTableSchema returns the SQLite schema
+func GetFAPostingGroupTableSchema() string {
+	return fapostinggroup.GetFAPostingGroupTableSchema()
+}
+
+// GetFAPostingGroupPostgresTableSchema returns the PostgreSQL schema
+func GetFAPostingGroupPostgresTableSchema() string {
+	return fapostinggroup.GetFAPostingGroupPostgresTableSchema()
+}
+
+// NewFAPostingGroup returns a FA_Posting_Group record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewFAPostingGroup(p0 tables.Source) *FAPostingGroup {
+	return fapostinggroup.NewFAPostingGroup(p0)
+}
+
+// Table 5604 FA_Posting_Type_Setup
+
+// FAPostingTypeSetupFa_posting_type represents the fa_posting_type option field
+type FAPostingTypeSetupFa_posting_type = fapostingtypesetup.FAPostingTypeSetupFa_posting_type
+
+// FAPostingTypeSetupSign represents the sign option field
+type FAPostingTypeSetupSign = fapostingtypesetup.FAPostingTypeSetupSign
+
+// FAPostingTypeSetup represents Table 5604: FA_Posting_Type_Setup
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterFAPostingTypeSetupLogic.
+type FAPostingTypeSetup = fapostingtypesetup.FAPostingTypeSetup
+
+const FAPostingTypeSetupTableID = fapostingtypesetup.FAPostingTypeSetupTableID
+const FAPostingTypeSetupTableName = fapostingtypesetup.FAPostingTypeSetupTableName
+
+var FAPostingTypeSetup_Fa_posting_type = fapostingtypesetup.FAPostingTypeSetup_Fa_posting_type
+var FAPostingTypeSetup_Sign = fapostingtypesetup.FAPostingTypeSetup_Sign
+var FAPostingTypeSetup_FieldNo = fapostingtypesetup.FAPostingTypeSetup_FieldNo
+
+type FAPostingTypeSetupOnInsert = fapostingtypesetup.FAPostingTypeSetupOnInsert
+
+type FAPostingTypeSetupOnModify = fapostingtypesetup.FAPostingTypeSetupOnModify
+
+type FAPostingTypeSetupOnDelete = fapostingtypesetup.FAPostingTypeSetupOnDelete
+
+type FAPostingTypeSetupOnRename = fapostingtypesetup.FAPostingTypeSetupOnRename
+
+type FAPostingTypeSetupOnBeforeInsert = fapostingtypesetup.FAPostingTypeSetupOnBeforeInsert
+
+type FAPostingTypeSetupOnBeforeModify = fapostingtypesetup.FAPostingTypeSetupOnBeforeModify
+
+type FAPostingTypeSetupOnBeforeDelete = fapostingtypesetup.FAPostingTypeSetupOnBeforeDelete
+
+type FAPostingTypeSetupOnBeforeRename = fapostingtypesetup.FAPostingTypeSetupOnBeforeRename
+
+// RegisterFAPostingTypeSetupLogic adds business logic to FA_Posting_Type_Setup: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterFAPostingTypeSetupLogic(p0 any) {
+	fapostingtypesetup.RegisterFAPostingTypeSetupLogic(p0)
+}
+
+// GetFAPostingTypeSetupTableSchema returns the SQLite schema
+func GetFAPostingTypeSetupTableSchema() string {
+	return fapostingtypesetup.GetFAPostingTypeSetupTableSchema()
+}
+
+// GetFAPostingTypeSetupPostgresTableSchema returns the PostgreSQL schema
+func GetFAPostingTypeSetupPostgresTableSchema() string {
+	return fapostingtypesetup.GetFAPostingTypeSetupPostgresTableSchema()
+}
+
+// NewFAPostingTypeSetup returns a FA_Posting_Type_Setup record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewFAPostingTypeSetup(p0 tables.Source) *FAPostingTypeSetup {
+	return fapostingtypesetup.NewFAPostingTypeSetup(p0)
+}
+
+// Table 5623 FA_Reclass_Journal_Batch
+
+// FAReclassJournalBatch represents Table 5623: FA_Reclass_Journal_Batch
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterFAReclassJournalBatchLogic.
+type FAReclassJournalBatch = fareclassjournalbatch.FAReclassJournalBatch
+
+const FAReclassJournalBatchTableID = fareclassjournalbatch.FAReclassJournalBatchTableID
+const FAReclassJournalBatchTableName = fareclassjournalbatch.FAReclassJournalBatchTableName
+
+var FAReclassJournalBatch_FieldNo = fareclassjournalbatch.FAReclassJournalBatch_FieldNo
+
+type FAReclassJournalBatchOnInsert = fareclassjournalbatch.FAReclassJournalBatchOnInsert
+
+type FAReclassJournalBatchOnModify = fareclassjournalbatch.FAReclassJournalBatchOnModify
+
+type FAReclassJournalBatchOnDelete = fareclassjournalbatch.FAReclassJournalBatchOnDelete
+
+type FAReclassJournalBatchOnRename = fareclassjournalbatch.FAReclassJournalBatchOnRename
+
+type FAReclassJournalBatchOnBeforeInsert = fareclassjournalbatch.FAReclassJournalBatchOnBeforeInsert
+
+type FAReclassJournalBatchOnBeforeModify = fareclassjournalbatch.FAReclassJournalBatchOnBeforeModify
+
+type FAReclassJournalBatchOnBeforeDelete = fareclassjournalbatch.FAReclassJournalBatchOnBeforeDelete
+
+type FAReclassJournalBatchOnBeforeRename = fareclassjournalbatch.FAReclassJournalBatchOnBeforeRename
+
+// RegisterFAReclassJournalBatchLogic adds business logic to FA_Reclass_Journal_Batch: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterFAReclassJournalBatchLogic(p0 any) {
+	fareclassjournalbatch.RegisterFAReclassJournalBatchLogic(p0)
+}
+
+// GetFAReclassJournalBatchTableSchema returns the SQLite schema
+func GetFAReclassJournalBatchTableSchema() string {
+	return fareclassjournalbatch.GetFAReclassJournalBatchTableSchema()
+}
+
+// GetFAReclassJournalBatchPostgresTableSchema returns the PostgreSQL schema
+func GetFAReclassJournalBatchPostgresTableSchema() string {
+	return fareclassjournalbatch.GetFAReclassJournalBatchPostgresTableSchema()
+}
+
+// NewFAReclassJournalBatch returns a FA_Reclass_Journal_Batch record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewFAReclassJournalBatch(p0 tables.Source) *FAReclassJournalBatch {
+	return fareclassjournalbatch.NewFAReclassJournalBatch(p0)
+}
+
+// Table 5624 FA_Reclass_Journal_Line
+
+// FAReclassJournalLine represents Table 5624: FA_Reclass_Journal_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterFAReclassJournalLineLogic.
+type FAReclassJournalLine = fareclassjournalline.FAReclassJournalLine
+
+const FAReclassJournalLineTableID = fareclassjournalline.FAReclassJournalLineTableID
+const FAReclassJournalLineTableName = fareclassjournalline.FAReclassJournalLineTableName
+
+var FAReclassJournalLine_FieldNo = fareclassjournalline.FAReclassJournalLine_FieldNo
+
+type FAReclassJournalLineOnInsert = fareclassjournalline.FAReclassJournalLineOnInsert
+
+type FAReclassJournalLineOnModify = fareclassjournalline.FAReclassJournalLineOnModify
+
+type FAReclassJournalLineOnDelete = fareclassjournalline.FAReclassJournalLineOnDelete
+
+type FAReclassJournalLineOnRename = fareclassjournalline.FAReclassJournalLineOnRename
+
+type FAReclassJournalLineOnBeforeInsert = fareclassjournalline.FAReclassJournalLineOnBeforeInsert
+
+type FAReclassJournalLineOnBeforeModify = fareclassjournalline.FAReclassJournalLineOnBeforeModify
+
+type FAReclassJournalLineOnBeforeDelete = fareclassjournalline.FAReclassJournalLineOnBeforeDelete
+
+type FAReclassJournalLineOnBeforeRename = fareclassjournalline.FAReclassJournalLineOnBeforeRename
+
+// RegisterFAReclassJournalLineLogic adds business logic to FA_Reclass_Journal_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterFAReclassJournalLineLogic(p0 any) {
+	fareclassjournalline.RegisterFAReclassJournalLineLogic(p0)
+}
+
+// GetFAReclassJournalLineTableSchema returns the SQLite schema
+func GetFAReclassJournalLineTableSchema() string {
+	return fareclassjournalline.GetFAReclassJournalLineTableSchema()
+}
+
+// GetFAReclassJournalLinePostgresTableSchema returns the PostgreSQL schema
+func GetFAReclassJournalLinePostgresTableSchema() string {
+	return fareclassjournalline.GetFAReclassJournalLinePostgresTableSchema()
+}
+
+// NewFAReclassJournalLine returns a FA_Reclass_Journal_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewFAReclassJournalLine(p0 tables.Source) *FAReclassJournalLine {
+	return fareclassjournalline.NewFAReclassJournalLine(p0)
+}
+
+// Table 5622 FA_Reclass_Journal_Template
+
+// FAReclassJournalTemplate represents Table 5622: FA_Reclass_Journal_Template
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterFAReclassJournalTemplateLogic.
+type FAReclassJournalTemplate = fareclassjournaltemplate.FAReclassJournalTemplate
+
+const FAReclassJournalTemplateTableID = fareclassjournaltemplate.FAReclassJournalTemplateTableID
+const FAReclassJournalTemplateTableName = fareclassjournaltemplate.FAReclassJournalTemplateTableName
+
+var FAReclassJournalTemplate_FieldNo = fareclassjournaltemplate.FAReclassJournalTemplate_FieldNo
+
+type FAReclassJournalTemplateOnInsert = fareclassjournaltemplate.FAReclassJournalTemplateOnInsert
+
+type FAReclassJournalTemplateOnModify = fareclassjournaltemplate.FAReclassJournalTemplateOnModify
+
+type FAReclassJournalTemplateOnDelete = fareclassjournaltemplate.FAReclassJournalTemplateOnDelete
+
+type FAReclassJournalTemplateOnRename = fareclassjournaltemplate.FAReclassJournalTemplateOnRename
+
+type FAReclassJournalTemplateOnBeforeInsert = fareclassjournaltemplate.FAReclassJournalTemplateOnBeforeInsert
+
+type FAReclassJournalTemplateOnBeforeModify = fareclassjournaltemplate.FAReclassJournalTemplateOnBeforeModify
+
+type FAReclassJournalTemplateOnBeforeDelete = fareclassjournaltemplate.FAReclassJournalTemplateOnBeforeDelete
+
+type FAReclassJournalTemplateOnBeforeRename = fareclassjournaltemplate.FAReclassJournalTemplateOnBeforeRename
+
+// RegisterFAReclassJournalTemplateLogic adds business logic to FA_Reclass_Journal_Template: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterFAReclassJournalTemplateLogic(p0 any) {
+	fareclassjournaltemplate.RegisterFAReclassJournalTemplateLogic(p0)
+}
+
+// GetFAReclassJournalTemplateTableSchema returns the SQLite schema
+func GetFAReclassJournalTemplateTableSchema() string {
+	return fareclassjournaltemplate.GetFAReclassJournalTemplateTableSchema()
+}
+
+// GetFAReclassJournalTemplatePostgresTableSchema returns the PostgreSQL schema
+func GetFAReclassJournalTemplatePostgresTableSchema() string {
+	return fareclassjournaltemplate.GetFAReclassJournalTemplatePostgresTableSchema()
+}
+
+// NewFAReclassJournalTemplate returns a FA_Reclass_Journal_Template record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewFAReclassJournalTemplate(p0 tables.Source) *FAReclassJournalTemplate {
+	return fareclassjournaltemplate.NewFAReclassJournalTemplate(p0)
+}
+
+// Table 5617 FA_Register
+
+// FARegisterJournal_type represents the journal_type option field
+type FARegisterJournal_type = faregister.FARegisterJournal_type
+
+// FARegister represents Table 5617: FA_Register
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterFARegisterLogic.
+type FARegister = faregister.FARegister
+
+const FARegisterTableID = faregister.FARegisterTableID
+const FARegisterTableName = faregister.FARegisterTableName
+
+var FARegister_Journal_type = faregister.FARegister_Journal_type
+var FARegister_FieldNo = faregister.FARegister_FieldNo
+
+type FARegisterOnInsert = faregister.FARegisterOnInsert
+
+type FARegisterOnModify = faregister.FARegisterOnModify
+
+type FARegisterOnDelete = faregister.FARegisterOnDelete
+
+type FARegisterOnRename = faregister.FARegisterOnRename
+
+type FARegisterOnBeforeInsert = faregister.FARegisterOnBeforeInsert
+
+type FARegisterOnBeforeModify = faregister.FARegisterOnBeforeModify
+
+type FARegisterOnBeforeDelete = faregister.FARegisterOnBeforeDelete
+
+type FARegisterOnBeforeRename = faregister.FARegisterOnBeforeRename
+
+// RegisterFARegisterLogic adds business logic to FA_Register: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterFARegisterLogic(p0 any) {
+	faregister.RegisterFARegisterLogic(p0)
+}
+
+// GetFARegisterTableSchema returns the SQLite schema
+func GetFARegisterTableSchema() string {
+	return faregister.GetFARegisterTableSchema()
+}
+
+// GetFARegisterPostgresTableSchema returns the PostgreSQL schema
+func GetFARegisterPostgresTableSchema() string {
+	return faregister.GetFARegisterPostgresTableSchema()
+}
+
+// NewFARegister returns a FA_Register record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewFARegister(p0 tables.Source) *FARegister {
+	return faregister.NewFARegister(p0)
+}
+
+// Table 5603 FA_Setup
+
+// FASetup represents Table 5603: FA_Setup
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterFASetupLogic.
+type FASetup = fasetup.FASetup
+
+const FASetupTableID = fasetup.FASetupTableID
+const FASetupTableName = fasetup.FASetupTableName
+
+var FASetup_FieldNo = fasetup.FASetup_FieldNo
+
+type FASetupOnInsert = fasetup.FASetupOnInsert
+
+type FASetupOnModify = fasetup.FASetupOnModify
+
+type FASetupOnDelete = fasetup.FASetupOnDelete
+
+type FASetupOnRename = fasetup.FASetupOnRename
+
+type FASetupOnBeforeInsert = fasetup.FASetupOnBeforeInsert
+
+type FASetupOnBeforeModify = fasetup.FASetupOnBeforeModify
+
+type FASetupOnBeforeDelete = fasetup.FASetupOnBeforeDelete
+
+type FASetupOnBeforeRename = fasetup.FASetupOnBeforeRename
+
+// RegisterFASetupLogic adds business logic to FA_Setup: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterFASetupLogic(p0 any) {
+	fasetup.RegisterFASetupLogic(p0)
+}
+
+// GetFASetup reads the single FA_Setup record (classic SETUP.GET) in the database
+// and company of another record (from, e.g. the record a trigger works on) — a blank one, with
+// the definition's defaults, when it does not exist yet
+func GetFASetup(p0 tables.Source) *FASetup {
+	return fasetup.GetFASetup(p0)
+}
+
+// GetFASetupTableSchema returns the SQLite schema
+func GetFASetupTableSchema() string {
+	return fasetup.GetFASetupTableSchema()
+}
+
+// GetFASetupPostgresTableSchema returns the PostgreSQL schema
+func GetFASetupPostgresTableSchema() string {
+	return fasetup.GetFASetupPostgresTableSchema()
+}
+
+// NewFASetup returns a FA_Setup record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewFASetup(p0 tables.Source) *FASetup {
+	return fasetup.NewFASetup(p0)
+}
+
+// Table 5608 FA_Subclass
+
+// FASubclass represents Table 5608: FA_Subclass
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterFASubclassLogic.
+type FASubclass = fasubclass.FASubclass
+
+const FASubclassTableID = fasubclass.FASubclassTableID
+const FASubclassTableName = fasubclass.FASubclassTableName
+
+var FASubclass_FieldNo = fasubclass.FASubclass_FieldNo
+
+type FASubclassOnInsert = fasubclass.FASubclassOnInsert
+
+type FASubclassOnModify = fasubclass.FASubclassOnModify
+
+type FASubclassOnDelete = fasubclass.FASubclassOnDelete
+
+type FASubclassOnRename = fasubclass.FASubclassOnRename
+
+type FASubclassOnBeforeInsert = fasubclass.FASubclassOnBeforeInsert
+
+type FASubclassOnBeforeModify = fasubclass.FASubclassOnBeforeModify
+
+type FASubclassOnBeforeDelete = fasubclass.FASubclassOnBeforeDelete
+
+type FASubclassOnBeforeRename = fasubclass.FASubclassOnBeforeRename
+
+// RegisterFASubclassLogic adds business logic to FA_Subclass: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterFASubclassLogic(p0 any) {
+	fasubclass.RegisterFASubclassLogic(p0)
+}
+
+// GetFASubclassTableSchema returns the SQLite schema
+func GetFASubclassTableSchema() string {
+	return fasubclass.GetFASubclassTableSchema()
+}
+
+// GetFASubclassPostgresTableSchema returns the PostgreSQL schema
+func GetFASubclassPostgresTableSchema() string {
+	return fasubclass.GetFASubclassPostgresTableSchema()
+}
+
+// NewFASubclass returns a FA_Subclass record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewFASubclass(p0 tables.Source) *FASubclass {
+	return fasubclass.NewFASubclass(p0)
+}
+
+// Table 5601 FA_Ledger_Entry
+
+// FALedgerEntryDocument_type represents the document_type option field
+type FALedgerEntryDocument_type = faledgerentry.FALedgerEntryDocument_type
+
+// FALedgerEntryFa_posting_category represents the fa_posting_category option field
+type FALedgerEntryFa_posting_category = faledgerentry.FALedgerEntryFa_posting_category
+
+// FALedgerEntryFa_posting_type represents the fa_posting_type option field
+type FALedgerEntryFa_posting_type = faledgerentry.FALedgerEntryFa_posting_type
+
+// FALedgerEntryDisposal_calculation_method represents the disposal_calculation_method option field
+type FALedgerEntryDisposal_calculation_method = faledgerentry.FALedgerEntryDisposal_calculation_method
+
+// FALedgerEntryDepreciation_method represents the depreciation_method option field
+type FALedgerEntryDepreciation_method = faledgerentry.FALedgerEntryDepreciation_method
+
+// FALedgerEntryBal_account_type represents the bal_account_type option field
+type FALedgerEntryBal_account_type = faledgerentry.FALedgerEntryBal_account_type
+
+// FALedgerEntryGen_posting_type represents the gen_posting_type option field
+type FALedgerEntryGen_posting_type = faledgerentry.FALedgerEntryGen_posting_type
+
+// FALedgerEntryResult_on_disposal represents the result_on_disposal option field
+type FALedgerEntryResult_on_disposal = faledgerentry.FALedgerEntryResult_on_disposal
+
+// FALedgerEntryProperty_class_custom_1 represents the property_class_custom_1 option field
+type FALedgerEntryProperty_class_custom_1 = faledgerentry.FALedgerEntryProperty_class_custom_1
+
+// FALedgerEntry represents Table 5601: FA_Ledger_Entry
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterFALedgerEntryLogic.
+type FALedgerEntry = faledgerentry.FALedgerEntry
+
+const FALedgerEntryTableID = faledgerentry.FALedgerEntryTableID
+const FALedgerEntryTableName = faledgerentry.FALedgerEntryTableName
+
+var FALedgerEntry_Document_type = faledgerentry.FALedgerEntry_Document_type
+var FALedgerEntry_Fa_posting_category = faledgerentry.FALedgerEntry_Fa_posting_category
+var FALedgerEntry_Fa_posting_type = faledgerentry.FALedgerEntry_Fa_posting_type
+var FALedgerEntry_Disposal_calculation_method = faledgerentry.FALedgerEntry_Disposal_calculation_method
+var FALedgerEntry_Depreciation_method = faledgerentry.FALedgerEntry_Depreciation_method
+var FALedgerEntry_Bal_account_type = faledgerentry.FALedgerEntry_Bal_account_type
+var FALedgerEntry_Gen_posting_type = faledgerentry.FALedgerEntry_Gen_posting_type
+var FALedgerEntry_Result_on_disposal = faledgerentry.FALedgerEntry_Result_on_disposal
+var FALedgerEntry_Property_class_custom_1 = faledgerentry.FALedgerEntry_Property_class_custom_1
+var FALedgerEntry_FieldNo = faledgerentry.FALedgerEntry_FieldNo
+
+type FALedgerEntryOnInsert = faledgerentry.FALedgerEntryOnInsert
+
+type FALedgerEntryOnModify = faledgerentry.FALedgerEntryOnModify
+
+type FALedgerEntryOnDelete = faledgerentry.FALedgerEntryOnDelete
+
+type FALedgerEntryOnRename = faledgerentry.FALedgerEntryOnRename
+
+type FALedgerEntryOnBeforeInsert = faledgerentry.FALedgerEntryOnBeforeInsert
+
+type FALedgerEntryOnBeforeModify = faledgerentry.FALedgerEntryOnBeforeModify
+
+type FALedgerEntryOnBeforeDelete = faledgerentry.FALedgerEntryOnBeforeDelete
+
+type FALedgerEntryOnBeforeRename = faledgerentry.FALedgerEntryOnBeforeRename
+
+// RegisterFALedgerEntryLogic adds business logic to FA_Ledger_Entry: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterFALedgerEntryLogic(p0 any) {
+	faledgerentry.RegisterFALedgerEntryLogic(p0)
+}
+
+// GetFALedgerEntryTableSchema returns the SQLite schema
+func GetFALedgerEntryTableSchema() string {
+	return faledgerentry.GetFALedgerEntryTableSchema()
+}
+
+// GetFALedgerEntryPostgresTableSchema returns the PostgreSQL schema
+func GetFALedgerEntryPostgresTableSchema() string {
+	return faledgerentry.GetFALedgerEntryPostgresTableSchema()
+}
+
+// NewFALedgerEntry returns a FA_Ledger_Entry record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewFALedgerEntry(p0 tables.Source) *FALedgerEntry {
+	return faledgerentry.NewFALedgerEntry(p0)
+}
+
+// Table 306 Fin_Charge_Comment_Line
+
+// FinChargeCommentLineType represents the type option field
+type FinChargeCommentLineType = finchargecommentline.FinChargeCommentLineType
+
+// FinChargeCommentLine represents Table 306: Fin_Charge_Comment_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterFinChargeCommentLineLogic.
+type FinChargeCommentLine = finchargecommentline.FinChargeCommentLine
+
+const FinChargeCommentLineTableID = finchargecommentline.FinChargeCommentLineTableID
+const FinChargeCommentLineTableName = finchargecommentline.FinChargeCommentLineTableName
+
+var FinChargeCommentLine_Type = finchargecommentline.FinChargeCommentLine_Type
+var FinChargeCommentLine_FieldNo = finchargecommentline.FinChargeCommentLine_FieldNo
+
+type FinChargeCommentLineOnInsert = finchargecommentline.FinChargeCommentLineOnInsert
+
+type FinChargeCommentLineOnModify = finchargecommentline.FinChargeCommentLineOnModify
+
+type FinChargeCommentLineOnDelete = finchargecommentline.FinChargeCommentLineOnDelete
+
+type FinChargeCommentLineOnRename = finchargecommentline.FinChargeCommentLineOnRename
+
+type FinChargeCommentLineOnBeforeInsert = finchargecommentline.FinChargeCommentLineOnBeforeInsert
+
+type FinChargeCommentLineOnBeforeModify = finchargecommentline.FinChargeCommentLineOnBeforeModify
+
+type FinChargeCommentLineOnBeforeDelete = finchargecommentline.FinChargeCommentLineOnBeforeDelete
+
+type FinChargeCommentLineOnBeforeRename = finchargecommentline.FinChargeCommentLineOnBeforeRename
+
+// RegisterFinChargeCommentLineLogic adds business logic to Fin_Charge_Comment_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterFinChargeCommentLineLogic(p0 any) {
+	finchargecommentline.RegisterFinChargeCommentLineLogic(p0)
+}
+
+// GetFinChargeCommentLineTableSchema returns the SQLite schema
+func GetFinChargeCommentLineTableSchema() string {
+	return finchargecommentline.GetFinChargeCommentLineTableSchema()
+}
+
+// GetFinChargeCommentLinePostgresTableSchema returns the PostgreSQL schema
+func GetFinChargeCommentLinePostgresTableSchema() string {
+	return finchargecommentline.GetFinChargeCommentLinePostgresTableSchema()
+}
+
+// NewFinChargeCommentLine returns a Fin_Charge_Comment_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewFinChargeCommentLine(p0 tables.Source) *FinChargeCommentLine {
+	return finchargecommentline.NewFinChargeCommentLine(p0)
+}
+
+// Table 302 Finance_Charge_Memo_Header
+
+// FinanceChargeMemoHeader represents Table 302: Finance_Charge_Memo_Header
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterFinanceChargeMemoHeaderLogic.
+type FinanceChargeMemoHeader = financechargememoheader.FinanceChargeMemoHeader
+
+const FinanceChargeMemoHeaderTableID = financechargememoheader.FinanceChargeMemoHeaderTableID
+const FinanceChargeMemoHeaderTableName = financechargememoheader.FinanceChargeMemoHeaderTableName
+
+var FinanceChargeMemoHeader_FieldNo = financechargememoheader.FinanceChargeMemoHeader_FieldNo
+
+type FinanceChargeMemoHeaderOnInsert = financechargememoheader.FinanceChargeMemoHeaderOnInsert
+
+type FinanceChargeMemoHeaderOnModify = financechargememoheader.FinanceChargeMemoHeaderOnModify
+
+type FinanceChargeMemoHeaderOnDelete = financechargememoheader.FinanceChargeMemoHeaderOnDelete
+
+type FinanceChargeMemoHeaderOnRename = financechargememoheader.FinanceChargeMemoHeaderOnRename
+
+type FinanceChargeMemoHeaderOnBeforeInsert = financechargememoheader.FinanceChargeMemoHeaderOnBeforeInsert
+
+type FinanceChargeMemoHeaderOnBeforeModify = financechargememoheader.FinanceChargeMemoHeaderOnBeforeModify
+
+type FinanceChargeMemoHeaderOnBeforeDelete = financechargememoheader.FinanceChargeMemoHeaderOnBeforeDelete
+
+type FinanceChargeMemoHeaderOnBeforeRename = financechargememoheader.FinanceChargeMemoHeaderOnBeforeRename
+
+// RegisterFinanceChargeMemoHeaderLogic adds business logic to Finance_Charge_Memo_Header: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterFinanceChargeMemoHeaderLogic(p0 any) {
+	financechargememoheader.RegisterFinanceChargeMemoHeaderLogic(p0)
+}
+
+// GetFinanceChargeMemoHeaderTableSchema returns the SQLite schema
+func GetFinanceChargeMemoHeaderTableSchema() string {
+	return financechargememoheader.GetFinanceChargeMemoHeaderTableSchema()
+}
+
+// GetFinanceChargeMemoHeaderPostgresTableSchema returns the PostgreSQL schema
+func GetFinanceChargeMemoHeaderPostgresTableSchema() string {
+	return financechargememoheader.GetFinanceChargeMemoHeaderPostgresTableSchema()
+}
+
+// NewFinanceChargeMemoHeader returns a Finance_Charge_Memo_Header record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewFinanceChargeMemoHeader(p0 tables.Source) *FinanceChargeMemoHeader {
+	return financechargememoheader.NewFinanceChargeMemoHeader(p0)
+}
+
+// Table 303 Finance_Charge_Memo_Line
+
+// FinanceChargeMemoLineType represents the type option field
+type FinanceChargeMemoLineType = financechargememoline.FinanceChargeMemoLineType
+
+// FinanceChargeMemoLineDocument_type represents the document_type option field
+type FinanceChargeMemoLineDocument_type = financechargememoline.FinanceChargeMemoLineDocument_type
+
+// FinanceChargeMemoLineTax_calculation_type represents the tax_calculation_type option field
+type FinanceChargeMemoLineTax_calculation_type = financechargememoline.FinanceChargeMemoLineTax_calculation_type
+
+// FinanceChargeMemoLine represents Table 303: Finance_Charge_Memo_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterFinanceChargeMemoLineLogic.
+type FinanceChargeMemoLine = financechargememoline.FinanceChargeMemoLine
+
+const FinanceChargeMemoLineTableID = financechargememoline.FinanceChargeMemoLineTableID
+const FinanceChargeMemoLineTableName = financechargememoline.FinanceChargeMemoLineTableName
+
+var FinanceChargeMemoLine_Type = financechargememoline.FinanceChargeMemoLine_Type
+var FinanceChargeMemoLine_Document_type = financechargememoline.FinanceChargeMemoLine_Document_type
+var FinanceChargeMemoLine_Tax_calculation_type = financechargememoline.FinanceChargeMemoLine_Tax_calculation_type
+var FinanceChargeMemoLine_FieldNo = financechargememoline.FinanceChargeMemoLine_FieldNo
+
+type FinanceChargeMemoLineOnInsert = financechargememoline.FinanceChargeMemoLineOnInsert
+
+type FinanceChargeMemoLineOnModify = financechargememoline.FinanceChargeMemoLineOnModify
+
+type FinanceChargeMemoLineOnDelete = financechargememoline.FinanceChargeMemoLineOnDelete
+
+type FinanceChargeMemoLineOnRename = financechargememoline.FinanceChargeMemoLineOnRename
+
+type FinanceChargeMemoLineOnBeforeInsert = financechargememoline.FinanceChargeMemoLineOnBeforeInsert
+
+type FinanceChargeMemoLineOnBeforeModify = financechargememoline.FinanceChargeMemoLineOnBeforeModify
+
+type FinanceChargeMemoLineOnBeforeDelete = financechargememoline.FinanceChargeMemoLineOnBeforeDelete
+
+type FinanceChargeMemoLineOnBeforeRename = financechargememoline.FinanceChargeMemoLineOnBeforeRename
+
+// RegisterFinanceChargeMemoLineLogic adds business logic to Finance_Charge_Memo_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterFinanceChargeMemoLineLogic(p0 any) {
+	financechargememoline.RegisterFinanceChargeMemoLineLogic(p0)
+}
+
+// GetFinanceChargeMemoLineTableSchema returns the SQLite schema
+func GetFinanceChargeMemoLineTableSchema() string {
+	return financechargememoline.GetFinanceChargeMemoLineTableSchema()
+}
+
+// GetFinanceChargeMemoLinePostgresTableSchema returns the PostgreSQL schema
+func GetFinanceChargeMemoLinePostgresTableSchema() string {
+	return financechargememoline.GetFinanceChargeMemoLinePostgresTableSchema()
+}
+
+// NewFinanceChargeMemoLine returns a Finance_Charge_Memo_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewFinanceChargeMemoLine(p0 tables.Source) *FinanceChargeMemoLine {
+	return financechargememoline.NewFinanceChargeMemoLine(p0)
+}
+
+// Table 5 Finance_Charge_Terms
+
+// FinanceChargeTermsInterest_calculation_method represents the interest_calculation_method option field
+type FinanceChargeTermsInterest_calculation_method = financechargeterms.FinanceChargeTermsInterest_calculation_method
+
+// FinanceChargeTermsInterest_calculation represents the interest_calculation option field
+type FinanceChargeTermsInterest_calculation = financechargeterms.FinanceChargeTermsInterest_calculation
+
+// FinanceChargeTerms represents Table 5: Finance_Charge_Terms
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterFinanceChargeTermsLogic.
+type FinanceChargeTerms = financechargeterms.FinanceChargeTerms
+
+const FinanceChargeTermsTableID = financechargeterms.FinanceChargeTermsTableID
+const FinanceChargeTermsTableName = financechargeterms.FinanceChargeTermsTableName
+
+var FinanceChargeTerms_Interest_calculation_method = financechargeterms.FinanceChargeTerms_Interest_calculation_method
+var FinanceChargeTerms_Interest_calculation = financechargeterms.FinanceChargeTerms_Interest_calculation
+var FinanceChargeTerms_FieldNo = financechargeterms.FinanceChargeTerms_FieldNo
+
+type FinanceChargeTermsOnInsert = financechargeterms.FinanceChargeTermsOnInsert
+
+type FinanceChargeTermsOnModify = financechargeterms.FinanceChargeTermsOnModify
+
+type FinanceChargeTermsOnDelete = financechargeterms.FinanceChargeTermsOnDelete
+
+type FinanceChargeTermsOnRename = financechargeterms.FinanceChargeTermsOnRename
+
+type FinanceChargeTermsOnBeforeInsert = financechargeterms.FinanceChargeTermsOnBeforeInsert
+
+type FinanceChargeTermsOnBeforeModify = financechargeterms.FinanceChargeTermsOnBeforeModify
+
+type FinanceChargeTermsOnBeforeDelete = financechargeterms.FinanceChargeTermsOnBeforeDelete
+
+type FinanceChargeTermsOnBeforeRename = financechargeterms.FinanceChargeTermsOnBeforeRename
+
+// RegisterFinanceChargeTermsLogic adds business logic to Finance_Charge_Terms: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterFinanceChargeTermsLogic(p0 any) {
+	financechargeterms.RegisterFinanceChargeTermsLogic(p0)
+}
+
+// GetFinanceChargeTermsTableSchema returns the SQLite schema
+func GetFinanceChargeTermsTableSchema() string {
+	return financechargeterms.GetFinanceChargeTermsTableSchema()
+}
+
+// GetFinanceChargeTermsPostgresTableSchema returns the PostgreSQL schema
+func GetFinanceChargeTermsPostgresTableSchema() string {
+	return financechargeterms.GetFinanceChargeTermsPostgresTableSchema()
+}
+
+// NewFinanceChargeTerms returns a Finance_Charge_Terms record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewFinanceChargeTerms(p0 tables.Source) *FinanceChargeTerms {
+	return financechargeterms.NewFinanceChargeTerms(p0)
+}
+
+// Table 301 Finance_Charge_Text
+
+// FinanceChargeTextPosition represents the position option field
+type FinanceChargeTextPosition = financechargetext.FinanceChargeTextPosition
+
+// FinanceChargeText represents Table 301: Finance_Charge_Text
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterFinanceChargeTextLogic.
+type FinanceChargeText = financechargetext.FinanceChargeText
+
+const FinanceChargeTextTableID = financechargetext.FinanceChargeTextTableID
+const FinanceChargeTextTableName = financechargetext.FinanceChargeTextTableName
+
+var FinanceChargeText_Position = financechargetext.FinanceChargeText_Position
+var FinanceChargeText_FieldNo = financechargetext.FinanceChargeText_FieldNo
+
+type FinanceChargeTextOnInsert = financechargetext.FinanceChargeTextOnInsert
+
+type FinanceChargeTextOnModify = financechargetext.FinanceChargeTextOnModify
+
+type FinanceChargeTextOnDelete = financechargetext.FinanceChargeTextOnDelete
+
+type FinanceChargeTextOnRename = financechargetext.FinanceChargeTextOnRename
+
+type FinanceChargeTextOnBeforeInsert = financechargetext.FinanceChargeTextOnBeforeInsert
+
+type FinanceChargeTextOnBeforeModify = financechargetext.FinanceChargeTextOnBeforeModify
+
+type FinanceChargeTextOnBeforeDelete = financechargetext.FinanceChargeTextOnBeforeDelete
+
+type FinanceChargeTextOnBeforeRename = financechargetext.FinanceChargeTextOnBeforeRename
+
+// RegisterFinanceChargeTextLogic adds business logic to Finance_Charge_Text: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterFinanceChargeTextLogic(p0 any) {
+	financechargetext.RegisterFinanceChargeTextLogic(p0)
+}
+
+// GetFinanceChargeTextTableSchema returns the SQLite schema
+func GetFinanceChargeTextTableSchema() string {
+	return financechargetext.GetFinanceChargeTextTableSchema()
+}
+
+// GetFinanceChargeTextPostgresTableSchema returns the PostgreSQL schema
+func GetFinanceChargeTextPostgresTableSchema() string {
+	return financechargetext.GetFinanceChargeTextPostgresTableSchema()
+}
+
+// NewFinanceChargeText returns a Finance_Charge_Text record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewFinanceChargeText(p0 tables.Source) *FinanceChargeText {
+	return financechargetext.NewFinanceChargeText(p0)
+}
+
+// Table 5600 Fixed_Asset
+
+// FixedAssetMain_asset_component represents the main_asset_component option field
+type FixedAssetMain_asset_component = fixedasset.FixedAssetMain_asset_component
+
+// FixedAsset represents Table 5600: Fixed_Asset
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterFixedAssetLogic.
+type FixedAsset = fixedasset.FixedAsset
+
+const FixedAssetTableID = fixedasset.FixedAssetTableID
+const FixedAssetTableName = fixedasset.FixedAssetTableName
+
+var FixedAsset_Main_asset_component = fixedasset.FixedAsset_Main_asset_component
+var FixedAsset_FieldNo = fixedasset.FixedAsset_FieldNo
+
+type FixedAssetOnInsert = fixedasset.FixedAssetOnInsert
+
+type FixedAssetOnModify = fixedasset.FixedAssetOnModify
+
+type FixedAssetOnDelete = fixedasset.FixedAssetOnDelete
+
+type FixedAssetOnRename = fixedasset.FixedAssetOnRename
+
+type FixedAssetOnBeforeInsert = fixedasset.FixedAssetOnBeforeInsert
+
+type FixedAssetOnBeforeModify = fixedasset.FixedAssetOnBeforeModify
+
+type FixedAssetOnBeforeDelete = fixedasset.FixedAssetOnBeforeDelete
+
+type FixedAssetOnBeforeRename = fixedasset.FixedAssetOnBeforeRename
+
+// RegisterFixedAssetLogic adds business logic to Fixed_Asset: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterFixedAssetLogic(p0 any) {
+	fixedasset.RegisterFixedAssetLogic(p0)
+}
+
+// GetFixedAssetTableSchema returns the SQLite schema
+func GetFixedAssetTableSchema() string {
+	return fixedasset.GetFixedAssetTableSchema()
+}
+
+// GetFixedAssetPostgresTableSchema returns the PostgreSQL schema
+func GetFixedAssetPostgresTableSchema() string {
+	return fixedasset.GetFixedAssetPostgresTableSchema()
+}
+
+// NewFixedAsset returns a Fixed_Asset record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewFixedAsset(p0 tables.Source) *FixedAsset {
+	return fixedasset.NewFixedAsset(p0)
+}
+
+// Table 269 G_L_Account_Net_Change
+
+// GLAccountNetChange represents Table 269: G_L_Account_Net_Change
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterGLAccountNetChangeLogic.
+type GLAccountNetChange = glaccountnetchange.GLAccountNetChange
+
+const GLAccountNetChangeTableID = glaccountnetchange.GLAccountNetChangeTableID
+const GLAccountNetChangeTableName = glaccountnetchange.GLAccountNetChangeTableName
+
+var GLAccountNetChange_FieldNo = glaccountnetchange.GLAccountNetChange_FieldNo
+
+type GLAccountNetChangeOnInsert = glaccountnetchange.GLAccountNetChangeOnInsert
+
+type GLAccountNetChangeOnModify = glaccountnetchange.GLAccountNetChangeOnModify
+
+type GLAccountNetChangeOnDelete = glaccountnetchange.GLAccountNetChangeOnDelete
+
+type GLAccountNetChangeOnRename = glaccountnetchange.GLAccountNetChangeOnRename
+
+type GLAccountNetChangeOnBeforeInsert = glaccountnetchange.GLAccountNetChangeOnBeforeInsert
+
+type GLAccountNetChangeOnBeforeModify = glaccountnetchange.GLAccountNetChangeOnBeforeModify
+
+type GLAccountNetChangeOnBeforeDelete = glaccountnetchange.GLAccountNetChangeOnBeforeDelete
+
+type GLAccountNetChangeOnBeforeRename = glaccountnetchange.GLAccountNetChangeOnBeforeRename
+
+// RegisterGLAccountNetChangeLogic adds business logic to G_L_Account_Net_Change: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterGLAccountNetChangeLogic(p0 any) {
+	glaccountnetchange.RegisterGLAccountNetChangeLogic(p0)
+}
+
+// GetGLAccountNetChangeTableSchema returns the SQLite schema
+func GetGLAccountNetChangeTableSchema() string {
+	return glaccountnetchange.GetGLAccountNetChangeTableSchema()
+}
+
+// GetGLAccountNetChangePostgresTableSchema returns the PostgreSQL schema
+func GetGLAccountNetChangePostgresTableSchema() string {
+	return glaccountnetchange.GetGLAccountNetChangePostgresTableSchema()
+}
+
+// NewGLAccountNetChange returns a G_L_Account_Net_Change record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewGLAccountNetChange(p0 tables.Source) *GLAccountNetChange {
+	return glaccountnetchange.NewGLAccountNetChange(p0)
+}
+
+// Table 96 G_L_Budget_Entry
+
+// GLBudgetEntry represents Table 96: G_L_Budget_Entry
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterGLBudgetEntryLogic.
+type GLBudgetEntry = glbudgetentry.GLBudgetEntry
+
+const GLBudgetEntryTableID = glbudgetentry.GLBudgetEntryTableID
+const GLBudgetEntryTableName = glbudgetentry.GLBudgetEntryTableName
+
+var GLBudgetEntry_FieldNo = glbudgetentry.GLBudgetEntry_FieldNo
+
+type GLBudgetEntryOnInsert = glbudgetentry.GLBudgetEntryOnInsert
+
+type GLBudgetEntryOnModify = glbudgetentry.GLBudgetEntryOnModify
+
+type GLBudgetEntryOnDelete = glbudgetentry.GLBudgetEntryOnDelete
+
+type GLBudgetEntryOnRename = glbudgetentry.GLBudgetEntryOnRename
+
+type GLBudgetEntryOnBeforeInsert = glbudgetentry.GLBudgetEntryOnBeforeInsert
+
+type GLBudgetEntryOnBeforeModify = glbudgetentry.GLBudgetEntryOnBeforeModify
+
+type GLBudgetEntryOnBeforeDelete = glbudgetentry.GLBudgetEntryOnBeforeDelete
+
+type GLBudgetEntryOnBeforeRename = glbudgetentry.GLBudgetEntryOnBeforeRename
+
+// RegisterGLBudgetEntryLogic adds business logic to G_L_Budget_Entry: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterGLBudgetEntryLogic(p0 any) {
+	glbudgetentry.RegisterGLBudgetEntryLogic(p0)
+}
+
+// GetGLBudgetEntryTableSchema returns the SQLite schema
+func GetGLBudgetEntryTableSchema() string {
+	return glbudgetentry.GetGLBudgetEntryTableSchema()
+}
+
+// GetGLBudgetEntryPostgresTableSchema returns the PostgreSQL schema
+func GetGLBudgetEntryPostgresTableSchema() string {
+	return glbudgetentry.GetGLBudgetEntryPostgresTableSchema()
+}
+
+// NewGLBudgetEntry returns a G_L_Budget_Entry record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewGLBudgetEntry(p0 tables.Source) *GLBudgetEntry {
+	return glbudgetentry.NewGLBudgetEntry(p0)
+}
+
+// Table 95 G_L_Budget_Name
+
+// GLBudgetName represents Table 95: G_L_Budget_Name
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterGLBudgetNameLogic.
+type GLBudgetName = glbudgetname.GLBudgetName
+
+const GLBudgetNameTableID = glbudgetname.GLBudgetNameTableID
+const GLBudgetNameTableName = glbudgetname.GLBudgetNameTableName
+
+var GLBudgetName_FieldNo = glbudgetname.GLBudgetName_FieldNo
+
+type GLBudgetNameOnInsert = glbudgetname.GLBudgetNameOnInsert
+
+type GLBudgetNameOnModify = glbudgetname.GLBudgetNameOnModify
+
+type GLBudgetNameOnDelete = glbudgetname.GLBudgetNameOnDelete
+
+type GLBudgetNameOnRename = glbudgetname.GLBudgetNameOnRename
+
+type GLBudgetNameOnBeforeInsert = glbudgetname.GLBudgetNameOnBeforeInsert
+
+type GLBudgetNameOnBeforeModify = glbudgetname.GLBudgetNameOnBeforeModify
+
+type GLBudgetNameOnBeforeDelete = glbudgetname.GLBudgetNameOnBeforeDelete
+
+type GLBudgetNameOnBeforeRename = glbudgetname.GLBudgetNameOnBeforeRename
+
+// RegisterGLBudgetNameLogic adds business logic to G_L_Budget_Name: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterGLBudgetNameLogic(p0 any) {
+	glbudgetname.RegisterGLBudgetNameLogic(p0)
+}
+
+// GetGLBudgetNameTableSchema returns the SQLite schema
+func GetGLBudgetNameTableSchema() string {
+	return glbudgetname.GetGLBudgetNameTableSchema()
+}
+
+// GetGLBudgetNamePostgresTableSchema returns the PostgreSQL schema
+func GetGLBudgetNamePostgresTableSchema() string {
+	return glbudgetname.GetGLBudgetNamePostgresTableSchema()
+}
+
+// NewGLBudgetName returns a G_L_Budget_Name record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewGLBudgetName(p0 tables.Source) *GLBudgetName {
+	return glbudgetname.NewGLBudgetName(p0)
+}
+
+// Table 250 Gen_Business_Posting_Group
+
+// GenBusinessPostingGroup represents Table 250: Gen_Business_Posting_Group
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterGenBusinessPostingGroupLogic.
+type GenBusinessPostingGroup = genbusinesspostinggroup.GenBusinessPostingGroup
+
+const GenBusinessPostingGroupTableID = genbusinesspostinggroup.GenBusinessPostingGroupTableID
+const GenBusinessPostingGroupTableName = genbusinesspostinggroup.GenBusinessPostingGroupTableName
+
+var GenBusinessPostingGroup_FieldNo = genbusinesspostinggroup.GenBusinessPostingGroup_FieldNo
+
+type GenBusinessPostingGroupOnInsert = genbusinesspostinggroup.GenBusinessPostingGroupOnInsert
+
+type GenBusinessPostingGroupOnModify = genbusinesspostinggroup.GenBusinessPostingGroupOnModify
+
+type GenBusinessPostingGroupOnDelete = genbusinesspostinggroup.GenBusinessPostingGroupOnDelete
+
+type GenBusinessPostingGroupOnRename = genbusinesspostinggroup.GenBusinessPostingGroupOnRename
+
+type GenBusinessPostingGroupOnBeforeInsert = genbusinesspostinggroup.GenBusinessPostingGroupOnBeforeInsert
+
+type GenBusinessPostingGroupOnBeforeModify = genbusinesspostinggroup.GenBusinessPostingGroupOnBeforeModify
+
+type GenBusinessPostingGroupOnBeforeDelete = genbusinesspostinggroup.GenBusinessPostingGroupOnBeforeDelete
+
+type GenBusinessPostingGroupOnBeforeRename = genbusinesspostinggroup.GenBusinessPostingGroupOnBeforeRename
+
+// RegisterGenBusinessPostingGroupLogic adds business logic to Gen_Business_Posting_Group: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterGenBusinessPostingGroupLogic(p0 any) {
+	genbusinesspostinggroup.RegisterGenBusinessPostingGroupLogic(p0)
+}
+
+// GetGenBusinessPostingGroupTableSchema returns the SQLite schema
+func GetGenBusinessPostingGroupTableSchema() string {
+	return genbusinesspostinggroup.GetGenBusinessPostingGroupTableSchema()
+}
+
+// GetGenBusinessPostingGroupPostgresTableSchema returns the PostgreSQL schema
+func GetGenBusinessPostingGroupPostgresTableSchema() string {
+	return genbusinesspostinggroup.GetGenBusinessPostingGroupPostgresTableSchema()
+}
+
+// NewGenBusinessPostingGroup returns a Gen_Business_Posting_Group record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewGenBusinessPostingGroup(p0 tables.Source) *GenBusinessPostingGroup {
+	return genbusinesspostinggroup.NewGenBusinessPostingGroup(p0)
+}
+
+// Table 221 Gen_Jnl_Allocation
+
+// GenJnlAllocationGen_posting_type represents the gen_posting_type option field
+type GenJnlAllocationGen_posting_type = genjnlallocation.GenJnlAllocationGen_posting_type
+
+// GenJnlAllocationTax_calculation_type represents the tax_calculation_type option field
+type GenJnlAllocationTax_calculation_type = genjnlallocation.GenJnlAllocationTax_calculation_type
+
+// GenJnlAllocation represents Table 221: Gen_Jnl_Allocation
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterGenJnlAllocationLogic.
+type GenJnlAllocation = genjnlallocation.GenJnlAllocation
+
+const GenJnlAllocationTableID = genjnlallocation.GenJnlAllocationTableID
+const GenJnlAllocationTableName = genjnlallocation.GenJnlAllocationTableName
+
+var GenJnlAllocation_Gen_posting_type = genjnlallocation.GenJnlAllocation_Gen_posting_type
+var GenJnlAllocation_Tax_calculation_type = genjnlallocation.GenJnlAllocation_Tax_calculation_type
+var GenJnlAllocation_FieldNo = genjnlallocation.GenJnlAllocation_FieldNo
+
+type GenJnlAllocationOnInsert = genjnlallocation.GenJnlAllocationOnInsert
+
+type GenJnlAllocationOnModify = genjnlallocation.GenJnlAllocationOnModify
+
+type GenJnlAllocationOnDelete = genjnlallocation.GenJnlAllocationOnDelete
+
+type GenJnlAllocationOnRename = genjnlallocation.GenJnlAllocationOnRename
+
+type GenJnlAllocationOnBeforeInsert = genjnlallocation.GenJnlAllocationOnBeforeInsert
+
+type GenJnlAllocationOnBeforeModify = genjnlallocation.GenJnlAllocationOnBeforeModify
+
+type GenJnlAllocationOnBeforeDelete = genjnlallocation.GenJnlAllocationOnBeforeDelete
+
+type GenJnlAllocationOnBeforeRename = genjnlallocation.GenJnlAllocationOnBeforeRename
+
+// RegisterGenJnlAllocationLogic adds business logic to Gen_Jnl_Allocation: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterGenJnlAllocationLogic(p0 any) {
+	genjnlallocation.RegisterGenJnlAllocationLogic(p0)
+}
+
+// GetGenJnlAllocationTableSchema returns the SQLite schema
+func GetGenJnlAllocationTableSchema() string {
+	return genjnlallocation.GetGenJnlAllocationTableSchema()
+}
+
+// GetGenJnlAllocationPostgresTableSchema returns the PostgreSQL schema
+func GetGenJnlAllocationPostgresTableSchema() string {
+	return genjnlallocation.GetGenJnlAllocationPostgresTableSchema()
+}
+
+// NewGenJnlAllocation returns a Gen_Jnl_Allocation record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewGenJnlAllocation(p0 tables.Source) *GenJnlAllocation {
+	return genjnlallocation.NewGenJnlAllocation(p0)
+}
+
+// Table 232 Gen_Journal_Batch
+
+// GenJournalBatchBal_account_type represents the bal_account_type option field
+type GenJournalBatchBal_account_type = genjournalbatch.GenJournalBatchBal_account_type
+
+// GenJournalBatch represents Table 232: Gen_Journal_Batch
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterGenJournalBatchLogic.
+type GenJournalBatch = genjournalbatch.GenJournalBatch
+
+const GenJournalBatchTableID = genjournalbatch.GenJournalBatchTableID
+const GenJournalBatchTableName = genjournalbatch.GenJournalBatchTableName
+
+var GenJournalBatch_Bal_account_type = genjournalbatch.GenJournalBatch_Bal_account_type
+var GenJournalBatch_FieldNo = genjournalbatch.GenJournalBatch_FieldNo
+
+type GenJournalBatchOnInsert = genjournalbatch.GenJournalBatchOnInsert
+
+type GenJournalBatchOnModify = genjournalbatch.GenJournalBatchOnModify
+
+type GenJournalBatchOnDelete = genjournalbatch.GenJournalBatchOnDelete
+
+type GenJournalBatchOnRename = genjournalbatch.GenJournalBatchOnRename
+
+type GenJournalBatchOnBeforeInsert = genjournalbatch.GenJournalBatchOnBeforeInsert
+
+type GenJournalBatchOnBeforeModify = genjournalbatch.GenJournalBatchOnBeforeModify
+
+type GenJournalBatchOnBeforeDelete = genjournalbatch.GenJournalBatchOnBeforeDelete
+
+type GenJournalBatchOnBeforeRename = genjournalbatch.GenJournalBatchOnBeforeRename
+
+// RegisterGenJournalBatchLogic adds business logic to Gen_Journal_Batch: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterGenJournalBatchLogic(p0 any) {
+	genjournalbatch.RegisterGenJournalBatchLogic(p0)
+}
+
+// GetGenJournalBatchTableSchema returns the SQLite schema
+func GetGenJournalBatchTableSchema() string {
+	return genjournalbatch.GetGenJournalBatchTableSchema()
+}
+
+// GetGenJournalBatchPostgresTableSchema returns the PostgreSQL schema
+func GetGenJournalBatchPostgresTableSchema() string {
+	return genjournalbatch.GetGenJournalBatchPostgresTableSchema()
+}
+
+// NewGenJournalBatch returns a Gen_Journal_Batch record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewGenJournalBatch(p0 tables.Source) *GenJournalBatch {
+	return genjournalbatch.NewGenJournalBatch(p0)
+}
+
+// Table 81 Gen_Journal_Line
+
+// GenJournalLineAccount_type represents the account_type option field
+type GenJournalLineAccount_type = genjournalline.GenJournalLineAccount_type
+
+// GenJournalLineDocument_type represents the document_type option field
+type GenJournalLineDocument_type = genjournalline.GenJournalLineDocument_type
+
+// GenJournalLineApplies_to_doc_type represents the applies_to_doc_type option field
+type GenJournalLineApplies_to_doc_type = genjournalline.GenJournalLineApplies_to_doc_type
+
+// GenJournalLineVat_posting represents the vat_posting option field
+type GenJournalLineVat_posting = genjournalline.GenJournalLineVat_posting
+
+// GenJournalLineRecurring_method represents the recurring_method option field
+type GenJournalLineRecurring_method = genjournalline.GenJournalLineRecurring_method
+
+// GenJournalLineGen_posting_type represents the gen_posting_type option field
+type GenJournalLineGen_posting_type = genjournalline.GenJournalLineGen_posting_type
+
+// GenJournalLineTax_calculation_type represents the tax_calculation_type option field
+type GenJournalLineTax_calculation_type = genjournalline.GenJournalLineTax_calculation_type
+
+// GenJournalLineBal_account_type represents the bal_account_type option field
+type GenJournalLineBal_account_type = genjournalline.GenJournalLineBal_account_type
+
+// GenJournalLineBal_gen_posting_type represents the bal_gen_posting_type option field
+type GenJournalLineBal_gen_posting_type = genjournalline.GenJournalLineBal_gen_posting_type
+
+// GenJournalLineBal_tax_calculation_type represents the bal_tax_calculation_type option field
+type GenJournalLineBal_tax_calculation_type = genjournalline.GenJournalLineBal_tax_calculation_type
+
+// GenJournalLineBank_payment_type represents the bank_payment_type option field
+type GenJournalLineBank_payment_type = genjournalline.GenJournalLineBank_payment_type
+
+// GenJournalLineSource_type represents the source_type option field
+type GenJournalLineSource_type = genjournalline.GenJournalLineSource_type
+
+// GenJournalLineAdditional_currency_posting represents the additional_currency_posting option field
+type GenJournalLineAdditional_currency_posting = genjournalline.GenJournalLineAdditional_currency_posting
+
+// GenJournalLineFa_posting_type represents the fa_posting_type option field
+type GenJournalLineFa_posting_type = genjournalline.GenJournalLineFa_posting_type
+
+// GenJournalLine represents Table 81: Gen_Journal_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterGenJournalLineLogic.
+type GenJournalLine = genjournalline.GenJournalLine
+
+const GenJournalLineTableID = genjournalline.GenJournalLineTableID
+const GenJournalLineTableName = genjournalline.GenJournalLineTableName
+
+var GenJournalLine_Account_type = genjournalline.GenJournalLine_Account_type
+var GenJournalLine_Document_type = genjournalline.GenJournalLine_Document_type
+var GenJournalLine_Applies_to_doc_type = genjournalline.GenJournalLine_Applies_to_doc_type
+var GenJournalLine_Vat_posting = genjournalline.GenJournalLine_Vat_posting
+var GenJournalLine_Recurring_method = genjournalline.GenJournalLine_Recurring_method
+var GenJournalLine_Gen_posting_type = genjournalline.GenJournalLine_Gen_posting_type
+var GenJournalLine_Tax_calculation_type = genjournalline.GenJournalLine_Tax_calculation_type
+var GenJournalLine_Bal_account_type = genjournalline.GenJournalLine_Bal_account_type
+var GenJournalLine_Bal_gen_posting_type = genjournalline.GenJournalLine_Bal_gen_posting_type
+var GenJournalLine_Bal_tax_calculation_type = genjournalline.GenJournalLine_Bal_tax_calculation_type
+var GenJournalLine_Bank_payment_type = genjournalline.GenJournalLine_Bank_payment_type
+var GenJournalLine_Source_type = genjournalline.GenJournalLine_Source_type
+var GenJournalLine_Additional_currency_posting = genjournalline.GenJournalLine_Additional_currency_posting
+var GenJournalLine_Fa_posting_type = genjournalline.GenJournalLine_Fa_posting_type
+var GenJournalLine_FieldNo = genjournalline.GenJournalLine_FieldNo
+
+type GenJournalLineOnInsert = genjournalline.GenJournalLineOnInsert
+
+type GenJournalLineOnModify = genjournalline.GenJournalLineOnModify
+
+type GenJournalLineOnDelete = genjournalline.GenJournalLineOnDelete
+
+type GenJournalLineOnRename = genjournalline.GenJournalLineOnRename
+
+type GenJournalLineOnBeforeInsert = genjournalline.GenJournalLineOnBeforeInsert
+
+type GenJournalLineOnBeforeModify = genjournalline.GenJournalLineOnBeforeModify
+
+type GenJournalLineOnBeforeDelete = genjournalline.GenJournalLineOnBeforeDelete
+
+type GenJournalLineOnBeforeRename = genjournalline.GenJournalLineOnBeforeRename
+
+// RegisterGenJournalLineLogic adds business logic to Gen_Journal_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterGenJournalLineLogic(p0 any) {
+	genjournalline.RegisterGenJournalLineLogic(p0)
+}
+
+// GetGenJournalLineTableSchema returns the SQLite schema
+func GetGenJournalLineTableSchema() string {
+	return genjournalline.GetGenJournalLineTableSchema()
+}
+
+// GetGenJournalLinePostgresTableSchema returns the PostgreSQL schema
+func GetGenJournalLinePostgresTableSchema() string {
+	return genjournalline.GetGenJournalLinePostgresTableSchema()
+}
+
+// NewGenJournalLine returns a Gen_Journal_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewGenJournalLine(p0 tables.Source) *GenJournalLine {
+	return genjournalline.NewGenJournalLine(p0)
+}
+
+// Table 80 Gen_Journal_Template
+
+// GenJournalTemplateType represents the type option field
+type GenJournalTemplateType = genjournaltemplate.GenJournalTemplateType
+
+// GenJournalTemplateBal_account_type represents the bal_account_type option field
+type GenJournalTemplateBal_account_type = genjournaltemplate.GenJournalTemplateBal_account_type
+
+// GenJournalTemplate represents Table 80: Gen_Journal_Template
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterGenJournalTemplateLogic.
+type GenJournalTemplate = genjournaltemplate.GenJournalTemplate
+
+const GenJournalTemplateTableID = genjournaltemplate.GenJournalTemplateTableID
+const GenJournalTemplateTableName = genjournaltemplate.GenJournalTemplateTableName
+
+var GenJournalTemplate_Type = genjournaltemplate.GenJournalTemplate_Type
+var GenJournalTemplate_Bal_account_type = genjournaltemplate.GenJournalTemplate_Bal_account_type
+var GenJournalTemplate_FieldNo = genjournaltemplate.GenJournalTemplate_FieldNo
+
+type GenJournalTemplateOnInsert = genjournaltemplate.GenJournalTemplateOnInsert
+
+type GenJournalTemplateOnModify = genjournaltemplate.GenJournalTemplateOnModify
+
+type GenJournalTemplateOnDelete = genjournaltemplate.GenJournalTemplateOnDelete
+
+type GenJournalTemplateOnRename = genjournaltemplate.GenJournalTemplateOnRename
+
+type GenJournalTemplateOnBeforeInsert = genjournaltemplate.GenJournalTemplateOnBeforeInsert
+
+type GenJournalTemplateOnBeforeModify = genjournaltemplate.GenJournalTemplateOnBeforeModify
+
+type GenJournalTemplateOnBeforeDelete = genjournaltemplate.GenJournalTemplateOnBeforeDelete
+
+type GenJournalTemplateOnBeforeRename = genjournaltemplate.GenJournalTemplateOnBeforeRename
+
+// RegisterGenJournalTemplateLogic adds business logic to Gen_Journal_Template: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterGenJournalTemplateLogic(p0 any) {
+	genjournaltemplate.RegisterGenJournalTemplateLogic(p0)
+}
+
+// GetGenJournalTemplateTableSchema returns the SQLite schema
+func GetGenJournalTemplateTableSchema() string {
+	return genjournaltemplate.GetGenJournalTemplateTableSchema()
+}
+
+// GetGenJournalTemplatePostgresTableSchema returns the PostgreSQL schema
+func GetGenJournalTemplatePostgresTableSchema() string {
+	return genjournaltemplate.GetGenJournalTemplatePostgresTableSchema()
+}
+
+// NewGenJournalTemplate returns a Gen_Journal_Template record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewGenJournalTemplate(p0 tables.Source) *GenJournalTemplate {
+	return genjournaltemplate.NewGenJournalTemplate(p0)
+}
+
+// Table 251 Gen_Product_Posting_Group
+
+// GenProductPostingGroup represents Table 251: Gen_Product_Posting_Group
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterGenProductPostingGroupLogic.
+type GenProductPostingGroup = genproductpostinggroup.GenProductPostingGroup
+
+const GenProductPostingGroupTableID = genproductpostinggroup.GenProductPostingGroupTableID
+const GenProductPostingGroupTableName = genproductpostinggroup.GenProductPostingGroupTableName
+
+var GenProductPostingGroup_FieldNo = genproductpostinggroup.GenProductPostingGroup_FieldNo
+
+type GenProductPostingGroupOnInsert = genproductpostinggroup.GenProductPostingGroupOnInsert
+
+type GenProductPostingGroupOnModify = genproductpostinggroup.GenProductPostingGroupOnModify
+
+type GenProductPostingGroupOnDelete = genproductpostinggroup.GenProductPostingGroupOnDelete
+
+type GenProductPostingGroupOnRename = genproductpostinggroup.GenProductPostingGroupOnRename
+
+type GenProductPostingGroupOnBeforeInsert = genproductpostinggroup.GenProductPostingGroupOnBeforeInsert
+
+type GenProductPostingGroupOnBeforeModify = genproductpostinggroup.GenProductPostingGroupOnBeforeModify
+
+type GenProductPostingGroupOnBeforeDelete = genproductpostinggroup.GenProductPostingGroupOnBeforeDelete
+
+type GenProductPostingGroupOnBeforeRename = genproductpostinggroup.GenProductPostingGroupOnBeforeRename
+
+// RegisterGenProductPostingGroupLogic adds business logic to Gen_Product_Posting_Group: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterGenProductPostingGroupLogic(p0 any) {
+	genproductpostinggroup.RegisterGenProductPostingGroupLogic(p0)
+}
+
+// GetGenProductPostingGroupTableSchema returns the SQLite schema
+func GetGenProductPostingGroupTableSchema() string {
+	return genproductpostinggroup.GetGenProductPostingGroupTableSchema()
+}
+
+// GetGenProductPostingGroupPostgresTableSchema returns the PostgreSQL schema
+func GetGenProductPostingGroupPostgresTableSchema() string {
+	return genproductpostinggroup.GetGenProductPostingGroupPostgresTableSchema()
+}
+
+// NewGenProductPostingGroup returns a Gen_Product_Posting_Group record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewGenProductPostingGroup(p0 tables.Source) *GenProductPostingGroup {
+	return genproductpostinggroup.NewGenProductPostingGroup(p0)
+}
+
+// Table 98 General_Ledger_Setup
+
+// GeneralLedgerSetupLocal_address_format represents the local_address_format option field
+type GeneralLedgerSetupLocal_address_format = generalledgersetup.GeneralLedgerSetupLocal_address_format
+
+// GeneralLedgerSetupInv_rounding_type_lcy represents the inv_rounding_type_lcy option field
+type GeneralLedgerSetupInv_rounding_type_lcy = generalledgersetup.GeneralLedgerSetupInv_rounding_type_lcy
+
+// GeneralLedgerSetupLocal_cont_addr_format represents the local_cont_addr_format option field
+type GeneralLedgerSetupLocal_cont_addr_format = generalledgersetup.GeneralLedgerSetupLocal_cont_addr_format
+
+// GeneralLedgerSetupTax_exchange_rate_adjustment represents the tax_exchange_rate_adjustment option field
+type GeneralLedgerSetupTax_exchange_rate_adjustment = generalledgersetup.GeneralLedgerSetupTax_exchange_rate_adjustment
+
+// GeneralLedgerSetup represents Table 98: General_Ledger_Setup
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterGeneralLedgerSetupLogic.
+type GeneralLedgerSetup = generalledgersetup.GeneralLedgerSetup
+
+const GeneralLedgerSetupTableID = generalledgersetup.GeneralLedgerSetupTableID
+const GeneralLedgerSetupTableName = generalledgersetup.GeneralLedgerSetupTableName
+
+var GeneralLedgerSetup_Local_address_format = generalledgersetup.GeneralLedgerSetup_Local_address_format
+var GeneralLedgerSetup_Inv_rounding_type_lcy = generalledgersetup.GeneralLedgerSetup_Inv_rounding_type_lcy
+var GeneralLedgerSetup_Local_cont_addr_format = generalledgersetup.GeneralLedgerSetup_Local_cont_addr_format
+var GeneralLedgerSetup_Tax_exchange_rate_adjustment = generalledgersetup.GeneralLedgerSetup_Tax_exchange_rate_adjustment
+var GeneralLedgerSetup_FieldNo = generalledgersetup.GeneralLedgerSetup_FieldNo
+
+type GeneralLedgerSetupOnInsert = generalledgersetup.GeneralLedgerSetupOnInsert
+
+type GeneralLedgerSetupOnModify = generalledgersetup.GeneralLedgerSetupOnModify
+
+type GeneralLedgerSetupOnDelete = generalledgersetup.GeneralLedgerSetupOnDelete
+
+type GeneralLedgerSetupOnRename = generalledgersetup.GeneralLedgerSetupOnRename
+
+type GeneralLedgerSetupOnBeforeInsert = generalledgersetup.GeneralLedgerSetupOnBeforeInsert
+
+type GeneralLedgerSetupOnBeforeModify = generalledgersetup.GeneralLedgerSetupOnBeforeModify
+
+type GeneralLedgerSetupOnBeforeDelete = generalledgersetup.GeneralLedgerSetupOnBeforeDelete
+
+type GeneralLedgerSetupOnBeforeRename = generalledgersetup.GeneralLedgerSetupOnBeforeRename
+
+// RegisterGeneralLedgerSetupLogic adds business logic to General_Ledger_Setup: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterGeneralLedgerSetupLogic(p0 any) {
+	generalledgersetup.RegisterGeneralLedgerSetupLogic(p0)
+}
+
+// GetGeneralLedgerSetup reads the single General_Ledger_Setup record (classic SETUP.GET) in the database
+// and company of another record (from, e.g. the record a trigger works on) — a blank one, with
+// the definition's defaults, when it does not exist yet
+func GetGeneralLedgerSetup(p0 tables.Source) *GeneralLedgerSetup {
+	return generalledgersetup.GetGeneralLedgerSetup(p0)
+}
+
+// GetGeneralLedgerSetupTableSchema returns the SQLite schema
+func GetGeneralLedgerSetupTableSchema() string {
+	return generalledgersetup.GetGeneralLedgerSetupTableSchema()
+}
+
+// GetGeneralLedgerSetupPostgresTableSchema returns the PostgreSQL schema
+func GetGeneralLedgerSetupPostgresTableSchema() string {
+	return generalledgersetup.GetGeneralLedgerSetupPostgresTableSchema()
+}
+
+// NewGeneralLedgerSetup returns a General_Ledger_Setup record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewGeneralLedgerSetup(p0 tables.Source) *GeneralLedgerSetup {
+	return generalledgersetup.NewGeneralLedgerSetup(p0)
+}
+
+// Table 252 General_Posting_Setup
+
+// GeneralPostingSetup represents Table 252: General_Posting_Setup
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterGeneralPostingSetupLogic.
+type GeneralPostingSetup = generalpostingsetup.GeneralPostingSetup
+
+const GeneralPostingSetupTableID = generalpostingsetup.GeneralPostingSetupTableID
+const GeneralPostingSetupTableName = generalpostingsetup.GeneralPostingSetupTableName
+
+var GeneralPostingSetup_FieldNo = generalpostingsetup.GeneralPostingSetup_FieldNo
+
+type GeneralPostingSetupOnInsert = generalpostingsetup.GeneralPostingSetupOnInsert
+
+type GeneralPostingSetupOnModify = generalpostingsetup.GeneralPostingSetupOnModify
+
+type GeneralPostingSetupOnDelete = generalpostingsetup.GeneralPostingSetupOnDelete
+
+type GeneralPostingSetupOnRename = generalpostingsetup.GeneralPostingSetupOnRename
+
+type GeneralPostingSetupOnBeforeInsert = generalpostingsetup.GeneralPostingSetupOnBeforeInsert
+
+type GeneralPostingSetupOnBeforeModify = generalpostingsetup.GeneralPostingSetupOnBeforeModify
+
+type GeneralPostingSetupOnBeforeDelete = generalpostingsetup.GeneralPostingSetupOnBeforeDelete
+
+type GeneralPostingSetupOnBeforeRename = generalpostingsetup.GeneralPostingSetupOnBeforeRename
+
+// RegisterGeneralPostingSetupLogic adds business logic to General_Posting_Setup: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterGeneralPostingSetupLogic(p0 any) {
+	generalpostingsetup.RegisterGeneralPostingSetupLogic(p0)
+}
+
+// GetGeneralPostingSetupTableSchema returns the SQLite schema
+func GetGeneralPostingSetupTableSchema() string {
+	return generalpostingsetup.GetGeneralPostingSetupTableSchema()
+}
+
+// GetGeneralPostingSetupPostgresTableSchema returns the PostgreSQL schema
+func GetGeneralPostingSetupPostgresTableSchema() string {
+	return generalpostingsetup.GetGeneralPostingSetupPostgresTableSchema()
+}
+
+// NewGeneralPostingSetup returns a General_Posting_Setup record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewGeneralPostingSetup(p0 tables.Source) *GeneralPostingSetup {
+	return generalpostingsetup.NewGeneralPostingSetup(p0)
+}
+
+// Table 15 G_L_Account
+
+// GLAccountAccount_type represents the account_type option field
+type GLAccountAccount_type = glaccount.GLAccountAccount_type
+
+// GLAccountIncome_balance represents the income_balance option field
+type GLAccountIncome_balance = glaccount.GLAccountIncome_balance
+
+// GLAccountDebit_credit represents the debit_credit option field
+type GLAccountDebit_credit = glaccount.GLAccountDebit_credit
+
+// GLAccountConsol_currency_val_method represents the consol_currency_val_method option field
+type GLAccountConsol_currency_val_method = glaccount.GLAccountConsol_currency_val_method
+
+// GLAccountGen_posting_type represents the gen_posting_type option field
+type GLAccountGen_posting_type = glaccount.GLAccountGen_posting_type
+
+// GLAccountDimension_1_posting represents the dimension_1_posting option field
+type GLAccountDimension_1_posting = glaccount.GLAccountDimension_1_posting
+
+// GLAccountDimension_2_posting represents the dimension_2_posting option field
+type GLAccountDimension_2_posting = glaccount.GLAccountDimension_2_posting
+
+// GLAccountExchange_rate_adjustment represents the exchange_rate_adjustment option field
+type GLAccountExchange_rate_adjustment = glaccount.GLAccountExchange_rate_adjustment
+
+// GLAccount represents Table 15: G_L_Account
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterGLAccountLogic.
+type GLAccount = glaccount.GLAccount
+
+const GLAccountTableID = glaccount.GLAccountTableID
+const GLAccountTableName = glaccount.GLAccountTableName
+
+var GLAccount_Account_type = glaccount.GLAccount_Account_type
+var GLAccount_Income_balance = glaccount.GLAccount_Income_balance
+var GLAccount_Debit_credit = glaccount.GLAccount_Debit_credit
+var GLAccount_Consol_currency_val_method = glaccount.GLAccount_Consol_currency_val_method
+var GLAccount_Gen_posting_type = glaccount.GLAccount_Gen_posting_type
+var GLAccount_Dimension_1_posting = glaccount.GLAccount_Dimension_1_posting
+var GLAccount_Dimension_2_posting = glaccount.GLAccount_Dimension_2_posting
+var GLAccount_Exchange_rate_adjustment = glaccount.GLAccount_Exchange_rate_adjustment
+var GLAccount_FieldNo = glaccount.GLAccount_FieldNo
+
+type GLAccountOnInsert = glaccount.GLAccountOnInsert
+
+type GLAccountOnModify = glaccount.GLAccountOnModify
+
+type GLAccountOnDelete = glaccount.GLAccountOnDelete
+
+type GLAccountOnRename = glaccount.GLAccountOnRename
+
+type GLAccountOnBeforeInsert = glaccount.GLAccountOnBeforeInsert
+
+type GLAccountOnBeforeModify = glaccount.GLAccountOnBeforeModify
+
+type GLAccountOnBeforeDelete = glaccount.GLAccountOnBeforeDelete
+
+type GLAccountOnBeforeRename = glaccount.GLAccountOnBeforeRename
+
+// RegisterGLAccountLogic adds business logic to G_L_Account: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterGLAccountLogic(p0 any) {
+	glaccount.RegisterGLAccountLogic(p0)
+}
+
+// GetGLAccountTableSchema returns the SQLite schema
+func GetGLAccountTableSchema() string {
+	return glaccount.GetGLAccountTableSchema()
+}
+
+// GetGLAccountPostgresTableSchema returns the PostgreSQL schema
+func GetGLAccountPostgresTableSchema() string {
+	return glaccount.GetGLAccountPostgresTableSchema()
+}
+
+// NewGLAccount returns a G_L_Account record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewGLAccount(p0 tables.Source) *GLAccount {
+	return glaccount.NewGLAccount(p0)
+}
+
+// Table 17 G_L_Entry
+
+// GLEntryDocument_type represents the document_type option field
+type GLEntryDocument_type = glentry.GLEntryDocument_type
+
+// GLEntryGen_posting_type represents the gen_posting_type option field
+type GLEntryGen_posting_type = glentry.GLEntryGen_posting_type
+
+// GLEntryBal_account_type represents the bal_account_type option field
+type GLEntryBal_account_type = glentry.GLEntryBal_account_type
+
+// GLEntrySource_type represents the source_type option field
+type GLEntrySource_type = glentry.GLEntrySource_type
+
+// GLEntryFa_entry_type represents the fa_entry_type option field
+type GLEntryFa_entry_type = glentry.GLEntryFa_entry_type
+
+// GLEntry represents Table 17: G_L_Entry
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterGLEntryLogic.
+type GLEntry = glentry.GLEntry
+
+const GLEntryTableID = glentry.GLEntryTableID
+const GLEntryTableName = glentry.GLEntryTableName
+
+var GLEntry_Document_type = glentry.GLEntry_Document_type
+var GLEntry_Gen_posting_type = glentry.GLEntry_Gen_posting_type
+var GLEntry_Bal_account_type = glentry.GLEntry_Bal_account_type
+var GLEntry_Source_type = glentry.GLEntry_Source_type
+var GLEntry_Fa_entry_type = glentry.GLEntry_Fa_entry_type
+var GLEntry_FieldNo = glentry.GLEntry_FieldNo
+
+type GLEntryOnInsert = glentry.GLEntryOnInsert
+
+type GLEntryOnModify = glentry.GLEntryOnModify
+
+type GLEntryOnDelete = glentry.GLEntryOnDelete
+
+type GLEntryOnRename = glentry.GLEntryOnRename
+
+type GLEntryOnBeforeInsert = glentry.GLEntryOnBeforeInsert
+
+type GLEntryOnBeforeModify = glentry.GLEntryOnBeforeModify
+
+type GLEntryOnBeforeDelete = glentry.GLEntryOnBeforeDelete
+
+type GLEntryOnBeforeRename = glentry.GLEntryOnBeforeRename
+
+// RegisterGLEntryLogic adds business logic to G_L_Entry: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterGLEntryLogic(p0 any) {
+	glentry.RegisterGLEntryLogic(p0)
+}
+
+// GetGLEntryTableSchema returns the SQLite schema
+func GetGLEntryTableSchema() string {
+	return glentry.GetGLEntryTableSchema()
+}
+
+// GetGLEntryPostgresTableSchema returns the PostgreSQL schema
+func GetGLEntryPostgresTableSchema() string {
+	return glentry.GetGLEntryPostgresTableSchema()
+}
+
+// NewGLEntry returns a G_L_Entry record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewGLEntry(p0 tables.Source) *GLEntry {
+	return glentry.NewGLEntry(p0)
+}
+
+// Table 45 G_L_Register
+
+// GLRegister represents Table 45: G_L_Register
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterGLRegisterLogic.
+type GLRegister = glregister.GLRegister
+
+const GLRegisterTableID = glregister.GLRegisterTableID
+const GLRegisterTableName = glregister.GLRegisterTableName
+
+var GLRegister_FieldNo = glregister.GLRegister_FieldNo
+
+type GLRegisterOnInsert = glregister.GLRegisterOnInsert
+
+type GLRegisterOnModify = glregister.GLRegisterOnModify
+
+type GLRegisterOnDelete = glregister.GLRegisterOnDelete
+
+type GLRegisterOnRename = glregister.GLRegisterOnRename
+
+type GLRegisterOnBeforeInsert = glregister.GLRegisterOnBeforeInsert
+
+type GLRegisterOnBeforeModify = glregister.GLRegisterOnBeforeModify
+
+type GLRegisterOnBeforeDelete = glregister.GLRegisterOnBeforeDelete
+
+type GLRegisterOnBeforeRename = glregister.GLRegisterOnBeforeRename
+
+// RegisterGLRegisterLogic adds business logic to G_L_Register: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterGLRegisterLogic(p0 any) {
+	glregister.RegisterGLRegisterLogic(p0)
+}
+
+// GetGLRegisterTableSchema returns the SQLite schema
+func GetGLRegisterTableSchema() string {
+	return glregister.GetGLRegisterTableSchema()
+}
+
+// GetGLRegisterPostgresTableSchema returns the PostgreSQL schema
+func GetGLRegisterPostgresTableSchema() string {
+	return glregister.GetGLRegisterPostgresTableSchema()
+}
+
+// NewGLRegister returns a G_L_Register record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewGLRegister(p0 tables.Source) *GLRegister {
+	return glregister.NewGLRegister(p0)
+}
+
+// Table 5629 Ins_Coverage_Ledger_Entry
+
+// InsCoverageLedgerEntryDocument_type represents the document_type option field
+type InsCoverageLedgerEntryDocument_type = inscoverageledgerentry.InsCoverageLedgerEntryDocument_type
+
+// InsCoverageLedgerEntry represents Table 5629: Ins_Coverage_Ledger_Entry
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterInsCoverageLedgerEntryLogic.
+type InsCoverageLedgerEntry = inscoverageledgerentry.InsCoverageLedgerEntry
+
+const InsCoverageLedgerEntryTableID = inscoverageledgerentry.InsCoverageLedgerEntryTableID
+const InsCoverageLedgerEntryTableName = inscoverageledgerentry.InsCoverageLedgerEntryTableName
+
+var InsCoverageLedgerEntry_Document_type = inscoverageledgerentry.InsCoverageLedgerEntry_Document_type
+var InsCoverageLedgerEntry_FieldNo = inscoverageledgerentry.InsCoverageLedgerEntry_FieldNo
+
+type InsCoverageLedgerEntryOnInsert = inscoverageledgerentry.InsCoverageLedgerEntryOnInsert
+
+type InsCoverageLedgerEntryOnModify = inscoverageledgerentry.InsCoverageLedgerEntryOnModify
+
+type InsCoverageLedgerEntryOnDelete = inscoverageledgerentry.InsCoverageLedgerEntryOnDelete
+
+type InsCoverageLedgerEntryOnRename = inscoverageledgerentry.InsCoverageLedgerEntryOnRename
+
+type InsCoverageLedgerEntryOnBeforeInsert = inscoverageledgerentry.InsCoverageLedgerEntryOnBeforeInsert
+
+type InsCoverageLedgerEntryOnBeforeModify = inscoverageledgerentry.InsCoverageLedgerEntryOnBeforeModify
+
+type InsCoverageLedgerEntryOnBeforeDelete = inscoverageledgerentry.InsCoverageLedgerEntryOnBeforeDelete
+
+type InsCoverageLedgerEntryOnBeforeRename = inscoverageledgerentry.InsCoverageLedgerEntryOnBeforeRename
+
+// RegisterInsCoverageLedgerEntryLogic adds business logic to Ins_Coverage_Ledger_Entry: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterInsCoverageLedgerEntryLogic(p0 any) {
+	inscoverageledgerentry.RegisterInsCoverageLedgerEntryLogic(p0)
+}
+
+// GetInsCoverageLedgerEntryTableSchema returns the SQLite schema
+func GetInsCoverageLedgerEntryTableSchema() string {
+	return inscoverageledgerentry.GetInsCoverageLedgerEntryTableSchema()
+}
+
+// GetInsCoverageLedgerEntryPostgresTableSchema returns the PostgreSQL schema
+func GetInsCoverageLedgerEntryPostgresTableSchema() string {
+	return inscoverageledgerentry.GetInsCoverageLedgerEntryPostgresTableSchema()
+}
+
+// NewInsCoverageLedgerEntry returns a Ins_Coverage_Ledger_Entry record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewInsCoverageLedgerEntry(p0 tables.Source) *InsCoverageLedgerEntry {
+	return inscoverageledgerentry.NewInsCoverageLedgerEntry(p0)
+}
+
+// Table 2000000153 Installed_App
+
+// InstalledAppStatus represents the status option field
+type InstalledAppStatus = installedapp.InstalledAppStatus
+
+// InstalledAppSource_type represents the source_type option field
+type InstalledAppSource_type = installedapp.InstalledAppSource_type
+
+// InstalledApp represents Table 2000000153: Installed_App
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterInstalledAppLogic.
+type InstalledApp = installedapp.InstalledApp
+
+const InstalledAppTableID = installedapp.InstalledAppTableID
+const InstalledAppTableName = installedapp.InstalledAppTableName
+
+var InstalledApp_Status = installedapp.InstalledApp_Status
+var InstalledApp_Source_type = installedapp.InstalledApp_Source_type
+var InstalledApp_FieldNo = installedapp.InstalledApp_FieldNo
+
+type InstalledAppOnInsert = installedapp.InstalledAppOnInsert
+
+type InstalledAppOnModify = installedapp.InstalledAppOnModify
+
+type InstalledAppOnDelete = installedapp.InstalledAppOnDelete
+
+type InstalledAppOnRename = installedapp.InstalledAppOnRename
+
+type InstalledAppOnBeforeInsert = installedapp.InstalledAppOnBeforeInsert
+
+type InstalledAppOnBeforeModify = installedapp.InstalledAppOnBeforeModify
+
+type InstalledAppOnBeforeDelete = installedapp.InstalledAppOnBeforeDelete
+
+type InstalledAppOnBeforeRename = installedapp.InstalledAppOnBeforeRename
+
+// RegisterInstalledAppLogic adds business logic to Installed_App: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterInstalledAppLogic(p0 any) {
+	installedapp.RegisterInstalledAppLogic(p0)
+}
+
+// GetInstalledAppTableSchema returns the SQLite schema
+func GetInstalledAppTableSchema() string {
+	return installedapp.GetInstalledAppTableSchema()
+}
+
+// GetInstalledAppPostgresTableSchema returns the PostgreSQL schema
+func GetInstalledAppPostgresTableSchema() string {
+	return installedapp.GetInstalledAppPostgresTableSchema()
+}
+
+// NewInstalledApp returns a Installed_App record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewInstalledApp(p0 tables.Source) *InstalledApp {
+	return installedapp.NewInstalledApp(p0)
+}
+
+// Table 5628 Insurance
+
+// Insurance represents Table 5628: Insurance
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterInsuranceLogic.
+type Insurance = insurance.Insurance
+
+const InsuranceTableID = insurance.InsuranceTableID
+const InsuranceTableName = insurance.InsuranceTableName
+
+var Insurance_FieldNo = insurance.Insurance_FieldNo
+
+type InsuranceOnInsert = insurance.InsuranceOnInsert
+
+type InsuranceOnModify = insurance.InsuranceOnModify
+
+type InsuranceOnDelete = insurance.InsuranceOnDelete
+
+type InsuranceOnRename = insurance.InsuranceOnRename
+
+type InsuranceOnBeforeInsert = insurance.InsuranceOnBeforeInsert
+
+type InsuranceOnBeforeModify = insurance.InsuranceOnBeforeModify
+
+type InsuranceOnBeforeDelete = insurance.InsuranceOnBeforeDelete
+
+type InsuranceOnBeforeRename = insurance.InsuranceOnBeforeRename
+
+// RegisterInsuranceLogic adds business logic to Insurance: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterInsuranceLogic(p0 any) {
+	insurance.RegisterInsuranceLogic(p0)
+}
+
+// GetInsuranceTableSchema returns the SQLite schema
+func GetInsuranceTableSchema() string {
+	return insurance.GetInsuranceTableSchema()
+}
+
+// GetInsurancePostgresTableSchema returns the PostgreSQL schema
+func GetInsurancePostgresTableSchema() string {
+	return insurance.GetInsurancePostgresTableSchema()
+}
+
+// NewInsurance returns a Insurance record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewInsurance(p0 tables.Source) *Insurance {
+	return insurance.NewInsurance(p0)
+}
+
+// Table 5634 Insurance_Journal_Batch
+
+// InsuranceJournalBatch represents Table 5634: Insurance_Journal_Batch
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterInsuranceJournalBatchLogic.
+type InsuranceJournalBatch = insurancejournalbatch.InsuranceJournalBatch
+
+const InsuranceJournalBatchTableID = insurancejournalbatch.InsuranceJournalBatchTableID
+const InsuranceJournalBatchTableName = insurancejournalbatch.InsuranceJournalBatchTableName
+
+var InsuranceJournalBatch_FieldNo = insurancejournalbatch.InsuranceJournalBatch_FieldNo
+
+type InsuranceJournalBatchOnInsert = insurancejournalbatch.InsuranceJournalBatchOnInsert
+
+type InsuranceJournalBatchOnModify = insurancejournalbatch.InsuranceJournalBatchOnModify
+
+type InsuranceJournalBatchOnDelete = insurancejournalbatch.InsuranceJournalBatchOnDelete
+
+type InsuranceJournalBatchOnRename = insurancejournalbatch.InsuranceJournalBatchOnRename
+
+type InsuranceJournalBatchOnBeforeInsert = insurancejournalbatch.InsuranceJournalBatchOnBeforeInsert
+
+type InsuranceJournalBatchOnBeforeModify = insurancejournalbatch.InsuranceJournalBatchOnBeforeModify
+
+type InsuranceJournalBatchOnBeforeDelete = insurancejournalbatch.InsuranceJournalBatchOnBeforeDelete
+
+type InsuranceJournalBatchOnBeforeRename = insurancejournalbatch.InsuranceJournalBatchOnBeforeRename
+
+// RegisterInsuranceJournalBatchLogic adds business logic to Insurance_Journal_Batch: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterInsuranceJournalBatchLogic(p0 any) {
+	insurancejournalbatch.RegisterInsuranceJournalBatchLogic(p0)
+}
+
+// GetInsuranceJournalBatchTableSchema returns the SQLite schema
+func GetInsuranceJournalBatchTableSchema() string {
+	return insurancejournalbatch.GetInsuranceJournalBatchTableSchema()
+}
+
+// GetInsuranceJournalBatchPostgresTableSchema returns the PostgreSQL schema
+func GetInsuranceJournalBatchPostgresTableSchema() string {
+	return insurancejournalbatch.GetInsuranceJournalBatchPostgresTableSchema()
+}
+
+// NewInsuranceJournalBatch returns a Insurance_Journal_Batch record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewInsuranceJournalBatch(p0 tables.Source) *InsuranceJournalBatch {
+	return insurancejournalbatch.NewInsuranceJournalBatch(p0)
+}
+
+// Table 5635 Insurance_Journal_Line
+
+// InsuranceJournalLineDocument_type represents the document_type option field
+type InsuranceJournalLineDocument_type = insurancejournalline.InsuranceJournalLineDocument_type
+
+// InsuranceJournalLine represents Table 5635: Insurance_Journal_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterInsuranceJournalLineLogic.
+type InsuranceJournalLine = insurancejournalline.InsuranceJournalLine
+
+const InsuranceJournalLineTableID = insurancejournalline.InsuranceJournalLineTableID
+const InsuranceJournalLineTableName = insurancejournalline.InsuranceJournalLineTableName
+
+var InsuranceJournalLine_Document_type = insurancejournalline.InsuranceJournalLine_Document_type
+var InsuranceJournalLine_FieldNo = insurancejournalline.InsuranceJournalLine_FieldNo
+
+type InsuranceJournalLineOnInsert = insurancejournalline.InsuranceJournalLineOnInsert
+
+type InsuranceJournalLineOnModify = insurancejournalline.InsuranceJournalLineOnModify
+
+type InsuranceJournalLineOnDelete = insurancejournalline.InsuranceJournalLineOnDelete
+
+type InsuranceJournalLineOnRename = insurancejournalline.InsuranceJournalLineOnRename
+
+type InsuranceJournalLineOnBeforeInsert = insurancejournalline.InsuranceJournalLineOnBeforeInsert
+
+type InsuranceJournalLineOnBeforeModify = insurancejournalline.InsuranceJournalLineOnBeforeModify
+
+type InsuranceJournalLineOnBeforeDelete = insurancejournalline.InsuranceJournalLineOnBeforeDelete
+
+type InsuranceJournalLineOnBeforeRename = insurancejournalline.InsuranceJournalLineOnBeforeRename
+
+// RegisterInsuranceJournalLineLogic adds business logic to Insurance_Journal_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterInsuranceJournalLineLogic(p0 any) {
+	insurancejournalline.RegisterInsuranceJournalLineLogic(p0)
+}
+
+// GetInsuranceJournalLineTableSchema returns the SQLite schema
+func GetInsuranceJournalLineTableSchema() string {
+	return insurancejournalline.GetInsuranceJournalLineTableSchema()
+}
+
+// GetInsuranceJournalLinePostgresTableSchema returns the PostgreSQL schema
+func GetInsuranceJournalLinePostgresTableSchema() string {
+	return insurancejournalline.GetInsuranceJournalLinePostgresTableSchema()
+}
+
+// NewInsuranceJournalLine returns a Insurance_Journal_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewInsuranceJournalLine(p0 tables.Source) *InsuranceJournalLine {
+	return insurancejournalline.NewInsuranceJournalLine(p0)
+}
+
+// Table 5633 Insurance_Journal_Template
+
+// InsuranceJournalTemplate represents Table 5633: Insurance_Journal_Template
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterInsuranceJournalTemplateLogic.
+type InsuranceJournalTemplate = insurancejournaltemplate.InsuranceJournalTemplate
+
+const InsuranceJournalTemplateTableID = insurancejournaltemplate.InsuranceJournalTemplateTableID
+const InsuranceJournalTemplateTableName = insurancejournaltemplate.InsuranceJournalTemplateTableName
+
+var InsuranceJournalTemplate_FieldNo = insurancejournaltemplate.InsuranceJournalTemplate_FieldNo
+
+type InsuranceJournalTemplateOnInsert = insurancejournaltemplate.InsuranceJournalTemplateOnInsert
+
+type InsuranceJournalTemplateOnModify = insurancejournaltemplate.InsuranceJournalTemplateOnModify
+
+type InsuranceJournalTemplateOnDelete = insurancejournaltemplate.InsuranceJournalTemplateOnDelete
+
+type InsuranceJournalTemplateOnRename = insurancejournaltemplate.InsuranceJournalTemplateOnRename
+
+type InsuranceJournalTemplateOnBeforeInsert = insurancejournaltemplate.InsuranceJournalTemplateOnBeforeInsert
+
+type InsuranceJournalTemplateOnBeforeModify = insurancejournaltemplate.InsuranceJournalTemplateOnBeforeModify
+
+type InsuranceJournalTemplateOnBeforeDelete = insurancejournaltemplate.InsuranceJournalTemplateOnBeforeDelete
+
+type InsuranceJournalTemplateOnBeforeRename = insurancejournaltemplate.InsuranceJournalTemplateOnBeforeRename
+
+// RegisterInsuranceJournalTemplateLogic adds business logic to Insurance_Journal_Template: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterInsuranceJournalTemplateLogic(p0 any) {
+	insurancejournaltemplate.RegisterInsuranceJournalTemplateLogic(p0)
+}
+
+// GetInsuranceJournalTemplateTableSchema returns the SQLite schema
+func GetInsuranceJournalTemplateTableSchema() string {
+	return insurancejournaltemplate.GetInsuranceJournalTemplateTableSchema()
+}
+
+// GetInsuranceJournalTemplatePostgresTableSchema returns the PostgreSQL schema
+func GetInsuranceJournalTemplatePostgresTableSchema() string {
+	return insurancejournaltemplate.GetInsuranceJournalTemplatePostgresTableSchema()
+}
+
+// NewInsuranceJournalTemplate returns a Insurance_Journal_Template record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewInsuranceJournalTemplate(p0 tables.Source) *InsuranceJournalTemplate {
+	return insurancejournaltemplate.NewInsuranceJournalTemplate(p0)
+}
+
+// Table 5636 Insurance_Register
+
+// InsuranceRegister represents Table 5636: Insurance_Register
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterInsuranceRegisterLogic.
+type InsuranceRegister = insuranceregister.InsuranceRegister
+
+const InsuranceRegisterTableID = insuranceregister.InsuranceRegisterTableID
+const InsuranceRegisterTableName = insuranceregister.InsuranceRegisterTableName
+
+var InsuranceRegister_FieldNo = insuranceregister.InsuranceRegister_FieldNo
+
+type InsuranceRegisterOnInsert = insuranceregister.InsuranceRegisterOnInsert
+
+type InsuranceRegisterOnModify = insuranceregister.InsuranceRegisterOnModify
+
+type InsuranceRegisterOnDelete = insuranceregister.InsuranceRegisterOnDelete
+
+type InsuranceRegisterOnRename = insuranceregister.InsuranceRegisterOnRename
+
+type InsuranceRegisterOnBeforeInsert = insuranceregister.InsuranceRegisterOnBeforeInsert
+
+type InsuranceRegisterOnBeforeModify = insuranceregister.InsuranceRegisterOnBeforeModify
+
+type InsuranceRegisterOnBeforeDelete = insuranceregister.InsuranceRegisterOnBeforeDelete
+
+type InsuranceRegisterOnBeforeRename = insuranceregister.InsuranceRegisterOnBeforeRename
+
+// RegisterInsuranceRegisterLogic adds business logic to Insurance_Register: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterInsuranceRegisterLogic(p0 any) {
+	insuranceregister.RegisterInsuranceRegisterLogic(p0)
+}
+
+// GetInsuranceRegisterTableSchema returns the SQLite schema
+func GetInsuranceRegisterTableSchema() string {
+	return insuranceregister.GetInsuranceRegisterTableSchema()
+}
+
+// GetInsuranceRegisterPostgresTableSchema returns the PostgreSQL schema
+func GetInsuranceRegisterPostgresTableSchema() string {
+	return insuranceregister.GetInsuranceRegisterPostgresTableSchema()
+}
+
+// NewInsuranceRegister returns a Insurance_Register record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewInsuranceRegister(p0 tables.Source) *InsuranceRegister {
+	return insuranceregister.NewInsuranceRegister(p0)
+}
+
+// Table 5630 Insurance_Type
+
+// InsuranceType represents Table 5630: Insurance_Type
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterInsuranceTypeLogic.
+type InsuranceType = insurancetype.InsuranceType
+
+const InsuranceTypeTableID = insurancetype.InsuranceTypeTableID
+const InsuranceTypeTableName = insurancetype.InsuranceTypeTableName
+
+var InsuranceType_FieldNo = insurancetype.InsuranceType_FieldNo
+
+type InsuranceTypeOnInsert = insurancetype.InsuranceTypeOnInsert
+
+type InsuranceTypeOnModify = insurancetype.InsuranceTypeOnModify
+
+type InsuranceTypeOnDelete = insurancetype.InsuranceTypeOnDelete
+
+type InsuranceTypeOnRename = insurancetype.InsuranceTypeOnRename
+
+type InsuranceTypeOnBeforeInsert = insurancetype.InsuranceTypeOnBeforeInsert
+
+type InsuranceTypeOnBeforeModify = insurancetype.InsuranceTypeOnBeforeModify
+
+type InsuranceTypeOnBeforeDelete = insurancetype.InsuranceTypeOnBeforeDelete
+
+type InsuranceTypeOnBeforeRename = insurancetype.InsuranceTypeOnBeforeRename
+
+// RegisterInsuranceTypeLogic adds business logic to Insurance_Type: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterInsuranceTypeLogic(p0 any) {
+	insurancetype.RegisterInsuranceTypeLogic(p0)
+}
+
+// GetInsuranceTypeTableSchema returns the SQLite schema
+func GetInsuranceTypeTableSchema() string {
+	return insurancetype.GetInsuranceTypeTableSchema()
+}
+
+// GetInsuranceTypePostgresTableSchema returns the PostgreSQL schema
+func GetInsuranceTypePostgresTableSchema() string {
+	return insurancetype.GetInsuranceTypePostgresTableSchema()
+}
+
+// NewInsuranceType returns a Insurance_Type record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewInsuranceType(p0 tables.Source) *InsuranceType {
+	return insurancetype.NewInsuranceType(p0)
+}
+
+// Table 262 Intrastat_Jnl_Batch
+
+// IntrastatJnlBatch represents Table 262: Intrastat_Jnl_Batch
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterIntrastatJnlBatchLogic.
+type IntrastatJnlBatch = intrastatjnlbatch.IntrastatJnlBatch
+
+const IntrastatJnlBatchTableID = intrastatjnlbatch.IntrastatJnlBatchTableID
+const IntrastatJnlBatchTableName = intrastatjnlbatch.IntrastatJnlBatchTableName
+
+var IntrastatJnlBatch_FieldNo = intrastatjnlbatch.IntrastatJnlBatch_FieldNo
+
+type IntrastatJnlBatchOnInsert = intrastatjnlbatch.IntrastatJnlBatchOnInsert
+
+type IntrastatJnlBatchOnModify = intrastatjnlbatch.IntrastatJnlBatchOnModify
+
+type IntrastatJnlBatchOnDelete = intrastatjnlbatch.IntrastatJnlBatchOnDelete
+
+type IntrastatJnlBatchOnRename = intrastatjnlbatch.IntrastatJnlBatchOnRename
+
+type IntrastatJnlBatchOnBeforeInsert = intrastatjnlbatch.IntrastatJnlBatchOnBeforeInsert
+
+type IntrastatJnlBatchOnBeforeModify = intrastatjnlbatch.IntrastatJnlBatchOnBeforeModify
+
+type IntrastatJnlBatchOnBeforeDelete = intrastatjnlbatch.IntrastatJnlBatchOnBeforeDelete
+
+type IntrastatJnlBatchOnBeforeRename = intrastatjnlbatch.IntrastatJnlBatchOnBeforeRename
+
+// RegisterIntrastatJnlBatchLogic adds business logic to Intrastat_Jnl_Batch: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterIntrastatJnlBatchLogic(p0 any) {
+	intrastatjnlbatch.RegisterIntrastatJnlBatchLogic(p0)
+}
+
+// GetIntrastatJnlBatchTableSchema returns the SQLite schema
+func GetIntrastatJnlBatchTableSchema() string {
+	return intrastatjnlbatch.GetIntrastatJnlBatchTableSchema()
+}
+
+// GetIntrastatJnlBatchPostgresTableSchema returns the PostgreSQL schema
+func GetIntrastatJnlBatchPostgresTableSchema() string {
+	return intrastatjnlbatch.GetIntrastatJnlBatchPostgresTableSchema()
+}
+
+// NewIntrastatJnlBatch returns a Intrastat_Jnl_Batch record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewIntrastatJnlBatch(p0 tables.Source) *IntrastatJnlBatch {
+	return intrastatjnlbatch.NewIntrastatJnlBatch(p0)
+}
+
+// Table 263 Intrastat_Jnl_Line
+
+// IntrastatJnlLineType represents the type option field
+type IntrastatJnlLineType = intrastatjnlline.IntrastatJnlLineType
+
+// IntrastatJnlLineSource_type represents the source_type option field
+type IntrastatJnlLineSource_type = intrastatjnlline.IntrastatJnlLineSource_type
+
+// IntrastatJnlLine represents Table 263: Intrastat_Jnl_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterIntrastatJnlLineLogic.
+type IntrastatJnlLine = intrastatjnlline.IntrastatJnlLine
+
+const IntrastatJnlLineTableID = intrastatjnlline.IntrastatJnlLineTableID
+const IntrastatJnlLineTableName = intrastatjnlline.IntrastatJnlLineTableName
+
+var IntrastatJnlLine_Type = intrastatjnlline.IntrastatJnlLine_Type
+var IntrastatJnlLine_Source_type = intrastatjnlline.IntrastatJnlLine_Source_type
+var IntrastatJnlLine_FieldNo = intrastatjnlline.IntrastatJnlLine_FieldNo
+
+type IntrastatJnlLineOnInsert = intrastatjnlline.IntrastatJnlLineOnInsert
+
+type IntrastatJnlLineOnModify = intrastatjnlline.IntrastatJnlLineOnModify
+
+type IntrastatJnlLineOnDelete = intrastatjnlline.IntrastatJnlLineOnDelete
+
+type IntrastatJnlLineOnRename = intrastatjnlline.IntrastatJnlLineOnRename
+
+type IntrastatJnlLineOnBeforeInsert = intrastatjnlline.IntrastatJnlLineOnBeforeInsert
+
+type IntrastatJnlLineOnBeforeModify = intrastatjnlline.IntrastatJnlLineOnBeforeModify
+
+type IntrastatJnlLineOnBeforeDelete = intrastatjnlline.IntrastatJnlLineOnBeforeDelete
+
+type IntrastatJnlLineOnBeforeRename = intrastatjnlline.IntrastatJnlLineOnBeforeRename
+
+// RegisterIntrastatJnlLineLogic adds business logic to Intrastat_Jnl_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterIntrastatJnlLineLogic(p0 any) {
+	intrastatjnlline.RegisterIntrastatJnlLineLogic(p0)
+}
+
+// GetIntrastatJnlLineTableSchema returns the SQLite schema
+func GetIntrastatJnlLineTableSchema() string {
+	return intrastatjnlline.GetIntrastatJnlLineTableSchema()
+}
+
+// GetIntrastatJnlLinePostgresTableSchema returns the PostgreSQL schema
+func GetIntrastatJnlLinePostgresTableSchema() string {
+	return intrastatjnlline.GetIntrastatJnlLinePostgresTableSchema()
+}
+
+// NewIntrastatJnlLine returns a Intrastat_Jnl_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewIntrastatJnlLine(p0 tables.Source) *IntrastatJnlLine {
+	return intrastatjnlline.NewIntrastatJnlLine(p0)
+}
+
+// Table 261 Intrastat_Jnl_Template
+
+// IntrastatJnlTemplate represents Table 261: Intrastat_Jnl_Template
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterIntrastatJnlTemplateLogic.
+type IntrastatJnlTemplate = intrastatjnltemplate.IntrastatJnlTemplate
+
+const IntrastatJnlTemplateTableID = intrastatjnltemplate.IntrastatJnlTemplateTableID
+const IntrastatJnlTemplateTableName = intrastatjnltemplate.IntrastatJnlTemplateTableName
+
+var IntrastatJnlTemplate_FieldNo = intrastatjnltemplate.IntrastatJnlTemplate_FieldNo
+
+type IntrastatJnlTemplateOnInsert = intrastatjnltemplate.IntrastatJnlTemplateOnInsert
+
+type IntrastatJnlTemplateOnModify = intrastatjnltemplate.IntrastatJnlTemplateOnModify
+
+type IntrastatJnlTemplateOnDelete = intrastatjnltemplate.IntrastatJnlTemplateOnDelete
+
+type IntrastatJnlTemplateOnRename = intrastatjnltemplate.IntrastatJnlTemplateOnRename
+
+type IntrastatJnlTemplateOnBeforeInsert = intrastatjnltemplate.IntrastatJnlTemplateOnBeforeInsert
+
+type IntrastatJnlTemplateOnBeforeModify = intrastatjnltemplate.IntrastatJnlTemplateOnBeforeModify
+
+type IntrastatJnlTemplateOnBeforeDelete = intrastatjnltemplate.IntrastatJnlTemplateOnBeforeDelete
+
+type IntrastatJnlTemplateOnBeforeRename = intrastatjnltemplate.IntrastatJnlTemplateOnBeforeRename
+
+// RegisterIntrastatJnlTemplateLogic adds business logic to Intrastat_Jnl_Template: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterIntrastatJnlTemplateLogic(p0 any) {
+	intrastatjnltemplate.RegisterIntrastatJnlTemplateLogic(p0)
+}
+
+// GetIntrastatJnlTemplateTableSchema returns the SQLite schema
+func GetIntrastatJnlTemplateTableSchema() string {
+	return intrastatjnltemplate.GetIntrastatJnlTemplateTableSchema()
+}
+
+// GetIntrastatJnlTemplatePostgresTableSchema returns the PostgreSQL schema
+func GetIntrastatJnlTemplatePostgresTableSchema() string {
+	return intrastatjnltemplate.GetIntrastatJnlTemplatePostgresTableSchema()
+}
+
+// NewIntrastatJnlTemplate returns a Intrastat_Jnl_Template record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewIntrastatJnlTemplate(p0 tables.Source) *IntrastatJnlTemplate {
+	return intrastatjnltemplate.NewIntrastatJnlTemplate(p0)
+}
+
+// Table 94 Inventory_Posting_Group
+
+// InventoryPostingGroup represents Table 94: Inventory_Posting_Group
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterInventoryPostingGroupLogic.
+type InventoryPostingGroup = inventorypostinggroup.InventoryPostingGroup
+
+const InventoryPostingGroupTableID = inventorypostinggroup.InventoryPostingGroupTableID
+const InventoryPostingGroupTableName = inventorypostinggroup.InventoryPostingGroupTableName
+
+var InventoryPostingGroup_FieldNo = inventorypostinggroup.InventoryPostingGroup_FieldNo
+
+type InventoryPostingGroupOnInsert = inventorypostinggroup.InventoryPostingGroupOnInsert
+
+type InventoryPostingGroupOnModify = inventorypostinggroup.InventoryPostingGroupOnModify
+
+type InventoryPostingGroupOnDelete = inventorypostinggroup.InventoryPostingGroupOnDelete
+
+type InventoryPostingGroupOnRename = inventorypostinggroup.InventoryPostingGroupOnRename
+
+type InventoryPostingGroupOnBeforeInsert = inventorypostinggroup.InventoryPostingGroupOnBeforeInsert
+
+type InventoryPostingGroupOnBeforeModify = inventorypostinggroup.InventoryPostingGroupOnBeforeModify
+
+type InventoryPostingGroupOnBeforeDelete = inventorypostinggroup.InventoryPostingGroupOnBeforeDelete
+
+type InventoryPostingGroupOnBeforeRename = inventorypostinggroup.InventoryPostingGroupOnBeforeRename
+
+// RegisterInventoryPostingGroupLogic adds business logic to Inventory_Posting_Group: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterInventoryPostingGroupLogic(p0 any) {
+	inventorypostinggroup.RegisterInventoryPostingGroupLogic(p0)
+}
+
+// GetInventoryPostingGroupTableSchema returns the SQLite schema
+func GetInventoryPostingGroupTableSchema() string {
+	return inventorypostinggroup.GetInventoryPostingGroupTableSchema()
+}
+
+// GetInventoryPostingGroupPostgresTableSchema returns the PostgreSQL schema
+func GetInventoryPostingGroupPostgresTableSchema() string {
+	return inventorypostinggroup.GetInventoryPostingGroupPostgresTableSchema()
+}
+
+// NewInventoryPostingGroup returns a Inventory_Posting_Group record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewInventoryPostingGroup(p0 tables.Source) *InventoryPostingGroup {
+	return inventorypostinggroup.NewInventoryPostingGroup(p0)
+}
+
+// Table 313 Inventory_Setup
+
+// InventorySetup represents Table 313: Inventory_Setup
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterInventorySetupLogic.
+type InventorySetup = inventorysetup.InventorySetup
+
+const InventorySetupTableID = inventorysetup.InventorySetupTableID
+const InventorySetupTableName = inventorysetup.InventorySetupTableName
+
+var InventorySetup_FieldNo = inventorysetup.InventorySetup_FieldNo
+
+type InventorySetupOnInsert = inventorysetup.InventorySetupOnInsert
+
+type InventorySetupOnModify = inventorysetup.InventorySetupOnModify
+
+type InventorySetupOnDelete = inventorysetup.InventorySetupOnDelete
+
+type InventorySetupOnRename = inventorysetup.InventorySetupOnRename
+
+type InventorySetupOnBeforeInsert = inventorysetup.InventorySetupOnBeforeInsert
+
+type InventorySetupOnBeforeModify = inventorysetup.InventorySetupOnBeforeModify
+
+type InventorySetupOnBeforeDelete = inventorysetup.InventorySetupOnBeforeDelete
+
+type InventorySetupOnBeforeRename = inventorysetup.InventorySetupOnBeforeRename
+
+// RegisterInventorySetupLogic adds business logic to Inventory_Setup: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterInventorySetupLogic(p0 any) {
+	inventorysetup.RegisterInventorySetupLogic(p0)
+}
+
+// GetInventorySetup reads the single Inventory_Setup record (classic SETUP.GET) in the database
+// and company of another record (from, e.g. the record a trigger works on) — a blank one, with
+// the definition's defaults, when it does not exist yet
+func GetInventorySetup(p0 tables.Source) *InventorySetup {
+	return inventorysetup.GetInventorySetup(p0)
+}
+
+// GetInventorySetupTableSchema returns the SQLite schema
+func GetInventorySetupTableSchema() string {
+	return inventorysetup.GetInventorySetupTableSchema()
+}
+
+// GetInventorySetupPostgresTableSchema returns the PostgreSQL schema
+func GetInventorySetupPostgresTableSchema() string {
+	return inventorysetup.GetInventorySetupPostgresTableSchema()
+}
+
+// NewInventorySetup returns a Inventory_Setup record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewInventorySetup(p0 tables.Source) *InventorySetup {
+	return inventorysetup.NewInventorySetup(p0)
+}
+
+// Table 304 Issued_Fin_Charge_Memo_Header
+
+// IssuedFinChargeMemoHeader represents Table 304: Issued_Fin_Charge_Memo_Header
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterIssuedFinChargeMemoHeaderLogic.
+type IssuedFinChargeMemoHeader = issuedfinchargememoheader.IssuedFinChargeMemoHeader
+
+const IssuedFinChargeMemoHeaderTableID = issuedfinchargememoheader.IssuedFinChargeMemoHeaderTableID
+const IssuedFinChargeMemoHeaderTableName = issuedfinchargememoheader.IssuedFinChargeMemoHeaderTableName
+
+var IssuedFinChargeMemoHeader_FieldNo = issuedfinchargememoheader.IssuedFinChargeMemoHeader_FieldNo
+
+type IssuedFinChargeMemoHeaderOnInsert = issuedfinchargememoheader.IssuedFinChargeMemoHeaderOnInsert
+
+type IssuedFinChargeMemoHeaderOnModify = issuedfinchargememoheader.IssuedFinChargeMemoHeaderOnModify
+
+type IssuedFinChargeMemoHeaderOnDelete = issuedfinchargememoheader.IssuedFinChargeMemoHeaderOnDelete
+
+type IssuedFinChargeMemoHeaderOnRename = issuedfinchargememoheader.IssuedFinChargeMemoHeaderOnRename
+
+type IssuedFinChargeMemoHeaderOnBeforeInsert = issuedfinchargememoheader.IssuedFinChargeMemoHeaderOnBeforeInsert
+
+type IssuedFinChargeMemoHeaderOnBeforeModify = issuedfinchargememoheader.IssuedFinChargeMemoHeaderOnBeforeModify
+
+type IssuedFinChargeMemoHeaderOnBeforeDelete = issuedfinchargememoheader.IssuedFinChargeMemoHeaderOnBeforeDelete
+
+type IssuedFinChargeMemoHeaderOnBeforeRename = issuedfinchargememoheader.IssuedFinChargeMemoHeaderOnBeforeRename
+
+// RegisterIssuedFinChargeMemoHeaderLogic adds business logic to Issued_Fin_Charge_Memo_Header: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterIssuedFinChargeMemoHeaderLogic(p0 any) {
+	issuedfinchargememoheader.RegisterIssuedFinChargeMemoHeaderLogic(p0)
+}
+
+// GetIssuedFinChargeMemoHeaderTableSchema returns the SQLite schema
+func GetIssuedFinChargeMemoHeaderTableSchema() string {
+	return issuedfinchargememoheader.GetIssuedFinChargeMemoHeaderTableSchema()
+}
+
+// GetIssuedFinChargeMemoHeaderPostgresTableSchema returns the PostgreSQL schema
+func GetIssuedFinChargeMemoHeaderPostgresTableSchema() string {
+	return issuedfinchargememoheader.GetIssuedFinChargeMemoHeaderPostgresTableSchema()
+}
+
+// NewIssuedFinChargeMemoHeader returns a Issued_Fin_Charge_Memo_Header record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewIssuedFinChargeMemoHeader(p0 tables.Source) *IssuedFinChargeMemoHeader {
+	return issuedfinchargememoheader.NewIssuedFinChargeMemoHeader(p0)
+}
+
+// Table 305 Issued_Fin_Charge_Memo_Line
+
+// IssuedFinChargeMemoLineType represents the type option field
+type IssuedFinChargeMemoLineType = issuedfinchargememoline.IssuedFinChargeMemoLineType
+
+// IssuedFinChargeMemoLineDocument_type represents the document_type option field
+type IssuedFinChargeMemoLineDocument_type = issuedfinchargememoline.IssuedFinChargeMemoLineDocument_type
+
+// IssuedFinChargeMemoLineTax_calculation_type represents the tax_calculation_type option field
+type IssuedFinChargeMemoLineTax_calculation_type = issuedfinchargememoline.IssuedFinChargeMemoLineTax_calculation_type
+
+// IssuedFinChargeMemoLine represents Table 305: Issued_Fin_Charge_Memo_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterIssuedFinChargeMemoLineLogic.
+type IssuedFinChargeMemoLine = issuedfinchargememoline.IssuedFinChargeMemoLine
+
+const IssuedFinChargeMemoLineTableID = issuedfinchargememoline.IssuedFinChargeMemoLineTableID
+const IssuedFinChargeMemoLineTableName = issuedfinchargememoline.IssuedFinChargeMemoLineTableName
+
+var IssuedFinChargeMemoLine_Type = issuedfinchargememoline.IssuedFinChargeMemoLine_Type
+var IssuedFinChargeMemoLine_Document_type = issuedfinchargememoline.IssuedFinChargeMemoLine_Document_type
+var IssuedFinChargeMemoLine_Tax_calculation_type = issuedfinchargememoline.IssuedFinChargeMemoLine_Tax_calculation_type
+var IssuedFinChargeMemoLine_FieldNo = issuedfinchargememoline.IssuedFinChargeMemoLine_FieldNo
+
+type IssuedFinChargeMemoLineOnInsert = issuedfinchargememoline.IssuedFinChargeMemoLineOnInsert
+
+type IssuedFinChargeMemoLineOnModify = issuedfinchargememoline.IssuedFinChargeMemoLineOnModify
+
+type IssuedFinChargeMemoLineOnDelete = issuedfinchargememoline.IssuedFinChargeMemoLineOnDelete
+
+type IssuedFinChargeMemoLineOnRename = issuedfinchargememoline.IssuedFinChargeMemoLineOnRename
+
+type IssuedFinChargeMemoLineOnBeforeInsert = issuedfinchargememoline.IssuedFinChargeMemoLineOnBeforeInsert
+
+type IssuedFinChargeMemoLineOnBeforeModify = issuedfinchargememoline.IssuedFinChargeMemoLineOnBeforeModify
+
+type IssuedFinChargeMemoLineOnBeforeDelete = issuedfinchargememoline.IssuedFinChargeMemoLineOnBeforeDelete
+
+type IssuedFinChargeMemoLineOnBeforeRename = issuedfinchargememoline.IssuedFinChargeMemoLineOnBeforeRename
+
+// RegisterIssuedFinChargeMemoLineLogic adds business logic to Issued_Fin_Charge_Memo_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterIssuedFinChargeMemoLineLogic(p0 any) {
+	issuedfinchargememoline.RegisterIssuedFinChargeMemoLineLogic(p0)
+}
+
+// GetIssuedFinChargeMemoLineTableSchema returns the SQLite schema
+func GetIssuedFinChargeMemoLineTableSchema() string {
+	return issuedfinchargememoline.GetIssuedFinChargeMemoLineTableSchema()
+}
+
+// GetIssuedFinChargeMemoLinePostgresTableSchema returns the PostgreSQL schema
+func GetIssuedFinChargeMemoLinePostgresTableSchema() string {
+	return issuedfinchargememoline.GetIssuedFinChargeMemoLinePostgresTableSchema()
+}
+
+// NewIssuedFinChargeMemoLine returns a Issued_Fin_Charge_Memo_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewIssuedFinChargeMemoLine(p0 tables.Source) *IssuedFinChargeMemoLine {
+	return issuedfinchargememoline.NewIssuedFinChargeMemoLine(p0)
+}
+
+// Table 297 Issued_Reminder_Header
+
+// IssuedReminderHeader represents Table 297: Issued_Reminder_Header
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterIssuedReminderHeaderLogic.
+type IssuedReminderHeader = issuedreminderheader.IssuedReminderHeader
+
+const IssuedReminderHeaderTableID = issuedreminderheader.IssuedReminderHeaderTableID
+const IssuedReminderHeaderTableName = issuedreminderheader.IssuedReminderHeaderTableName
+
+var IssuedReminderHeader_FieldNo = issuedreminderheader.IssuedReminderHeader_FieldNo
+
+type IssuedReminderHeaderOnInsert = issuedreminderheader.IssuedReminderHeaderOnInsert
+
+type IssuedReminderHeaderOnModify = issuedreminderheader.IssuedReminderHeaderOnModify
+
+type IssuedReminderHeaderOnDelete = issuedreminderheader.IssuedReminderHeaderOnDelete
+
+type IssuedReminderHeaderOnRename = issuedreminderheader.IssuedReminderHeaderOnRename
+
+type IssuedReminderHeaderOnBeforeInsert = issuedreminderheader.IssuedReminderHeaderOnBeforeInsert
+
+type IssuedReminderHeaderOnBeforeModify = issuedreminderheader.IssuedReminderHeaderOnBeforeModify
+
+type IssuedReminderHeaderOnBeforeDelete = issuedreminderheader.IssuedReminderHeaderOnBeforeDelete
+
+type IssuedReminderHeaderOnBeforeRename = issuedreminderheader.IssuedReminderHeaderOnBeforeRename
+
+// RegisterIssuedReminderHeaderLogic adds business logic to Issued_Reminder_Header: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterIssuedReminderHeaderLogic(p0 any) {
+	issuedreminderheader.RegisterIssuedReminderHeaderLogic(p0)
+}
+
+// GetIssuedReminderHeaderTableSchema returns the SQLite schema
+func GetIssuedReminderHeaderTableSchema() string {
+	return issuedreminderheader.GetIssuedReminderHeaderTableSchema()
+}
+
+// GetIssuedReminderHeaderPostgresTableSchema returns the PostgreSQL schema
+func GetIssuedReminderHeaderPostgresTableSchema() string {
+	return issuedreminderheader.GetIssuedReminderHeaderPostgresTableSchema()
+}
+
+// NewIssuedReminderHeader returns a Issued_Reminder_Header record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewIssuedReminderHeader(p0 tables.Source) *IssuedReminderHeader {
+	return issuedreminderheader.NewIssuedReminderHeader(p0)
+}
+
+// Table 298 Issued_Reminder_Line
+
+// IssuedReminderLineType represents the type option field
+type IssuedReminderLineType = issuedreminderline.IssuedReminderLineType
+
+// IssuedReminderLineDocument_type represents the document_type option field
+type IssuedReminderLineDocument_type = issuedreminderline.IssuedReminderLineDocument_type
+
+// IssuedReminderLineTax_calculation_type represents the tax_calculation_type option field
+type IssuedReminderLineTax_calculation_type = issuedreminderline.IssuedReminderLineTax_calculation_type
+
+// IssuedReminderLine represents Table 298: Issued_Reminder_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterIssuedReminderLineLogic.
+type IssuedReminderLine = issuedreminderline.IssuedReminderLine
+
+const IssuedReminderLineTableID = issuedreminderline.IssuedReminderLineTableID
+const IssuedReminderLineTableName = issuedreminderline.IssuedReminderLineTableName
+
+var IssuedReminderLine_Type = issuedreminderline.IssuedReminderLine_Type
+var IssuedReminderLine_Document_type = issuedreminderline.IssuedReminderLine_Document_type
+var IssuedReminderLine_Tax_calculation_type = issuedreminderline.IssuedReminderLine_Tax_calculation_type
+var IssuedReminderLine_FieldNo = issuedreminderline.IssuedReminderLine_FieldNo
+
+type IssuedReminderLineOnInsert = issuedreminderline.IssuedReminderLineOnInsert
+
+type IssuedReminderLineOnModify = issuedreminderline.IssuedReminderLineOnModify
+
+type IssuedReminderLineOnDelete = issuedreminderline.IssuedReminderLineOnDelete
+
+type IssuedReminderLineOnRename = issuedreminderline.IssuedReminderLineOnRename
+
+type IssuedReminderLineOnBeforeInsert = issuedreminderline.IssuedReminderLineOnBeforeInsert
+
+type IssuedReminderLineOnBeforeModify = issuedreminderline.IssuedReminderLineOnBeforeModify
+
+type IssuedReminderLineOnBeforeDelete = issuedreminderline.IssuedReminderLineOnBeforeDelete
+
+type IssuedReminderLineOnBeforeRename = issuedreminderline.IssuedReminderLineOnBeforeRename
+
+// RegisterIssuedReminderLineLogic adds business logic to Issued_Reminder_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterIssuedReminderLineLogic(p0 any) {
+	issuedreminderline.RegisterIssuedReminderLineLogic(p0)
+}
+
+// GetIssuedReminderLineTableSchema returns the SQLite schema
+func GetIssuedReminderLineTableSchema() string {
+	return issuedreminderline.GetIssuedReminderLineTableSchema()
+}
+
+// GetIssuedReminderLinePostgresTableSchema returns the PostgreSQL schema
+func GetIssuedReminderLinePostgresTableSchema() string {
+	return issuedreminderline.GetIssuedReminderLinePostgresTableSchema()
+}
+
+// NewIssuedReminderLine returns a Issued_Reminder_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewIssuedReminderLine(p0 tables.Source) *IssuedReminderLine {
+	return issuedreminderline.NewIssuedReminderLine(p0)
+}
+
+// Table 27 Item
+
+// ItemPrice_profit_calculation represents the price_profit_calculation option field
+type ItemPrice_profit_calculation = item.ItemPrice_profit_calculation
+
+// ItemCosting_method represents the costing_method option field
+type ItemCosting_method = item.ItemCosting_method
+
+// ItemReserve represents the reserve option field
+type ItemReserve = item.ItemReserve
+
+// Item represents Table 27: Item
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterItemLogic.
+type Item = item.Item
+
+const ItemTableID = item.ItemTableID
+const ItemTableName = item.ItemTableName
+
+var Item_Price_profit_calculation = item.Item_Price_profit_calculation
+var Item_Costing_method = item.Item_Costing_method
+var Item_Reserve = item.Item_Reserve
+var Item_FieldNo = item.Item_FieldNo
+
+type ItemOnInsert = item.ItemOnInsert
+
+type ItemOnModify = item.ItemOnModify
+
+type ItemOnDelete = item.ItemOnDelete
+
+type ItemOnRename = item.ItemOnRename
+
+type ItemOnBeforeInsert = item.ItemOnBeforeInsert
+
+type ItemOnBeforeModify = item.ItemOnBeforeModify
+
+type ItemOnBeforeDelete = item.ItemOnBeforeDelete
+
+type ItemOnBeforeRename = item.ItemOnBeforeRename
+
+// RegisterItemLogic adds business logic to Item: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterItemLogic(p0 any) {
+	item.RegisterItemLogic(p0)
+}
+
+// GetItemTableSchema returns the SQLite schema
+func GetItemTableSchema() string {
+	return item.GetItemTableSchema()
+}
+
+// GetItemPostgresTableSchema returns the PostgreSQL schema
+func GetItemPostgresTableSchema() string {
+	return item.GetItemPostgresTableSchema()
+}
+
+// NewItem returns a Item record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewItem(p0 tables.Source) *Item {
+	return item.NewItem(p0)
+}
+
+// Table 339 Item_Application_Entry
+
+// ItemApplicationEntryEntry_type represents the entry_type option field
+type ItemApplicationEntryEntry_type = itemapplicationentry.ItemApplicationEntryEntry_type
+
+// ItemApplicationEntry represents Table 339: Item_Application_Entry
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterItemApplicationEntryLogic.
+type ItemApplicationEntry = itemapplicationentry.ItemApplicationEntry
+
+const ItemApplicationEntryTableID = itemapplicationentry.ItemApplicationEntryTableID
+const ItemApplicationEntryTableName = itemapplicationentry.ItemApplicationEntryTableName
+
+var ItemApplicationEntry_Entry_type = itemapplicationentry.ItemApplicationEntry_Entry_type
+var ItemApplicationEntry_FieldNo = itemapplicationentry.ItemApplicationEntry_FieldNo
+
+type ItemApplicationEntryOnInsert = itemapplicationentry.ItemApplicationEntryOnInsert
+
+type ItemApplicationEntryOnModify = itemapplicationentry.ItemApplicationEntryOnModify
+
+type ItemApplicationEntryOnDelete = itemapplicationentry.ItemApplicationEntryOnDelete
+
+type ItemApplicationEntryOnRename = itemapplicationentry.ItemApplicationEntryOnRename
+
+type ItemApplicationEntryOnBeforeInsert = itemapplicationentry.ItemApplicationEntryOnBeforeInsert
+
+type ItemApplicationEntryOnBeforeModify = itemapplicationentry.ItemApplicationEntryOnBeforeModify
+
+type ItemApplicationEntryOnBeforeDelete = itemapplicationentry.ItemApplicationEntryOnBeforeDelete
+
+type ItemApplicationEntryOnBeforeRename = itemapplicationentry.ItemApplicationEntryOnBeforeRename
+
+// RegisterItemApplicationEntryLogic adds business logic to Item_Application_Entry: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterItemApplicationEntryLogic(p0 any) {
+	itemapplicationentry.RegisterItemApplicationEntryLogic(p0)
+}
+
+// GetItemApplicationEntryTableSchema returns the SQLite schema
+func GetItemApplicationEntryTableSchema() string {
+	return itemapplicationentry.GetItemApplicationEntryTableSchema()
+}
+
+// GetItemApplicationEntryPostgresTableSchema returns the PostgreSQL schema
+func GetItemApplicationEntryPostgresTableSchema() string {
+	return itemapplicationentry.GetItemApplicationEntryPostgresTableSchema()
+}
+
+// NewItemApplicationEntry returns a Item_Application_Entry record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewItemApplicationEntry(p0 tables.Source) *ItemApplicationEntry {
+	return itemapplicationentry.NewItemApplicationEntry(p0)
+}
+
+// Table 341 Item_Discount_Group
+
+// ItemDiscountGroup represents Table 341: Item_Discount_Group
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterItemDiscountGroupLogic.
+type ItemDiscountGroup = itemdiscountgroup.ItemDiscountGroup
+
+const ItemDiscountGroupTableID = itemdiscountgroup.ItemDiscountGroupTableID
+const ItemDiscountGroupTableName = itemdiscountgroup.ItemDiscountGroupTableName
+
+var ItemDiscountGroup_FieldNo = itemdiscountgroup.ItemDiscountGroup_FieldNo
+
+type ItemDiscountGroupOnInsert = itemdiscountgroup.ItemDiscountGroupOnInsert
+
+type ItemDiscountGroupOnModify = itemdiscountgroup.ItemDiscountGroupOnModify
+
+type ItemDiscountGroupOnDelete = itemdiscountgroup.ItemDiscountGroupOnDelete
+
+type ItemDiscountGroupOnRename = itemdiscountgroup.ItemDiscountGroupOnRename
+
+type ItemDiscountGroupOnBeforeInsert = itemdiscountgroup.ItemDiscountGroupOnBeforeInsert
+
+type ItemDiscountGroupOnBeforeModify = itemdiscountgroup.ItemDiscountGroupOnBeforeModify
+
+type ItemDiscountGroupOnBeforeDelete = itemdiscountgroup.ItemDiscountGroupOnBeforeDelete
+
+type ItemDiscountGroupOnBeforeRename = itemdiscountgroup.ItemDiscountGroupOnBeforeRename
+
+// RegisterItemDiscountGroupLogic adds business logic to Item_Discount_Group: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterItemDiscountGroupLogic(p0 any) {
+	itemdiscountgroup.RegisterItemDiscountGroupLogic(p0)
+}
+
+// GetItemDiscountGroupTableSchema returns the SQLite schema
+func GetItemDiscountGroupTableSchema() string {
+	return itemdiscountgroup.GetItemDiscountGroupTableSchema()
+}
+
+// GetItemDiscountGroupPostgresTableSchema returns the PostgreSQL schema
+func GetItemDiscountGroupPostgresTableSchema() string {
+	return itemdiscountgroup.GetItemDiscountGroupPostgresTableSchema()
+}
+
+// NewItemDiscountGroup returns a Item_Discount_Group record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewItemDiscountGroup(p0 tables.Source) *ItemDiscountGroup {
+	return itemdiscountgroup.NewItemDiscountGroup(p0)
+}
+
+// Table 233 Item_Journal_Batch
+
+// ItemJournalBatch represents Table 233: Item_Journal_Batch
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterItemJournalBatchLogic.
+type ItemJournalBatch = itemjournalbatch.ItemJournalBatch
+
+const ItemJournalBatchTableID = itemjournalbatch.ItemJournalBatchTableID
+const ItemJournalBatchTableName = itemjournalbatch.ItemJournalBatchTableName
+
+var ItemJournalBatch_FieldNo = itemjournalbatch.ItemJournalBatch_FieldNo
+
+type ItemJournalBatchOnInsert = itemjournalbatch.ItemJournalBatchOnInsert
+
+type ItemJournalBatchOnModify = itemjournalbatch.ItemJournalBatchOnModify
+
+type ItemJournalBatchOnDelete = itemjournalbatch.ItemJournalBatchOnDelete
+
+type ItemJournalBatchOnRename = itemjournalbatch.ItemJournalBatchOnRename
+
+type ItemJournalBatchOnBeforeInsert = itemjournalbatch.ItemJournalBatchOnBeforeInsert
+
+type ItemJournalBatchOnBeforeModify = itemjournalbatch.ItemJournalBatchOnBeforeModify
+
+type ItemJournalBatchOnBeforeDelete = itemjournalbatch.ItemJournalBatchOnBeforeDelete
+
+type ItemJournalBatchOnBeforeRename = itemjournalbatch.ItemJournalBatchOnBeforeRename
+
+// RegisterItemJournalBatchLogic adds business logic to Item_Journal_Batch: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterItemJournalBatchLogic(p0 any) {
+	itemjournalbatch.RegisterItemJournalBatchLogic(p0)
+}
+
+// GetItemJournalBatchTableSchema returns the SQLite schema
+func GetItemJournalBatchTableSchema() string {
+	return itemjournalbatch.GetItemJournalBatchTableSchema()
+}
+
+// GetItemJournalBatchPostgresTableSchema returns the PostgreSQL schema
+func GetItemJournalBatchPostgresTableSchema() string {
+	return itemjournalbatch.GetItemJournalBatchPostgresTableSchema()
+}
+
+// NewItemJournalBatch returns a Item_Journal_Batch record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewItemJournalBatch(p0 tables.Source) *ItemJournalBatch {
+	return itemjournalbatch.NewItemJournalBatch(p0)
+}
+
+// Table 83 Item_Journal_Line
+
+// ItemJournalLineEntry_type represents the entry_type option field
+type ItemJournalLineEntry_type = itemjournalline.ItemJournalLineEntry_type
+
+// ItemJournalLineSource_type represents the source_type option field
+type ItemJournalLineSource_type = itemjournalline.ItemJournalLineSource_type
+
+// ItemJournalLineReserve represents the reserve option field
+type ItemJournalLineReserve = itemjournalline.ItemJournalLineReserve
+
+// ItemJournalLineRecurring_method represents the recurring_method option field
+type ItemJournalLineRecurring_method = itemjournalline.ItemJournalLineRecurring_method
+
+// ItemJournalLine represents Table 83: Item_Journal_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterItemJournalLineLogic.
+type ItemJournalLine = itemjournalline.ItemJournalLine
+
+const ItemJournalLineTableID = itemjournalline.ItemJournalLineTableID
+const ItemJournalLineTableName = itemjournalline.ItemJournalLineTableName
+
+var ItemJournalLine_Entry_type = itemjournalline.ItemJournalLine_Entry_type
+var ItemJournalLine_Source_type = itemjournalline.ItemJournalLine_Source_type
+var ItemJournalLine_Reserve = itemjournalline.ItemJournalLine_Reserve
+var ItemJournalLine_Recurring_method = itemjournalline.ItemJournalLine_Recurring_method
+var ItemJournalLine_FieldNo = itemjournalline.ItemJournalLine_FieldNo
+
+type ItemJournalLineOnInsert = itemjournalline.ItemJournalLineOnInsert
+
+type ItemJournalLineOnModify = itemjournalline.ItemJournalLineOnModify
+
+type ItemJournalLineOnDelete = itemjournalline.ItemJournalLineOnDelete
+
+type ItemJournalLineOnRename = itemjournalline.ItemJournalLineOnRename
+
+type ItemJournalLineOnBeforeInsert = itemjournalline.ItemJournalLineOnBeforeInsert
+
+type ItemJournalLineOnBeforeModify = itemjournalline.ItemJournalLineOnBeforeModify
+
+type ItemJournalLineOnBeforeDelete = itemjournalline.ItemJournalLineOnBeforeDelete
+
+type ItemJournalLineOnBeforeRename = itemjournalline.ItemJournalLineOnBeforeRename
+
+// RegisterItemJournalLineLogic adds business logic to Item_Journal_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterItemJournalLineLogic(p0 any) {
+	itemjournalline.RegisterItemJournalLineLogic(p0)
+}
+
+// GetItemJournalLineTableSchema returns the SQLite schema
+func GetItemJournalLineTableSchema() string {
+	return itemjournalline.GetItemJournalLineTableSchema()
+}
+
+// GetItemJournalLinePostgresTableSchema returns the PostgreSQL schema
+func GetItemJournalLinePostgresTableSchema() string {
+	return itemjournalline.GetItemJournalLinePostgresTableSchema()
+}
+
+// NewItemJournalLine returns a Item_Journal_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewItemJournalLine(p0 tables.Source) *ItemJournalLine {
+	return itemjournalline.NewItemJournalLine(p0)
+}
+
+// Table 82 Item_Journal_Template
+
+// ItemJournalTemplateType represents the type option field
+type ItemJournalTemplateType = itemjournaltemplate.ItemJournalTemplateType
+
+// ItemJournalTemplate represents Table 82: Item_Journal_Template
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterItemJournalTemplateLogic.
+type ItemJournalTemplate = itemjournaltemplate.ItemJournalTemplate
+
+const ItemJournalTemplateTableID = itemjournaltemplate.ItemJournalTemplateTableID
+const ItemJournalTemplateTableName = itemjournaltemplate.ItemJournalTemplateTableName
+
+var ItemJournalTemplate_Type = itemjournaltemplate.ItemJournalTemplate_Type
+var ItemJournalTemplate_FieldNo = itemjournaltemplate.ItemJournalTemplate_FieldNo
+
+type ItemJournalTemplateOnInsert = itemjournaltemplate.ItemJournalTemplateOnInsert
+
+type ItemJournalTemplateOnModify = itemjournaltemplate.ItemJournalTemplateOnModify
+
+type ItemJournalTemplateOnDelete = itemjournaltemplate.ItemJournalTemplateOnDelete
+
+type ItemJournalTemplateOnRename = itemjournaltemplate.ItemJournalTemplateOnRename
+
+type ItemJournalTemplateOnBeforeInsert = itemjournaltemplate.ItemJournalTemplateOnBeforeInsert
+
+type ItemJournalTemplateOnBeforeModify = itemjournaltemplate.ItemJournalTemplateOnBeforeModify
+
+type ItemJournalTemplateOnBeforeDelete = itemjournaltemplate.ItemJournalTemplateOnBeforeDelete
+
+type ItemJournalTemplateOnBeforeRename = itemjournaltemplate.ItemJournalTemplateOnBeforeRename
+
+// RegisterItemJournalTemplateLogic adds business logic to Item_Journal_Template: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterItemJournalTemplateLogic(p0 any) {
+	itemjournaltemplate.RegisterItemJournalTemplateLogic(p0)
+}
+
+// GetItemJournalTemplateTableSchema returns the SQLite schema
+func GetItemJournalTemplateTableSchema() string {
+	return itemjournaltemplate.GetItemJournalTemplateTableSchema()
+}
+
+// GetItemJournalTemplatePostgresTableSchema returns the PostgreSQL schema
+func GetItemJournalTemplatePostgresTableSchema() string {
+	return itemjournaltemplate.GetItemJournalTemplatePostgresTableSchema()
+}
+
+// NewItemJournalTemplate returns a Item_Journal_Template record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewItemJournalTemplate(p0 tables.Source) *ItemJournalTemplate {
+	return itemjournaltemplate.NewItemJournalTemplate(p0)
+}
+
+// Table 32 Item_Ledger_Entry
+
+// ItemLedgerEntryEntry_type represents the entry_type option field
+type ItemLedgerEntryEntry_type = itemledgerentry.ItemLedgerEntryEntry_type
+
+// ItemLedgerEntrySource_type represents the source_type option field
+type ItemLedgerEntrySource_type = itemledgerentry.ItemLedgerEntrySource_type
+
+// ItemLedgerEntry represents Table 32: Item_Ledger_Entry
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterItemLedgerEntryLogic.
+type ItemLedgerEntry = itemledgerentry.ItemLedgerEntry
+
+const ItemLedgerEntryTableID = itemledgerentry.ItemLedgerEntryTableID
+const ItemLedgerEntryTableName = itemledgerentry.ItemLedgerEntryTableName
+
+var ItemLedgerEntry_Entry_type = itemledgerentry.ItemLedgerEntry_Entry_type
+var ItemLedgerEntry_Source_type = itemledgerentry.ItemLedgerEntry_Source_type
+var ItemLedgerEntry_FieldNo = itemledgerentry.ItemLedgerEntry_FieldNo
+
+type ItemLedgerEntryOnInsert = itemledgerentry.ItemLedgerEntryOnInsert
+
+type ItemLedgerEntryOnModify = itemledgerentry.ItemLedgerEntryOnModify
+
+type ItemLedgerEntryOnDelete = itemledgerentry.ItemLedgerEntryOnDelete
+
+type ItemLedgerEntryOnRename = itemledgerentry.ItemLedgerEntryOnRename
+
+type ItemLedgerEntryOnBeforeInsert = itemledgerentry.ItemLedgerEntryOnBeforeInsert
+
+type ItemLedgerEntryOnBeforeModify = itemledgerentry.ItemLedgerEntryOnBeforeModify
+
+type ItemLedgerEntryOnBeforeDelete = itemledgerentry.ItemLedgerEntryOnBeforeDelete
+
+type ItemLedgerEntryOnBeforeRename = itemledgerentry.ItemLedgerEntryOnBeforeRename
+
+// RegisterItemLedgerEntryLogic adds business logic to Item_Ledger_Entry: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterItemLedgerEntryLogic(p0 any) {
+	itemledgerentry.RegisterItemLedgerEntryLogic(p0)
+}
+
+// GetItemLedgerEntryTableSchema returns the SQLite schema
+func GetItemLedgerEntryTableSchema() string {
+	return itemledgerentry.GetItemLedgerEntryTableSchema()
+}
+
+// GetItemLedgerEntryPostgresTableSchema returns the PostgreSQL schema
+func GetItemLedgerEntryPostgresTableSchema() string {
+	return itemledgerentry.GetItemLedgerEntryPostgresTableSchema()
+}
+
+// NewItemLedgerEntry returns a Item_Ledger_Entry record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewItemLedgerEntry(p0 tables.Source) *ItemLedgerEntry {
+	return itemledgerentry.NewItemLedgerEntry(p0)
+}
+
+// Table 28 Item_Price
+
+// ItemPrice represents Table 28: Item_Price
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterItemPriceLogic.
+type ItemPrice = itemprice.ItemPrice
+
+const ItemPriceTableID = itemprice.ItemPriceTableID
+const ItemPriceTableName = itemprice.ItemPriceTableName
+
+var ItemPrice_FieldNo = itemprice.ItemPrice_FieldNo
+
+type ItemPriceOnInsert = itemprice.ItemPriceOnInsert
+
+type ItemPriceOnModify = itemprice.ItemPriceOnModify
+
+type ItemPriceOnDelete = itemprice.ItemPriceOnDelete
+
+type ItemPriceOnRename = itemprice.ItemPriceOnRename
+
+type ItemPriceOnBeforeInsert = itemprice.ItemPriceOnBeforeInsert
+
+type ItemPriceOnBeforeModify = itemprice.ItemPriceOnBeforeModify
+
+type ItemPriceOnBeforeDelete = itemprice.ItemPriceOnBeforeDelete
+
+type ItemPriceOnBeforeRename = itemprice.ItemPriceOnBeforeRename
+
+// RegisterItemPriceLogic adds business logic to Item_Price: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterItemPriceLogic(p0 any) {
+	itemprice.RegisterItemPriceLogic(p0)
+}
+
+// GetItemPriceTableSchema returns the SQLite schema
+func GetItemPriceTableSchema() string {
+	return itemprice.GetItemPriceTableSchema()
+}
+
+// GetItemPricePostgresTableSchema returns the PostgreSQL schema
+func GetItemPricePostgresTableSchema() string {
+	return itemprice.GetItemPricePostgresTableSchema()
+}
+
+// NewItemPrice returns a Item_Price record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewItemPrice(p0 tables.Source) *ItemPrice {
+	return itemprice.NewItemPrice(p0)
+}
+
+// Table 40 Item_Price_Change
+
+// ItemPriceChange represents Table 40: Item_Price_Change
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterItemPriceChangeLogic.
+type ItemPriceChange = itempricechange.ItemPriceChange
+
+const ItemPriceChangeTableID = itempricechange.ItemPriceChangeTableID
+const ItemPriceChangeTableName = itempricechange.ItemPriceChangeTableName
+
+var ItemPriceChange_FieldNo = itempricechange.ItemPriceChange_FieldNo
+
+type ItemPriceChangeOnInsert = itempricechange.ItemPriceChangeOnInsert
+
+type ItemPriceChangeOnModify = itempricechange.ItemPriceChangeOnModify
+
+type ItemPriceChangeOnDelete = itempricechange.ItemPriceChangeOnDelete
+
+type ItemPriceChangeOnRename = itempricechange.ItemPriceChangeOnRename
+
+type ItemPriceChangeOnBeforeInsert = itempricechange.ItemPriceChangeOnBeforeInsert
+
+type ItemPriceChangeOnBeforeModify = itempricechange.ItemPriceChangeOnBeforeModify
+
+type ItemPriceChangeOnBeforeDelete = itempricechange.ItemPriceChangeOnBeforeDelete
+
+type ItemPriceChangeOnBeforeRename = itempricechange.ItemPriceChangeOnBeforeRename
+
+// RegisterItemPriceChangeLogic adds business logic to Item_Price_Change: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterItemPriceChangeLogic(p0 any) {
+	itempricechange.RegisterItemPriceChangeLogic(p0)
+}
+
+// GetItemPriceChangeTableSchema returns the SQLite schema
+func GetItemPriceChangeTableSchema() string {
+	return itempricechange.GetItemPriceChangeTableSchema()
+}
+
+// GetItemPriceChangePostgresTableSchema returns the PostgreSQL schema
+func GetItemPriceChangePostgresTableSchema() string {
+	return itempricechange.GetItemPriceChangePostgresTableSchema()
+}
+
+// NewItemPriceChange returns a Item_Price_Change record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewItemPriceChange(p0 tables.Source) *ItemPriceChange {
+	return itempricechange.NewItemPriceChange(p0)
+}
+
+// Table 100 Item_Purch_Qty_Disc
+
+// ItemPurchQtyDisc represents Table 100: Item_Purch_Qty_Disc
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterItemPurchQtyDiscLogic.
+type ItemPurchQtyDisc = itempurchqtydisc.ItemPurchQtyDisc
+
+const ItemPurchQtyDiscTableID = itempurchqtydisc.ItemPurchQtyDiscTableID
+const ItemPurchQtyDiscTableName = itempurchqtydisc.ItemPurchQtyDiscTableName
+
+var ItemPurchQtyDisc_FieldNo = itempurchqtydisc.ItemPurchQtyDisc_FieldNo
+
+type ItemPurchQtyDiscOnInsert = itempurchqtydisc.ItemPurchQtyDiscOnInsert
+
+type ItemPurchQtyDiscOnModify = itempurchqtydisc.ItemPurchQtyDiscOnModify
+
+type ItemPurchQtyDiscOnDelete = itempurchqtydisc.ItemPurchQtyDiscOnDelete
+
+type ItemPurchQtyDiscOnRename = itempurchqtydisc.ItemPurchQtyDiscOnRename
+
+type ItemPurchQtyDiscOnBeforeInsert = itempurchqtydisc.ItemPurchQtyDiscOnBeforeInsert
+
+type ItemPurchQtyDiscOnBeforeModify = itempurchqtydisc.ItemPurchQtyDiscOnBeforeModify
+
+type ItemPurchQtyDiscOnBeforeDelete = itempurchqtydisc.ItemPurchQtyDiscOnBeforeDelete
+
+type ItemPurchQtyDiscOnBeforeRename = itempurchqtydisc.ItemPurchQtyDiscOnBeforeRename
+
+// RegisterItemPurchQtyDiscLogic adds business logic to Item_Purch_Qty_Disc: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterItemPurchQtyDiscLogic(p0 any) {
+	itempurchqtydisc.RegisterItemPurchQtyDiscLogic(p0)
+}
+
+// GetItemPurchQtyDiscTableSchema returns the SQLite schema
+func GetItemPurchQtyDiscTableSchema() string {
+	return itempurchqtydisc.GetItemPurchQtyDiscTableSchema()
+}
+
+// GetItemPurchQtyDiscPostgresTableSchema returns the PostgreSQL schema
+func GetItemPurchQtyDiscPostgresTableSchema() string {
+	return itempurchqtydisc.GetItemPurchQtyDiscPostgresTableSchema()
+}
+
+// NewItemPurchQtyDisc returns a Item_Purch_Qty_Disc record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewItemPurchQtyDisc(p0 tables.Source) *ItemPurchQtyDisc {
+	return itempurchqtydisc.NewItemPurchQtyDisc(p0)
+}
+
+// Table 46 Item_Register
+
+// ItemRegister represents Table 46: Item_Register
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterItemRegisterLogic.
+type ItemRegister = itemregister.ItemRegister
+
+const ItemRegisterTableID = itemregister.ItemRegisterTableID
+const ItemRegisterTableName = itemregister.ItemRegisterTableName
+
+var ItemRegister_FieldNo = itemregister.ItemRegister_FieldNo
+
+type ItemRegisterOnInsert = itemregister.ItemRegisterOnInsert
+
+type ItemRegisterOnModify = itemregister.ItemRegisterOnModify
+
+type ItemRegisterOnDelete = itemregister.ItemRegisterOnDelete
+
+type ItemRegisterOnRename = itemregister.ItemRegisterOnRename
+
+type ItemRegisterOnBeforeInsert = itemregister.ItemRegisterOnBeforeInsert
+
+type ItemRegisterOnBeforeModify = itemregister.ItemRegisterOnBeforeModify
+
+type ItemRegisterOnBeforeDelete = itemregister.ItemRegisterOnBeforeDelete
+
+type ItemRegisterOnBeforeRename = itemregister.ItemRegisterOnBeforeRename
+
+// RegisterItemRegisterLogic adds business logic to Item_Register: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterItemRegisterLogic(p0 any) {
+	itemregister.RegisterItemRegisterLogic(p0)
+}
+
+// GetItemRegisterTableSchema returns the SQLite schema
+func GetItemRegisterTableSchema() string {
+	return itemregister.GetItemRegisterTableSchema()
+}
+
+// GetItemRegisterPostgresTableSchema returns the PostgreSQL schema
+func GetItemRegisterPostgresTableSchema() string {
+	return itemregister.GetItemRegisterPostgresTableSchema()
+}
+
+// NewItemRegister returns a Item_Register record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewItemRegister(p0 tables.Source) *ItemRegister {
+	return itemregister.NewItemRegister(p0)
+}
+
+// Table 29 Item_Sales_Qty_Disc
+
+// ItemSalesQtyDisc represents Table 29: Item_Sales_Qty_Disc
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterItemSalesQtyDiscLogic.
+type ItemSalesQtyDisc = itemsalesqtydisc.ItemSalesQtyDisc
+
+const ItemSalesQtyDiscTableID = itemsalesqtydisc.ItemSalesQtyDiscTableID
+const ItemSalesQtyDiscTableName = itemsalesqtydisc.ItemSalesQtyDiscTableName
+
+var ItemSalesQtyDisc_FieldNo = itemsalesqtydisc.ItemSalesQtyDisc_FieldNo
+
+type ItemSalesQtyDiscOnInsert = itemsalesqtydisc.ItemSalesQtyDiscOnInsert
+
+type ItemSalesQtyDiscOnModify = itemsalesqtydisc.ItemSalesQtyDiscOnModify
+
+type ItemSalesQtyDiscOnDelete = itemsalesqtydisc.ItemSalesQtyDiscOnDelete
+
+type ItemSalesQtyDiscOnRename = itemsalesqtydisc.ItemSalesQtyDiscOnRename
+
+type ItemSalesQtyDiscOnBeforeInsert = itemsalesqtydisc.ItemSalesQtyDiscOnBeforeInsert
+
+type ItemSalesQtyDiscOnBeforeModify = itemsalesqtydisc.ItemSalesQtyDiscOnBeforeModify
+
+type ItemSalesQtyDiscOnBeforeDelete = itemsalesqtydisc.ItemSalesQtyDiscOnBeforeDelete
+
+type ItemSalesQtyDiscOnBeforeRename = itemsalesqtydisc.ItemSalesQtyDiscOnBeforeRename
+
+// RegisterItemSalesQtyDiscLogic adds business logic to Item_Sales_Qty_Disc: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterItemSalesQtyDiscLogic(p0 any) {
+	itemsalesqtydisc.RegisterItemSalesQtyDiscLogic(p0)
+}
+
+// GetItemSalesQtyDiscTableSchema returns the SQLite schema
+func GetItemSalesQtyDiscTableSchema() string {
+	return itemsalesqtydisc.GetItemSalesQtyDiscTableSchema()
+}
+
+// GetItemSalesQtyDiscPostgresTableSchema returns the PostgreSQL schema
+func GetItemSalesQtyDiscPostgresTableSchema() string {
+	return itemsalesqtydisc.GetItemSalesQtyDiscPostgresTableSchema()
+}
+
+// NewItemSalesQtyDisc returns a Item_Sales_Qty_Disc record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewItemSalesQtyDisc(p0 tables.Source) *ItemSalesQtyDisc {
+	return itemsalesqtydisc.NewItemSalesQtyDisc(p0)
+}
+
+// Table 30 Item_Translation
+
+// ItemTranslation represents Table 30: Item_Translation
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterItemTranslationLogic.
+type ItemTranslation = itemtranslation.ItemTranslation
+
+const ItemTranslationTableID = itemtranslation.ItemTranslationTableID
+const ItemTranslationTableName = itemtranslation.ItemTranslationTableName
+
+var ItemTranslation_FieldNo = itemtranslation.ItemTranslation_FieldNo
+
+type ItemTranslationOnInsert = itemtranslation.ItemTranslationOnInsert
+
+type ItemTranslationOnModify = itemtranslation.ItemTranslationOnModify
+
+type ItemTranslationOnDelete = itemtranslation.ItemTranslationOnDelete
+
+type ItemTranslationOnRename = itemtranslation.ItemTranslationOnRename
+
+type ItemTranslationOnBeforeInsert = itemtranslation.ItemTranslationOnBeforeInsert
+
+type ItemTranslationOnBeforeModify = itemtranslation.ItemTranslationOnBeforeModify
+
+type ItemTranslationOnBeforeDelete = itemtranslation.ItemTranslationOnBeforeDelete
+
+type ItemTranslationOnBeforeRename = itemtranslation.ItemTranslationOnBeforeRename
+
+// RegisterItemTranslationLogic adds business logic to Item_Translation: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterItemTranslationLogic(p0 any) {
+	itemtranslation.RegisterItemTranslationLogic(p0)
+}
+
+// GetItemTranslationTableSchema returns the SQLite schema
+func GetItemTranslationTableSchema() string {
+	return itemtranslation.GetItemTranslationTableSchema()
+}
+
+// GetItemTranslationPostgresTableSchema returns the PostgreSQL schema
+func GetItemTranslationPostgresTableSchema() string {
+	return itemtranslation.GetItemTranslationPostgresTableSchema()
+}
+
+// NewItemTranslation returns a Item_Translation record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewItemTranslation(p0 tables.Source) *ItemTranslation {
+	return itemtranslation.NewItemTranslation(p0)
+}
+
+// Table 5404 Item_Unit_of_Measure
+
+// ItemUnitOfMeasure represents Table 5404: Item_Unit_of_Measure
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterItemUnitOfMeasureLogic.
+type ItemUnitOfMeasure = itemunitofmeasure.ItemUnitOfMeasure
+
+const ItemUnitOfMeasureTableID = itemunitofmeasure.ItemUnitOfMeasureTableID
+const ItemUnitOfMeasureTableName = itemunitofmeasure.ItemUnitOfMeasureTableName
+
+var ItemUnitOfMeasure_FieldNo = itemunitofmeasure.ItemUnitOfMeasure_FieldNo
+
+type ItemUnitOfMeasureOnInsert = itemunitofmeasure.ItemUnitOfMeasureOnInsert
+
+type ItemUnitOfMeasureOnModify = itemunitofmeasure.ItemUnitOfMeasureOnModify
+
+type ItemUnitOfMeasureOnDelete = itemunitofmeasure.ItemUnitOfMeasureOnDelete
+
+type ItemUnitOfMeasureOnRename = itemunitofmeasure.ItemUnitOfMeasureOnRename
+
+type ItemUnitOfMeasureOnBeforeInsert = itemunitofmeasure.ItemUnitOfMeasureOnBeforeInsert
+
+type ItemUnitOfMeasureOnBeforeModify = itemunitofmeasure.ItemUnitOfMeasureOnBeforeModify
+
+type ItemUnitOfMeasureOnBeforeDelete = itemunitofmeasure.ItemUnitOfMeasureOnBeforeDelete
+
+type ItemUnitOfMeasureOnBeforeRename = itemunitofmeasure.ItemUnitOfMeasureOnBeforeRename
+
+// RegisterItemUnitOfMeasureLogic adds business logic to Item_Unit_of_Measure: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterItemUnitOfMeasureLogic(p0 any) {
+	itemunitofmeasure.RegisterItemUnitOfMeasureLogic(p0)
+}
+
+// GetItemUnitOfMeasureTableSchema returns the SQLite schema
+func GetItemUnitOfMeasureTableSchema() string {
+	return itemunitofmeasure.GetItemUnitOfMeasureTableSchema()
+}
+
+// GetItemUnitOfMeasurePostgresTableSchema returns the PostgreSQL schema
+func GetItemUnitOfMeasurePostgresTableSchema() string {
+	return itemunitofmeasure.GetItemUnitOfMeasurePostgresTableSchema()
+}
+
+// NewItemUnitOfMeasure returns a Item_Unit_of_Measure record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewItemUnitOfMeasure(p0 tables.Source) *ItemUnitOfMeasure {
+	return itemunitofmeasure.NewItemUnitOfMeasure(p0)
+}
+
+// Table 5401 Item_Variant
+
+// ItemVariant represents Table 5401: Item_Variant
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterItemVariantLogic.
+type ItemVariant = itemvariant.ItemVariant
+
+const ItemVariantTableID = itemvariant.ItemVariantTableID
+const ItemVariantTableName = itemvariant.ItemVariantTableName
+
+var ItemVariant_FieldNo = itemvariant.ItemVariant_FieldNo
+
+type ItemVariantOnInsert = itemvariant.ItemVariantOnInsert
+
+type ItemVariantOnModify = itemvariant.ItemVariantOnModify
+
+type ItemVariantOnDelete = itemvariant.ItemVariantOnDelete
+
+type ItemVariantOnRename = itemvariant.ItemVariantOnRename
+
+type ItemVariantOnBeforeInsert = itemvariant.ItemVariantOnBeforeInsert
+
+type ItemVariantOnBeforeModify = itemvariant.ItemVariantOnBeforeModify
+
+type ItemVariantOnBeforeDelete = itemvariant.ItemVariantOnBeforeDelete
+
+type ItemVariantOnBeforeRename = itemvariant.ItemVariantOnBeforeRename
+
+// RegisterItemVariantLogic adds business logic to Item_Variant: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterItemVariantLogic(p0 any) {
+	itemvariant.RegisterItemVariantLogic(p0)
+}
+
+// GetItemVariantTableSchema returns the SQLite schema
+func GetItemVariantTableSchema() string {
+	return itemvariant.GetItemVariantTableSchema()
+}
+
+// GetItemVariantPostgresTableSchema returns the PostgreSQL schema
+func GetItemVariantPostgresTableSchema() string {
+	return itemvariant.GetItemVariantPostgresTableSchema()
+}
+
+// NewItemVariant returns a Item_Variant record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewItemVariant(p0 tables.Source) *ItemVariant {
+	return itemvariant.NewItemVariant(p0)
+}
+
+// Table 99 Item_Vendor
+
+// ItemVendor represents Table 99: Item_Vendor
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterItemVendorLogic.
+type ItemVendor = itemvendor.ItemVendor
+
+const ItemVendorTableID = itemvendor.ItemVendorTableID
+const ItemVendorTableName = itemvendor.ItemVendorTableName
+
+var ItemVendor_FieldNo = itemvendor.ItemVendor_FieldNo
+
+type ItemVendorOnInsert = itemvendor.ItemVendorOnInsert
+
+type ItemVendorOnModify = itemvendor.ItemVendorOnModify
+
+type ItemVendorOnDelete = itemvendor.ItemVendorOnDelete
+
+type ItemVendorOnRename = itemvendor.ItemVendorOnRename
+
+type ItemVendorOnBeforeInsert = itemvendor.ItemVendorOnBeforeInsert
+
+type ItemVendorOnBeforeModify = itemvendor.ItemVendorOnBeforeModify
+
+type ItemVendorOnBeforeDelete = itemvendor.ItemVendorOnBeforeDelete
+
+type ItemVendorOnBeforeRename = itemvendor.ItemVendorOnBeforeRename
+
+// RegisterItemVendorLogic adds business logic to Item_Vendor: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterItemVendorLogic(p0 any) {
+	itemvendor.RegisterItemVendorLogic(p0)
+}
+
+// GetItemVendorTableSchema returns the SQLite schema
+func GetItemVendorTableSchema() string {
+	return itemvendor.GetItemVendorTableSchema()
+}
+
+// GetItemVendorPostgresTableSchema returns the PostgreSQL schema
+func GetItemVendorPostgresTableSchema() string {
+	return itemvendor.GetItemVendorPostgresTableSchema()
+}
+
+// NewItemVendor returns a Item_Vendor record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewItemVendor(p0 tables.Source) *ItemVendor {
+	return itemvendor.NewItemVendor(p0)
+}
+
+// Table 472 Job_Queue
+
+// JobQueueStatus represents the status option field
+type JobQueueStatus = jobqueue.JobQueueStatus
+
+// JobQueueObject_type_to_run represents the object_type_to_run option field
+type JobQueueObject_type_to_run = jobqueue.JobQueueObject_type_to_run
+
+// JobQueueRecurrence represents the recurrence option field
+type JobQueueRecurrence = jobqueue.JobQueueRecurrence
+
+// JobQueueNotify_on represents the notify_on option field
+type JobQueueNotify_on = jobqueue.JobQueueNotify_on
+
+// JobQueue represents Table 472: Job_Queue
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterJobQueueLogic.
+type JobQueue = jobqueue.JobQueue
+
+const JobQueueTableID = jobqueue.JobQueueTableID
+const JobQueueTableName = jobqueue.JobQueueTableName
+
+var JobQueue_Status = jobqueue.JobQueue_Status
+var JobQueue_Object_type_to_run = jobqueue.JobQueue_Object_type_to_run
+var JobQueue_Recurrence = jobqueue.JobQueue_Recurrence
+var JobQueue_Notify_on = jobqueue.JobQueue_Notify_on
+var JobQueue_FieldNo = jobqueue.JobQueue_FieldNo
+
+type JobQueueOnInsert = jobqueue.JobQueueOnInsert
+
+type JobQueueOnModify = jobqueue.JobQueueOnModify
+
+type JobQueueOnDelete = jobqueue.JobQueueOnDelete
+
+type JobQueueOnRename = jobqueue.JobQueueOnRename
+
+type JobQueueOnBeforeInsert = jobqueue.JobQueueOnBeforeInsert
+
+type JobQueueOnBeforeModify = jobqueue.JobQueueOnBeforeModify
+
+type JobQueueOnBeforeDelete = jobqueue.JobQueueOnBeforeDelete
+
+type JobQueueOnBeforeRename = jobqueue.JobQueueOnBeforeRename
+
+// RegisterJobQueueLogic adds business logic to Job_Queue: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterJobQueueLogic(p0 any) {
+	jobqueue.RegisterJobQueueLogic(p0)
+}
+
+// GetJobQueueTableSchema returns the SQLite schema
+func GetJobQueueTableSchema() string {
+	return jobqueue.GetJobQueueTableSchema()
+}
+
+// GetJobQueuePostgresTableSchema returns the PostgreSQL schema
+func GetJobQueuePostgresTableSchema() string {
+	return jobqueue.GetJobQueuePostgresTableSchema()
+}
+
+// NewJobQueue returns a Job_Queue record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewJobQueue(p0 tables.Source) *JobQueue {
+	return jobqueue.NewJobQueue(p0)
+}
+
+// Table 474 Job_Queue_Entry
+
+// JobQueueEntryStatus represents the status option field
+type JobQueueEntryStatus = jobqueueentry.JobQueueEntryStatus
+
+// JobQueueEntry represents Table 474: Job_Queue_Entry
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterJobQueueEntryLogic.
+type JobQueueEntry = jobqueueentry.JobQueueEntry
+
+const JobQueueEntryTableID = jobqueueentry.JobQueueEntryTableID
+const JobQueueEntryTableName = jobqueueentry.JobQueueEntryTableName
+
+var JobQueueEntry_Status = jobqueueentry.JobQueueEntry_Status
+var JobQueueEntry_FieldNo = jobqueueentry.JobQueueEntry_FieldNo
+
+type JobQueueEntryOnInsert = jobqueueentry.JobQueueEntryOnInsert
+
+type JobQueueEntryOnModify = jobqueueentry.JobQueueEntryOnModify
+
+type JobQueueEntryOnDelete = jobqueueentry.JobQueueEntryOnDelete
+
+type JobQueueEntryOnRename = jobqueueentry.JobQueueEntryOnRename
+
+type JobQueueEntryOnBeforeInsert = jobqueueentry.JobQueueEntryOnBeforeInsert
+
+type JobQueueEntryOnBeforeModify = jobqueueentry.JobQueueEntryOnBeforeModify
+
+type JobQueueEntryOnBeforeDelete = jobqueueentry.JobQueueEntryOnBeforeDelete
+
+type JobQueueEntryOnBeforeRename = jobqueueentry.JobQueueEntryOnBeforeRename
+
+// RegisterJobQueueEntryLogic adds business logic to Job_Queue_Entry: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterJobQueueEntryLogic(p0 any) {
+	jobqueueentry.RegisterJobQueueEntryLogic(p0)
+}
+
+// GetJobQueueEntryTableSchema returns the SQLite schema
+func GetJobQueueEntryTableSchema() string {
+	return jobqueueentry.GetJobQueueEntryTableSchema()
+}
+
+// GetJobQueueEntryPostgresTableSchema returns the PostgreSQL schema
+func GetJobQueueEntryPostgresTableSchema() string {
+	return jobqueueentry.GetJobQueueEntryPostgresTableSchema()
+}
+
+// NewJobQueueEntry returns a Job_Queue_Entry record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewJobQueueEntry(p0 tables.Source) *JobQueueEntry {
+	return jobqueueentry.NewJobQueueEntry(p0)
+}
+
+// Table 8 Language
+
+// Language represents Table 8: Language
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterLanguageLogic.
+type Language = language.Language
+
+const LanguageTableID = language.LanguageTableID
+const LanguageTableName = language.LanguageTableName
+
+var Language_FieldNo = language.Language_FieldNo
+
+type LanguageOnInsert = language.LanguageOnInsert
+
+type LanguageOnModify = language.LanguageOnModify
+
+type LanguageOnDelete = language.LanguageOnDelete
+
+type LanguageOnRename = language.LanguageOnRename
+
+type LanguageOnBeforeInsert = language.LanguageOnBeforeInsert
+
+type LanguageOnBeforeModify = language.LanguageOnBeforeModify
+
+type LanguageOnBeforeDelete = language.LanguageOnBeforeDelete
+
+type LanguageOnBeforeRename = language.LanguageOnBeforeRename
+
+// RegisterLanguageLogic adds business logic to Language: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterLanguageLogic(p0 any) {
+	language.RegisterLanguageLogic(p0)
+}
+
+// GetLanguageTableSchema returns the SQLite schema
+func GetLanguageTableSchema() string {
+	return language.GetLanguageTableSchema()
+}
+
+// GetLanguagePostgresTableSchema returns the PostgreSQL schema
+func GetLanguagePostgresTableSchema() string {
+	return language.GetLanguagePostgresTableSchema()
+}
+
+// NewLanguage returns a Language record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewLanguage(p0 tables.Source) *Language {
+	return language.NewLanguage(p0)
+}
+
+// Table 14 Location
+
+// Location represents Table 14: Location
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterLocationLogic.
+type Location = location.Location
+
+const LocationTableID = location.LocationTableID
+const LocationTableName = location.LocationTableName
+
+var Location_FieldNo = location.Location_FieldNo
+
+type LocationOnInsert = location.LocationOnInsert
+
+type LocationOnModify = location.LocationOnModify
+
+type LocationOnDelete = location.LocationOnDelete
+
+type LocationOnRename = location.LocationOnRename
+
+type LocationOnBeforeInsert = location.LocationOnBeforeInsert
+
+type LocationOnBeforeModify = location.LocationOnBeforeModify
+
+type LocationOnBeforeDelete = location.LocationOnBeforeDelete
+
+type LocationOnBeforeRename = location.LocationOnBeforeRename
+
+// RegisterLocationLogic adds business logic to Location: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterLocationLogic(p0 any) {
+	location.RegisterLocationLogic(p0)
+}
+
+// GetLocationTableSchema returns the SQLite schema
+func GetLocationTableSchema() string {
+	return location.GetLocationTableSchema()
+}
+
+// GetLocationPostgresTableSchema returns the PostgreSQL schema
+func GetLocationPostgresTableSchema() string {
+	return location.GetLocationPostgresTableSchema()
+}
+
+// NewLocation returns a Location record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewLocation(p0 tables.Source) *Location {
+	return location.NewLocation(p0)
+}
+
+// Table 5640 Main_Asset_Component
+
+// MainAssetComponent represents Table 5640: Main_Asset_Component
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterMainAssetComponentLogic.
+type MainAssetComponent = mainassetcomponent.MainAssetComponent
+
+const MainAssetComponentTableID = mainassetcomponent.MainAssetComponentTableID
+const MainAssetComponentTableName = mainassetcomponent.MainAssetComponentTableName
+
+var MainAssetComponent_FieldNo = mainassetcomponent.MainAssetComponent_FieldNo
+
+type MainAssetComponentOnInsert = mainassetcomponent.MainAssetComponentOnInsert
+
+type MainAssetComponentOnModify = mainassetcomponent.MainAssetComponentOnModify
+
+type MainAssetComponentOnDelete = mainassetcomponent.MainAssetComponentOnDelete
+
+type MainAssetComponentOnRename = mainassetcomponent.MainAssetComponentOnRename
+
+type MainAssetComponentOnBeforeInsert = mainassetcomponent.MainAssetComponentOnBeforeInsert
+
+type MainAssetComponentOnBeforeModify = mainassetcomponent.MainAssetComponentOnBeforeModify
+
+type MainAssetComponentOnBeforeDelete = mainassetcomponent.MainAssetComponentOnBeforeDelete
+
+type MainAssetComponentOnBeforeRename = mainassetcomponent.MainAssetComponentOnBeforeRename
+
+// RegisterMainAssetComponentLogic adds business logic to Main_Asset_Component: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterMainAssetComponentLogic(p0 any) {
+	mainassetcomponent.RegisterMainAssetComponentLogic(p0)
+}
+
+// GetMainAssetComponentTableSchema returns the SQLite schema
+func GetMainAssetComponentTableSchema() string {
+	return mainassetcomponent.GetMainAssetComponentTableSchema()
+}
+
+// GetMainAssetComponentPostgresTableSchema returns the PostgreSQL schema
+func GetMainAssetComponentPostgresTableSchema() string {
+	return mainassetcomponent.GetMainAssetComponentPostgresTableSchema()
+}
+
+// NewMainAssetComponent returns a Main_Asset_Component record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewMainAssetComponent(p0 tables.Source) *MainAssetComponent {
+	return mainassetcomponent.NewMainAssetComponent(p0)
+}
+
+// Table 907 Main_Menu_Text
+
+// MainMenuTextStyle represents the style option field
+type MainMenuTextStyle = mainmenutext.MainMenuTextStyle
+
+// MainMenuText represents Table 907: Main_Menu_Text
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterMainMenuTextLogic.
+type MainMenuText = mainmenutext.MainMenuText
+
+const MainMenuTextTableID = mainmenutext.MainMenuTextTableID
+const MainMenuTextTableName = mainmenutext.MainMenuTextTableName
+
+var MainMenuText_Style = mainmenutext.MainMenuText_Style
+var MainMenuText_FieldNo = mainmenutext.MainMenuText_FieldNo
+
+type MainMenuTextOnInsert = mainmenutext.MainMenuTextOnInsert
+
+type MainMenuTextOnModify = mainmenutext.MainMenuTextOnModify
+
+type MainMenuTextOnDelete = mainmenutext.MainMenuTextOnDelete
+
+type MainMenuTextOnRename = mainmenutext.MainMenuTextOnRename
+
+type MainMenuTextOnBeforeInsert = mainmenutext.MainMenuTextOnBeforeInsert
+
+type MainMenuTextOnBeforeModify = mainmenutext.MainMenuTextOnBeforeModify
+
+type MainMenuTextOnBeforeDelete = mainmenutext.MainMenuTextOnBeforeDelete
+
+type MainMenuTextOnBeforeRename = mainmenutext.MainMenuTextOnBeforeRename
+
+// RegisterMainMenuTextLogic adds business logic to Main_Menu_Text: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterMainMenuTextLogic(p0 any) {
+	mainmenutext.RegisterMainMenuTextLogic(p0)
+}
+
+// GetMainMenuTextTableSchema returns the SQLite schema
+func GetMainMenuTextTableSchema() string {
+	return mainmenutext.GetMainMenuTextTableSchema()
+}
+
+// GetMainMenuTextPostgresTableSchema returns the PostgreSQL schema
+func GetMainMenuTextPostgresTableSchema() string {
+	return mainmenutext.GetMainMenuTextPostgresTableSchema()
+}
+
+// NewMainMenuText returns a Main_Menu_Text record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewMainMenuText(p0 tables.Source) *MainMenuText {
+	return mainmenutext.NewMainMenuText(p0)
+}
+
+// Table 5626 Maintenance
+
+// Maintenance represents Table 5626: Maintenance
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterMaintenanceLogic.
+type Maintenance = maintenance.Maintenance
+
+const MaintenanceTableID = maintenance.MaintenanceTableID
+const MaintenanceTableName = maintenance.MaintenanceTableName
+
+var Maintenance_FieldNo = maintenance.Maintenance_FieldNo
+
+type MaintenanceOnInsert = maintenance.MaintenanceOnInsert
+
+type MaintenanceOnModify = maintenance.MaintenanceOnModify
+
+type MaintenanceOnDelete = maintenance.MaintenanceOnDelete
+
+type MaintenanceOnRename = maintenance.MaintenanceOnRename
+
+type MaintenanceOnBeforeInsert = maintenance.MaintenanceOnBeforeInsert
+
+type MaintenanceOnBeforeModify = maintenance.MaintenanceOnBeforeModify
+
+type MaintenanceOnBeforeDelete = maintenance.MaintenanceOnBeforeDelete
+
+type MaintenanceOnBeforeRename = maintenance.MaintenanceOnBeforeRename
+
+// RegisterMaintenanceLogic adds business logic to Maintenance: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterMaintenanceLogic(p0 any) {
+	maintenance.RegisterMaintenanceLogic(p0)
+}
+
+// GetMaintenanceTableSchema returns the SQLite schema
+func GetMaintenanceTableSchema() string {
+	return maintenance.GetMaintenanceTableSchema()
+}
+
+// GetMaintenancePostgresTableSchema returns the PostgreSQL schema
+func GetMaintenancePostgresTableSchema() string {
+	return maintenance.GetMaintenancePostgresTableSchema()
+}
+
+// NewMaintenance returns a Maintenance record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewMaintenance(p0 tables.Source) *Maintenance {
+	return maintenance.NewMaintenance(p0)
+}
+
+// Table 5616 Maintenance_Registration
+
+// MaintenanceRegistration represents Table 5616: Maintenance_Registration
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterMaintenanceRegistrationLogic.
+type MaintenanceRegistration = maintenanceregistration.MaintenanceRegistration
+
+const MaintenanceRegistrationTableID = maintenanceregistration.MaintenanceRegistrationTableID
+const MaintenanceRegistrationTableName = maintenanceregistration.MaintenanceRegistrationTableName
+
+var MaintenanceRegistration_FieldNo = maintenanceregistration.MaintenanceRegistration_FieldNo
+
+type MaintenanceRegistrationOnInsert = maintenanceregistration.MaintenanceRegistrationOnInsert
+
+type MaintenanceRegistrationOnModify = maintenanceregistration.MaintenanceRegistrationOnModify
+
+type MaintenanceRegistrationOnDelete = maintenanceregistration.MaintenanceRegistrationOnDelete
+
+type MaintenanceRegistrationOnRename = maintenanceregistration.MaintenanceRegistrationOnRename
+
+type MaintenanceRegistrationOnBeforeInsert = maintenanceregistration.MaintenanceRegistrationOnBeforeInsert
+
+type MaintenanceRegistrationOnBeforeModify = maintenanceregistration.MaintenanceRegistrationOnBeforeModify
+
+type MaintenanceRegistrationOnBeforeDelete = maintenanceregistration.MaintenanceRegistrationOnBeforeDelete
+
+type MaintenanceRegistrationOnBeforeRename = maintenanceregistration.MaintenanceRegistrationOnBeforeRename
+
+// RegisterMaintenanceRegistrationLogic adds business logic to Maintenance_Registration: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterMaintenanceRegistrationLogic(p0 any) {
+	maintenanceregistration.RegisterMaintenanceRegistrationLogic(p0)
+}
+
+// GetMaintenanceRegistrationTableSchema returns the SQLite schema
+func GetMaintenanceRegistrationTableSchema() string {
+	return maintenanceregistration.GetMaintenanceRegistrationTableSchema()
+}
+
+// GetMaintenanceRegistrationPostgresTableSchema returns the PostgreSQL schema
+func GetMaintenanceRegistrationPostgresTableSchema() string {
+	return maintenanceregistration.GetMaintenanceRegistrationPostgresTableSchema()
+}
+
+// NewMaintenanceRegistration returns a Maintenance_Registration record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewMaintenanceRegistration(p0 tables.Source) *MaintenanceRegistration {
+	return maintenanceregistration.NewMaintenanceRegistration(p0)
+}
+
+// Table 5625 Maintenance_Ledger_Entry
+
+// MaintenanceLedgerEntryDocument_type represents the document_type option field
+type MaintenanceLedgerEntryDocument_type = maintenanceledgerentry.MaintenanceLedgerEntryDocument_type
+
+// MaintenanceLedgerEntryBal_account_type represents the bal_account_type option field
+type MaintenanceLedgerEntryBal_account_type = maintenanceledgerentry.MaintenanceLedgerEntryBal_account_type
+
+// MaintenanceLedgerEntryGen_posting_type represents the gen_posting_type option field
+type MaintenanceLedgerEntryGen_posting_type = maintenanceledgerentry.MaintenanceLedgerEntryGen_posting_type
+
+// MaintenanceLedgerEntry represents Table 5625: Maintenance_Ledger_Entry
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterMaintenanceLedgerEntryLogic.
+type MaintenanceLedgerEntry = maintenanceledgerentry.MaintenanceLedgerEntry
+
+const MaintenanceLedgerEntryTableID = maintenanceledgerentry.MaintenanceLedgerEntryTableID
+const MaintenanceLedgerEntryTableName = maintenanceledgerentry.MaintenanceLedgerEntryTableName
+
+var MaintenanceLedgerEntry_Document_type = maintenanceledgerentry.MaintenanceLedgerEntry_Document_type
+var MaintenanceLedgerEntry_Bal_account_type = maintenanceledgerentry.MaintenanceLedgerEntry_Bal_account_type
+var MaintenanceLedgerEntry_Gen_posting_type = maintenanceledgerentry.MaintenanceLedgerEntry_Gen_posting_type
+var MaintenanceLedgerEntry_FieldNo = maintenanceledgerentry.MaintenanceLedgerEntry_FieldNo
+
+type MaintenanceLedgerEntryOnInsert = maintenanceledgerentry.MaintenanceLedgerEntryOnInsert
+
+type MaintenanceLedgerEntryOnModify = maintenanceledgerentry.MaintenanceLedgerEntryOnModify
+
+type MaintenanceLedgerEntryOnDelete = maintenanceledgerentry.MaintenanceLedgerEntryOnDelete
+
+type MaintenanceLedgerEntryOnRename = maintenanceledgerentry.MaintenanceLedgerEntryOnRename
+
+type MaintenanceLedgerEntryOnBeforeInsert = maintenanceledgerentry.MaintenanceLedgerEntryOnBeforeInsert
+
+type MaintenanceLedgerEntryOnBeforeModify = maintenanceledgerentry.MaintenanceLedgerEntryOnBeforeModify
+
+type MaintenanceLedgerEntryOnBeforeDelete = maintenanceledgerentry.MaintenanceLedgerEntryOnBeforeDelete
+
+type MaintenanceLedgerEntryOnBeforeRename = maintenanceledgerentry.MaintenanceLedgerEntryOnBeforeRename
+
+// RegisterMaintenanceLedgerEntryLogic adds business logic to Maintenance_Ledger_Entry: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterMaintenanceLedgerEntryLogic(p0 any) {
+	maintenanceledgerentry.RegisterMaintenanceLedgerEntryLogic(p0)
+}
+
+// GetMaintenanceLedgerEntryTableSchema returns the SQLite schema
+func GetMaintenanceLedgerEntryTableSchema() string {
+	return maintenanceledgerentry.GetMaintenanceLedgerEntryTableSchema()
+}
+
+// GetMaintenanceLedgerEntryPostgresTableSchema returns the PostgreSQL schema
+func GetMaintenanceLedgerEntryPostgresTableSchema() string {
+	return maintenanceledgerentry.GetMaintenanceLedgerEntryPostgresTableSchema()
+}
+
+// NewMaintenanceLedgerEntry returns a Maintenance_Ledger_Entry record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewMaintenanceLedgerEntry(p0 tables.Source) *MaintenanceLedgerEntry {
+	return maintenanceledgerentry.NewMaintenanceLedgerEntry(p0)
+}
+
+// Table 900 Menu
+
+// Menu represents Table 900: Menu
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterMenuLogic.
+type Menu = menu.Menu
+
+const MenuTableID = menu.MenuTableID
+const MenuTableName = menu.MenuTableName
+
+var Menu_FieldNo = menu.Menu_FieldNo
+
+type MenuOnInsert = menu.MenuOnInsert
+
+type MenuOnModify = menu.MenuOnModify
+
+type MenuOnDelete = menu.MenuOnDelete
+
+type MenuOnRename = menu.MenuOnRename
+
+type MenuOnBeforeInsert = menu.MenuOnBeforeInsert
+
+type MenuOnBeforeModify = menu.MenuOnBeforeModify
+
+type MenuOnBeforeDelete = menu.MenuOnBeforeDelete
+
+type MenuOnBeforeRename = menu.MenuOnBeforeRename
+
+// RegisterMenuLogic adds business logic to Menu: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterMenuLogic(p0 any) {
+	menu.RegisterMenuLogic(p0)
+}
+
+// GetMenuTableSchema returns the SQLite schema
+func GetMenuTableSchema() string {
+	return menu.GetMenuTableSchema()
+}
+
+// GetMenuPostgresTableSchema returns the PostgreSQL schema
+func GetMenuPostgresTableSchema() string {
+	return menu.GetMenuPostgresTableSchema()
+}
+
+// NewMenu returns a Menu record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewMenu(p0 tables.Source) *Menu {
+	return menu.NewMenu(p0)
+}
+
+// Table 308 No_Series
+
+// NoSeries represents Table 308: No_Series
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterNoSeriesLogic.
+type NoSeries = noseries.NoSeries
+
+const NoSeriesTableID = noseries.NoSeriesTableID
+const NoSeriesTableName = noseries.NoSeriesTableName
+
+var NoSeries_FieldNo = noseries.NoSeries_FieldNo
+
+type NoSeriesOnInsert = noseries.NoSeriesOnInsert
+
+type NoSeriesOnModify = noseries.NoSeriesOnModify
+
+type NoSeriesOnDelete = noseries.NoSeriesOnDelete
+
+type NoSeriesOnRename = noseries.NoSeriesOnRename
+
+type NoSeriesOnBeforeInsert = noseries.NoSeriesOnBeforeInsert
+
+type NoSeriesOnBeforeModify = noseries.NoSeriesOnBeforeModify
+
+type NoSeriesOnBeforeDelete = noseries.NoSeriesOnBeforeDelete
+
+type NoSeriesOnBeforeRename = noseries.NoSeriesOnBeforeRename
+
+// RegisterNoSeriesLogic adds business logic to No_Series: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterNoSeriesLogic(p0 any) {
+	noseries.RegisterNoSeriesLogic(p0)
+}
+
+// GetNoSeriesTableSchema returns the SQLite schema
+func GetNoSeriesTableSchema() string {
+	return noseries.GetNoSeriesTableSchema()
+}
+
+// GetNoSeriesPostgresTableSchema returns the PostgreSQL schema
+func GetNoSeriesPostgresTableSchema() string {
+	return noseries.GetNoSeriesPostgresTableSchema()
+}
+
+// NewNoSeries returns a No_Series record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewNoSeries(p0 tables.Source) *NoSeries {
+	return noseries.NewNoSeries(p0)
+}
+
+// Table 309 No_Series_Line
+
+// NoSeriesLine represents Table 309: No_Series_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterNoSeriesLineLogic.
+type NoSeriesLine = noseriesline.NoSeriesLine
+
+const NoSeriesLineTableID = noseriesline.NoSeriesLineTableID
+const NoSeriesLineTableName = noseriesline.NoSeriesLineTableName
+
+var NoSeriesLine_FieldNo = noseriesline.NoSeriesLine_FieldNo
+
+type NoSeriesLineOnInsert = noseriesline.NoSeriesLineOnInsert
+
+type NoSeriesLineOnModify = noseriesline.NoSeriesLineOnModify
+
+type NoSeriesLineOnDelete = noseriesline.NoSeriesLineOnDelete
+
+type NoSeriesLineOnRename = noseriesline.NoSeriesLineOnRename
+
+type NoSeriesLineOnBeforeInsert = noseriesline.NoSeriesLineOnBeforeInsert
+
+type NoSeriesLineOnBeforeModify = noseriesline.NoSeriesLineOnBeforeModify
+
+type NoSeriesLineOnBeforeDelete = noseriesline.NoSeriesLineOnBeforeDelete
+
+type NoSeriesLineOnBeforeRename = noseriesline.NoSeriesLineOnBeforeRename
+
+// RegisterNoSeriesLineLogic adds business logic to No_Series_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterNoSeriesLineLogic(p0 any) {
+	noseriesline.RegisterNoSeriesLineLogic(p0)
+}
+
+// GetNoSeriesLineTableSchema returns the SQLite schema
+func GetNoSeriesLineTableSchema() string {
+	return noseriesline.GetNoSeriesLineTableSchema()
+}
+
+// GetNoSeriesLinePostgresTableSchema returns the PostgreSQL schema
+func GetNoSeriesLinePostgresTableSchema() string {
+	return noseriesline.GetNoSeriesLinePostgresTableSchema()
+}
+
+// NewNoSeriesLine returns a No_Series_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewNoSeriesLine(p0 tables.Source) *NoSeriesLine {
+	return noseriesline.NewNoSeriesLine(p0)
+}
+
+// Table 310 No_Series_Relationship
+
+// NoSeriesRelationship represents Table 310: No_Series_Relationship
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterNoSeriesRelationshipLogic.
+type NoSeriesRelationship = noseriesrelationship.NoSeriesRelationship
+
+const NoSeriesRelationshipTableID = noseriesrelationship.NoSeriesRelationshipTableID
+const NoSeriesRelationshipTableName = noseriesrelationship.NoSeriesRelationshipTableName
+
+var NoSeriesRelationship_FieldNo = noseriesrelationship.NoSeriesRelationship_FieldNo
+
+type NoSeriesRelationshipOnInsert = noseriesrelationship.NoSeriesRelationshipOnInsert
+
+type NoSeriesRelationshipOnModify = noseriesrelationship.NoSeriesRelationshipOnModify
+
+type NoSeriesRelationshipOnDelete = noseriesrelationship.NoSeriesRelationshipOnDelete
+
+type NoSeriesRelationshipOnRename = noseriesrelationship.NoSeriesRelationshipOnRename
+
+type NoSeriesRelationshipOnBeforeInsert = noseriesrelationship.NoSeriesRelationshipOnBeforeInsert
+
+type NoSeriesRelationshipOnBeforeModify = noseriesrelationship.NoSeriesRelationshipOnBeforeModify
+
+type NoSeriesRelationshipOnBeforeDelete = noseriesrelationship.NoSeriesRelationshipOnBeforeDelete
+
+type NoSeriesRelationshipOnBeforeRename = noseriesrelationship.NoSeriesRelationshipOnBeforeRename
+
+// RegisterNoSeriesRelationshipLogic adds business logic to No_Series_Relationship: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterNoSeriesRelationshipLogic(p0 any) {
+	noseriesrelationship.RegisterNoSeriesRelationshipLogic(p0)
+}
+
+// GetNoSeriesRelationshipTableSchema returns the SQLite schema
+func GetNoSeriesRelationshipTableSchema() string {
+	return noseriesrelationship.GetNoSeriesRelationshipTableSchema()
+}
+
+// GetNoSeriesRelationshipPostgresTableSchema returns the PostgreSQL schema
+func GetNoSeriesRelationshipPostgresTableSchema() string {
+	return noseriesrelationship.GetNoSeriesRelationshipPostgresTableSchema()
+}
+
+// NewNoSeriesRelationship returns a No_Series_Relationship record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewNoSeriesRelationship(p0 tables.Source) *NoSeriesRelationship {
+	return noseriesrelationship.NewNoSeriesRelationship(p0)
+}
+
+// Table 2000000001 Object
+
+// ObjectType represents the type option field
+type ObjectType = object.ObjectType
+
+// Object represents Table 2000000001: Object
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterObjectLogic.
+type Object = object.Object
+
+const ObjectTableID = object.ObjectTableID
+const ObjectTableName = object.ObjectTableName
+
+var Object_Type = object.Object_Type
+var Object_FieldNo = object.Object_FieldNo
+
+type ObjectOnInsert = object.ObjectOnInsert
+
+type ObjectOnModify = object.ObjectOnModify
+
+type ObjectOnDelete = object.ObjectOnDelete
+
+type ObjectOnRename = object.ObjectOnRename
+
+type ObjectOnBeforeInsert = object.ObjectOnBeforeInsert
+
+type ObjectOnBeforeModify = object.ObjectOnBeforeModify
+
+type ObjectOnBeforeDelete = object.ObjectOnBeforeDelete
+
+type ObjectOnBeforeRename = object.ObjectOnBeforeRename
+
+// RegisterObjectLogic adds business logic to Object: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterObjectLogic(p0 any) {
+	object.RegisterObjectLogic(p0)
+}
+
+// GetObjectTableSchema returns the SQLite schema
+func GetObjectTableSchema() string {
+	return object.GetObjectTableSchema()
+}
+
+// GetObjectPostgresTableSchema returns the PostgreSQL schema
+func GetObjectPostgresTableSchema() string {
+	return object.GetObjectPostgresTableSchema()
+}
+
+// NewObject returns a Object record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewObject(p0 tables.Source) *Object {
+	return object.NewObject(p0)
+}
+
+// Table 377 Object Translation
+
+// ObjectTranslationObject_type represents the object_type option field
+type ObjectTranslationObject_type = objecttranslation.ObjectTranslationObject_type
+
+// ObjectTranslation represents Table 377: Object Translation
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterObjectTranslationLogic.
+type ObjectTranslation = objecttranslation.ObjectTranslation
+
+const ObjectTranslationTableID = objecttranslation.ObjectTranslationTableID
+const ObjectTranslationTableName = objecttranslation.ObjectTranslationTableName
+
+var ObjectTranslation_Object_type = objecttranslation.ObjectTranslation_Object_type
+var ObjectTranslation_FieldNo = objecttranslation.ObjectTranslation_FieldNo
+
+type ObjectTranslationOnInsert = objecttranslation.ObjectTranslationOnInsert
+
+type ObjectTranslationOnModify = objecttranslation.ObjectTranslationOnModify
+
+type ObjectTranslationOnDelete = objecttranslation.ObjectTranslationOnDelete
+
+type ObjectTranslationOnRename = objecttranslation.ObjectTranslationOnRename
+
+type ObjectTranslationOnBeforeInsert = objecttranslation.ObjectTranslationOnBeforeInsert
+
+type ObjectTranslationOnBeforeModify = objecttranslation.ObjectTranslationOnBeforeModify
+
+type ObjectTranslationOnBeforeDelete = objecttranslation.ObjectTranslationOnBeforeDelete
+
+type ObjectTranslationOnBeforeRename = objecttranslation.ObjectTranslationOnBeforeRename
+
+// RegisterObjectTranslationLogic adds business logic to Object Translation: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterObjectTranslationLogic(p0 any) {
+	objecttranslation.RegisterObjectTranslationLogic(p0)
+}
+
+// GetObjectTranslationTableSchema returns the SQLite schema
+func GetObjectTranslationTableSchema() string {
+	return objecttranslation.GetObjectTranslationTableSchema()
+}
+
+// GetObjectTranslationPostgresTableSchema returns the PostgreSQL schema
+func GetObjectTranslationPostgresTableSchema() string {
+	return objecttranslation.GetObjectTranslationPostgresTableSchema()
+}
+
+// NewObjectTranslation returns a Object Translation record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewObjectTranslation(p0 tables.Source) *ObjectTranslation {
+	return objecttranslation.NewObjectTranslation(p0)
+}
+
+// Table 224 Order_Address
+
+// OrderAddress represents Table 224: Order_Address
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterOrderAddressLogic.
+type OrderAddress = orderaddress.OrderAddress
+
+const OrderAddressTableID = orderaddress.OrderAddressTableID
+const OrderAddressTableName = orderaddress.OrderAddressTableName
+
+var OrderAddress_FieldNo = orderaddress.OrderAddress_FieldNo
+
+type OrderAddressOnInsert = orderaddress.OrderAddressOnInsert
+
+type OrderAddressOnModify = orderaddress.OrderAddressOnModify
+
+type OrderAddressOnDelete = orderaddress.OrderAddressOnDelete
+
+type OrderAddressOnRename = orderaddress.OrderAddressOnRename
+
+type OrderAddressOnBeforeInsert = orderaddress.OrderAddressOnBeforeInsert
+
+type OrderAddressOnBeforeModify = orderaddress.OrderAddressOnBeforeModify
+
+type OrderAddressOnBeforeDelete = orderaddress.OrderAddressOnBeforeDelete
+
+type OrderAddressOnBeforeRename = orderaddress.OrderAddressOnBeforeRename
+
+// RegisterOrderAddressLogic adds business logic to Order_Address: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterOrderAddressLogic(p0 any) {
+	orderaddress.RegisterOrderAddressLogic(p0)
+}
+
+// GetOrderAddressTableSchema returns the SQLite schema
+func GetOrderAddressTableSchema() string {
+	return orderaddress.GetOrderAddressTableSchema()
+}
+
+// GetOrderAddressPostgresTableSchema returns the PostgreSQL schema
+func GetOrderAddressPostgresTableSchema() string {
+	return orderaddress.GetOrderAddressPostgresTableSchema()
+}
+
+// NewOrderAddress returns a Order_Address record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewOrderAddress(p0 tables.Source) *OrderAddress {
+	return orderaddress.NewOrderAddress(p0)
+}
+
+// Table 289 Payment_Method
+
+// PaymentMethodBal_account_type represents the bal_account_type option field
+type PaymentMethodBal_account_type = paymentmethod.PaymentMethodBal_account_type
+
+// PaymentMethod represents Table 289: Payment_Method
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterPaymentMethodLogic.
+type PaymentMethod = paymentmethod.PaymentMethod
+
+const PaymentMethodTableID = paymentmethod.PaymentMethodTableID
+const PaymentMethodTableName = paymentmethod.PaymentMethodTableName
+
+var PaymentMethod_Bal_account_type = paymentmethod.PaymentMethod_Bal_account_type
+var PaymentMethod_FieldNo = paymentmethod.PaymentMethod_FieldNo
+
+type PaymentMethodOnInsert = paymentmethod.PaymentMethodOnInsert
+
+type PaymentMethodOnModify = paymentmethod.PaymentMethodOnModify
+
+type PaymentMethodOnDelete = paymentmethod.PaymentMethodOnDelete
+
+type PaymentMethodOnRename = paymentmethod.PaymentMethodOnRename
+
+type PaymentMethodOnBeforeInsert = paymentmethod.PaymentMethodOnBeforeInsert
+
+type PaymentMethodOnBeforeModify = paymentmethod.PaymentMethodOnBeforeModify
+
+type PaymentMethodOnBeforeDelete = paymentmethod.PaymentMethodOnBeforeDelete
+
+type PaymentMethodOnBeforeRename = paymentmethod.PaymentMethodOnBeforeRename
+
+// RegisterPaymentMethodLogic adds business logic to Payment_Method: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterPaymentMethodLogic(p0 any) {
+	paymentmethod.RegisterPaymentMethodLogic(p0)
+}
+
+// GetPaymentMethodTableSchema returns the SQLite schema
+func GetPaymentMethodTableSchema() string {
+	return paymentmethod.GetPaymentMethodTableSchema()
+}
+
+// GetPaymentMethodPostgresTableSchema returns the PostgreSQL schema
+func GetPaymentMethodPostgresTableSchema() string {
+	return paymentmethod.GetPaymentMethodPostgresTableSchema()
+}
+
+// NewPaymentMethod returns a Payment_Method record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewPaymentMethod(p0 tables.Source) *PaymentMethod {
+	return paymentmethod.NewPaymentMethod(p0)
+}
+
+// Table 3 Payment Terms
+
+// PaymentTerms represents Table 3: Payment Terms
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterPaymentTermsLogic.
+type PaymentTerms = paymentterms.PaymentTerms
+
+const PaymentTermsTableID = paymentterms.PaymentTermsTableID
+const PaymentTermsTableName = paymentterms.PaymentTermsTableName
+
+var PaymentTerms_FieldNo = paymentterms.PaymentTerms_FieldNo
+
+type PaymentTermsOnInsert = paymentterms.PaymentTermsOnInsert
+
+type PaymentTermsOnModify = paymentterms.PaymentTermsOnModify
+
+type PaymentTermsOnDelete = paymentterms.PaymentTermsOnDelete
+
+type PaymentTermsOnRename = paymentterms.PaymentTermsOnRename
+
+type PaymentTermsOnBeforeInsert = paymentterms.PaymentTermsOnBeforeInsert
+
+type PaymentTermsOnBeforeModify = paymentterms.PaymentTermsOnBeforeModify
+
+type PaymentTermsOnBeforeDelete = paymentterms.PaymentTermsOnBeforeDelete
+
+type PaymentTermsOnBeforeRename = paymentterms.PaymentTermsOnBeforeRename
+
+// RegisterPaymentTermsLogic adds business logic to Payment Terms: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterPaymentTermsLogic(p0 any) {
+	paymentterms.RegisterPaymentTermsLogic(p0)
+}
+
+// GetPaymentTermsTableSchema returns the SQLite schema
+func GetPaymentTermsTableSchema() string {
+	return paymentterms.GetPaymentTermsTableSchema()
+}
+
+// GetPaymentTermsPostgresTableSchema returns the PostgreSQL schema
+func GetPaymentTermsPostgresTableSchema() string {
+	return paymentterms.GetPaymentTermsPostgresTableSchema()
+}
+
+// NewPaymentTerms returns a Payment Terms record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewPaymentTerms(p0 tables.Source) *PaymentTerms {
+	return paymentterms.NewPaymentTerms(p0)
+}
+
+// Table 2000000005 Permission
+
+// PermissionObject_type represents the object_type option field
+type PermissionObject_type = permission.PermissionObject_type
+
+// Permission represents Table 2000000005: Permission
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterPermissionLogic.
+type Permission = permission.Permission
+
+const PermissionTableID = permission.PermissionTableID
+const PermissionTableName = permission.PermissionTableName
+
+var Permission_Object_type = permission.Permission_Object_type
+var Permission_FieldNo = permission.Permission_FieldNo
+
+type PermissionOnInsert = permission.PermissionOnInsert
+
+type PermissionOnModify = permission.PermissionOnModify
+
+type PermissionOnDelete = permission.PermissionOnDelete
+
+type PermissionOnRename = permission.PermissionOnRename
+
+type PermissionOnBeforeInsert = permission.PermissionOnBeforeInsert
+
+type PermissionOnBeforeModify = permission.PermissionOnBeforeModify
+
+type PermissionOnBeforeDelete = permission.PermissionOnBeforeDelete
+
+type PermissionOnBeforeRename = permission.PermissionOnBeforeRename
+
+// RegisterPermissionLogic adds business logic to Permission: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterPermissionLogic(p0 any) {
+	permission.RegisterPermissionLogic(p0)
+}
+
+// GetPermissionTableSchema returns the SQLite schema
+func GetPermissionTableSchema() string {
+	return permission.GetPermissionTableSchema()
+}
+
+// GetPermissionPostgresTableSchema returns the PostgreSQL schema
+func GetPermissionPostgresTableSchema() string {
+	return permission.GetPermissionPostgresTableSchema()
+}
+
+// NewPermission returns a Permission record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewPermission(p0 tables.Source) *Permission {
+	return permission.NewPermission(p0)
+}
+
+// Table 161 Phase
+
+// Phase represents Table 161: Phase
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterPhaseLogic.
+type Phase = phase.Phase
+
+const PhaseTableID = phase.PhaseTableID
+const PhaseTableName = phase.PhaseTableName
+
+var Phase_FieldNo = phase.Phase_FieldNo
+
+type PhaseOnInsert = phase.PhaseOnInsert
+
+type PhaseOnModify = phase.PhaseOnModify
+
+type PhaseOnDelete = phase.PhaseOnDelete
+
+type PhaseOnRename = phase.PhaseOnRename
+
+type PhaseOnBeforeInsert = phase.PhaseOnBeforeInsert
+
+type PhaseOnBeforeModify = phase.PhaseOnBeforeModify
+
+type PhaseOnBeforeDelete = phase.PhaseOnBeforeDelete
+
+type PhaseOnBeforeRename = phase.PhaseOnBeforeRename
+
+// RegisterPhaseLogic adds business logic to Phase: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterPhaseLogic(p0 any) {
+	phase.RegisterPhaseLogic(p0)
+}
+
+// GetPhaseTableSchema returns the SQLite schema
+func GetPhaseTableSchema() string {
+	return phase.GetPhaseTableSchema()
+}
+
+// GetPhasePostgresTableSchema returns the PostgreSQL schema
+func GetPhasePostgresTableSchema() string {
+	return phase.GetPhasePostgresTableSchema()
+}
+
+// NewPhase returns a Phase record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewPhase(p0 tables.Source) *Phase {
+	return phase.NewPhase(p0)
+}
+
+// Table 281 Phys_Inventory_Ledger_Entry
+
+// PhysInventoryLedgerEntryEntry_type represents the entry_type option field
+type PhysInventoryLedgerEntryEntry_type = physinventoryledgerentry.PhysInventoryLedgerEntryEntry_type
+
+// PhysInventoryLedgerEntry represents Table 281: Phys_Inventory_Ledger_Entry
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterPhysInventoryLedgerEntryLogic.
+type PhysInventoryLedgerEntry = physinventoryledgerentry.PhysInventoryLedgerEntry
+
+const PhysInventoryLedgerEntryTableID = physinventoryledgerentry.PhysInventoryLedgerEntryTableID
+const PhysInventoryLedgerEntryTableName = physinventoryledgerentry.PhysInventoryLedgerEntryTableName
+
+var PhysInventoryLedgerEntry_Entry_type = physinventoryledgerentry.PhysInventoryLedgerEntry_Entry_type
+var PhysInventoryLedgerEntry_FieldNo = physinventoryledgerentry.PhysInventoryLedgerEntry_FieldNo
+
+type PhysInventoryLedgerEntryOnInsert = physinventoryledgerentry.PhysInventoryLedgerEntryOnInsert
+
+type PhysInventoryLedgerEntryOnModify = physinventoryledgerentry.PhysInventoryLedgerEntryOnModify
+
+type PhysInventoryLedgerEntryOnDelete = physinventoryledgerentry.PhysInventoryLedgerEntryOnDelete
+
+type PhysInventoryLedgerEntryOnRename = physinventoryledgerentry.PhysInventoryLedgerEntryOnRename
+
+type PhysInventoryLedgerEntryOnBeforeInsert = physinventoryledgerentry.PhysInventoryLedgerEntryOnBeforeInsert
+
+type PhysInventoryLedgerEntryOnBeforeModify = physinventoryledgerentry.PhysInventoryLedgerEntryOnBeforeModify
+
+type PhysInventoryLedgerEntryOnBeforeDelete = physinventoryledgerentry.PhysInventoryLedgerEntryOnBeforeDelete
+
+type PhysInventoryLedgerEntryOnBeforeRename = physinventoryledgerentry.PhysInventoryLedgerEntryOnBeforeRename
+
+// RegisterPhysInventoryLedgerEntryLogic adds business logic to Phys_Inventory_Ledger_Entry: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterPhysInventoryLedgerEntryLogic(p0 any) {
+	physinventoryledgerentry.RegisterPhysInventoryLedgerEntryLogic(p0)
+}
+
+// GetPhysInventoryLedgerEntryTableSchema returns the SQLite schema
+func GetPhysInventoryLedgerEntryTableSchema() string {
+	return physinventoryledgerentry.GetPhysInventoryLedgerEntryTableSchema()
+}
+
+// GetPhysInventoryLedgerEntryPostgresTableSchema returns the PostgreSQL schema
+func GetPhysInventoryLedgerEntryPostgresTableSchema() string {
+	return physinventoryledgerentry.GetPhysInventoryLedgerEntryPostgresTableSchema()
+}
+
+// NewPhysInventoryLedgerEntry returns a Phys_Inventory_Ledger_Entry record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewPhysInventoryLedgerEntry(p0 tables.Source) *PhysInventoryLedgerEntry {
+	return physinventoryledgerentry.NewPhysInventoryLedgerEntry(p0)
+}
+
+// Table 225 Post_Code
+
+// PostCode represents Table 225: Post_Code
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterPostCodeLogic.
+type PostCode = postcode.PostCode
+
+const PostCodeTableID = postcode.PostCodeTableID
+const PostCodeTableName = postcode.PostCodeTableName
+
+var PostCode_FieldNo = postcode.PostCode_FieldNo
+
+type PostCodeOnInsert = postcode.PostCodeOnInsert
+
+type PostCodeOnModify = postcode.PostCodeOnModify
+
+type PostCodeOnDelete = postcode.PostCodeOnDelete
+
+type PostCodeOnRename = postcode.PostCodeOnRename
+
+type PostCodeOnBeforeInsert = postcode.PostCodeOnBeforeInsert
+
+type PostCodeOnBeforeModify = postcode.PostCodeOnBeforeModify
+
+type PostCodeOnBeforeDelete = postcode.PostCodeOnBeforeDelete
+
+type PostCodeOnBeforeRename = postcode.PostCodeOnBeforeRename
+
+// RegisterPostCodeLogic adds business logic to Post_Code: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterPostCodeLogic(p0 any) {
+	postcode.RegisterPostCodeLogic(p0)
+}
+
+// GetPostCodeTableSchema returns the SQLite schema
+func GetPostCodeTableSchema() string {
+	return postcode.GetPostCodeTableSchema()
+}
+
+// GetPostCodePostgresTableSchema returns the PostgreSQL schema
+func GetPostCodePostgresTableSchema() string {
+	return postcode.GetPostCodePostgresTableSchema()
+}
+
+// NewPostCode returns a Post_Code record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewPostCode(p0 tables.Source) *PostCode {
+	return postcode.NewPostCode(p0)
+}
+
+// Table 6 Price_Group
+
+// PriceGroup represents Table 6: Price_Group
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterPriceGroupLogic.
+type PriceGroup = pricegroup.PriceGroup
+
+const PriceGroupTableID = pricegroup.PriceGroupTableID
+const PriceGroupTableName = pricegroup.PriceGroupTableName
+
+var PriceGroup_FieldNo = pricegroup.PriceGroup_FieldNo
+
+type PriceGroupOnInsert = pricegroup.PriceGroupOnInsert
+
+type PriceGroupOnModify = pricegroup.PriceGroupOnModify
+
+type PriceGroupOnDelete = pricegroup.PriceGroupOnDelete
+
+type PriceGroupOnRename = pricegroup.PriceGroupOnRename
+
+type PriceGroupOnBeforeInsert = pricegroup.PriceGroupOnBeforeInsert
+
+type PriceGroupOnBeforeModify = pricegroup.PriceGroupOnBeforeModify
+
+type PriceGroupOnBeforeDelete = pricegroup.PriceGroupOnBeforeDelete
+
+type PriceGroupOnBeforeRename = pricegroup.PriceGroupOnBeforeRename
+
+// RegisterPriceGroupLogic adds business logic to Price_Group: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterPriceGroupLogic(p0 any) {
+	pricegroup.RegisterPriceGroupLogic(p0)
+}
+
+// GetPriceGroupTableSchema returns the SQLite schema
+func GetPriceGroupTableSchema() string {
+	return pricegroup.GetPriceGroupTableSchema()
+}
+
+// GetPriceGroupPostgresTableSchema returns the PostgreSQL schema
+func GetPriceGroupPostgresTableSchema() string {
+	return pricegroup.GetPriceGroupPostgresTableSchema()
+}
+
+// NewPriceGroup returns a Price_Group record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewPriceGroup(p0 tables.Source) *PriceGroup {
+	return pricegroup.NewPriceGroup(p0)
+}
+
+// Table 78 Printer_Selection
+
+// PrinterSelectionPrinter_name represents the printer_name option field
+type PrinterSelectionPrinter_name = printerselection.PrinterSelectionPrinter_name
+
+// PrinterSelection represents Table 78: Printer_Selection
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterPrinterSelectionLogic.
+type PrinterSelection = printerselection.PrinterSelection
+
+const PrinterSelectionTableID = printerselection.PrinterSelectionTableID
+const PrinterSelectionTableName = printerselection.PrinterSelectionTableName
+
+var PrinterSelection_Printer_name = printerselection.PrinterSelection_Printer_name
+var PrinterSelection_FieldNo = printerselection.PrinterSelection_FieldNo
+
+type PrinterSelectionOnInsert = printerselection.PrinterSelectionOnInsert
+
+type PrinterSelectionOnModify = printerselection.PrinterSelectionOnModify
+
+type PrinterSelectionOnDelete = printerselection.PrinterSelectionOnDelete
+
+type PrinterSelectionOnRename = printerselection.PrinterSelectionOnRename
+
+type PrinterSelectionOnBeforeInsert = printerselection.PrinterSelectionOnBeforeInsert
+
+type PrinterSelectionOnBeforeModify = printerselection.PrinterSelectionOnBeforeModify
+
+type PrinterSelectionOnBeforeDelete = printerselection.PrinterSelectionOnBeforeDelete
+
+type PrinterSelectionOnBeforeRename = printerselection.PrinterSelectionOnBeforeRename
+
+// RegisterPrinterSelectionLogic adds business logic to Printer_Selection: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterPrinterSelectionLogic(p0 any) {
+	printerselection.RegisterPrinterSelectionLogic(p0)
+}
+
+// GetPrinterSelectionTableSchema returns the SQLite schema
+func GetPrinterSelectionTableSchema() string {
+	return printerselection.GetPrinterSelectionTableSchema()
+}
+
+// GetPrinterSelectionPostgresTableSchema returns the PostgreSQL schema
+func GetPrinterSelectionPostgresTableSchema() string {
+	return printerselection.GetPrinterSelectionPostgresTableSchema()
+}
+
+// NewPrinterSelection returns a Printer_Selection record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewPrinterSelection(p0 tables.Source) *PrinterSelection {
+	return printerselection.NewPrinterSelection(p0)
+}
+
+// Table 167 Project
+
+// ProjectStatus represents the status option field
+type ProjectStatus = project.ProjectStatus
+
+// ProjectRecognition_method represents the recognition_method option field
+type ProjectRecognition_method = project.ProjectRecognition_method
+
+// ProjectApplication_method represents the application_method option field
+type ProjectApplication_method = project.ProjectApplication_method
+
+// ProjectProject_usage_posting represents the project_usage_posting option field
+type ProjectProject_usage_posting = project.ProjectProject_usage_posting
+
+// Project represents Table 167: Project
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterProjectLogic.
+type Project = project.Project
+
+const ProjectTableID = project.ProjectTableID
+const ProjectTableName = project.ProjectTableName
+
+var Project_Status = project.Project_Status
+var Project_Recognition_method = project.Project_Recognition_method
+var Project_Application_method = project.Project_Application_method
+var Project_Project_usage_posting = project.Project_Project_usage_posting
+var Project_FieldNo = project.Project_FieldNo
+
+type ProjectOnInsert = project.ProjectOnInsert
+
+type ProjectOnModify = project.ProjectOnModify
+
+type ProjectOnDelete = project.ProjectOnDelete
+
+type ProjectOnRename = project.ProjectOnRename
+
+type ProjectOnBeforeInsert = project.ProjectOnBeforeInsert
+
+type ProjectOnBeforeModify = project.ProjectOnBeforeModify
+
+type ProjectOnBeforeDelete = project.ProjectOnBeforeDelete
+
+type ProjectOnBeforeRename = project.ProjectOnBeforeRename
+
+// RegisterProjectLogic adds business logic to Project: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterProjectLogic(p0 any) {
+	project.RegisterProjectLogic(p0)
+}
+
+// GetProjectTableSchema returns the SQLite schema
+func GetProjectTableSchema() string {
+	return project.GetProjectTableSchema()
+}
+
+// GetProjectPostgresTableSchema returns the PostgreSQL schema
+func GetProjectPostgresTableSchema() string {
+	return project.GetProjectPostgresTableSchema()
+}
+
+// NewProject returns a Project record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewProject(p0 tables.Source) *Project {
+	return project.NewProject(p0)
+}
+
+// Table 211 Project_Budget_Entry
+
+// ProjectBudgetEntryProject_status represents the project_status option field
+type ProjectBudgetEntryProject_status = projectbudgetentry.ProjectBudgetEntryProject_status
+
+// ProjectBudgetEntryType represents the type option field
+type ProjectBudgetEntryType = projectbudgetentry.ProjectBudgetEntryType
+
+// ProjectBudgetEntry represents Table 211: Project_Budget_Entry
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterProjectBudgetEntryLogic.
+type ProjectBudgetEntry = projectbudgetentry.ProjectBudgetEntry
+
+const ProjectBudgetEntryTableID = projectbudgetentry.ProjectBudgetEntryTableID
+const ProjectBudgetEntryTableName = projectbudgetentry.ProjectBudgetEntryTableName
+
+var ProjectBudgetEntry_Project_status = projectbudgetentry.ProjectBudgetEntry_Project_status
+var ProjectBudgetEntry_Type = projectbudgetentry.ProjectBudgetEntry_Type
+var ProjectBudgetEntry_FieldNo = projectbudgetentry.ProjectBudgetEntry_FieldNo
+
+type ProjectBudgetEntryOnInsert = projectbudgetentry.ProjectBudgetEntryOnInsert
+
+type ProjectBudgetEntryOnModify = projectbudgetentry.ProjectBudgetEntryOnModify
+
+type ProjectBudgetEntryOnDelete = projectbudgetentry.ProjectBudgetEntryOnDelete
+
+type ProjectBudgetEntryOnRename = projectbudgetentry.ProjectBudgetEntryOnRename
+
+type ProjectBudgetEntryOnBeforeInsert = projectbudgetentry.ProjectBudgetEntryOnBeforeInsert
+
+type ProjectBudgetEntryOnBeforeModify = projectbudgetentry.ProjectBudgetEntryOnBeforeModify
+
+type ProjectBudgetEntryOnBeforeDelete = projectbudgetentry.ProjectBudgetEntryOnBeforeDelete
+
+type ProjectBudgetEntryOnBeforeRename = projectbudgetentry.ProjectBudgetEntryOnBeforeRename
+
+// RegisterProjectBudgetEntryLogic adds business logic to Project_Budget_Entry: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterProjectBudgetEntryLogic(p0 any) {
+	projectbudgetentry.RegisterProjectBudgetEntryLogic(p0)
+}
+
+// GetProjectBudgetEntryTableSchema returns the SQLite schema
+func GetProjectBudgetEntryTableSchema() string {
+	return projectbudgetentry.GetProjectBudgetEntryTableSchema()
+}
+
+// GetProjectBudgetEntryPostgresTableSchema returns the PostgreSQL schema
+func GetProjectBudgetEntryPostgresTableSchema() string {
+	return projectbudgetentry.GetProjectBudgetEntryPostgresTableSchema()
+}
+
+// NewProjectBudgetEntry returns a Project_Budget_Entry record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewProjectBudgetEntry(p0 tables.Source) *ProjectBudgetEntry {
+	return projectbudgetentry.NewProjectBudgetEntry(p0)
+}
+
+// Table 168 Project_Budget_Line
+
+// ProjectBudgetLineType represents the type option field
+type ProjectBudgetLineType = projectbudgetline.ProjectBudgetLineType
+
+// ProjectBudgetLine represents Table 168: Project_Budget_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterProjectBudgetLineLogic.
+type ProjectBudgetLine = projectbudgetline.ProjectBudgetLine
+
+const ProjectBudgetLineTableID = projectbudgetline.ProjectBudgetLineTableID
+const ProjectBudgetLineTableName = projectbudgetline.ProjectBudgetLineTableName
+
+var ProjectBudgetLine_Type = projectbudgetline.ProjectBudgetLine_Type
+var ProjectBudgetLine_FieldNo = projectbudgetline.ProjectBudgetLine_FieldNo
+
+type ProjectBudgetLineOnInsert = projectbudgetline.ProjectBudgetLineOnInsert
+
+type ProjectBudgetLineOnModify = projectbudgetline.ProjectBudgetLineOnModify
+
+type ProjectBudgetLineOnDelete = projectbudgetline.ProjectBudgetLineOnDelete
+
+type ProjectBudgetLineOnRename = projectbudgetline.ProjectBudgetLineOnRename
+
+type ProjectBudgetLineOnBeforeInsert = projectbudgetline.ProjectBudgetLineOnBeforeInsert
+
+type ProjectBudgetLineOnBeforeModify = projectbudgetline.ProjectBudgetLineOnBeforeModify
+
+type ProjectBudgetLineOnBeforeDelete = projectbudgetline.ProjectBudgetLineOnBeforeDelete
+
+type ProjectBudgetLineOnBeforeRename = projectbudgetline.ProjectBudgetLineOnBeforeRename
+
+// RegisterProjectBudgetLineLogic adds business logic to Project_Budget_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterProjectBudgetLineLogic(p0 any) {
+	projectbudgetline.RegisterProjectBudgetLineLogic(p0)
+}
+
+// GetProjectBudgetLineTableSchema returns the SQLite schema
+func GetProjectBudgetLineTableSchema() string {
+	return projectbudgetline.GetProjectBudgetLineTableSchema()
+}
+
+// GetProjectBudgetLinePostgresTableSchema returns the PostgreSQL schema
+func GetProjectBudgetLinePostgresTableSchema() string {
+	return projectbudgetline.GetProjectBudgetLinePostgresTableSchema()
+}
+
+// NewProjectBudgetLine returns a Project_Budget_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewProjectBudgetLine(p0 tables.Source) *ProjectBudgetLine {
+	return projectbudgetline.NewProjectBudgetLine(p0)
+}
+
+// Table 237 Project_Journal_Batch
+
+// ProjectJournalBatch represents Table 237: Project_Journal_Batch
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterProjectJournalBatchLogic.
+type ProjectJournalBatch = projectjournalbatch.ProjectJournalBatch
+
+const ProjectJournalBatchTableID = projectjournalbatch.ProjectJournalBatchTableID
+const ProjectJournalBatchTableName = projectjournalbatch.ProjectJournalBatchTableName
+
+var ProjectJournalBatch_FieldNo = projectjournalbatch.ProjectJournalBatch_FieldNo
+
+type ProjectJournalBatchOnInsert = projectjournalbatch.ProjectJournalBatchOnInsert
+
+type ProjectJournalBatchOnModify = projectjournalbatch.ProjectJournalBatchOnModify
+
+type ProjectJournalBatchOnDelete = projectjournalbatch.ProjectJournalBatchOnDelete
+
+type ProjectJournalBatchOnRename = projectjournalbatch.ProjectJournalBatchOnRename
+
+type ProjectJournalBatchOnBeforeInsert = projectjournalbatch.ProjectJournalBatchOnBeforeInsert
+
+type ProjectJournalBatchOnBeforeModify = projectjournalbatch.ProjectJournalBatchOnBeforeModify
+
+type ProjectJournalBatchOnBeforeDelete = projectjournalbatch.ProjectJournalBatchOnBeforeDelete
+
+type ProjectJournalBatchOnBeforeRename = projectjournalbatch.ProjectJournalBatchOnBeforeRename
+
+// RegisterProjectJournalBatchLogic adds business logic to Project_Journal_Batch: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterProjectJournalBatchLogic(p0 any) {
+	projectjournalbatch.RegisterProjectJournalBatchLogic(p0)
+}
+
+// GetProjectJournalBatchTableSchema returns the SQLite schema
+func GetProjectJournalBatchTableSchema() string {
+	return projectjournalbatch.GetProjectJournalBatchTableSchema()
+}
+
+// GetProjectJournalBatchPostgresTableSchema returns the PostgreSQL schema
+func GetProjectJournalBatchPostgresTableSchema() string {
+	return projectjournalbatch.GetProjectJournalBatchPostgresTableSchema()
+}
+
+// NewProjectJournalBatch returns a Project_Journal_Batch record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewProjectJournalBatch(p0 tables.Source) *ProjectJournalBatch {
+	return projectjournalbatch.NewProjectJournalBatch(p0)
+}
+
+// Table 210 Project_Journal_Line
+
+// ProjectJournalLineType represents the type option field
+type ProjectJournalLineType = projectjournalline.ProjectJournalLineType
+
+// ProjectJournalLineEntry_type represents the entry_type option field
+type ProjectJournalLineEntry_type = projectjournalline.ProjectJournalLineEntry_type
+
+// ProjectJournalLineRecurring_method represents the recurring_method option field
+type ProjectJournalLineRecurring_method = projectjournalline.ProjectJournalLineRecurring_method
+
+// ProjectJournalLine represents Table 210: Project_Journal_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterProjectJournalLineLogic.
+type ProjectJournalLine = projectjournalline.ProjectJournalLine
+
+const ProjectJournalLineTableID = projectjournalline.ProjectJournalLineTableID
+const ProjectJournalLineTableName = projectjournalline.ProjectJournalLineTableName
+
+var ProjectJournalLine_Type = projectjournalline.ProjectJournalLine_Type
+var ProjectJournalLine_Entry_type = projectjournalline.ProjectJournalLine_Entry_type
+var ProjectJournalLine_Recurring_method = projectjournalline.ProjectJournalLine_Recurring_method
+var ProjectJournalLine_FieldNo = projectjournalline.ProjectJournalLine_FieldNo
+
+type ProjectJournalLineOnInsert = projectjournalline.ProjectJournalLineOnInsert
+
+type ProjectJournalLineOnModify = projectjournalline.ProjectJournalLineOnModify
+
+type ProjectJournalLineOnDelete = projectjournalline.ProjectJournalLineOnDelete
+
+type ProjectJournalLineOnRename = projectjournalline.ProjectJournalLineOnRename
+
+type ProjectJournalLineOnBeforeInsert = projectjournalline.ProjectJournalLineOnBeforeInsert
+
+type ProjectJournalLineOnBeforeModify = projectjournalline.ProjectJournalLineOnBeforeModify
+
+type ProjectJournalLineOnBeforeDelete = projectjournalline.ProjectJournalLineOnBeforeDelete
+
+type ProjectJournalLineOnBeforeRename = projectjournalline.ProjectJournalLineOnBeforeRename
+
+// RegisterProjectJournalLineLogic adds business logic to Project_Journal_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterProjectJournalLineLogic(p0 any) {
+	projectjournalline.RegisterProjectJournalLineLogic(p0)
+}
+
+// GetProjectJournalLineTableSchema returns the SQLite schema
+func GetProjectJournalLineTableSchema() string {
+	return projectjournalline.GetProjectJournalLineTableSchema()
+}
+
+// GetProjectJournalLinePostgresTableSchema returns the PostgreSQL schema
+func GetProjectJournalLinePostgresTableSchema() string {
+	return projectjournalline.GetProjectJournalLinePostgresTableSchema()
+}
+
+// NewProjectJournalLine returns a Project_Journal_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewProjectJournalLine(p0 tables.Source) *ProjectJournalLine {
+	return projectjournalline.NewProjectJournalLine(p0)
+}
+
+// Table 278 Project_Journal_Quantity
+
+// ProjectJournalQuantityLine_type represents the line_type option field
+type ProjectJournalQuantityLine_type = projectjournalquantity.ProjectJournalQuantityLine_type
+
+// ProjectJournalQuantity represents Table 278: Project_Journal_Quantity
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterProjectJournalQuantityLogic.
+type ProjectJournalQuantity = projectjournalquantity.ProjectJournalQuantity
+
+const ProjectJournalQuantityTableID = projectjournalquantity.ProjectJournalQuantityTableID
+const ProjectJournalQuantityTableName = projectjournalquantity.ProjectJournalQuantityTableName
+
+var ProjectJournalQuantity_Line_type = projectjournalquantity.ProjectJournalQuantity_Line_type
+var ProjectJournalQuantity_FieldNo = projectjournalquantity.ProjectJournalQuantity_FieldNo
+
+type ProjectJournalQuantityOnInsert = projectjournalquantity.ProjectJournalQuantityOnInsert
+
+type ProjectJournalQuantityOnModify = projectjournalquantity.ProjectJournalQuantityOnModify
+
+type ProjectJournalQuantityOnDelete = projectjournalquantity.ProjectJournalQuantityOnDelete
+
+type ProjectJournalQuantityOnRename = projectjournalquantity.ProjectJournalQuantityOnRename
+
+type ProjectJournalQuantityOnBeforeInsert = projectjournalquantity.ProjectJournalQuantityOnBeforeInsert
+
+type ProjectJournalQuantityOnBeforeModify = projectjournalquantity.ProjectJournalQuantityOnBeforeModify
+
+type ProjectJournalQuantityOnBeforeDelete = projectjournalquantity.ProjectJournalQuantityOnBeforeDelete
+
+type ProjectJournalQuantityOnBeforeRename = projectjournalquantity.ProjectJournalQuantityOnBeforeRename
+
+// RegisterProjectJournalQuantityLogic adds business logic to Project_Journal_Quantity: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterProjectJournalQuantityLogic(p0 any) {
+	projectjournalquantity.RegisterProjectJournalQuantityLogic(p0)
+}
+
+// GetProjectJournalQuantityTableSchema returns the SQLite schema
+func GetProjectJournalQuantityTableSchema() string {
+	return projectjournalquantity.GetProjectJournalQuantityTableSchema()
+}
+
+// GetProjectJournalQuantityPostgresTableSchema returns the PostgreSQL schema
+func GetProjectJournalQuantityPostgresTableSchema() string {
+	return projectjournalquantity.GetProjectJournalQuantityPostgresTableSchema()
+}
+
+// NewProjectJournalQuantity returns a Project_Journal_Quantity record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewProjectJournalQuantity(p0 tables.Source) *ProjectJournalQuantity {
+	return projectjournalquantity.NewProjectJournalQuantity(p0)
+}
+
+// Table 209 Project_Journal_Template
+
+// ProjectJournalTemplate represents Table 209: Project_Journal_Template
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterProjectJournalTemplateLogic.
+type ProjectJournalTemplate = projectjournaltemplate.ProjectJournalTemplate
+
+const ProjectJournalTemplateTableID = projectjournaltemplate.ProjectJournalTemplateTableID
+const ProjectJournalTemplateTableName = projectjournaltemplate.ProjectJournalTemplateTableName
+
+var ProjectJournalTemplate_FieldNo = projectjournaltemplate.ProjectJournalTemplate_FieldNo
+
+type ProjectJournalTemplateOnInsert = projectjournaltemplate.ProjectJournalTemplateOnInsert
+
+type ProjectJournalTemplateOnModify = projectjournaltemplate.ProjectJournalTemplateOnModify
+
+type ProjectJournalTemplateOnDelete = projectjournaltemplate.ProjectJournalTemplateOnDelete
+
+type ProjectJournalTemplateOnRename = projectjournaltemplate.ProjectJournalTemplateOnRename
+
+type ProjectJournalTemplateOnBeforeInsert = projectjournaltemplate.ProjectJournalTemplateOnBeforeInsert
+
+type ProjectJournalTemplateOnBeforeModify = projectjournaltemplate.ProjectJournalTemplateOnBeforeModify
+
+type ProjectJournalTemplateOnBeforeDelete = projectjournaltemplate.ProjectJournalTemplateOnBeforeDelete
+
+type ProjectJournalTemplateOnBeforeRename = projectjournaltemplate.ProjectJournalTemplateOnBeforeRename
+
+// RegisterProjectJournalTemplateLogic adds business logic to Project_Journal_Template: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterProjectJournalTemplateLogic(p0 any) {
+	projectjournaltemplate.RegisterProjectJournalTemplateLogic(p0)
+}
+
+// GetProjectJournalTemplateTableSchema returns the SQLite schema
+func GetProjectJournalTemplateTableSchema() string {
+	return projectjournaltemplate.GetProjectJournalTemplateTableSchema()
+}
+
+// GetProjectJournalTemplatePostgresTableSchema returns the PostgreSQL schema
+func GetProjectJournalTemplatePostgresTableSchema() string {
+	return projectjournaltemplate.GetProjectJournalTemplatePostgresTableSchema()
+}
+
+// NewProjectJournalTemplate returns a Project_Journal_Template record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewProjectJournalTemplate(p0 tables.Source) *ProjectJournalTemplate {
+	return projectjournaltemplate.NewProjectJournalTemplate(p0)
+}
+
+// Table 169 Project_Ledger_Entry
+
+// ProjectLedgerEntryType represents the type option field
+type ProjectLedgerEntryType = projectledgerentry.ProjectLedgerEntryType
+
+// ProjectLedgerEntryEntry_type represents the entry_type option field
+type ProjectLedgerEntryEntry_type = projectledgerentry.ProjectLedgerEntryEntry_type
+
+// ProjectLedgerEntry represents Table 169: Project_Ledger_Entry
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterProjectLedgerEntryLogic.
+type ProjectLedgerEntry = projectledgerentry.ProjectLedgerEntry
+
+const ProjectLedgerEntryTableID = projectledgerentry.ProjectLedgerEntryTableID
+const ProjectLedgerEntryTableName = projectledgerentry.ProjectLedgerEntryTableName
+
+var ProjectLedgerEntry_Type = projectledgerentry.ProjectLedgerEntry_Type
+var ProjectLedgerEntry_Entry_type = projectledgerentry.ProjectLedgerEntry_Entry_type
+var ProjectLedgerEntry_FieldNo = projectledgerentry.ProjectLedgerEntry_FieldNo
+
+type ProjectLedgerEntryOnInsert = projectledgerentry.ProjectLedgerEntryOnInsert
+
+type ProjectLedgerEntryOnModify = projectledgerentry.ProjectLedgerEntryOnModify
+
+type ProjectLedgerEntryOnDelete = projectledgerentry.ProjectLedgerEntryOnDelete
+
+type ProjectLedgerEntryOnRename = projectledgerentry.ProjectLedgerEntryOnRename
+
+type ProjectLedgerEntryOnBeforeInsert = projectledgerentry.ProjectLedgerEntryOnBeforeInsert
+
+type ProjectLedgerEntryOnBeforeModify = projectledgerentry.ProjectLedgerEntryOnBeforeModify
+
+type ProjectLedgerEntryOnBeforeDelete = projectledgerentry.ProjectLedgerEntryOnBeforeDelete
+
+type ProjectLedgerEntryOnBeforeRename = projectledgerentry.ProjectLedgerEntryOnBeforeRename
+
+// RegisterProjectLedgerEntryLogic adds business logic to Project_Ledger_Entry: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterProjectLedgerEntryLogic(p0 any) {
+	projectledgerentry.RegisterProjectLedgerEntryLogic(p0)
+}
+
+// GetProjectLedgerEntryTableSchema returns the SQLite schema
+func GetProjectLedgerEntryTableSchema() string {
+	return projectledgerentry.GetProjectLedgerEntryTableSchema()
+}
+
+// GetProjectLedgerEntryPostgresTableSchema returns the PostgreSQL schema
+func GetProjectLedgerEntryPostgresTableSchema() string {
+	return projectledgerentry.GetProjectLedgerEntryPostgresTableSchema()
+}
+
+// NewProjectLedgerEntry returns a Project_Ledger_Entry record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewProjectLedgerEntry(p0 tables.Source) *ProjectLedgerEntry {
+	return projectledgerentry.NewProjectLedgerEntry(p0)
+}
+
+// Table 208 Project_Posting_Group
+
+// ProjectPostingGroup represents Table 208: Project_Posting_Group
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterProjectPostingGroupLogic.
+type ProjectPostingGroup = projectpostinggroup.ProjectPostingGroup
+
+const ProjectPostingGroupTableID = projectpostinggroup.ProjectPostingGroupTableID
+const ProjectPostingGroupTableName = projectpostinggroup.ProjectPostingGroupTableName
+
+var ProjectPostingGroup_FieldNo = projectpostinggroup.ProjectPostingGroup_FieldNo
+
+type ProjectPostingGroupOnInsert = projectpostinggroup.ProjectPostingGroupOnInsert
+
+type ProjectPostingGroupOnModify = projectpostinggroup.ProjectPostingGroupOnModify
+
+type ProjectPostingGroupOnDelete = projectpostinggroup.ProjectPostingGroupOnDelete
+
+type ProjectPostingGroupOnRename = projectpostinggroup.ProjectPostingGroupOnRename
+
+type ProjectPostingGroupOnBeforeInsert = projectpostinggroup.ProjectPostingGroupOnBeforeInsert
+
+type ProjectPostingGroupOnBeforeModify = projectpostinggroup.ProjectPostingGroupOnBeforeModify
+
+type ProjectPostingGroupOnBeforeDelete = projectpostinggroup.ProjectPostingGroupOnBeforeDelete
+
+type ProjectPostingGroupOnBeforeRename = projectpostinggroup.ProjectPostingGroupOnBeforeRename
+
+// RegisterProjectPostingGroupLogic adds business logic to Project_Posting_Group: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterProjectPostingGroupLogic(p0 any) {
+	projectpostinggroup.RegisterProjectPostingGroupLogic(p0)
+}
+
+// GetProjectPostingGroupTableSchema returns the SQLite schema
+func GetProjectPostingGroupTableSchema() string {
+	return projectpostinggroup.GetProjectPostingGroupTableSchema()
+}
+
+// GetProjectPostingGroupPostgresTableSchema returns the PostgreSQL schema
+func GetProjectPostingGroupPostgresTableSchema() string {
+	return projectpostinggroup.GetProjectPostingGroupPostgresTableSchema()
+}
+
+// NewProjectPostingGroup returns a Project_Posting_Group record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewProjectPostingGroup(p0 tables.Source) *ProjectPostingGroup {
+	return projectpostinggroup.NewProjectPostingGroup(p0)
+}
+
+// Table 241 Project_Register
+
+// ProjectRegister represents Table 241: Project_Register
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterProjectRegisterLogic.
+type ProjectRegister = projectregister.ProjectRegister
+
+const ProjectRegisterTableID = projectregister.ProjectRegisterTableID
+const ProjectRegisterTableName = projectregister.ProjectRegisterTableName
+
+var ProjectRegister_FieldNo = projectregister.ProjectRegister_FieldNo
+
+type ProjectRegisterOnInsert = projectregister.ProjectRegisterOnInsert
+
+type ProjectRegisterOnModify = projectregister.ProjectRegisterOnModify
+
+type ProjectRegisterOnDelete = projectregister.ProjectRegisterOnDelete
+
+type ProjectRegisterOnRename = projectregister.ProjectRegisterOnRename
+
+type ProjectRegisterOnBeforeInsert = projectregister.ProjectRegisterOnBeforeInsert
+
+type ProjectRegisterOnBeforeModify = projectregister.ProjectRegisterOnBeforeModify
+
+type ProjectRegisterOnBeforeDelete = projectregister.ProjectRegisterOnBeforeDelete
+
+type ProjectRegisterOnBeforeRename = projectregister.ProjectRegisterOnBeforeRename
+
+// RegisterProjectRegisterLogic adds business logic to Project_Register: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterProjectRegisterLogic(p0 any) {
+	projectregister.RegisterProjectRegisterLogic(p0)
+}
+
+// GetProjectRegisterTableSchema returns the SQLite schema
+func GetProjectRegisterTableSchema() string {
+	return projectregister.GetProjectRegisterTableSchema()
+}
+
+// GetProjectRegisterPostgresTableSchema returns the PostgreSQL schema
+func GetProjectRegisterPostgresTableSchema() string {
+	return projectregister.GetProjectRegisterPostgresTableSchema()
+}
+
+// NewProjectRegister returns a Project_Register record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewProjectRegister(p0 tables.Source) *ProjectRegister {
+	return projectregister.NewProjectRegister(p0)
+}
+
+// Table 315 Projects_Setup
+
+// ProjectsSetup represents Table 315: Projects_Setup
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterProjectsSetupLogic.
+type ProjectsSetup = projectssetup.ProjectsSetup
+
+const ProjectsSetupTableID = projectssetup.ProjectsSetupTableID
+const ProjectsSetupTableName = projectssetup.ProjectsSetupTableName
+
+var ProjectsSetup_FieldNo = projectssetup.ProjectsSetup_FieldNo
+
+type ProjectsSetupOnInsert = projectssetup.ProjectsSetupOnInsert
+
+type ProjectsSetupOnModify = projectssetup.ProjectsSetupOnModify
+
+type ProjectsSetupOnDelete = projectssetup.ProjectsSetupOnDelete
+
+type ProjectsSetupOnRename = projectssetup.ProjectsSetupOnRename
+
+type ProjectsSetupOnBeforeInsert = projectssetup.ProjectsSetupOnBeforeInsert
+
+type ProjectsSetupOnBeforeModify = projectssetup.ProjectsSetupOnBeforeModify
+
+type ProjectsSetupOnBeforeDelete = projectssetup.ProjectsSetupOnBeforeDelete
+
+type ProjectsSetupOnBeforeRename = projectssetup.ProjectsSetupOnBeforeRename
+
+// RegisterProjectsSetupLogic adds business logic to Projects_Setup: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterProjectsSetupLogic(p0 any) {
+	projectssetup.RegisterProjectsSetupLogic(p0)
+}
+
+// GetProjectsSetup reads the single Projects_Setup record (classic SETUP.GET) in the database
+// and company of another record (from, e.g. the record a trigger works on) — a blank one, with
+// the definition's defaults, when it does not exist yet
+func GetProjectsSetup(p0 tables.Source) *ProjectsSetup {
+	return projectssetup.GetProjectsSetup(p0)
+}
+
+// GetProjectsSetupTableSchema returns the SQLite schema
+func GetProjectsSetupTableSchema() string {
+	return projectssetup.GetProjectsSetupTableSchema()
+}
+
+// GetProjectsSetupPostgresTableSchema returns the PostgreSQL schema
+func GetProjectsSetupPostgresTableSchema() string {
+	return projectssetup.GetProjectsSetupPostgresTableSchema()
+}
+
+// NewProjectsSetup returns a Projects_Setup record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewProjectsSetup(p0 tables.Source) *ProjectsSetup {
+	return projectssetup.NewProjectsSetup(p0)
+}
+
+// Table 43 Purch_Comment_Line
+
+// PurchCommentLineDocument_type represents the document_type option field
+type PurchCommentLineDocument_type = purchcommentline.PurchCommentLineDocument_type
+
+// PurchCommentLine represents Table 43: Purch_Comment_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterPurchCommentLineLogic.
+type PurchCommentLine = purchcommentline.PurchCommentLine
+
+const PurchCommentLineTableID = purchcommentline.PurchCommentLineTableID
+const PurchCommentLineTableName = purchcommentline.PurchCommentLineTableName
+
+var PurchCommentLine_Document_type = purchcommentline.PurchCommentLine_Document_type
+var PurchCommentLine_FieldNo = purchcommentline.PurchCommentLine_FieldNo
+
+type PurchCommentLineOnInsert = purchcommentline.PurchCommentLineOnInsert
+
+type PurchCommentLineOnModify = purchcommentline.PurchCommentLineOnModify
+
+type PurchCommentLineOnDelete = purchcommentline.PurchCommentLineOnDelete
+
+type PurchCommentLineOnRename = purchcommentline.PurchCommentLineOnRename
+
+type PurchCommentLineOnBeforeInsert = purchcommentline.PurchCommentLineOnBeforeInsert
+
+type PurchCommentLineOnBeforeModify = purchcommentline.PurchCommentLineOnBeforeModify
+
+type PurchCommentLineOnBeforeDelete = purchcommentline.PurchCommentLineOnBeforeDelete
+
+type PurchCommentLineOnBeforeRename = purchcommentline.PurchCommentLineOnBeforeRename
+
+// RegisterPurchCommentLineLogic adds business logic to Purch_Comment_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterPurchCommentLineLogic(p0 any) {
+	purchcommentline.RegisterPurchCommentLineLogic(p0)
+}
+
+// GetPurchCommentLineTableSchema returns the SQLite schema
+func GetPurchCommentLineTableSchema() string {
+	return purchcommentline.GetPurchCommentLineTableSchema()
+}
+
+// GetPurchCommentLinePostgresTableSchema returns the PostgreSQL schema
+func GetPurchCommentLinePostgresTableSchema() string {
+	return purchcommentline.GetPurchCommentLinePostgresTableSchema()
+}
+
+// NewPurchCommentLine returns a Purch_Comment_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewPurchCommentLine(p0 tables.Source) *PurchCommentLine {
+	return purchcommentline.NewPurchCommentLine(p0)
+}
+
+// Table 124 Purch_Cr_Memo_Hdr
+
+// PurchCrMemoHdrApplies_to_doc_type represents the applies_to_doc_type option field
+type PurchCrMemoHdrApplies_to_doc_type = purchcrmemohdr.PurchCrMemoHdrApplies_to_doc_type
+
+// PurchCrMemoHdr represents Table 124: Purch_Cr_Memo_Hdr
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterPurchCrMemoHdrLogic.
+type PurchCrMemoHdr = purchcrmemohdr.PurchCrMemoHdr
+
+const PurchCrMemoHdrTableID = purchcrmemohdr.PurchCrMemoHdrTableID
+const PurchCrMemoHdrTableName = purchcrmemohdr.PurchCrMemoHdrTableName
+
+var PurchCrMemoHdr_Applies_to_doc_type = purchcrmemohdr.PurchCrMemoHdr_Applies_to_doc_type
+var PurchCrMemoHdr_FieldNo = purchcrmemohdr.PurchCrMemoHdr_FieldNo
+
+type PurchCrMemoHdrOnInsert = purchcrmemohdr.PurchCrMemoHdrOnInsert
+
+type PurchCrMemoHdrOnModify = purchcrmemohdr.PurchCrMemoHdrOnModify
+
+type PurchCrMemoHdrOnDelete = purchcrmemohdr.PurchCrMemoHdrOnDelete
+
+type PurchCrMemoHdrOnRename = purchcrmemohdr.PurchCrMemoHdrOnRename
+
+type PurchCrMemoHdrOnBeforeInsert = purchcrmemohdr.PurchCrMemoHdrOnBeforeInsert
+
+type PurchCrMemoHdrOnBeforeModify = purchcrmemohdr.PurchCrMemoHdrOnBeforeModify
+
+type PurchCrMemoHdrOnBeforeDelete = purchcrmemohdr.PurchCrMemoHdrOnBeforeDelete
+
+type PurchCrMemoHdrOnBeforeRename = purchcrmemohdr.PurchCrMemoHdrOnBeforeRename
+
+// RegisterPurchCrMemoHdrLogic adds business logic to Purch_Cr_Memo_Hdr: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterPurchCrMemoHdrLogic(p0 any) {
+	purchcrmemohdr.RegisterPurchCrMemoHdrLogic(p0)
+}
+
+// GetPurchCrMemoHdrTableSchema returns the SQLite schema
+func GetPurchCrMemoHdrTableSchema() string {
+	return purchcrmemohdr.GetPurchCrMemoHdrTableSchema()
+}
+
+// GetPurchCrMemoHdrPostgresTableSchema returns the PostgreSQL schema
+func GetPurchCrMemoHdrPostgresTableSchema() string {
+	return purchcrmemohdr.GetPurchCrMemoHdrPostgresTableSchema()
+}
+
+// NewPurchCrMemoHdr returns a Purch_Cr_Memo_Hdr record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewPurchCrMemoHdr(p0 tables.Source) *PurchCrMemoHdr {
+	return purchcrmemohdr.NewPurchCrMemoHdr(p0)
+}
+
+// Table 125 Purch_Cr_Memo_Line
+
+// PurchCrMemoLineType represents the type option field
+type PurchCrMemoLineType = purchcrmemoline.PurchCrMemoLineType
+
+// PurchCrMemoLineTax_calculation_type represents the tax_calculation_type option field
+type PurchCrMemoLineTax_calculation_type = purchcrmemoline.PurchCrMemoLineTax_calculation_type
+
+// PurchCrMemoLineFa_posting_type represents the fa_posting_type option field
+type PurchCrMemoLineFa_posting_type = purchcrmemoline.PurchCrMemoLineFa_posting_type
+
+// PurchCrMemoLine represents Table 125: Purch_Cr_Memo_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterPurchCrMemoLineLogic.
+type PurchCrMemoLine = purchcrmemoline.PurchCrMemoLine
+
+const PurchCrMemoLineTableID = purchcrmemoline.PurchCrMemoLineTableID
+const PurchCrMemoLineTableName = purchcrmemoline.PurchCrMemoLineTableName
+
+var PurchCrMemoLine_Type = purchcrmemoline.PurchCrMemoLine_Type
+var PurchCrMemoLine_Tax_calculation_type = purchcrmemoline.PurchCrMemoLine_Tax_calculation_type
+var PurchCrMemoLine_Fa_posting_type = purchcrmemoline.PurchCrMemoLine_Fa_posting_type
+var PurchCrMemoLine_FieldNo = purchcrmemoline.PurchCrMemoLine_FieldNo
+
+type PurchCrMemoLineOnInsert = purchcrmemoline.PurchCrMemoLineOnInsert
+
+type PurchCrMemoLineOnModify = purchcrmemoline.PurchCrMemoLineOnModify
+
+type PurchCrMemoLineOnDelete = purchcrmemoline.PurchCrMemoLineOnDelete
+
+type PurchCrMemoLineOnRename = purchcrmemoline.PurchCrMemoLineOnRename
+
+type PurchCrMemoLineOnBeforeInsert = purchcrmemoline.PurchCrMemoLineOnBeforeInsert
+
+type PurchCrMemoLineOnBeforeModify = purchcrmemoline.PurchCrMemoLineOnBeforeModify
+
+type PurchCrMemoLineOnBeforeDelete = purchcrmemoline.PurchCrMemoLineOnBeforeDelete
+
+type PurchCrMemoLineOnBeforeRename = purchcrmemoline.PurchCrMemoLineOnBeforeRename
+
+// RegisterPurchCrMemoLineLogic adds business logic to Purch_Cr_Memo_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterPurchCrMemoLineLogic(p0 any) {
+	purchcrmemoline.RegisterPurchCrMemoLineLogic(p0)
+}
+
+// GetPurchCrMemoLineTableSchema returns the SQLite schema
+func GetPurchCrMemoLineTableSchema() string {
+	return purchcrmemoline.GetPurchCrMemoLineTableSchema()
+}
+
+// GetPurchCrMemoLinePostgresTableSchema returns the PostgreSQL schema
+func GetPurchCrMemoLinePostgresTableSchema() string {
+	return purchcrmemoline.GetPurchCrMemoLinePostgresTableSchema()
+}
+
+// NewPurchCrMemoLine returns a Purch_Cr_Memo_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewPurchCrMemoLine(p0 tables.Source) *PurchCrMemoLine {
+	return purchcrmemoline.NewPurchCrMemoLine(p0)
+}
+
+// Table 122 Purch_Inv_Header
+
+// PurchInvHeaderApplies_to_doc_type represents the applies_to_doc_type option field
+type PurchInvHeaderApplies_to_doc_type = purchinvheader.PurchInvHeaderApplies_to_doc_type
+
+// PurchInvHeader represents Table 122: Purch_Inv_Header
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterPurchInvHeaderLogic.
+type PurchInvHeader = purchinvheader.PurchInvHeader
+
+const PurchInvHeaderTableID = purchinvheader.PurchInvHeaderTableID
+const PurchInvHeaderTableName = purchinvheader.PurchInvHeaderTableName
+
+var PurchInvHeader_Applies_to_doc_type = purchinvheader.PurchInvHeader_Applies_to_doc_type
+var PurchInvHeader_FieldNo = purchinvheader.PurchInvHeader_FieldNo
+
+type PurchInvHeaderOnInsert = purchinvheader.PurchInvHeaderOnInsert
+
+type PurchInvHeaderOnModify = purchinvheader.PurchInvHeaderOnModify
+
+type PurchInvHeaderOnDelete = purchinvheader.PurchInvHeaderOnDelete
+
+type PurchInvHeaderOnRename = purchinvheader.PurchInvHeaderOnRename
+
+type PurchInvHeaderOnBeforeInsert = purchinvheader.PurchInvHeaderOnBeforeInsert
+
+type PurchInvHeaderOnBeforeModify = purchinvheader.PurchInvHeaderOnBeforeModify
+
+type PurchInvHeaderOnBeforeDelete = purchinvheader.PurchInvHeaderOnBeforeDelete
+
+type PurchInvHeaderOnBeforeRename = purchinvheader.PurchInvHeaderOnBeforeRename
+
+// RegisterPurchInvHeaderLogic adds business logic to Purch_Inv_Header: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterPurchInvHeaderLogic(p0 any) {
+	purchinvheader.RegisterPurchInvHeaderLogic(p0)
+}
+
+// GetPurchInvHeaderTableSchema returns the SQLite schema
+func GetPurchInvHeaderTableSchema() string {
+	return purchinvheader.GetPurchInvHeaderTableSchema()
+}
+
+// GetPurchInvHeaderPostgresTableSchema returns the PostgreSQL schema
+func GetPurchInvHeaderPostgresTableSchema() string {
+	return purchinvheader.GetPurchInvHeaderPostgresTableSchema()
+}
+
+// NewPurchInvHeader returns a Purch_Inv_Header record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewPurchInvHeader(p0 tables.Source) *PurchInvHeader {
+	return purchinvheader.NewPurchInvHeader(p0)
+}
+
+// Table 123 Purch_Inv_Line
+
+// PurchInvLineType represents the type option field
+type PurchInvLineType = purchinvline.PurchInvLineType
+
+// PurchInvLineTax_calculation_type represents the tax_calculation_type option field
+type PurchInvLineTax_calculation_type = purchinvline.PurchInvLineTax_calculation_type
+
+// PurchInvLineFa_posting_type represents the fa_posting_type option field
+type PurchInvLineFa_posting_type = purchinvline.PurchInvLineFa_posting_type
+
+// PurchInvLine represents Table 123: Purch_Inv_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterPurchInvLineLogic.
+type PurchInvLine = purchinvline.PurchInvLine
+
+const PurchInvLineTableID = purchinvline.PurchInvLineTableID
+const PurchInvLineTableName = purchinvline.PurchInvLineTableName
+
+var PurchInvLine_Type = purchinvline.PurchInvLine_Type
+var PurchInvLine_Tax_calculation_type = purchinvline.PurchInvLine_Tax_calculation_type
+var PurchInvLine_Fa_posting_type = purchinvline.PurchInvLine_Fa_posting_type
+var PurchInvLine_FieldNo = purchinvline.PurchInvLine_FieldNo
+
+type PurchInvLineOnInsert = purchinvline.PurchInvLineOnInsert
+
+type PurchInvLineOnModify = purchinvline.PurchInvLineOnModify
+
+type PurchInvLineOnDelete = purchinvline.PurchInvLineOnDelete
+
+type PurchInvLineOnRename = purchinvline.PurchInvLineOnRename
+
+type PurchInvLineOnBeforeInsert = purchinvline.PurchInvLineOnBeforeInsert
+
+type PurchInvLineOnBeforeModify = purchinvline.PurchInvLineOnBeforeModify
+
+type PurchInvLineOnBeforeDelete = purchinvline.PurchInvLineOnBeforeDelete
+
+type PurchInvLineOnBeforeRename = purchinvline.PurchInvLineOnBeforeRename
+
+// RegisterPurchInvLineLogic adds business logic to Purch_Inv_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterPurchInvLineLogic(p0 any) {
+	purchinvline.RegisterPurchInvLineLogic(p0)
+}
+
+// GetPurchInvLineTableSchema returns the SQLite schema
+func GetPurchInvLineTableSchema() string {
+	return purchinvline.GetPurchInvLineTableSchema()
+}
+
+// GetPurchInvLinePostgresTableSchema returns the PostgreSQL schema
+func GetPurchInvLinePostgresTableSchema() string {
+	return purchinvline.GetPurchInvLinePostgresTableSchema()
+}
+
+// NewPurchInvLine returns a Purch_Inv_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewPurchInvLine(p0 tables.Source) *PurchInvLine {
+	return purchinvline.NewPurchInvLine(p0)
+}
+
+// Table 120 Purch_Rcpt_Header
+
+// PurchRcptHeader represents Table 120: Purch_Rcpt_Header
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterPurchRcptHeaderLogic.
+type PurchRcptHeader = purchrcptheader.PurchRcptHeader
+
+const PurchRcptHeaderTableID = purchrcptheader.PurchRcptHeaderTableID
+const PurchRcptHeaderTableName = purchrcptheader.PurchRcptHeaderTableName
+
+var PurchRcptHeader_FieldNo = purchrcptheader.PurchRcptHeader_FieldNo
+
+type PurchRcptHeaderOnInsert = purchrcptheader.PurchRcptHeaderOnInsert
+
+type PurchRcptHeaderOnModify = purchrcptheader.PurchRcptHeaderOnModify
+
+type PurchRcptHeaderOnDelete = purchrcptheader.PurchRcptHeaderOnDelete
+
+type PurchRcptHeaderOnRename = purchrcptheader.PurchRcptHeaderOnRename
+
+type PurchRcptHeaderOnBeforeInsert = purchrcptheader.PurchRcptHeaderOnBeforeInsert
+
+type PurchRcptHeaderOnBeforeModify = purchrcptheader.PurchRcptHeaderOnBeforeModify
+
+type PurchRcptHeaderOnBeforeDelete = purchrcptheader.PurchRcptHeaderOnBeforeDelete
+
+type PurchRcptHeaderOnBeforeRename = purchrcptheader.PurchRcptHeaderOnBeforeRename
+
+// RegisterPurchRcptHeaderLogic adds business logic to Purch_Rcpt_Header: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterPurchRcptHeaderLogic(p0 any) {
+	purchrcptheader.RegisterPurchRcptHeaderLogic(p0)
+}
+
+// GetPurchRcptHeaderTableSchema returns the SQLite schema
+func GetPurchRcptHeaderTableSchema() string {
+	return purchrcptheader.GetPurchRcptHeaderTableSchema()
+}
+
+// GetPurchRcptHeaderPostgresTableSchema returns the PostgreSQL schema
+func GetPurchRcptHeaderPostgresTableSchema() string {
+	return purchrcptheader.GetPurchRcptHeaderPostgresTableSchema()
+}
+
+// NewPurchRcptHeader returns a Purch_Rcpt_Header record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewPurchRcptHeader(p0 tables.Source) *PurchRcptHeader {
+	return purchrcptheader.NewPurchRcptHeader(p0)
+}
+
+// Table 121 Purch_Rcpt_Line
+
+// PurchRcptLineType represents the type option field
+type PurchRcptLineType = purchrcptline.PurchRcptLineType
+
+// PurchRcptLineTax_calculation_type represents the tax_calculation_type option field
+type PurchRcptLineTax_calculation_type = purchrcptline.PurchRcptLineTax_calculation_type
+
+// PurchRcptLine represents Table 121: Purch_Rcpt_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterPurchRcptLineLogic.
+type PurchRcptLine = purchrcptline.PurchRcptLine
+
+const PurchRcptLineTableID = purchrcptline.PurchRcptLineTableID
+const PurchRcptLineTableName = purchrcptline.PurchRcptLineTableName
+
+var PurchRcptLine_Type = purchrcptline.PurchRcptLine_Type
+var PurchRcptLine_Tax_calculation_type = purchrcptline.PurchRcptLine_Tax_calculation_type
+var PurchRcptLine_FieldNo = purchrcptline.PurchRcptLine_FieldNo
+
+type PurchRcptLineOnInsert = purchrcptline.PurchRcptLineOnInsert
+
+type PurchRcptLineOnModify = purchrcptline.PurchRcptLineOnModify
+
+type PurchRcptLineOnDelete = purchrcptline.PurchRcptLineOnDelete
+
+type PurchRcptLineOnRename = purchrcptline.PurchRcptLineOnRename
+
+type PurchRcptLineOnBeforeInsert = purchrcptline.PurchRcptLineOnBeforeInsert
+
+type PurchRcptLineOnBeforeModify = purchrcptline.PurchRcptLineOnBeforeModify
+
+type PurchRcptLineOnBeforeDelete = purchrcptline.PurchRcptLineOnBeforeDelete
+
+type PurchRcptLineOnBeforeRename = purchrcptline.PurchRcptLineOnBeforeRename
+
+// RegisterPurchRcptLineLogic adds business logic to Purch_Rcpt_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterPurchRcptLineLogic(p0 any) {
+	purchrcptline.RegisterPurchRcptLineLogic(p0)
+}
+
+// GetPurchRcptLineTableSchema returns the SQLite schema
+func GetPurchRcptLineTableSchema() string {
+	return purchrcptline.GetPurchRcptLineTableSchema()
+}
+
+// GetPurchRcptLinePostgresTableSchema returns the PostgreSQL schema
+func GetPurchRcptLinePostgresTableSchema() string {
+	return purchrcptline.GetPurchRcptLinePostgresTableSchema()
+}
+
+// NewPurchRcptLine returns a Purch_Rcpt_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewPurchRcptLine(p0 tables.Source) *PurchRcptLine {
+	return purchrcptline.NewPurchRcptLine(p0)
+}
+
+// Table 38 Purchase_Header
+
+// PurchaseHeaderDocument_type represents the document_type option field
+type PurchaseHeaderDocument_type = purchaseheader.PurchaseHeaderDocument_type
+
+// PurchaseHeaderApplies_to_doc_type represents the applies_to_doc_type option field
+type PurchaseHeaderApplies_to_doc_type = purchaseheader.PurchaseHeaderApplies_to_doc_type
+
+// PurchaseHeaderReserve represents the reserve option field
+type PurchaseHeaderReserve = purchaseheader.PurchaseHeaderReserve
+
+// PurchaseHeader represents Table 38: Purchase_Header
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterPurchaseHeaderLogic.
+type PurchaseHeader = purchaseheader.PurchaseHeader
+
+const PurchaseHeaderTableID = purchaseheader.PurchaseHeaderTableID
+const PurchaseHeaderTableName = purchaseheader.PurchaseHeaderTableName
+
+var PurchaseHeader_Document_type = purchaseheader.PurchaseHeader_Document_type
+var PurchaseHeader_Applies_to_doc_type = purchaseheader.PurchaseHeader_Applies_to_doc_type
+var PurchaseHeader_Reserve = purchaseheader.PurchaseHeader_Reserve
+var PurchaseHeader_FieldNo = purchaseheader.PurchaseHeader_FieldNo
+
+type PurchaseHeaderOnInsert = purchaseheader.PurchaseHeaderOnInsert
+
+type PurchaseHeaderOnModify = purchaseheader.PurchaseHeaderOnModify
+
+type PurchaseHeaderOnDelete = purchaseheader.PurchaseHeaderOnDelete
+
+type PurchaseHeaderOnRename = purchaseheader.PurchaseHeaderOnRename
+
+type PurchaseHeaderOnBeforeInsert = purchaseheader.PurchaseHeaderOnBeforeInsert
+
+type PurchaseHeaderOnBeforeModify = purchaseheader.PurchaseHeaderOnBeforeModify
+
+type PurchaseHeaderOnBeforeDelete = purchaseheader.PurchaseHeaderOnBeforeDelete
+
+type PurchaseHeaderOnBeforeRename = purchaseheader.PurchaseHeaderOnBeforeRename
+
+// RegisterPurchaseHeaderLogic adds business logic to Purchase_Header: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterPurchaseHeaderLogic(p0 any) {
+	purchaseheader.RegisterPurchaseHeaderLogic(p0)
+}
+
+// GetPurchaseHeaderTableSchema returns the SQLite schema
+func GetPurchaseHeaderTableSchema() string {
+	return purchaseheader.GetPurchaseHeaderTableSchema()
+}
+
+// GetPurchaseHeaderPostgresTableSchema returns the PostgreSQL schema
+func GetPurchaseHeaderPostgresTableSchema() string {
+	return purchaseheader.GetPurchaseHeaderPostgresTableSchema()
+}
+
+// NewPurchaseHeader returns a Purchase_Header record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewPurchaseHeader(p0 tables.Source) *PurchaseHeader {
+	return purchaseheader.NewPurchaseHeader(p0)
+}
+
+// Table 39 Purchase_Line
+
+// PurchaseLineDocument_type represents the document_type option field
+type PurchaseLineDocument_type = purchaseline.PurchaseLineDocument_type
+
+// PurchaseLineType represents the type option field
+type PurchaseLineType = purchaseline.PurchaseLineType
+
+// PurchaseLineTax_calculation_type represents the tax_calculation_type option field
+type PurchaseLineTax_calculation_type = purchaseline.PurchaseLineTax_calculation_type
+
+// PurchaseLineFa_posting_type represents the fa_posting_type option field
+type PurchaseLineFa_posting_type = purchaseline.PurchaseLineFa_posting_type
+
+// PurchaseLineReserve represents the reserve option field
+type PurchaseLineReserve = purchaseline.PurchaseLineReserve
+
+// PurchaseLine represents Table 39: Purchase_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterPurchaseLineLogic.
+type PurchaseLine = purchaseline.PurchaseLine
+
+const PurchaseLineTableID = purchaseline.PurchaseLineTableID
+const PurchaseLineTableName = purchaseline.PurchaseLineTableName
+
+var PurchaseLine_Document_type = purchaseline.PurchaseLine_Document_type
+var PurchaseLine_Type = purchaseline.PurchaseLine_Type
+var PurchaseLine_Tax_calculation_type = purchaseline.PurchaseLine_Tax_calculation_type
+var PurchaseLine_Fa_posting_type = purchaseline.PurchaseLine_Fa_posting_type
+var PurchaseLine_Reserve = purchaseline.PurchaseLine_Reserve
+var PurchaseLine_FieldNo = purchaseline.PurchaseLine_FieldNo
+
+type PurchaseLineOnInsert = purchaseline.PurchaseLineOnInsert
+
+type PurchaseLineOnModify = purchaseline.PurchaseLineOnModify
+
+type PurchaseLineOnDelete = purchaseline.PurchaseLineOnDelete
+
+type PurchaseLineOnRename = purchaseline.PurchaseLineOnRename
+
+type PurchaseLineOnBeforeInsert = purchaseline.PurchaseLineOnBeforeInsert
+
+type PurchaseLineOnBeforeModify = purchaseline.PurchaseLineOnBeforeModify
+
+type PurchaseLineOnBeforeDelete = purchaseline.PurchaseLineOnBeforeDelete
+
+type PurchaseLineOnBeforeRename = purchaseline.PurchaseLineOnBeforeRename
+
+// RegisterPurchaseLineLogic adds business logic to Purchase_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterPurchaseLineLogic(p0 any) {
+	purchaseline.RegisterPurchaseLineLogic(p0)
+}
+
+// GetPurchaseLineTableSchema returns the SQLite schema
+func GetPurchaseLineTableSchema() string {
+	return purchaseline.GetPurchaseLineTableSchema()
+}
+
+// GetPurchaseLinePostgresTableSchema returns the PostgreSQL schema
+func GetPurchaseLinePostgresTableSchema() string {
+	return purchaseline.GetPurchaseLinePostgresTableSchema()
+}
+
+// NewPurchaseLine returns a Purchase_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewPurchaseLine(p0 tables.Source) *PurchaseLine {
+	return purchaseline.NewPurchaseLine(p0)
+}
+
+// Table 312 Purchases_Payables_Setup
+
+// PurchasesPayablesSetupDiscount_posting represents the discount_posting option field
+type PurchasesPayablesSetupDiscount_posting = purchasespayablessetup.PurchasesPayablesSetupDiscount_posting
+
+// PurchasesPayablesSetupAppln_between_currencies represents the appln_between_currencies option field
+type PurchasesPayablesSetupAppln_between_currencies = purchasespayablessetup.PurchasesPayablesSetupAppln_between_currencies
+
+// PurchasesPayablesSetup represents Table 312: Purchases_Payables_Setup
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterPurchasesPayablesSetupLogic.
+type PurchasesPayablesSetup = purchasespayablessetup.PurchasesPayablesSetup
+
+const PurchasesPayablesSetupTableID = purchasespayablessetup.PurchasesPayablesSetupTableID
+const PurchasesPayablesSetupTableName = purchasespayablessetup.PurchasesPayablesSetupTableName
+
+var PurchasesPayablesSetup_Discount_posting = purchasespayablessetup.PurchasesPayablesSetup_Discount_posting
+var PurchasesPayablesSetup_Appln_between_currencies = purchasespayablessetup.PurchasesPayablesSetup_Appln_between_currencies
+var PurchasesPayablesSetup_FieldNo = purchasespayablessetup.PurchasesPayablesSetup_FieldNo
+
+type PurchasesPayablesSetupOnInsert = purchasespayablessetup.PurchasesPayablesSetupOnInsert
+
+type PurchasesPayablesSetupOnModify = purchasespayablessetup.PurchasesPayablesSetupOnModify
+
+type PurchasesPayablesSetupOnDelete = purchasespayablessetup.PurchasesPayablesSetupOnDelete
+
+type PurchasesPayablesSetupOnRename = purchasespayablessetup.PurchasesPayablesSetupOnRename
+
+type PurchasesPayablesSetupOnBeforeInsert = purchasespayablessetup.PurchasesPayablesSetupOnBeforeInsert
+
+type PurchasesPayablesSetupOnBeforeModify = purchasespayablessetup.PurchasesPayablesSetupOnBeforeModify
+
+type PurchasesPayablesSetupOnBeforeDelete = purchasespayablessetup.PurchasesPayablesSetupOnBeforeDelete
+
+type PurchasesPayablesSetupOnBeforeRename = purchasespayablessetup.PurchasesPayablesSetupOnBeforeRename
+
+// RegisterPurchasesPayablesSetupLogic adds business logic to Purchases_Payables_Setup: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterPurchasesPayablesSetupLogic(p0 any) {
+	purchasespayablessetup.RegisterPurchasesPayablesSetupLogic(p0)
+}
+
+// GetPurchasesPayablesSetup reads the single Purchases_Payables_Setup record (classic SETUP.GET) in the database
+// and company of another record (from, e.g. the record a trigger works on) — a blank one, with
+// the definition's defaults, when it does not exist yet
+func GetPurchasesPayablesSetup(p0 tables.Source) *PurchasesPayablesSetup {
+	return purchasespayablessetup.GetPurchasesPayablesSetup(p0)
+}
+
+// GetPurchasesPayablesSetupTableSchema returns the SQLite schema
+func GetPurchasesPayablesSetupTableSchema() string {
+	return purchasespayablessetup.GetPurchasesPayablesSetupTableSchema()
+}
+
+// GetPurchasesPayablesSetupPostgresTableSchema returns the PostgreSQL schema
+func GetPurchasesPayablesSetupPostgresTableSchema() string {
+	return purchasespayablessetup.GetPurchasesPayablesSetupPostgresTableSchema()
+}
+
+// NewPurchasesPayablesSetup returns a Purchases_Payables_Setup record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewPurchasesPayablesSetup(p0 tables.Source) *PurchasesPayablesSetup {
+	return purchasespayablessetup.NewPurchasesPayablesSetup(p0)
+}
+
+// Table 231 Reason_Code
+
+// ReasonCode represents Table 231: Reason_Code
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterReasonCodeLogic.
+type ReasonCode = reasoncode.ReasonCode
+
+const ReasonCodeTableID = reasoncode.ReasonCodeTableID
+const ReasonCodeTableName = reasoncode.ReasonCodeTableName
+
+var ReasonCode_FieldNo = reasoncode.ReasonCode_FieldNo
+
+type ReasonCodeOnInsert = reasoncode.ReasonCodeOnInsert
+
+type ReasonCodeOnModify = reasoncode.ReasonCodeOnModify
+
+type ReasonCodeOnDelete = reasoncode.ReasonCodeOnDelete
+
+type ReasonCodeOnRename = reasoncode.ReasonCodeOnRename
+
+type ReasonCodeOnBeforeInsert = reasoncode.ReasonCodeOnBeforeInsert
+
+type ReasonCodeOnBeforeModify = reasoncode.ReasonCodeOnBeforeModify
+
+type ReasonCodeOnBeforeDelete = reasoncode.ReasonCodeOnBeforeDelete
+
+type ReasonCodeOnBeforeRename = reasoncode.ReasonCodeOnBeforeRename
+
+// RegisterReasonCodeLogic adds business logic to Reason_Code: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterReasonCodeLogic(p0 any) {
+	reasoncode.RegisterReasonCodeLogic(p0)
+}
+
+// GetReasonCodeTableSchema returns the SQLite schema
+func GetReasonCodeTableSchema() string {
+	return reasoncode.GetReasonCodeTableSchema()
+}
+
+// GetReasonCodePostgresTableSchema returns the PostgreSQL schema
+func GetReasonCodePostgresTableSchema() string {
+	return reasoncode.GetReasonCodePostgresTableSchema()
+}
+
+// NewReasonCode returns a Reason_Code record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewReasonCode(p0 tables.Source) *ReasonCode {
+	return reasoncode.NewReasonCode(p0)
+}
+
+// Table 904 Refused_Posting
+
+// RefusedPosting represents Table 904: Refused_Posting
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterRefusedPostingLogic.
+type RefusedPosting = refusedposting.RefusedPosting
+
+const RefusedPostingTableID = refusedposting.RefusedPostingTableID
+const RefusedPostingTableName = refusedposting.RefusedPostingTableName
+
+var RefusedPosting_FieldNo = refusedposting.RefusedPosting_FieldNo
+
+type RefusedPostingOnInsert = refusedposting.RefusedPostingOnInsert
+
+type RefusedPostingOnModify = refusedposting.RefusedPostingOnModify
+
+type RefusedPostingOnDelete = refusedposting.RefusedPostingOnDelete
+
+type RefusedPostingOnRename = refusedposting.RefusedPostingOnRename
+
+type RefusedPostingOnBeforeInsert = refusedposting.RefusedPostingOnBeforeInsert
+
+type RefusedPostingOnBeforeModify = refusedposting.RefusedPostingOnBeforeModify
+
+type RefusedPostingOnBeforeDelete = refusedposting.RefusedPostingOnBeforeDelete
+
+type RefusedPostingOnBeforeRename = refusedposting.RefusedPostingOnBeforeRename
+
+// RegisterRefusedPostingLogic adds business logic to Refused_Posting: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterRefusedPostingLogic(p0 any) {
+	refusedposting.RegisterRefusedPostingLogic(p0)
+}
+
+// GetRefusedPostingTableSchema returns the SQLite schema
+func GetRefusedPostingTableSchema() string {
+	return refusedposting.GetRefusedPostingTableSchema()
+}
+
+// GetRefusedPostingPostgresTableSchema returns the PostgreSQL schema
+func GetRefusedPostingPostgresTableSchema() string {
+	return refusedposting.GetRefusedPostingPostgresTableSchema()
+}
+
+// NewRefusedPosting returns a Refused_Posting record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewRefusedPosting(p0 tables.Source) *RefusedPosting {
+	return refusedposting.NewRefusedPosting(p0)
+}
+
+// Table 299 Reminder_Comment_Line
+
+// ReminderCommentLineType represents the type option field
+type ReminderCommentLineType = remindercommentline.ReminderCommentLineType
+
+// ReminderCommentLine represents Table 299: Reminder_Comment_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterReminderCommentLineLogic.
+type ReminderCommentLine = remindercommentline.ReminderCommentLine
+
+const ReminderCommentLineTableID = remindercommentline.ReminderCommentLineTableID
+const ReminderCommentLineTableName = remindercommentline.ReminderCommentLineTableName
+
+var ReminderCommentLine_Type = remindercommentline.ReminderCommentLine_Type
+var ReminderCommentLine_FieldNo = remindercommentline.ReminderCommentLine_FieldNo
+
+type ReminderCommentLineOnInsert = remindercommentline.ReminderCommentLineOnInsert
+
+type ReminderCommentLineOnModify = remindercommentline.ReminderCommentLineOnModify
+
+type ReminderCommentLineOnDelete = remindercommentline.ReminderCommentLineOnDelete
+
+type ReminderCommentLineOnRename = remindercommentline.ReminderCommentLineOnRename
+
+type ReminderCommentLineOnBeforeInsert = remindercommentline.ReminderCommentLineOnBeforeInsert
+
+type ReminderCommentLineOnBeforeModify = remindercommentline.ReminderCommentLineOnBeforeModify
+
+type ReminderCommentLineOnBeforeDelete = remindercommentline.ReminderCommentLineOnBeforeDelete
+
+type ReminderCommentLineOnBeforeRename = remindercommentline.ReminderCommentLineOnBeforeRename
+
+// RegisterReminderCommentLineLogic adds business logic to Reminder_Comment_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterReminderCommentLineLogic(p0 any) {
+	remindercommentline.RegisterReminderCommentLineLogic(p0)
+}
+
+// GetReminderCommentLineTableSchema returns the SQLite schema
+func GetReminderCommentLineTableSchema() string {
+	return remindercommentline.GetReminderCommentLineTableSchema()
+}
+
+// GetReminderCommentLinePostgresTableSchema returns the PostgreSQL schema
+func GetReminderCommentLinePostgresTableSchema() string {
+	return remindercommentline.GetReminderCommentLinePostgresTableSchema()
+}
+
+// NewReminderCommentLine returns a Reminder_Comment_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewReminderCommentLine(p0 tables.Source) *ReminderCommentLine {
+	return remindercommentline.NewReminderCommentLine(p0)
+}
+
+// Table 300 Reminder_Fin_Charge_Entry
+
+// ReminderFinChargeEntryType represents the type option field
+type ReminderFinChargeEntryType = reminderfinchargeentry.ReminderFinChargeEntryType
+
+// ReminderFinChargeEntryDocument_type represents the document_type option field
+type ReminderFinChargeEntryDocument_type = reminderfinchargeentry.ReminderFinChargeEntryDocument_type
+
+// ReminderFinChargeEntry represents Table 300: Reminder_Fin_Charge_Entry
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterReminderFinChargeEntryLogic.
+type ReminderFinChargeEntry = reminderfinchargeentry.ReminderFinChargeEntry
+
+const ReminderFinChargeEntryTableID = reminderfinchargeentry.ReminderFinChargeEntryTableID
+const ReminderFinChargeEntryTableName = reminderfinchargeentry.ReminderFinChargeEntryTableName
+
+var ReminderFinChargeEntry_Type = reminderfinchargeentry.ReminderFinChargeEntry_Type
+var ReminderFinChargeEntry_Document_type = reminderfinchargeentry.ReminderFinChargeEntry_Document_type
+var ReminderFinChargeEntry_FieldNo = reminderfinchargeentry.ReminderFinChargeEntry_FieldNo
+
+type ReminderFinChargeEntryOnInsert = reminderfinchargeentry.ReminderFinChargeEntryOnInsert
+
+type ReminderFinChargeEntryOnModify = reminderfinchargeentry.ReminderFinChargeEntryOnModify
+
+type ReminderFinChargeEntryOnDelete = reminderfinchargeentry.ReminderFinChargeEntryOnDelete
+
+type ReminderFinChargeEntryOnRename = reminderfinchargeentry.ReminderFinChargeEntryOnRename
+
+type ReminderFinChargeEntryOnBeforeInsert = reminderfinchargeentry.ReminderFinChargeEntryOnBeforeInsert
+
+type ReminderFinChargeEntryOnBeforeModify = reminderfinchargeentry.ReminderFinChargeEntryOnBeforeModify
+
+type ReminderFinChargeEntryOnBeforeDelete = reminderfinchargeentry.ReminderFinChargeEntryOnBeforeDelete
+
+type ReminderFinChargeEntryOnBeforeRename = reminderfinchargeentry.ReminderFinChargeEntryOnBeforeRename
+
+// RegisterReminderFinChargeEntryLogic adds business logic to Reminder_Fin_Charge_Entry: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterReminderFinChargeEntryLogic(p0 any) {
+	reminderfinchargeentry.RegisterReminderFinChargeEntryLogic(p0)
+}
+
+// GetReminderFinChargeEntryTableSchema returns the SQLite schema
+func GetReminderFinChargeEntryTableSchema() string {
+	return reminderfinchargeentry.GetReminderFinChargeEntryTableSchema()
+}
+
+// GetReminderFinChargeEntryPostgresTableSchema returns the PostgreSQL schema
+func GetReminderFinChargeEntryPostgresTableSchema() string {
+	return reminderfinchargeentry.GetReminderFinChargeEntryPostgresTableSchema()
+}
+
+// NewReminderFinChargeEntry returns a Reminder_Fin_Charge_Entry record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewReminderFinChargeEntry(p0 tables.Source) *ReminderFinChargeEntry {
+	return reminderfinchargeentry.NewReminderFinChargeEntry(p0)
+}
+
+// Table 295 Reminder_Header
+
+// ReminderHeader represents Table 295: Reminder_Header
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterReminderHeaderLogic.
+type ReminderHeader = reminderheader.ReminderHeader
+
+const ReminderHeaderTableID = reminderheader.ReminderHeaderTableID
+const ReminderHeaderTableName = reminderheader.ReminderHeaderTableName
+
+var ReminderHeader_FieldNo = reminderheader.ReminderHeader_FieldNo
+
+type ReminderHeaderOnInsert = reminderheader.ReminderHeaderOnInsert
+
+type ReminderHeaderOnModify = reminderheader.ReminderHeaderOnModify
+
+type ReminderHeaderOnDelete = reminderheader.ReminderHeaderOnDelete
+
+type ReminderHeaderOnRename = reminderheader.ReminderHeaderOnRename
+
+type ReminderHeaderOnBeforeInsert = reminderheader.ReminderHeaderOnBeforeInsert
+
+type ReminderHeaderOnBeforeModify = reminderheader.ReminderHeaderOnBeforeModify
+
+type ReminderHeaderOnBeforeDelete = reminderheader.ReminderHeaderOnBeforeDelete
+
+type ReminderHeaderOnBeforeRename = reminderheader.ReminderHeaderOnBeforeRename
+
+// RegisterReminderHeaderLogic adds business logic to Reminder_Header: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterReminderHeaderLogic(p0 any) {
+	reminderheader.RegisterReminderHeaderLogic(p0)
+}
+
+// GetReminderHeaderTableSchema returns the SQLite schema
+func GetReminderHeaderTableSchema() string {
+	return reminderheader.GetReminderHeaderTableSchema()
+}
+
+// GetReminderHeaderPostgresTableSchema returns the PostgreSQL schema
+func GetReminderHeaderPostgresTableSchema() string {
+	return reminderheader.GetReminderHeaderPostgresTableSchema()
+}
+
+// NewReminderHeader returns a Reminder_Header record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewReminderHeader(p0 tables.Source) *ReminderHeader {
+	return reminderheader.NewReminderHeader(p0)
+}
+
+// Table 293 Reminder_Level
+
+// ReminderLevel represents Table 293: Reminder_Level
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterReminderLevelLogic.
+type ReminderLevel = reminderlevel.ReminderLevel
+
+const ReminderLevelTableID = reminderlevel.ReminderLevelTableID
+const ReminderLevelTableName = reminderlevel.ReminderLevelTableName
+
+var ReminderLevel_FieldNo = reminderlevel.ReminderLevel_FieldNo
+
+type ReminderLevelOnInsert = reminderlevel.ReminderLevelOnInsert
+
+type ReminderLevelOnModify = reminderlevel.ReminderLevelOnModify
+
+type ReminderLevelOnDelete = reminderlevel.ReminderLevelOnDelete
+
+type ReminderLevelOnRename = reminderlevel.ReminderLevelOnRename
+
+type ReminderLevelOnBeforeInsert = reminderlevel.ReminderLevelOnBeforeInsert
+
+type ReminderLevelOnBeforeModify = reminderlevel.ReminderLevelOnBeforeModify
+
+type ReminderLevelOnBeforeDelete = reminderlevel.ReminderLevelOnBeforeDelete
+
+type ReminderLevelOnBeforeRename = reminderlevel.ReminderLevelOnBeforeRename
+
+// RegisterReminderLevelLogic adds business logic to Reminder_Level: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterReminderLevelLogic(p0 any) {
+	reminderlevel.RegisterReminderLevelLogic(p0)
+}
+
+// GetReminderLevelTableSchema returns the SQLite schema
+func GetReminderLevelTableSchema() string {
+	return reminderlevel.GetReminderLevelTableSchema()
+}
+
+// GetReminderLevelPostgresTableSchema returns the PostgreSQL schema
+func GetReminderLevelPostgresTableSchema() string {
+	return reminderlevel.GetReminderLevelPostgresTableSchema()
+}
+
+// NewReminderLevel returns a Reminder_Level record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewReminderLevel(p0 tables.Source) *ReminderLevel {
+	return reminderlevel.NewReminderLevel(p0)
+}
+
+// Table 296 Reminder_Line
+
+// ReminderLineType represents the type option field
+type ReminderLineType = reminderline.ReminderLineType
+
+// ReminderLineDocument_type represents the document_type option field
+type ReminderLineDocument_type = reminderline.ReminderLineDocument_type
+
+// ReminderLineTax_calculation_type represents the tax_calculation_type option field
+type ReminderLineTax_calculation_type = reminderline.ReminderLineTax_calculation_type
+
+// ReminderLine represents Table 296: Reminder_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterReminderLineLogic.
+type ReminderLine = reminderline.ReminderLine
+
+const ReminderLineTableID = reminderline.ReminderLineTableID
+const ReminderLineTableName = reminderline.ReminderLineTableName
+
+var ReminderLine_Type = reminderline.ReminderLine_Type
+var ReminderLine_Document_type = reminderline.ReminderLine_Document_type
+var ReminderLine_Tax_calculation_type = reminderline.ReminderLine_Tax_calculation_type
+var ReminderLine_FieldNo = reminderline.ReminderLine_FieldNo
+
+type ReminderLineOnInsert = reminderline.ReminderLineOnInsert
+
+type ReminderLineOnModify = reminderline.ReminderLineOnModify
+
+type ReminderLineOnDelete = reminderline.ReminderLineOnDelete
+
+type ReminderLineOnRename = reminderline.ReminderLineOnRename
+
+type ReminderLineOnBeforeInsert = reminderline.ReminderLineOnBeforeInsert
+
+type ReminderLineOnBeforeModify = reminderline.ReminderLineOnBeforeModify
+
+type ReminderLineOnBeforeDelete = reminderline.ReminderLineOnBeforeDelete
+
+type ReminderLineOnBeforeRename = reminderline.ReminderLineOnBeforeRename
+
+// RegisterReminderLineLogic adds business logic to Reminder_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterReminderLineLogic(p0 any) {
+	reminderline.RegisterReminderLineLogic(p0)
+}
+
+// GetReminderLineTableSchema returns the SQLite schema
+func GetReminderLineTableSchema() string {
+	return reminderline.GetReminderLineTableSchema()
+}
+
+// GetReminderLinePostgresTableSchema returns the PostgreSQL schema
+func GetReminderLinePostgresTableSchema() string {
+	return reminderline.GetReminderLinePostgresTableSchema()
+}
+
+// NewReminderLine returns a Reminder_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewReminderLine(p0 tables.Source) *ReminderLine {
+	return reminderline.NewReminderLine(p0)
+}
+
+// Table 292 Reminder_Terms
+
+// ReminderTerms represents Table 292: Reminder_Terms
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterReminderTermsLogic.
+type ReminderTerms = reminderterms.ReminderTerms
+
+const ReminderTermsTableID = reminderterms.ReminderTermsTableID
+const ReminderTermsTableName = reminderterms.ReminderTermsTableName
+
+var ReminderTerms_FieldNo = reminderterms.ReminderTerms_FieldNo
+
+type ReminderTermsOnInsert = reminderterms.ReminderTermsOnInsert
+
+type ReminderTermsOnModify = reminderterms.ReminderTermsOnModify
+
+type ReminderTermsOnDelete = reminderterms.ReminderTermsOnDelete
+
+type ReminderTermsOnRename = reminderterms.ReminderTermsOnRename
+
+type ReminderTermsOnBeforeInsert = reminderterms.ReminderTermsOnBeforeInsert
+
+type ReminderTermsOnBeforeModify = reminderterms.ReminderTermsOnBeforeModify
+
+type ReminderTermsOnBeforeDelete = reminderterms.ReminderTermsOnBeforeDelete
+
+type ReminderTermsOnBeforeRename = reminderterms.ReminderTermsOnBeforeRename
+
+// RegisterReminderTermsLogic adds business logic to Reminder_Terms: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterReminderTermsLogic(p0 any) {
+	reminderterms.RegisterReminderTermsLogic(p0)
+}
+
+// GetReminderTermsTableSchema returns the SQLite schema
+func GetReminderTermsTableSchema() string {
+	return reminderterms.GetReminderTermsTableSchema()
+}
+
+// GetReminderTermsPostgresTableSchema returns the PostgreSQL schema
+func GetReminderTermsPostgresTableSchema() string {
+	return reminderterms.GetReminderTermsPostgresTableSchema()
+}
+
+// NewReminderTerms returns a Reminder_Terms record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewReminderTerms(p0 tables.Source) *ReminderTerms {
+	return reminderterms.NewReminderTerms(p0)
+}
+
+// Table 294 Reminder_Text
+
+// ReminderTextPosition represents the position option field
+type ReminderTextPosition = remindertext.ReminderTextPosition
+
+// ReminderText represents Table 294: Reminder_Text
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterReminderTextLogic.
+type ReminderText = remindertext.ReminderText
+
+const ReminderTextTableID = remindertext.ReminderTextTableID
+const ReminderTextTableName = remindertext.ReminderTextTableName
+
+var ReminderText_Position = remindertext.ReminderText_Position
+var ReminderText_FieldNo = remindertext.ReminderText_FieldNo
+
+type ReminderTextOnInsert = remindertext.ReminderTextOnInsert
+
+type ReminderTextOnModify = remindertext.ReminderTextOnModify
+
+type ReminderTextOnDelete = remindertext.ReminderTextOnDelete
+
+type ReminderTextOnRename = remindertext.ReminderTextOnRename
+
+type ReminderTextOnBeforeInsert = remindertext.ReminderTextOnBeforeInsert
+
+type ReminderTextOnBeforeModify = remindertext.ReminderTextOnBeforeModify
+
+type ReminderTextOnBeforeDelete = remindertext.ReminderTextOnBeforeDelete
+
+type ReminderTextOnBeforeRename = remindertext.ReminderTextOnBeforeRename
+
+// RegisterReminderTextLogic adds business logic to Reminder_Text: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterReminderTextLogic(p0 any) {
+	remindertext.RegisterReminderTextLogic(p0)
+}
+
+// GetReminderTextTableSchema returns the SQLite schema
+func GetReminderTextTableSchema() string {
+	return remindertext.GetReminderTextTableSchema()
+}
+
+// GetReminderTextPostgresTableSchema returns the PostgreSQL schema
+func GetReminderTextPostgresTableSchema() string {
+	return remindertext.GetReminderTextPostgresTableSchema()
+}
+
+// NewReminderText returns a Reminder_Text record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewReminderText(p0 tables.Source) *ReminderText {
+	return remindertext.NewReminderText(p0)
+}
+
+// Table 77 Report_Selections
+
+// ReportSelectionsUsage represents the usage option field
+type ReportSelectionsUsage = reportselections.ReportSelectionsUsage
+
+// ReportSelections represents Table 77: Report_Selections
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterReportSelectionsLogic.
+type ReportSelections = reportselections.ReportSelections
+
+const ReportSelectionsTableID = reportselections.ReportSelectionsTableID
+const ReportSelectionsTableName = reportselections.ReportSelectionsTableName
+
+var ReportSelections_Usage = reportselections.ReportSelections_Usage
+var ReportSelections_FieldNo = reportselections.ReportSelections_FieldNo
+
+type ReportSelectionsOnInsert = reportselections.ReportSelectionsOnInsert
+
+type ReportSelectionsOnModify = reportselections.ReportSelectionsOnModify
+
+type ReportSelectionsOnDelete = reportselections.ReportSelectionsOnDelete
+
+type ReportSelectionsOnRename = reportselections.ReportSelectionsOnRename
+
+type ReportSelectionsOnBeforeInsert = reportselections.ReportSelectionsOnBeforeInsert
+
+type ReportSelectionsOnBeforeModify = reportselections.ReportSelectionsOnBeforeModify
+
+type ReportSelectionsOnBeforeDelete = reportselections.ReportSelectionsOnBeforeDelete
+
+type ReportSelectionsOnBeforeRename = reportselections.ReportSelectionsOnBeforeRename
+
+// RegisterReportSelectionsLogic adds business logic to Report_Selections: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterReportSelectionsLogic(p0 any) {
+	reportselections.RegisterReportSelectionsLogic(p0)
+}
+
+// GetReportSelectionsTableSchema returns the SQLite schema
+func GetReportSelectionsTableSchema() string {
+	return reportselections.GetReportSelectionsTableSchema()
+}
+
+// GetReportSelectionsPostgresTableSchema returns the PostgreSQL schema
+func GetReportSelectionsPostgresTableSchema() string {
+	return reportselections.GetReportSelectionsPostgresTableSchema()
+}
+
+// NewReportSelections returns a Report_Selections record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewReportSelections(p0 tables.Source) *ReportSelections {
+	return reportselections.NewReportSelections(p0)
+}
+
+// Table 244 Req_Wksh_Template
+
+// ReqWkshTemplate represents Table 244: Req_Wksh_Template
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterReqWkshTemplateLogic.
+type ReqWkshTemplate = reqwkshtemplate.ReqWkshTemplate
+
+const ReqWkshTemplateTableID = reqwkshtemplate.ReqWkshTemplateTableID
+const ReqWkshTemplateTableName = reqwkshtemplate.ReqWkshTemplateTableName
+
+var ReqWkshTemplate_FieldNo = reqwkshtemplate.ReqWkshTemplate_FieldNo
+
+type ReqWkshTemplateOnInsert = reqwkshtemplate.ReqWkshTemplateOnInsert
+
+type ReqWkshTemplateOnModify = reqwkshtemplate.ReqWkshTemplateOnModify
+
+type ReqWkshTemplateOnDelete = reqwkshtemplate.ReqWkshTemplateOnDelete
+
+type ReqWkshTemplateOnRename = reqwkshtemplate.ReqWkshTemplateOnRename
+
+type ReqWkshTemplateOnBeforeInsert = reqwkshtemplate.ReqWkshTemplateOnBeforeInsert
+
+type ReqWkshTemplateOnBeforeModify = reqwkshtemplate.ReqWkshTemplateOnBeforeModify
+
+type ReqWkshTemplateOnBeforeDelete = reqwkshtemplate.ReqWkshTemplateOnBeforeDelete
+
+type ReqWkshTemplateOnBeforeRename = reqwkshtemplate.ReqWkshTemplateOnBeforeRename
+
+// RegisterReqWkshTemplateLogic adds business logic to Req_Wksh_Template: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterReqWkshTemplateLogic(p0 any) {
+	reqwkshtemplate.RegisterReqWkshTemplateLogic(p0)
+}
+
+// GetReqWkshTemplateTableSchema returns the SQLite schema
+func GetReqWkshTemplateTableSchema() string {
+	return reqwkshtemplate.GetReqWkshTemplateTableSchema()
+}
+
+// GetReqWkshTemplatePostgresTableSchema returns the PostgreSQL schema
+func GetReqWkshTemplatePostgresTableSchema() string {
+	return reqwkshtemplate.GetReqWkshTemplatePostgresTableSchema()
+}
+
+// NewReqWkshTemplate returns a Req_Wksh_Template record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewReqWkshTemplate(p0 tables.Source) *ReqWkshTemplate {
+	return reqwkshtemplate.NewReqWkshTemplate(p0)
+}
+
+// Table 246 Requisition_Line
+
+// RequisitionLineType represents the type option field
+type RequisitionLineType = requisitionline.RequisitionLineType
+
+// RequisitionLineRecurring_method represents the recurring_method option field
+type RequisitionLineRecurring_method = requisitionline.RequisitionLineRecurring_method
+
+// RequisitionLineReserve represents the reserve option field
+type RequisitionLineReserve = requisitionline.RequisitionLineReserve
+
+// RequisitionLine represents Table 246: Requisition_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterRequisitionLineLogic.
+type RequisitionLine = requisitionline.RequisitionLine
+
+const RequisitionLineTableID = requisitionline.RequisitionLineTableID
+const RequisitionLineTableName = requisitionline.RequisitionLineTableName
+
+var RequisitionLine_Type = requisitionline.RequisitionLine_Type
+var RequisitionLine_Recurring_method = requisitionline.RequisitionLine_Recurring_method
+var RequisitionLine_Reserve = requisitionline.RequisitionLine_Reserve
+var RequisitionLine_FieldNo = requisitionline.RequisitionLine_FieldNo
+
+type RequisitionLineOnInsert = requisitionline.RequisitionLineOnInsert
+
+type RequisitionLineOnModify = requisitionline.RequisitionLineOnModify
+
+type RequisitionLineOnDelete = requisitionline.RequisitionLineOnDelete
+
+type RequisitionLineOnRename = requisitionline.RequisitionLineOnRename
+
+type RequisitionLineOnBeforeInsert = requisitionline.RequisitionLineOnBeforeInsert
+
+type RequisitionLineOnBeforeModify = requisitionline.RequisitionLineOnBeforeModify
+
+type RequisitionLineOnBeforeDelete = requisitionline.RequisitionLineOnBeforeDelete
+
+type RequisitionLineOnBeforeRename = requisitionline.RequisitionLineOnBeforeRename
+
+// RegisterRequisitionLineLogic adds business logic to Requisition_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterRequisitionLineLogic(p0 any) {
+	requisitionline.RegisterRequisitionLineLogic(p0)
+}
+
+// GetRequisitionLineTableSchema returns the SQLite schema
+func GetRequisitionLineTableSchema() string {
+	return requisitionline.GetRequisitionLineTableSchema()
+}
+
+// GetRequisitionLinePostgresTableSchema returns the PostgreSQL schema
+func GetRequisitionLinePostgresTableSchema() string {
+	return requisitionline.GetRequisitionLinePostgresTableSchema()
+}
+
+// NewRequisitionLine returns a Requisition_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewRequisitionLine(p0 tables.Source) *RequisitionLine {
+	return requisitionline.NewRequisitionLine(p0)
+}
+
+// Table 5408 Requisition_Method
+
+// RequisitionMethodManufacturing_policy represents the manufacturing_policy option field
+type RequisitionMethodManufacturing_policy = requisitionmethod.RequisitionMethodManufacturing_policy
+
+// RequisitionMethodReordering_policy represents the reordering_policy option field
+type RequisitionMethodReordering_policy = requisitionmethod.RequisitionMethodReordering_policy
+
+// RequisitionMethod represents Table 5408: Requisition_Method
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterRequisitionMethodLogic.
+type RequisitionMethod = requisitionmethod.RequisitionMethod
+
+const RequisitionMethodTableID = requisitionmethod.RequisitionMethodTableID
+const RequisitionMethodTableName = requisitionmethod.RequisitionMethodTableName
+
+var RequisitionMethod_Manufacturing_policy = requisitionmethod.RequisitionMethod_Manufacturing_policy
+var RequisitionMethod_Reordering_policy = requisitionmethod.RequisitionMethod_Reordering_policy
+var RequisitionMethod_FieldNo = requisitionmethod.RequisitionMethod_FieldNo
+
+type RequisitionMethodOnInsert = requisitionmethod.RequisitionMethodOnInsert
+
+type RequisitionMethodOnModify = requisitionmethod.RequisitionMethodOnModify
+
+type RequisitionMethodOnDelete = requisitionmethod.RequisitionMethodOnDelete
+
+type RequisitionMethodOnRename = requisitionmethod.RequisitionMethodOnRename
+
+type RequisitionMethodOnBeforeInsert = requisitionmethod.RequisitionMethodOnBeforeInsert
+
+type RequisitionMethodOnBeforeModify = requisitionmethod.RequisitionMethodOnBeforeModify
+
+type RequisitionMethodOnBeforeDelete = requisitionmethod.RequisitionMethodOnBeforeDelete
+
+type RequisitionMethodOnBeforeRename = requisitionmethod.RequisitionMethodOnBeforeRename
+
+// RegisterRequisitionMethodLogic adds business logic to Requisition_Method: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterRequisitionMethodLogic(p0 any) {
+	requisitionmethod.RegisterRequisitionMethodLogic(p0)
+}
+
+// GetRequisitionMethodTableSchema returns the SQLite schema
+func GetRequisitionMethodTableSchema() string {
+	return requisitionmethod.GetRequisitionMethodTableSchema()
+}
+
+// GetRequisitionMethodPostgresTableSchema returns the PostgreSQL schema
+func GetRequisitionMethodPostgresTableSchema() string {
+	return requisitionmethod.GetRequisitionMethodPostgresTableSchema()
+}
+
+// NewRequisitionMethod returns a Requisition_Method record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewRequisitionMethod(p0 tables.Source) *RequisitionMethod {
+	return requisitionmethod.NewRequisitionMethod(p0)
+}
+
+// Table 245 Requisition_Wksh_Name
+
+// RequisitionWkshName represents Table 245: Requisition_Wksh_Name
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterRequisitionWkshNameLogic.
+type RequisitionWkshName = requisitionwkshname.RequisitionWkshName
+
+const RequisitionWkshNameTableID = requisitionwkshname.RequisitionWkshNameTableID
+const RequisitionWkshNameTableName = requisitionwkshname.RequisitionWkshNameTableName
+
+var RequisitionWkshName_FieldNo = requisitionwkshname.RequisitionWkshName_FieldNo
+
+type RequisitionWkshNameOnInsert = requisitionwkshname.RequisitionWkshNameOnInsert
+
+type RequisitionWkshNameOnModify = requisitionwkshname.RequisitionWkshNameOnModify
+
+type RequisitionWkshNameOnDelete = requisitionwkshname.RequisitionWkshNameOnDelete
+
+type RequisitionWkshNameOnRename = requisitionwkshname.RequisitionWkshNameOnRename
+
+type RequisitionWkshNameOnBeforeInsert = requisitionwkshname.RequisitionWkshNameOnBeforeInsert
+
+type RequisitionWkshNameOnBeforeModify = requisitionwkshname.RequisitionWkshNameOnBeforeModify
+
+type RequisitionWkshNameOnBeforeDelete = requisitionwkshname.RequisitionWkshNameOnBeforeDelete
+
+type RequisitionWkshNameOnBeforeRename = requisitionwkshname.RequisitionWkshNameOnBeforeRename
+
+// RegisterRequisitionWkshNameLogic adds business logic to Requisition_Wksh_Name: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterRequisitionWkshNameLogic(p0 any) {
+	requisitionwkshname.RegisterRequisitionWkshNameLogic(p0)
+}
+
+// GetRequisitionWkshNameTableSchema returns the SQLite schema
+func GetRequisitionWkshNameTableSchema() string {
+	return requisitionwkshname.GetRequisitionWkshNameTableSchema()
+}
+
+// GetRequisitionWkshNamePostgresTableSchema returns the PostgreSQL schema
+func GetRequisitionWkshNamePostgresTableSchema() string {
+	return requisitionwkshname.GetRequisitionWkshNamePostgresTableSchema()
+}
+
+// NewRequisitionWkshName returns a Requisition_Wksh_Name record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewRequisitionWkshName(p0 tables.Source) *RequisitionWkshName {
+	return requisitionwkshname.NewRequisitionWkshName(p0)
+}
+
+// Table 160 Res_Capacity_Entry
+
+// ResCapacityEntry represents Table 160: Res_Capacity_Entry
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterResCapacityEntryLogic.
+type ResCapacityEntry = rescapacityentry.ResCapacityEntry
+
+const ResCapacityEntryTableID = rescapacityentry.ResCapacityEntryTableID
+const ResCapacityEntryTableName = rescapacityentry.ResCapacityEntryTableName
+
+var ResCapacityEntry_FieldNo = rescapacityentry.ResCapacityEntry_FieldNo
+
+type ResCapacityEntryOnInsert = rescapacityentry.ResCapacityEntryOnInsert
+
+type ResCapacityEntryOnModify = rescapacityentry.ResCapacityEntryOnModify
+
+type ResCapacityEntryOnDelete = rescapacityentry.ResCapacityEntryOnDelete
+
+type ResCapacityEntryOnRename = rescapacityentry.ResCapacityEntryOnRename
+
+type ResCapacityEntryOnBeforeInsert = rescapacityentry.ResCapacityEntryOnBeforeInsert
+
+type ResCapacityEntryOnBeforeModify = rescapacityentry.ResCapacityEntryOnBeforeModify
+
+type ResCapacityEntryOnBeforeDelete = rescapacityentry.ResCapacityEntryOnBeforeDelete
+
+type ResCapacityEntryOnBeforeRename = rescapacityentry.ResCapacityEntryOnBeforeRename
+
+// RegisterResCapacityEntryLogic adds business logic to Res_Capacity_Entry: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterResCapacityEntryLogic(p0 any) {
+	rescapacityentry.RegisterResCapacityEntryLogic(p0)
+}
+
+// GetResCapacityEntryTableSchema returns the SQLite schema
+func GetResCapacityEntryTableSchema() string {
+	return rescapacityentry.GetResCapacityEntryTableSchema()
+}
+
+// GetResCapacityEntryPostgresTableSchema returns the PostgreSQL schema
+func GetResCapacityEntryPostgresTableSchema() string {
+	return rescapacityentry.GetResCapacityEntryPostgresTableSchema()
+}
+
+// NewResCapacityEntry returns a Res_Capacity_Entry record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewResCapacityEntry(p0 tables.Source) *ResCapacityEntry {
+	return rescapacityentry.NewResCapacityEntry(p0)
+}
+
+// Table 236 Res_Journal_Batch
+
+// ResJournalBatch represents Table 236: Res_Journal_Batch
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterResJournalBatchLogic.
+type ResJournalBatch = resjournalbatch.ResJournalBatch
+
+const ResJournalBatchTableID = resjournalbatch.ResJournalBatchTableID
+const ResJournalBatchTableName = resjournalbatch.ResJournalBatchTableName
+
+var ResJournalBatch_FieldNo = resjournalbatch.ResJournalBatch_FieldNo
+
+type ResJournalBatchOnInsert = resjournalbatch.ResJournalBatchOnInsert
+
+type ResJournalBatchOnModify = resjournalbatch.ResJournalBatchOnModify
+
+type ResJournalBatchOnDelete = resjournalbatch.ResJournalBatchOnDelete
+
+type ResJournalBatchOnRename = resjournalbatch.ResJournalBatchOnRename
+
+type ResJournalBatchOnBeforeInsert = resjournalbatch.ResJournalBatchOnBeforeInsert
+
+type ResJournalBatchOnBeforeModify = resjournalbatch.ResJournalBatchOnBeforeModify
+
+type ResJournalBatchOnBeforeDelete = resjournalbatch.ResJournalBatchOnBeforeDelete
+
+type ResJournalBatchOnBeforeRename = resjournalbatch.ResJournalBatchOnBeforeRename
+
+// RegisterResJournalBatchLogic adds business logic to Res_Journal_Batch: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterResJournalBatchLogic(p0 any) {
+	resjournalbatch.RegisterResJournalBatchLogic(p0)
+}
+
+// GetResJournalBatchTableSchema returns the SQLite schema
+func GetResJournalBatchTableSchema() string {
+	return resjournalbatch.GetResJournalBatchTableSchema()
+}
+
+// GetResJournalBatchPostgresTableSchema returns the PostgreSQL schema
+func GetResJournalBatchPostgresTableSchema() string {
+	return resjournalbatch.GetResJournalBatchPostgresTableSchema()
+}
+
+// NewResJournalBatch returns a Res_Journal_Batch record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewResJournalBatch(p0 tables.Source) *ResJournalBatch {
+	return resjournalbatch.NewResJournalBatch(p0)
+}
+
+// Table 207 Res_Journal_Line
+
+// ResJournalLineEntry_type represents the entry_type option field
+type ResJournalLineEntry_type = resjournalline.ResJournalLineEntry_type
+
+// ResJournalLineRecurring_method represents the recurring_method option field
+type ResJournalLineRecurring_method = resjournalline.ResJournalLineRecurring_method
+
+// ResJournalLine represents Table 207: Res_Journal_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterResJournalLineLogic.
+type ResJournalLine = resjournalline.ResJournalLine
+
+const ResJournalLineTableID = resjournalline.ResJournalLineTableID
+const ResJournalLineTableName = resjournalline.ResJournalLineTableName
+
+var ResJournalLine_Entry_type = resjournalline.ResJournalLine_Entry_type
+var ResJournalLine_Recurring_method = resjournalline.ResJournalLine_Recurring_method
+var ResJournalLine_FieldNo = resjournalline.ResJournalLine_FieldNo
+
+type ResJournalLineOnInsert = resjournalline.ResJournalLineOnInsert
+
+type ResJournalLineOnModify = resjournalline.ResJournalLineOnModify
+
+type ResJournalLineOnDelete = resjournalline.ResJournalLineOnDelete
+
+type ResJournalLineOnRename = resjournalline.ResJournalLineOnRename
+
+type ResJournalLineOnBeforeInsert = resjournalline.ResJournalLineOnBeforeInsert
+
+type ResJournalLineOnBeforeModify = resjournalline.ResJournalLineOnBeforeModify
+
+type ResJournalLineOnBeforeDelete = resjournalline.ResJournalLineOnBeforeDelete
+
+type ResJournalLineOnBeforeRename = resjournalline.ResJournalLineOnBeforeRename
+
+// RegisterResJournalLineLogic adds business logic to Res_Journal_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterResJournalLineLogic(p0 any) {
+	resjournalline.RegisterResJournalLineLogic(p0)
+}
+
+// GetResJournalLineTableSchema returns the SQLite schema
+func GetResJournalLineTableSchema() string {
+	return resjournalline.GetResJournalLineTableSchema()
+}
+
+// GetResJournalLinePostgresTableSchema returns the PostgreSQL schema
+func GetResJournalLinePostgresTableSchema() string {
+	return resjournalline.GetResJournalLinePostgresTableSchema()
+}
+
+// NewResJournalLine returns a Res_Journal_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewResJournalLine(p0 tables.Source) *ResJournalLine {
+	return resjournalline.NewResJournalLine(p0)
+}
+
+// Table 206 Res_Journal_Template
+
+// ResJournalTemplate represents Table 206: Res_Journal_Template
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterResJournalTemplateLogic.
+type ResJournalTemplate = resjournaltemplate.ResJournalTemplate
+
+const ResJournalTemplateTableID = resjournaltemplate.ResJournalTemplateTableID
+const ResJournalTemplateTableName = resjournaltemplate.ResJournalTemplateTableName
+
+var ResJournalTemplate_FieldNo = resjournaltemplate.ResJournalTemplate_FieldNo
+
+type ResJournalTemplateOnInsert = resjournaltemplate.ResJournalTemplateOnInsert
+
+type ResJournalTemplateOnModify = resjournaltemplate.ResJournalTemplateOnModify
+
+type ResJournalTemplateOnDelete = resjournaltemplate.ResJournalTemplateOnDelete
+
+type ResJournalTemplateOnRename = resjournaltemplate.ResJournalTemplateOnRename
+
+type ResJournalTemplateOnBeforeInsert = resjournaltemplate.ResJournalTemplateOnBeforeInsert
+
+type ResJournalTemplateOnBeforeModify = resjournaltemplate.ResJournalTemplateOnBeforeModify
+
+type ResJournalTemplateOnBeforeDelete = resjournaltemplate.ResJournalTemplateOnBeforeDelete
+
+type ResJournalTemplateOnBeforeRename = resjournaltemplate.ResJournalTemplateOnBeforeRename
+
+// RegisterResJournalTemplateLogic adds business logic to Res_Journal_Template: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterResJournalTemplateLogic(p0 any) {
+	resjournaltemplate.RegisterResJournalTemplateLogic(p0)
+}
+
+// GetResJournalTemplateTableSchema returns the SQLite schema
+func GetResJournalTemplateTableSchema() string {
+	return resjournaltemplate.GetResJournalTemplateTableSchema()
+}
+
+// GetResJournalTemplatePostgresTableSchema returns the PostgreSQL schema
+func GetResJournalTemplatePostgresTableSchema() string {
+	return resjournaltemplate.GetResJournalTemplatePostgresTableSchema()
+}
+
+// NewResJournalTemplate returns a Res_Journal_Template record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewResJournalTemplate(p0 tables.Source) *ResJournalTemplate {
+	return resjournaltemplate.NewResJournalTemplate(p0)
+}
+
+// Table 203 Res_Ledger_Entry
+
+// ResLedgerEntryEntry_type represents the entry_type option field
+type ResLedgerEntryEntry_type = resledgerentry.ResLedgerEntryEntry_type
+
+// ResLedgerEntry represents Table 203: Res_Ledger_Entry
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterResLedgerEntryLogic.
+type ResLedgerEntry = resledgerentry.ResLedgerEntry
+
+const ResLedgerEntryTableID = resledgerentry.ResLedgerEntryTableID
+const ResLedgerEntryTableName = resledgerentry.ResLedgerEntryTableName
+
+var ResLedgerEntry_Entry_type = resledgerentry.ResLedgerEntry_Entry_type
+var ResLedgerEntry_FieldNo = resledgerentry.ResLedgerEntry_FieldNo
+
+type ResLedgerEntryOnInsert = resledgerentry.ResLedgerEntryOnInsert
+
+type ResLedgerEntryOnModify = resledgerentry.ResLedgerEntryOnModify
+
+type ResLedgerEntryOnDelete = resledgerentry.ResLedgerEntryOnDelete
+
+type ResLedgerEntryOnRename = resledgerentry.ResLedgerEntryOnRename
+
+type ResLedgerEntryOnBeforeInsert = resledgerentry.ResLedgerEntryOnBeforeInsert
+
+type ResLedgerEntryOnBeforeModify = resledgerentry.ResLedgerEntryOnBeforeModify
+
+type ResLedgerEntryOnBeforeDelete = resledgerentry.ResLedgerEntryOnBeforeDelete
+
+type ResLedgerEntryOnBeforeRename = resledgerentry.ResLedgerEntryOnBeforeRename
+
+// RegisterResLedgerEntryLogic adds business logic to Res_Ledger_Entry: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterResLedgerEntryLogic(p0 any) {
+	resledgerentry.RegisterResLedgerEntryLogic(p0)
+}
+
+// GetResLedgerEntryTableSchema returns the SQLite schema
+func GetResLedgerEntryTableSchema() string {
+	return resledgerentry.GetResLedgerEntryTableSchema()
+}
+
+// GetResLedgerEntryPostgresTableSchema returns the PostgreSQL schema
+func GetResLedgerEntryPostgresTableSchema() string {
+	return resledgerentry.GetResLedgerEntryPostgresTableSchema()
+}
+
+// NewResLedgerEntry returns a Res_Ledger_Entry record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewResLedgerEntry(p0 tables.Source) *ResLedgerEntry {
+	return resledgerentry.NewResLedgerEntry(p0)
+}
+
+// Table 337 Reservation_Entry
+
+// ReservationEntryReservation_status represents the reservation_status option field
+type ReservationEntryReservation_status = reservationentry.ReservationEntryReservation_status
+
+// ReservationEntryFor_type represents the for_type option field
+type ReservationEntryFor_type = reservationentry.ReservationEntryFor_type
+
+// ReservationEntryFrom_type represents the from_type option field
+type ReservationEntryFrom_type = reservationentry.ReservationEntryFrom_type
+
+// ReservationEntry represents Table 337: Reservation_Entry
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterReservationEntryLogic.
+type ReservationEntry = reservationentry.ReservationEntry
+
+const ReservationEntryTableID = reservationentry.ReservationEntryTableID
+const ReservationEntryTableName = reservationentry.ReservationEntryTableName
+
+var ReservationEntry_Reservation_status = reservationentry.ReservationEntry_Reservation_status
+var ReservationEntry_For_type = reservationentry.ReservationEntry_For_type
+var ReservationEntry_From_type = reservationentry.ReservationEntry_From_type
+var ReservationEntry_FieldNo = reservationentry.ReservationEntry_FieldNo
+
+type ReservationEntryOnInsert = reservationentry.ReservationEntryOnInsert
+
+type ReservationEntryOnModify = reservationentry.ReservationEntryOnModify
+
+type ReservationEntryOnDelete = reservationentry.ReservationEntryOnDelete
+
+type ReservationEntryOnRename = reservationentry.ReservationEntryOnRename
+
+type ReservationEntryOnBeforeInsert = reservationentry.ReservationEntryOnBeforeInsert
+
+type ReservationEntryOnBeforeModify = reservationentry.ReservationEntryOnBeforeModify
+
+type ReservationEntryOnBeforeDelete = reservationentry.ReservationEntryOnBeforeDelete
+
+type ReservationEntryOnBeforeRename = reservationentry.ReservationEntryOnBeforeRename
+
+// RegisterReservationEntryLogic adds business logic to Reservation_Entry: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterReservationEntryLogic(p0 any) {
+	reservationentry.RegisterReservationEntryLogic(p0)
+}
+
+// GetReservationEntryTableSchema returns the SQLite schema
+func GetReservationEntryTableSchema() string {
+	return reservationentry.GetReservationEntryTableSchema()
+}
+
+// GetReservationEntryPostgresTableSchema returns the PostgreSQL schema
+func GetReservationEntryPostgresTableSchema() string {
+	return reservationentry.GetReservationEntryPostgresTableSchema()
+}
+
+// NewReservationEntry returns a Reservation_Entry record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewReservationEntry(p0 tables.Source) *ReservationEntry {
+	return reservationentry.NewReservationEntry(p0)
+}
+
+// Table 336 Reservation_Setup
+
+// ReservationSetupShow_item_ledger_entry represents the show_item_ledger_entry option field
+type ReservationSetupShow_item_ledger_entry = reservationsetup.ReservationSetupShow_item_ledger_entry
+
+// ReservationSetupShow_purchase_quote represents the show_purchase_quote option field
+type ReservationSetupShow_purchase_quote = reservationsetup.ReservationSetupShow_purchase_quote
+
+// ReservationSetupShow_blanket_purchase_order represents the show_blanket_purchase_order option field
+type ReservationSetupShow_blanket_purchase_order = reservationsetup.ReservationSetupShow_blanket_purchase_order
+
+// ReservationSetupShow_purchase_order represents the show_purchase_order option field
+type ReservationSetupShow_purchase_order = reservationsetup.ReservationSetupShow_purchase_order
+
+// ReservationSetupShow_purchase_invoice represents the show_purchase_invoice option field
+type ReservationSetupShow_purchase_invoice = reservationsetup.ReservationSetupShow_purchase_invoice
+
+// ReservationSetupShow_purchase_credit_memo represents the show_purchase_credit_memo option field
+type ReservationSetupShow_purchase_credit_memo = reservationsetup.ReservationSetupShow_purchase_credit_memo
+
+// ReservationSetupShow_requisition_line represents the show_requisition_line option field
+type ReservationSetupShow_requisition_line = reservationsetup.ReservationSetupShow_requisition_line
+
+// ReservationSetupShow_sales_quote represents the show_sales_quote option field
+type ReservationSetupShow_sales_quote = reservationsetup.ReservationSetupShow_sales_quote
+
+// ReservationSetupShow_blanket_sales_order represents the show_blanket_sales_order option field
+type ReservationSetupShow_blanket_sales_order = reservationsetup.ReservationSetupShow_blanket_sales_order
+
+// ReservationSetupShow_sales_order represents the show_sales_order option field
+type ReservationSetupShow_sales_order = reservationsetup.ReservationSetupShow_sales_order
+
+// ReservationSetupShow_sales_invoice represents the show_sales_invoice option field
+type ReservationSetupShow_sales_invoice = reservationsetup.ReservationSetupShow_sales_invoice
+
+// ReservationSetupShow_sales_credit_memo represents the show_sales_credit_memo option field
+type ReservationSetupShow_sales_credit_memo = reservationsetup.ReservationSetupShow_sales_credit_memo
+
+// ReservationSetupShow_item_jnl_line_purchases represents the show_item_jnl_line_purchases option field
+type ReservationSetupShow_item_jnl_line_purchases = reservationsetup.ReservationSetupShow_item_jnl_line_purchases
+
+// ReservationSetupShow_item_jnl_line_sales represents the show_item_jnl_line_sales option field
+type ReservationSetupShow_item_jnl_line_sales = reservationsetup.ReservationSetupShow_item_jnl_line_sales
+
+// ReservationSetupShow_item_jnl_line_pos represents the show_item_jnl_line_pos option field
+type ReservationSetupShow_item_jnl_line_pos = reservationsetup.ReservationSetupShow_item_jnl_line_pos
+
+// ReservationSetupShow_item_jnl_line_neg represents the show_item_jnl_line_neg option field
+type ReservationSetupShow_item_jnl_line_neg = reservationsetup.ReservationSetupShow_item_jnl_line_neg
+
+// ReservationSetupShow_item_jnl_line_transfer represents the show_item_jnl_line_transfer option field
+type ReservationSetupShow_item_jnl_line_transfer = reservationsetup.ReservationSetupShow_item_jnl_line_transfer
+
+// ReservationSetupShow_bom_journal_line represents the show_bom_journal_line option field
+type ReservationSetupShow_bom_journal_line = reservationsetup.ReservationSetupShow_bom_journal_line
+
+// ReservationSetup represents Table 336: Reservation_Setup
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterReservationSetupLogic.
+type ReservationSetup = reservationsetup.ReservationSetup
+
+const ReservationSetupTableID = reservationsetup.ReservationSetupTableID
+const ReservationSetupTableName = reservationsetup.ReservationSetupTableName
+
+var ReservationSetup_Show_item_ledger_entry = reservationsetup.ReservationSetup_Show_item_ledger_entry
+var ReservationSetup_Show_purchase_quote = reservationsetup.ReservationSetup_Show_purchase_quote
+var ReservationSetup_Show_blanket_purchase_order = reservationsetup.ReservationSetup_Show_blanket_purchase_order
+var ReservationSetup_Show_purchase_order = reservationsetup.ReservationSetup_Show_purchase_order
+var ReservationSetup_Show_purchase_invoice = reservationsetup.ReservationSetup_Show_purchase_invoice
+var ReservationSetup_Show_purchase_credit_memo = reservationsetup.ReservationSetup_Show_purchase_credit_memo
+var ReservationSetup_Show_requisition_line = reservationsetup.ReservationSetup_Show_requisition_line
+var ReservationSetup_Show_sales_quote = reservationsetup.ReservationSetup_Show_sales_quote
+var ReservationSetup_Show_blanket_sales_order = reservationsetup.ReservationSetup_Show_blanket_sales_order
+var ReservationSetup_Show_sales_order = reservationsetup.ReservationSetup_Show_sales_order
+var ReservationSetup_Show_sales_invoice = reservationsetup.ReservationSetup_Show_sales_invoice
+var ReservationSetup_Show_sales_credit_memo = reservationsetup.ReservationSetup_Show_sales_credit_memo
+var ReservationSetup_Show_item_jnl_line_purchases = reservationsetup.ReservationSetup_Show_item_jnl_line_purchases
+var ReservationSetup_Show_item_jnl_line_sales = reservationsetup.ReservationSetup_Show_item_jnl_line_sales
+var ReservationSetup_Show_item_jnl_line_pos = reservationsetup.ReservationSetup_Show_item_jnl_line_pos
+var ReservationSetup_Show_item_jnl_line_neg = reservationsetup.ReservationSetup_Show_item_jnl_line_neg
+var ReservationSetup_Show_item_jnl_line_transfer = reservationsetup.ReservationSetup_Show_item_jnl_line_transfer
+var ReservationSetup_Show_bom_journal_line = reservationsetup.ReservationSetup_Show_bom_journal_line
+var ReservationSetup_FieldNo = reservationsetup.ReservationSetup_FieldNo
+
+type ReservationSetupOnInsert = reservationsetup.ReservationSetupOnInsert
+
+type ReservationSetupOnModify = reservationsetup.ReservationSetupOnModify
+
+type ReservationSetupOnDelete = reservationsetup.ReservationSetupOnDelete
+
+type ReservationSetupOnRename = reservationsetup.ReservationSetupOnRename
+
+type ReservationSetupOnBeforeInsert = reservationsetup.ReservationSetupOnBeforeInsert
+
+type ReservationSetupOnBeforeModify = reservationsetup.ReservationSetupOnBeforeModify
+
+type ReservationSetupOnBeforeDelete = reservationsetup.ReservationSetupOnBeforeDelete
+
+type ReservationSetupOnBeforeRename = reservationsetup.ReservationSetupOnBeforeRename
+
+// RegisterReservationSetupLogic adds business logic to Reservation_Setup: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterReservationSetupLogic(p0 any) {
+	reservationsetup.RegisterReservationSetupLogic(p0)
+}
+
+// GetReservationSetup reads the single Reservation_Setup record (classic SETUP.GET) in the database
+// and company of another record (from, e.g. the record a trigger works on) — a blank one, with
+// the definition's defaults, when it does not exist yet
+func GetReservationSetup(p0 tables.Source) *ReservationSetup {
+	return reservationsetup.GetReservationSetup(p0)
+}
+
+// GetReservationSetupTableSchema returns the SQLite schema
+func GetReservationSetupTableSchema() string {
+	return reservationsetup.GetReservationSetupTableSchema()
+}
+
+// GetReservationSetupPostgresTableSchema returns the PostgreSQL schema
+func GetReservationSetupPostgresTableSchema() string {
+	return reservationsetup.GetReservationSetupPostgresTableSchema()
+}
+
+// NewReservationSetup returns a Reservation_Setup record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewReservationSetup(p0 tables.Source) *ReservationSetup {
+	return reservationsetup.NewReservationSetup(p0)
+}
+
+// Table 156 Resource
+
+// ResourceType represents the type option field
+type ResourceType = resource.ResourceType
+
+// ResourcePrice_profit_calculation represents the price_profit_calculation option field
+type ResourcePrice_profit_calculation = resource.ResourcePrice_profit_calculation
+
+// Resource represents Table 156: Resource
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterResourceLogic.
+type Resource = resource.Resource
+
+const ResourceTableID = resource.ResourceTableID
+const ResourceTableName = resource.ResourceTableName
+
+var Resource_Type = resource.Resource_Type
+var Resource_Price_profit_calculation = resource.Resource_Price_profit_calculation
+var Resource_FieldNo = resource.Resource_FieldNo
+
+type ResourceOnInsert = resource.ResourceOnInsert
+
+type ResourceOnModify = resource.ResourceOnModify
+
+type ResourceOnDelete = resource.ResourceOnDelete
+
+type ResourceOnRename = resource.ResourceOnRename
+
+type ResourceOnBeforeInsert = resource.ResourceOnBeforeInsert
+
+type ResourceOnBeforeModify = resource.ResourceOnBeforeModify
+
+type ResourceOnBeforeDelete = resource.ResourceOnBeforeDelete
+
+type ResourceOnBeforeRename = resource.ResourceOnBeforeRename
+
+// RegisterResourceLogic adds business logic to Resource: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterResourceLogic(p0 any) {
+	resource.RegisterResourceLogic(p0)
+}
+
+// GetResourceTableSchema returns the SQLite schema
+func GetResourceTableSchema() string {
+	return resource.GetResourceTableSchema()
+}
+
+// GetResourcePostgresTableSchema returns the PostgreSQL schema
+func GetResourcePostgresTableSchema() string {
+	return resource.GetResourcePostgresTableSchema()
+}
+
+// NewResource returns a Resource record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewResource(p0 tables.Source) *Resource {
+	return resource.NewResource(p0)
+}
+
+// Table 202 Resource_Cost
+
+// ResourceCostType represents the type option field
+type ResourceCostType = resourcecost.ResourceCostType
+
+// ResourceCostCost_type represents the cost_type option field
+type ResourceCostCost_type = resourcecost.ResourceCostCost_type
+
+// ResourceCost represents Table 202: Resource_Cost
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterResourceCostLogic.
+type ResourceCost = resourcecost.ResourceCost
+
+const ResourceCostTableID = resourcecost.ResourceCostTableID
+const ResourceCostTableName = resourcecost.ResourceCostTableName
+
+var ResourceCost_Type = resourcecost.ResourceCost_Type
+var ResourceCost_Cost_type = resourcecost.ResourceCost_Cost_type
+var ResourceCost_FieldNo = resourcecost.ResourceCost_FieldNo
+
+type ResourceCostOnInsert = resourcecost.ResourceCostOnInsert
+
+type ResourceCostOnModify = resourcecost.ResourceCostOnModify
+
+type ResourceCostOnDelete = resourcecost.ResourceCostOnDelete
+
+type ResourceCostOnRename = resourcecost.ResourceCostOnRename
+
+type ResourceCostOnBeforeInsert = resourcecost.ResourceCostOnBeforeInsert
+
+type ResourceCostOnBeforeModify = resourcecost.ResourceCostOnBeforeModify
+
+type ResourceCostOnBeforeDelete = resourcecost.ResourceCostOnBeforeDelete
+
+type ResourceCostOnBeforeRename = resourcecost.ResourceCostOnBeforeRename
+
+// RegisterResourceCostLogic adds business logic to Resource_Cost: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterResourceCostLogic(p0 any) {
+	resourcecost.RegisterResourceCostLogic(p0)
+}
+
+// GetResourceCostTableSchema returns the SQLite schema
+func GetResourceCostTableSchema() string {
+	return resourcecost.GetResourceCostTableSchema()
+}
+
+// GetResourceCostPostgresTableSchema returns the PostgreSQL schema
+func GetResourceCostPostgresTableSchema() string {
+	return resourcecost.GetResourceCostPostgresTableSchema()
+}
+
+// NewResourceCost returns a Resource_Cost record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewResourceCost(p0 tables.Source) *ResourceCost {
+	return resourcecost.NewResourceCost(p0)
+}
+
+// Table 152 Resource_Group
+
+// ResourceGroup represents Table 152: Resource_Group
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterResourceGroupLogic.
+type ResourceGroup = resourcegroup.ResourceGroup
+
+const ResourceGroupTableID = resourcegroup.ResourceGroupTableID
+const ResourceGroupTableName = resourcegroup.ResourceGroupTableName
+
+var ResourceGroup_FieldNo = resourcegroup.ResourceGroup_FieldNo
+
+type ResourceGroupOnInsert = resourcegroup.ResourceGroupOnInsert
+
+type ResourceGroupOnModify = resourcegroup.ResourceGroupOnModify
+
+type ResourceGroupOnDelete = resourcegroup.ResourceGroupOnDelete
+
+type ResourceGroupOnRename = resourcegroup.ResourceGroupOnRename
+
+type ResourceGroupOnBeforeInsert = resourcegroup.ResourceGroupOnBeforeInsert
+
+type ResourceGroupOnBeforeModify = resourcegroup.ResourceGroupOnBeforeModify
+
+type ResourceGroupOnBeforeDelete = resourcegroup.ResourceGroupOnBeforeDelete
+
+type ResourceGroupOnBeforeRename = resourcegroup.ResourceGroupOnBeforeRename
+
+// RegisterResourceGroupLogic adds business logic to Resource_Group: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterResourceGroupLogic(p0 any) {
+	resourcegroup.RegisterResourceGroupLogic(p0)
+}
+
+// GetResourceGroupTableSchema returns the SQLite schema
+func GetResourceGroupTableSchema() string {
+	return resourcegroup.GetResourceGroupTableSchema()
+}
+
+// GetResourceGroupPostgresTableSchema returns the PostgreSQL schema
+func GetResourceGroupPostgresTableSchema() string {
+	return resourcegroup.GetResourceGroupPostgresTableSchema()
+}
+
+// NewResourceGroup returns a Resource_Group record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewResourceGroup(p0 tables.Source) *ResourceGroup {
+	return resourcegroup.NewResourceGroup(p0)
+}
+
+// Table 201 Resource_Price
+
+// ResourcePriceType represents the type option field
+type ResourcePriceType = resourceprice.ResourcePriceType
+
+// ResourcePrice represents Table 201: Resource_Price
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterResourcePriceLogic.
+type ResourcePrice = resourceprice.ResourcePrice
+
+const ResourcePriceTableID = resourceprice.ResourcePriceTableID
+const ResourcePriceTableName = resourceprice.ResourcePriceTableName
+
+var ResourcePrice_Type = resourceprice.ResourcePrice_Type
+var ResourcePrice_FieldNo = resourceprice.ResourcePrice_FieldNo
+
+type ResourcePriceOnInsert = resourceprice.ResourcePriceOnInsert
+
+type ResourcePriceOnModify = resourceprice.ResourcePriceOnModify
+
+type ResourcePriceOnDelete = resourceprice.ResourcePriceOnDelete
+
+type ResourcePriceOnRename = resourceprice.ResourcePriceOnRename
+
+type ResourcePriceOnBeforeInsert = resourceprice.ResourcePriceOnBeforeInsert
+
+type ResourcePriceOnBeforeModify = resourceprice.ResourcePriceOnBeforeModify
+
+type ResourcePriceOnBeforeDelete = resourceprice.ResourcePriceOnBeforeDelete
+
+type ResourcePriceOnBeforeRename = resourceprice.ResourcePriceOnBeforeRename
+
+// RegisterResourcePriceLogic adds business logic to Resource_Price: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterResourcePriceLogic(p0 any) {
+	resourceprice.RegisterResourcePriceLogic(p0)
+}
+
+// GetResourcePriceTableSchema returns the SQLite schema
+func GetResourcePriceTableSchema() string {
+	return resourceprice.GetResourcePriceTableSchema()
+}
+
+// GetResourcePricePostgresTableSchema returns the PostgreSQL schema
+func GetResourcePricePostgresTableSchema() string {
+	return resourceprice.GetResourcePricePostgresTableSchema()
+}
+
+// NewResourcePrice returns a Resource_Price record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewResourcePrice(p0 tables.Source) *ResourcePrice {
+	return resourceprice.NewResourcePrice(p0)
+}
+
+// Table 335 Resource_Price_Change
+
+// ResourcePriceChangeType represents the type option field
+type ResourcePriceChangeType = resourcepricechange.ResourcePriceChangeType
+
+// ResourcePriceChange represents Table 335: Resource_Price_Change
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterResourcePriceChangeLogic.
+type ResourcePriceChange = resourcepricechange.ResourcePriceChange
+
+const ResourcePriceChangeTableID = resourcepricechange.ResourcePriceChangeTableID
+const ResourcePriceChangeTableName = resourcepricechange.ResourcePriceChangeTableName
+
+var ResourcePriceChange_Type = resourcepricechange.ResourcePriceChange_Type
+var ResourcePriceChange_FieldNo = resourcepricechange.ResourcePriceChange_FieldNo
+
+type ResourcePriceChangeOnInsert = resourcepricechange.ResourcePriceChangeOnInsert
+
+type ResourcePriceChangeOnModify = resourcepricechange.ResourcePriceChangeOnModify
+
+type ResourcePriceChangeOnDelete = resourcepricechange.ResourcePriceChangeOnDelete
+
+type ResourcePriceChangeOnRename = resourcepricechange.ResourcePriceChangeOnRename
+
+type ResourcePriceChangeOnBeforeInsert = resourcepricechange.ResourcePriceChangeOnBeforeInsert
+
+type ResourcePriceChangeOnBeforeModify = resourcepricechange.ResourcePriceChangeOnBeforeModify
+
+type ResourcePriceChangeOnBeforeDelete = resourcepricechange.ResourcePriceChangeOnBeforeDelete
+
+type ResourcePriceChangeOnBeforeRename = resourcepricechange.ResourcePriceChangeOnBeforeRename
+
+// RegisterResourcePriceChangeLogic adds business logic to Resource_Price_Change: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterResourcePriceChangeLogic(p0 any) {
+	resourcepricechange.RegisterResourcePriceChangeLogic(p0)
+}
+
+// GetResourcePriceChangeTableSchema returns the SQLite schema
+func GetResourcePriceChangeTableSchema() string {
+	return resourcepricechange.GetResourcePriceChangeTableSchema()
+}
+
+// GetResourcePriceChangePostgresTableSchema returns the PostgreSQL schema
+func GetResourcePriceChangePostgresTableSchema() string {
+	return resourcepricechange.GetResourcePriceChangePostgresTableSchema()
+}
+
+// NewResourcePriceChange returns a Resource_Price_Change record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewResourcePriceChange(p0 tables.Source) *ResourcePriceChange {
+	return resourcepricechange.NewResourcePriceChange(p0)
+}
+
+// Table 240 Resource_Register
+
+// ResourceRegister represents Table 240: Resource_Register
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterResourceRegisterLogic.
+type ResourceRegister = resourceregister.ResourceRegister
+
+const ResourceRegisterTableID = resourceregister.ResourceRegisterTableID
+const ResourceRegisterTableName = resourceregister.ResourceRegisterTableName
+
+var ResourceRegister_FieldNo = resourceregister.ResourceRegister_FieldNo
+
+type ResourceRegisterOnInsert = resourceregister.ResourceRegisterOnInsert
+
+type ResourceRegisterOnModify = resourceregister.ResourceRegisterOnModify
+
+type ResourceRegisterOnDelete = resourceregister.ResourceRegisterOnDelete
+
+type ResourceRegisterOnRename = resourceregister.ResourceRegisterOnRename
+
+type ResourceRegisterOnBeforeInsert = resourceregister.ResourceRegisterOnBeforeInsert
+
+type ResourceRegisterOnBeforeModify = resourceregister.ResourceRegisterOnBeforeModify
+
+type ResourceRegisterOnBeforeDelete = resourceregister.ResourceRegisterOnBeforeDelete
+
+type ResourceRegisterOnBeforeRename = resourceregister.ResourceRegisterOnBeforeRename
+
+// RegisterResourceRegisterLogic adds business logic to Resource_Register: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterResourceRegisterLogic(p0 any) {
+	resourceregister.RegisterResourceRegisterLogic(p0)
+}
+
+// GetResourceRegisterTableSchema returns the SQLite schema
+func GetResourceRegisterTableSchema() string {
+	return resourceregister.GetResourceRegisterTableSchema()
+}
+
+// GetResourceRegisterPostgresTableSchema returns the PostgreSQL schema
+func GetResourceRegisterPostgresTableSchema() string {
+	return resourceregister.GetResourceRegisterPostgresTableSchema()
+}
+
+// NewResourceRegister returns a Resource_Register record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewResourceRegister(p0 tables.Source) *ResourceRegister {
+	return resourceregister.NewResourceRegister(p0)
+}
+
+// Table 314 Resources_Setup
+
+// ResourcesSetup represents Table 314: Resources_Setup
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterResourcesSetupLogic.
+type ResourcesSetup = resourcessetup.ResourcesSetup
+
+const ResourcesSetupTableID = resourcessetup.ResourcesSetupTableID
+const ResourcesSetupTableName = resourcessetup.ResourcesSetupTableName
+
+var ResourcesSetup_FieldNo = resourcessetup.ResourcesSetup_FieldNo
+
+type ResourcesSetupOnInsert = resourcessetup.ResourcesSetupOnInsert
+
+type ResourcesSetupOnModify = resourcessetup.ResourcesSetupOnModify
+
+type ResourcesSetupOnDelete = resourcessetup.ResourcesSetupOnDelete
+
+type ResourcesSetupOnRename = resourcessetup.ResourcesSetupOnRename
+
+type ResourcesSetupOnBeforeInsert = resourcessetup.ResourcesSetupOnBeforeInsert
+
+type ResourcesSetupOnBeforeModify = resourcessetup.ResourcesSetupOnBeforeModify
+
+type ResourcesSetupOnBeforeDelete = resourcessetup.ResourcesSetupOnBeforeDelete
+
+type ResourcesSetupOnBeforeRename = resourcessetup.ResourcesSetupOnBeforeRename
+
+// RegisterResourcesSetupLogic adds business logic to Resources_Setup: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterResourcesSetupLogic(p0 any) {
+	resourcessetup.RegisterResourcesSetupLogic(p0)
+}
+
+// GetResourcesSetup reads the single Resources_Setup record (classic SETUP.GET) in the database
+// and company of another record (from, e.g. the record a trigger works on) — a blank one, with
+// the definition's defaults, when it does not exist yet
+func GetResourcesSetup(p0 tables.Source) *ResourcesSetup {
+	return resourcessetup.GetResourcesSetup(p0)
+}
+
+// GetResourcesSetupTableSchema returns the SQLite schema
+func GetResourcesSetupTableSchema() string {
+	return resourcessetup.GetResourcesSetupTableSchema()
+}
+
+// GetResourcesSetupPostgresTableSchema returns the PostgreSQL schema
+func GetResourcesSetupPostgresTableSchema() string {
+	return resourcessetup.GetResourcesSetupPostgresTableSchema()
+}
+
+// NewResourcesSetup returns a Resources_Setup record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewResourcesSetup(p0 tables.Source) *ResourcesSetup {
+	return resourcessetup.NewResourcesSetup(p0)
+}
+
+// Table 42 Rounding_Method
+
+// RoundingMethodType represents the type option field
+type RoundingMethodType = roundingmethod.RoundingMethodType
+
+// RoundingMethod represents Table 42: Rounding_Method
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterRoundingMethodLogic.
+type RoundingMethod = roundingmethod.RoundingMethod
+
+const RoundingMethodTableID = roundingmethod.RoundingMethodTableID
+const RoundingMethodTableName = roundingmethod.RoundingMethodTableName
+
+var RoundingMethod_Type = roundingmethod.RoundingMethod_Type
+var RoundingMethod_FieldNo = roundingmethod.RoundingMethod_FieldNo
+
+type RoundingMethodOnInsert = roundingmethod.RoundingMethodOnInsert
+
+type RoundingMethodOnModify = roundingmethod.RoundingMethodOnModify
+
+type RoundingMethodOnDelete = roundingmethod.RoundingMethodOnDelete
+
+type RoundingMethodOnRename = roundingmethod.RoundingMethodOnRename
+
+type RoundingMethodOnBeforeInsert = roundingmethod.RoundingMethodOnBeforeInsert
+
+type RoundingMethodOnBeforeModify = roundingmethod.RoundingMethodOnBeforeModify
+
+type RoundingMethodOnBeforeDelete = roundingmethod.RoundingMethodOnBeforeDelete
+
+type RoundingMethodOnBeforeRename = roundingmethod.RoundingMethodOnBeforeRename
+
+// RegisterRoundingMethodLogic adds business logic to Rounding_Method: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterRoundingMethodLogic(p0 any) {
+	roundingmethod.RegisterRoundingMethodLogic(p0)
+}
+
+// GetRoundingMethodTableSchema returns the SQLite schema
+func GetRoundingMethodTableSchema() string {
+	return roundingmethod.GetRoundingMethodTableSchema()
+}
+
+// GetRoundingMethodPostgresTableSchema returns the PostgreSQL schema
+func GetRoundingMethodPostgresTableSchema() string {
+	return roundingmethod.GetRoundingMethodPostgresTableSchema()
+}
+
+// NewRoundingMethod returns a Rounding_Method record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewRoundingMethod(p0 tables.Source) *RoundingMethod {
+	return roundingmethod.NewRoundingMethod(p0)
+}
+
+// Table 44 Sales_Comment_Line
+
+// SalesCommentLineDocument_type represents the document_type option field
+type SalesCommentLineDocument_type = salescommentline.SalesCommentLineDocument_type
+
+// SalesCommentLine represents Table 44: Sales_Comment_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterSalesCommentLineLogic.
+type SalesCommentLine = salescommentline.SalesCommentLine
+
+const SalesCommentLineTableID = salescommentline.SalesCommentLineTableID
+const SalesCommentLineTableName = salescommentline.SalesCommentLineTableName
+
+var SalesCommentLine_Document_type = salescommentline.SalesCommentLine_Document_type
+var SalesCommentLine_FieldNo = salescommentline.SalesCommentLine_FieldNo
+
+type SalesCommentLineOnInsert = salescommentline.SalesCommentLineOnInsert
+
+type SalesCommentLineOnModify = salescommentline.SalesCommentLineOnModify
+
+type SalesCommentLineOnDelete = salescommentline.SalesCommentLineOnDelete
+
+type SalesCommentLineOnRename = salescommentline.SalesCommentLineOnRename
+
+type SalesCommentLineOnBeforeInsert = salescommentline.SalesCommentLineOnBeforeInsert
+
+type SalesCommentLineOnBeforeModify = salescommentline.SalesCommentLineOnBeforeModify
+
+type SalesCommentLineOnBeforeDelete = salescommentline.SalesCommentLineOnBeforeDelete
+
+type SalesCommentLineOnBeforeRename = salescommentline.SalesCommentLineOnBeforeRename
+
+// RegisterSalesCommentLineLogic adds business logic to Sales_Comment_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterSalesCommentLineLogic(p0 any) {
+	salescommentline.RegisterSalesCommentLineLogic(p0)
+}
+
+// GetSalesCommentLineTableSchema returns the SQLite schema
+func GetSalesCommentLineTableSchema() string {
+	return salescommentline.GetSalesCommentLineTableSchema()
+}
+
+// GetSalesCommentLinePostgresTableSchema returns the PostgreSQL schema
+func GetSalesCommentLinePostgresTableSchema() string {
+	return salescommentline.GetSalesCommentLinePostgresTableSchema()
+}
+
+// NewSalesCommentLine returns a Sales_Comment_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewSalesCommentLine(p0 tables.Source) *SalesCommentLine {
+	return salescommentline.NewSalesCommentLine(p0)
+}
+
+// Table 114 Sales_Cr_Memo_Header
+
+// SalesCrMemoHeaderApplies_to_doc_type represents the applies_to_doc_type option field
+type SalesCrMemoHeaderApplies_to_doc_type = salescrmemoheader.SalesCrMemoHeaderApplies_to_doc_type
+
+// SalesCrMemoHeader represents Table 114: Sales_Cr_Memo_Header
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterSalesCrMemoHeaderLogic.
+type SalesCrMemoHeader = salescrmemoheader.SalesCrMemoHeader
+
+const SalesCrMemoHeaderTableID = salescrmemoheader.SalesCrMemoHeaderTableID
+const SalesCrMemoHeaderTableName = salescrmemoheader.SalesCrMemoHeaderTableName
+
+var SalesCrMemoHeader_Applies_to_doc_type = salescrmemoheader.SalesCrMemoHeader_Applies_to_doc_type
+var SalesCrMemoHeader_FieldNo = salescrmemoheader.SalesCrMemoHeader_FieldNo
+
+type SalesCrMemoHeaderOnInsert = salescrmemoheader.SalesCrMemoHeaderOnInsert
+
+type SalesCrMemoHeaderOnModify = salescrmemoheader.SalesCrMemoHeaderOnModify
+
+type SalesCrMemoHeaderOnDelete = salescrmemoheader.SalesCrMemoHeaderOnDelete
+
+type SalesCrMemoHeaderOnRename = salescrmemoheader.SalesCrMemoHeaderOnRename
+
+type SalesCrMemoHeaderOnBeforeInsert = salescrmemoheader.SalesCrMemoHeaderOnBeforeInsert
+
+type SalesCrMemoHeaderOnBeforeModify = salescrmemoheader.SalesCrMemoHeaderOnBeforeModify
+
+type SalesCrMemoHeaderOnBeforeDelete = salescrmemoheader.SalesCrMemoHeaderOnBeforeDelete
+
+type SalesCrMemoHeaderOnBeforeRename = salescrmemoheader.SalesCrMemoHeaderOnBeforeRename
+
+// RegisterSalesCrMemoHeaderLogic adds business logic to Sales_Cr_Memo_Header: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterSalesCrMemoHeaderLogic(p0 any) {
+	salescrmemoheader.RegisterSalesCrMemoHeaderLogic(p0)
+}
+
+// GetSalesCrMemoHeaderTableSchema returns the SQLite schema
+func GetSalesCrMemoHeaderTableSchema() string {
+	return salescrmemoheader.GetSalesCrMemoHeaderTableSchema()
+}
+
+// GetSalesCrMemoHeaderPostgresTableSchema returns the PostgreSQL schema
+func GetSalesCrMemoHeaderPostgresTableSchema() string {
+	return salescrmemoheader.GetSalesCrMemoHeaderPostgresTableSchema()
+}
+
+// NewSalesCrMemoHeader returns a Sales_Cr_Memo_Header record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewSalesCrMemoHeader(p0 tables.Source) *SalesCrMemoHeader {
+	return salescrmemoheader.NewSalesCrMemoHeader(p0)
+}
+
+// Table 115 Sales_Cr_Memo_Line
+
+// SalesCrMemoLineType represents the type option field
+type SalesCrMemoLineType = salescrmemoline.SalesCrMemoLineType
+
+// SalesCrMemoLineTax_calculation_type represents the tax_calculation_type option field
+type SalesCrMemoLineTax_calculation_type = salescrmemoline.SalesCrMemoLineTax_calculation_type
+
+// SalesCrMemoLine represents Table 115: Sales_Cr_Memo_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterSalesCrMemoLineLogic.
+type SalesCrMemoLine = salescrmemoline.SalesCrMemoLine
+
+const SalesCrMemoLineTableID = salescrmemoline.SalesCrMemoLineTableID
+const SalesCrMemoLineTableName = salescrmemoline.SalesCrMemoLineTableName
+
+var SalesCrMemoLine_Type = salescrmemoline.SalesCrMemoLine_Type
+var SalesCrMemoLine_Tax_calculation_type = salescrmemoline.SalesCrMemoLine_Tax_calculation_type
+var SalesCrMemoLine_FieldNo = salescrmemoline.SalesCrMemoLine_FieldNo
+
+type SalesCrMemoLineOnInsert = salescrmemoline.SalesCrMemoLineOnInsert
+
+type SalesCrMemoLineOnModify = salescrmemoline.SalesCrMemoLineOnModify
+
+type SalesCrMemoLineOnDelete = salescrmemoline.SalesCrMemoLineOnDelete
+
+type SalesCrMemoLineOnRename = salescrmemoline.SalesCrMemoLineOnRename
+
+type SalesCrMemoLineOnBeforeInsert = salescrmemoline.SalesCrMemoLineOnBeforeInsert
+
+type SalesCrMemoLineOnBeforeModify = salescrmemoline.SalesCrMemoLineOnBeforeModify
+
+type SalesCrMemoLineOnBeforeDelete = salescrmemoline.SalesCrMemoLineOnBeforeDelete
+
+type SalesCrMemoLineOnBeforeRename = salescrmemoline.SalesCrMemoLineOnBeforeRename
+
+// RegisterSalesCrMemoLineLogic adds business logic to Sales_Cr_Memo_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterSalesCrMemoLineLogic(p0 any) {
+	salescrmemoline.RegisterSalesCrMemoLineLogic(p0)
+}
+
+// GetSalesCrMemoLineTableSchema returns the SQLite schema
+func GetSalesCrMemoLineTableSchema() string {
+	return salescrmemoline.GetSalesCrMemoLineTableSchema()
+}
+
+// GetSalesCrMemoLinePostgresTableSchema returns the PostgreSQL schema
+func GetSalesCrMemoLinePostgresTableSchema() string {
+	return salescrmemoline.GetSalesCrMemoLinePostgresTableSchema()
+}
+
+// NewSalesCrMemoLine returns a Sales_Cr_Memo_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewSalesCrMemoLine(p0 tables.Source) *SalesCrMemoLine {
+	return salescrmemoline.NewSalesCrMemoLine(p0)
+}
+
+// Table 36 Sales_Header
+
+// SalesHeaderDocument_type represents the document_type option field
+type SalesHeaderDocument_type = salesheader.SalesHeaderDocument_type
+
+// SalesHeaderApplies_to_doc_type represents the applies_to_doc_type option field
+type SalesHeaderApplies_to_doc_type = salesheader.SalesHeaderApplies_to_doc_type
+
+// SalesHeaderReserve represents the reserve option field
+type SalesHeaderReserve = salesheader.SalesHeaderReserve
+
+// SalesHeader represents Table 36: Sales_Header
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterSalesHeaderLogic.
+type SalesHeader = salesheader.SalesHeader
+
+const SalesHeaderTableID = salesheader.SalesHeaderTableID
+const SalesHeaderTableName = salesheader.SalesHeaderTableName
+
+var SalesHeader_Document_type = salesheader.SalesHeader_Document_type
+var SalesHeader_Applies_to_doc_type = salesheader.SalesHeader_Applies_to_doc_type
+var SalesHeader_Reserve = salesheader.SalesHeader_Reserve
+var SalesHeader_FieldNo = salesheader.SalesHeader_FieldNo
+
+type SalesHeaderOnInsert = salesheader.SalesHeaderOnInsert
+
+type SalesHeaderOnModify = salesheader.SalesHeaderOnModify
+
+type SalesHeaderOnDelete = salesheader.SalesHeaderOnDelete
+
+type SalesHeaderOnRename = salesheader.SalesHeaderOnRename
+
+type SalesHeaderOnBeforeInsert = salesheader.SalesHeaderOnBeforeInsert
+
+type SalesHeaderOnBeforeModify = salesheader.SalesHeaderOnBeforeModify
+
+type SalesHeaderOnBeforeDelete = salesheader.SalesHeaderOnBeforeDelete
+
+type SalesHeaderOnBeforeRename = salesheader.SalesHeaderOnBeforeRename
+
+// RegisterSalesHeaderLogic adds business logic to Sales_Header: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterSalesHeaderLogic(p0 any) {
+	salesheader.RegisterSalesHeaderLogic(p0)
+}
+
+// GetSalesHeaderTableSchema returns the SQLite schema
+func GetSalesHeaderTableSchema() string {
+	return salesheader.GetSalesHeaderTableSchema()
+}
+
+// GetSalesHeaderPostgresTableSchema returns the PostgreSQL schema
+func GetSalesHeaderPostgresTableSchema() string {
+	return salesheader.GetSalesHeaderPostgresTableSchema()
+}
+
+// NewSalesHeader returns a Sales_Header record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewSalesHeader(p0 tables.Source) *SalesHeader {
+	return salesheader.NewSalesHeader(p0)
+}
+
+// Table 112 Sales_Invoice_Header
+
+// SalesInvoiceHeaderApplies_to_doc_type represents the applies_to_doc_type option field
+type SalesInvoiceHeaderApplies_to_doc_type = salesinvoiceheader.SalesInvoiceHeaderApplies_to_doc_type
+
+// SalesInvoiceHeader represents Table 112: Sales_Invoice_Header
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterSalesInvoiceHeaderLogic.
+type SalesInvoiceHeader = salesinvoiceheader.SalesInvoiceHeader
+
+const SalesInvoiceHeaderTableID = salesinvoiceheader.SalesInvoiceHeaderTableID
+const SalesInvoiceHeaderTableName = salesinvoiceheader.SalesInvoiceHeaderTableName
+
+var SalesInvoiceHeader_Applies_to_doc_type = salesinvoiceheader.SalesInvoiceHeader_Applies_to_doc_type
+var SalesInvoiceHeader_FieldNo = salesinvoiceheader.SalesInvoiceHeader_FieldNo
+
+type SalesInvoiceHeaderOnInsert = salesinvoiceheader.SalesInvoiceHeaderOnInsert
+
+type SalesInvoiceHeaderOnModify = salesinvoiceheader.SalesInvoiceHeaderOnModify
+
+type SalesInvoiceHeaderOnDelete = salesinvoiceheader.SalesInvoiceHeaderOnDelete
+
+type SalesInvoiceHeaderOnRename = salesinvoiceheader.SalesInvoiceHeaderOnRename
+
+type SalesInvoiceHeaderOnBeforeInsert = salesinvoiceheader.SalesInvoiceHeaderOnBeforeInsert
+
+type SalesInvoiceHeaderOnBeforeModify = salesinvoiceheader.SalesInvoiceHeaderOnBeforeModify
+
+type SalesInvoiceHeaderOnBeforeDelete = salesinvoiceheader.SalesInvoiceHeaderOnBeforeDelete
+
+type SalesInvoiceHeaderOnBeforeRename = salesinvoiceheader.SalesInvoiceHeaderOnBeforeRename
+
+// RegisterSalesInvoiceHeaderLogic adds business logic to Sales_Invoice_Header: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterSalesInvoiceHeaderLogic(p0 any) {
+	salesinvoiceheader.RegisterSalesInvoiceHeaderLogic(p0)
+}
+
+// GetSalesInvoiceHeaderTableSchema returns the SQLite schema
+func GetSalesInvoiceHeaderTableSchema() string {
+	return salesinvoiceheader.GetSalesInvoiceHeaderTableSchema()
+}
+
+// GetSalesInvoiceHeaderPostgresTableSchema returns the PostgreSQL schema
+func GetSalesInvoiceHeaderPostgresTableSchema() string {
+	return salesinvoiceheader.GetSalesInvoiceHeaderPostgresTableSchema()
+}
+
+// NewSalesInvoiceHeader returns a Sales_Invoice_Header record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewSalesInvoiceHeader(p0 tables.Source) *SalesInvoiceHeader {
+	return salesinvoiceheader.NewSalesInvoiceHeader(p0)
+}
+
+// Table 113 Sales_Invoice_Line
+
+// SalesInvoiceLineType represents the type option field
+type SalesInvoiceLineType = salesinvoiceline.SalesInvoiceLineType
+
+// SalesInvoiceLineTax_calculation_type represents the tax_calculation_type option field
+type SalesInvoiceLineTax_calculation_type = salesinvoiceline.SalesInvoiceLineTax_calculation_type
+
+// SalesInvoiceLine represents Table 113: Sales_Invoice_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterSalesInvoiceLineLogic.
+type SalesInvoiceLine = salesinvoiceline.SalesInvoiceLine
+
+const SalesInvoiceLineTableID = salesinvoiceline.SalesInvoiceLineTableID
+const SalesInvoiceLineTableName = salesinvoiceline.SalesInvoiceLineTableName
+
+var SalesInvoiceLine_Type = salesinvoiceline.SalesInvoiceLine_Type
+var SalesInvoiceLine_Tax_calculation_type = salesinvoiceline.SalesInvoiceLine_Tax_calculation_type
+var SalesInvoiceLine_FieldNo = salesinvoiceline.SalesInvoiceLine_FieldNo
+
+type SalesInvoiceLineOnInsert = salesinvoiceline.SalesInvoiceLineOnInsert
+
+type SalesInvoiceLineOnModify = salesinvoiceline.SalesInvoiceLineOnModify
+
+type SalesInvoiceLineOnDelete = salesinvoiceline.SalesInvoiceLineOnDelete
+
+type SalesInvoiceLineOnRename = salesinvoiceline.SalesInvoiceLineOnRename
+
+type SalesInvoiceLineOnBeforeInsert = salesinvoiceline.SalesInvoiceLineOnBeforeInsert
+
+type SalesInvoiceLineOnBeforeModify = salesinvoiceline.SalesInvoiceLineOnBeforeModify
+
+type SalesInvoiceLineOnBeforeDelete = salesinvoiceline.SalesInvoiceLineOnBeforeDelete
+
+type SalesInvoiceLineOnBeforeRename = salesinvoiceline.SalesInvoiceLineOnBeforeRename
+
+// RegisterSalesInvoiceLineLogic adds business logic to Sales_Invoice_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterSalesInvoiceLineLogic(p0 any) {
+	salesinvoiceline.RegisterSalesInvoiceLineLogic(p0)
+}
+
+// GetSalesInvoiceLineTableSchema returns the SQLite schema
+func GetSalesInvoiceLineTableSchema() string {
+	return salesinvoiceline.GetSalesInvoiceLineTableSchema()
+}
+
+// GetSalesInvoiceLinePostgresTableSchema returns the PostgreSQL schema
+func GetSalesInvoiceLinePostgresTableSchema() string {
+	return salesinvoiceline.GetSalesInvoiceLinePostgresTableSchema()
+}
+
+// NewSalesInvoiceLine returns a Sales_Invoice_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewSalesInvoiceLine(p0 tables.Source) *SalesInvoiceLine {
+	return salesinvoiceline.NewSalesInvoiceLine(p0)
+}
+
+// Table 37 Sales_Line
+
+// SalesLineDocument_type represents the document_type option field
+type SalesLineDocument_type = salesline.SalesLineDocument_type
+
+// SalesLineType represents the type option field
+type SalesLineType = salesline.SalesLineType
+
+// SalesLineTax_calculation_type represents the tax_calculation_type option field
+type SalesLineTax_calculation_type = salesline.SalesLineTax_calculation_type
+
+// SalesLineReserve represents the reserve option field
+type SalesLineReserve = salesline.SalesLineReserve
+
+// SalesLine represents Table 37: Sales_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterSalesLineLogic.
+type SalesLine = salesline.SalesLine
+
+const SalesLineTableID = salesline.SalesLineTableID
+const SalesLineTableName = salesline.SalesLineTableName
+
+var SalesLine_Document_type = salesline.SalesLine_Document_type
+var SalesLine_Type = salesline.SalesLine_Type
+var SalesLine_Tax_calculation_type = salesline.SalesLine_Tax_calculation_type
+var SalesLine_Reserve = salesline.SalesLine_Reserve
+var SalesLine_FieldNo = salesline.SalesLine_FieldNo
+
+type SalesLineOnInsert = salesline.SalesLineOnInsert
+
+type SalesLineOnModify = salesline.SalesLineOnModify
+
+type SalesLineOnDelete = salesline.SalesLineOnDelete
+
+type SalesLineOnRename = salesline.SalesLineOnRename
+
+type SalesLineOnBeforeInsert = salesline.SalesLineOnBeforeInsert
+
+type SalesLineOnBeforeModify = salesline.SalesLineOnBeforeModify
+
+type SalesLineOnBeforeDelete = salesline.SalesLineOnBeforeDelete
+
+type SalesLineOnBeforeRename = salesline.SalesLineOnBeforeRename
+
+// RegisterSalesLineLogic adds business logic to Sales_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterSalesLineLogic(p0 any) {
+	salesline.RegisterSalesLineLogic(p0)
+}
+
+// GetSalesLineTableSchema returns the SQLite schema
+func GetSalesLineTableSchema() string {
+	return salesline.GetSalesLineTableSchema()
+}
+
+// GetSalesLinePostgresTableSchema returns the PostgreSQL schema
+func GetSalesLinePostgresTableSchema() string {
+	return salesline.GetSalesLinePostgresTableSchema()
+}
+
+// NewSalesLine returns a Sales_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewSalesLine(p0 tables.Source) *SalesLine {
+	return salesline.NewSalesLine(p0)
+}
+
+// Table 311 Sales_Receivables_Setup
+
+// SalesReceivablesSetupDiscount_posting represents the discount_posting option field
+type SalesReceivablesSetupDiscount_posting = salesreceivablessetup.SalesReceivablesSetupDiscount_posting
+
+// SalesReceivablesSetupLine_discount_calculation represents the line_discount_calculation option field
+type SalesReceivablesSetupLine_discount_calculation = salesreceivablessetup.SalesReceivablesSetupLine_discount_calculation
+
+// SalesReceivablesSetupCredit_warnings represents the credit_warnings option field
+type SalesReceivablesSetupCredit_warnings = salesreceivablessetup.SalesReceivablesSetupCredit_warnings
+
+// SalesReceivablesSetupAppln_between_currencies represents the appln_between_currencies option field
+type SalesReceivablesSetupAppln_between_currencies = salesreceivablessetup.SalesReceivablesSetupAppln_between_currencies
+
+// SalesReceivablesSetup represents Table 311: Sales_Receivables_Setup
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterSalesReceivablesSetupLogic.
+type SalesReceivablesSetup = salesreceivablessetup.SalesReceivablesSetup
+
+const SalesReceivablesSetupTableID = salesreceivablessetup.SalesReceivablesSetupTableID
+const SalesReceivablesSetupTableName = salesreceivablessetup.SalesReceivablesSetupTableName
+
+var SalesReceivablesSetup_Discount_posting = salesreceivablessetup.SalesReceivablesSetup_Discount_posting
+var SalesReceivablesSetup_Line_discount_calculation = salesreceivablessetup.SalesReceivablesSetup_Line_discount_calculation
+var SalesReceivablesSetup_Credit_warnings = salesreceivablessetup.SalesReceivablesSetup_Credit_warnings
+var SalesReceivablesSetup_Appln_between_currencies = salesreceivablessetup.SalesReceivablesSetup_Appln_between_currencies
+var SalesReceivablesSetup_FieldNo = salesreceivablessetup.SalesReceivablesSetup_FieldNo
+
+type SalesReceivablesSetupOnInsert = salesreceivablessetup.SalesReceivablesSetupOnInsert
+
+type SalesReceivablesSetupOnModify = salesreceivablessetup.SalesReceivablesSetupOnModify
+
+type SalesReceivablesSetupOnDelete = salesreceivablessetup.SalesReceivablesSetupOnDelete
+
+type SalesReceivablesSetupOnRename = salesreceivablessetup.SalesReceivablesSetupOnRename
+
+type SalesReceivablesSetupOnBeforeInsert = salesreceivablessetup.SalesReceivablesSetupOnBeforeInsert
+
+type SalesReceivablesSetupOnBeforeModify = salesreceivablessetup.SalesReceivablesSetupOnBeforeModify
+
+type SalesReceivablesSetupOnBeforeDelete = salesreceivablessetup.SalesReceivablesSetupOnBeforeDelete
+
+type SalesReceivablesSetupOnBeforeRename = salesreceivablessetup.SalesReceivablesSetupOnBeforeRename
+
+// RegisterSalesReceivablesSetupLogic adds business logic to Sales_Receivables_Setup: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterSalesReceivablesSetupLogic(p0 any) {
+	salesreceivablessetup.RegisterSalesReceivablesSetupLogic(p0)
+}
+
+// GetSalesReceivablesSetup reads the single Sales_Receivables_Setup record (classic SETUP.GET) in the database
+// and company of another record (from, e.g. the record a trigger works on) — a blank one, with
+// the definition's defaults, when it does not exist yet
+func GetSalesReceivablesSetup(p0 tables.Source) *SalesReceivablesSetup {
+	return salesreceivablessetup.GetSalesReceivablesSetup(p0)
+}
+
+// GetSalesReceivablesSetupTableSchema returns the SQLite schema
+func GetSalesReceivablesSetupTableSchema() string {
+	return salesreceivablessetup.GetSalesReceivablesSetupTableSchema()
+}
+
+// GetSalesReceivablesSetupPostgresTableSchema returns the PostgreSQL schema
+func GetSalesReceivablesSetupPostgresTableSchema() string {
+	return salesreceivablessetup.GetSalesReceivablesSetupPostgresTableSchema()
+}
+
+// NewSalesReceivablesSetup returns a Sales_Receivables_Setup record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewSalesReceivablesSetup(p0 tables.Source) *SalesReceivablesSetup {
+	return salesreceivablessetup.NewSalesReceivablesSetup(p0)
+}
+
+// Table 110 Sales_Shipment_Header
+
+// SalesShipmentHeader represents Table 110: Sales_Shipment_Header
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterSalesShipmentHeaderLogic.
+type SalesShipmentHeader = salesshipmentheader.SalesShipmentHeader
+
+const SalesShipmentHeaderTableID = salesshipmentheader.SalesShipmentHeaderTableID
+const SalesShipmentHeaderTableName = salesshipmentheader.SalesShipmentHeaderTableName
+
+var SalesShipmentHeader_FieldNo = salesshipmentheader.SalesShipmentHeader_FieldNo
+
+type SalesShipmentHeaderOnInsert = salesshipmentheader.SalesShipmentHeaderOnInsert
+
+type SalesShipmentHeaderOnModify = salesshipmentheader.SalesShipmentHeaderOnModify
+
+type SalesShipmentHeaderOnDelete = salesshipmentheader.SalesShipmentHeaderOnDelete
+
+type SalesShipmentHeaderOnRename = salesshipmentheader.SalesShipmentHeaderOnRename
+
+type SalesShipmentHeaderOnBeforeInsert = salesshipmentheader.SalesShipmentHeaderOnBeforeInsert
+
+type SalesShipmentHeaderOnBeforeModify = salesshipmentheader.SalesShipmentHeaderOnBeforeModify
+
+type SalesShipmentHeaderOnBeforeDelete = salesshipmentheader.SalesShipmentHeaderOnBeforeDelete
+
+type SalesShipmentHeaderOnBeforeRename = salesshipmentheader.SalesShipmentHeaderOnBeforeRename
+
+// RegisterSalesShipmentHeaderLogic adds business logic to Sales_Shipment_Header: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterSalesShipmentHeaderLogic(p0 any) {
+	salesshipmentheader.RegisterSalesShipmentHeaderLogic(p0)
+}
+
+// GetSalesShipmentHeaderTableSchema returns the SQLite schema
+func GetSalesShipmentHeaderTableSchema() string {
+	return salesshipmentheader.GetSalesShipmentHeaderTableSchema()
+}
+
+// GetSalesShipmentHeaderPostgresTableSchema returns the PostgreSQL schema
+func GetSalesShipmentHeaderPostgresTableSchema() string {
+	return salesshipmentheader.GetSalesShipmentHeaderPostgresTableSchema()
+}
+
+// NewSalesShipmentHeader returns a Sales_Shipment_Header record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewSalesShipmentHeader(p0 tables.Source) *SalesShipmentHeader {
+	return salesshipmentheader.NewSalesShipmentHeader(p0)
+}
+
+// Table 111 Sales_Shipment_Line
+
+// SalesShipmentLineType represents the type option field
+type SalesShipmentLineType = salesshipmentline.SalesShipmentLineType
+
+// SalesShipmentLineTax_calculation_type represents the tax_calculation_type option field
+type SalesShipmentLineTax_calculation_type = salesshipmentline.SalesShipmentLineTax_calculation_type
+
+// SalesShipmentLine represents Table 111: Sales_Shipment_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterSalesShipmentLineLogic.
+type SalesShipmentLine = salesshipmentline.SalesShipmentLine
+
+const SalesShipmentLineTableID = salesshipmentline.SalesShipmentLineTableID
+const SalesShipmentLineTableName = salesshipmentline.SalesShipmentLineTableName
+
+var SalesShipmentLine_Type = salesshipmentline.SalesShipmentLine_Type
+var SalesShipmentLine_Tax_calculation_type = salesshipmentline.SalesShipmentLine_Tax_calculation_type
+var SalesShipmentLine_FieldNo = salesshipmentline.SalesShipmentLine_FieldNo
+
+type SalesShipmentLineOnInsert = salesshipmentline.SalesShipmentLineOnInsert
+
+type SalesShipmentLineOnModify = salesshipmentline.SalesShipmentLineOnModify
+
+type SalesShipmentLineOnDelete = salesshipmentline.SalesShipmentLineOnDelete
+
+type SalesShipmentLineOnRename = salesshipmentline.SalesShipmentLineOnRename
+
+type SalesShipmentLineOnBeforeInsert = salesshipmentline.SalesShipmentLineOnBeforeInsert
+
+type SalesShipmentLineOnBeforeModify = salesshipmentline.SalesShipmentLineOnBeforeModify
+
+type SalesShipmentLineOnBeforeDelete = salesshipmentline.SalesShipmentLineOnBeforeDelete
+
+type SalesShipmentLineOnBeforeRename = salesshipmentline.SalesShipmentLineOnBeforeRename
+
+// RegisterSalesShipmentLineLogic adds business logic to Sales_Shipment_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterSalesShipmentLineLogic(p0 any) {
+	salesshipmentline.RegisterSalesShipmentLineLogic(p0)
+}
+
+// GetSalesShipmentLineTableSchema returns the SQLite schema
+func GetSalesShipmentLineTableSchema() string {
+	return salesshipmentline.GetSalesShipmentLineTableSchema()
+}
+
+// GetSalesShipmentLinePostgresTableSchema returns the PostgreSQL schema
+func GetSalesShipmentLinePostgresTableSchema() string {
+	return salesshipmentline.GetSalesShipmentLinePostgresTableSchema()
+}
+
+// NewSalesShipmentLine returns a Sales_Shipment_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewSalesShipmentLine(p0 tables.Source) *SalesShipmentLine {
+	return salesshipmentline.NewSalesShipmentLine(p0)
+}
+
+// Table 13 Salesperson_Purchaser
+
+// SalespersonPurchaser represents Table 13: Salesperson_Purchaser
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterSalespersonPurchaserLogic.
+type SalespersonPurchaser = salespersonpurchaser.SalespersonPurchaser
+
+const SalespersonPurchaserTableID = salespersonpurchaser.SalespersonPurchaserTableID
+const SalespersonPurchaserTableName = salespersonpurchaser.SalespersonPurchaserTableName
+
+var SalespersonPurchaser_FieldNo = salespersonpurchaser.SalespersonPurchaser_FieldNo
+
+type SalespersonPurchaserOnInsert = salespersonpurchaser.SalespersonPurchaserOnInsert
+
+type SalespersonPurchaserOnModify = salespersonpurchaser.SalespersonPurchaserOnModify
+
+type SalespersonPurchaserOnDelete = salespersonpurchaser.SalespersonPurchaserOnDelete
+
+type SalespersonPurchaserOnRename = salespersonpurchaser.SalespersonPurchaserOnRename
+
+type SalespersonPurchaserOnBeforeInsert = salespersonpurchaser.SalespersonPurchaserOnBeforeInsert
+
+type SalespersonPurchaserOnBeforeModify = salespersonpurchaser.SalespersonPurchaserOnBeforeModify
+
+type SalespersonPurchaserOnBeforeDelete = salespersonpurchaser.SalespersonPurchaserOnBeforeDelete
+
+type SalespersonPurchaserOnBeforeRename = salespersonpurchaser.SalespersonPurchaserOnBeforeRename
+
+// RegisterSalespersonPurchaserLogic adds business logic to Salesperson_Purchaser: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterSalespersonPurchaserLogic(p0 any) {
+	salespersonpurchaser.RegisterSalespersonPurchaserLogic(p0)
+}
+
+// GetSalespersonPurchaserTableSchema returns the SQLite schema
+func GetSalespersonPurchaserTableSchema() string {
+	return salespersonpurchaser.GetSalespersonPurchaserTableSchema()
+}
+
+// GetSalespersonPurchaserPostgresTableSchema returns the PostgreSQL schema
+func GetSalespersonPurchaserPostgresTableSchema() string {
+	return salespersonpurchaser.GetSalespersonPurchaserPostgresTableSchema()
+}
+
+// NewSalespersonPurchaser returns a Salesperson_Purchaser record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewSalespersonPurchaser(p0 tables.Source) *SalespersonPurchaser {
+	return salespersonpurchaser.NewSalespersonPurchaser(p0)
+}
+
+// Table 2000000158 Security_Event
+
+// SecurityEventEvent represents the event option field
+type SecurityEventEvent = securityevent.SecurityEventEvent
+
+// SecurityEvent represents Table 2000000158: Security_Event
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterSecurityEventLogic.
+type SecurityEvent = securityevent.SecurityEvent
+
+const SecurityEventTableID = securityevent.SecurityEventTableID
+const SecurityEventTableName = securityevent.SecurityEventTableName
+
+var SecurityEvent_Event = securityevent.SecurityEvent_Event
+var SecurityEvent_FieldNo = securityevent.SecurityEvent_FieldNo
+
+type SecurityEventOnInsert = securityevent.SecurityEventOnInsert
+
+type SecurityEventOnModify = securityevent.SecurityEventOnModify
+
+type SecurityEventOnDelete = securityevent.SecurityEventOnDelete
+
+type SecurityEventOnRename = securityevent.SecurityEventOnRename
+
+type SecurityEventOnBeforeInsert = securityevent.SecurityEventOnBeforeInsert
+
+type SecurityEventOnBeforeModify = securityevent.SecurityEventOnBeforeModify
+
+type SecurityEventOnBeforeDelete = securityevent.SecurityEventOnBeforeDelete
+
+type SecurityEventOnBeforeRename = securityevent.SecurityEventOnBeforeRename
+
+// RegisterSecurityEventLogic adds business logic to Security_Event: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterSecurityEventLogic(p0 any) {
+	securityevent.RegisterSecurityEventLogic(p0)
+}
+
+// GetSecurityEventTableSchema returns the SQLite schema
+func GetSecurityEventTableSchema() string {
+	return securityevent.GetSecurityEventTableSchema()
+}
+
+// GetSecurityEventPostgresTableSchema returns the PostgreSQL schema
+func GetSecurityEventPostgresTableSchema() string {
+	return securityevent.GetSecurityEventPostgresTableSchema()
+}
+
+// NewSecurityEvent returns a Security_Event record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewSecurityEvent(p0 tables.Source) *SecurityEvent {
+	return securityevent.NewSecurityEvent(p0)
+}
+
+// Table 909 Sent_Email_Entry
+
+// SentEmailEntryDocument_type represents the document_type option field
+type SentEmailEntryDocument_type = sentemailentry.SentEmailEntryDocument_type
+
+// SentEmailEntryStatus represents the status option field
+type SentEmailEntryStatus = sentemailentry.SentEmailEntryStatus
+
+// SentEmailEntry represents Table 909: Sent_Email_Entry
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterSentEmailEntryLogic.
+type SentEmailEntry = sentemailentry.SentEmailEntry
+
+const SentEmailEntryTableID = sentemailentry.SentEmailEntryTableID
+const SentEmailEntryTableName = sentemailentry.SentEmailEntryTableName
+
+var SentEmailEntry_Document_type = sentemailentry.SentEmailEntry_Document_type
+var SentEmailEntry_Status = sentemailentry.SentEmailEntry_Status
+var SentEmailEntry_FieldNo = sentemailentry.SentEmailEntry_FieldNo
+
+type SentEmailEntryOnInsert = sentemailentry.SentEmailEntryOnInsert
+
+type SentEmailEntryOnModify = sentemailentry.SentEmailEntryOnModify
+
+type SentEmailEntryOnDelete = sentemailentry.SentEmailEntryOnDelete
+
+type SentEmailEntryOnRename = sentemailentry.SentEmailEntryOnRename
+
+type SentEmailEntryOnBeforeInsert = sentemailentry.SentEmailEntryOnBeforeInsert
+
+type SentEmailEntryOnBeforeModify = sentemailentry.SentEmailEntryOnBeforeModify
+
+type SentEmailEntryOnBeforeDelete = sentemailentry.SentEmailEntryOnBeforeDelete
+
+type SentEmailEntryOnBeforeRename = sentemailentry.SentEmailEntryOnBeforeRename
+
+// RegisterSentEmailEntryLogic adds business logic to Sent_Email_Entry: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterSentEmailEntryLogic(p0 any) {
+	sentemailentry.RegisterSentEmailEntryLogic(p0)
+}
+
+// GetSentEmailEntryTableSchema returns the SQLite schema
+func GetSentEmailEntryTableSchema() string {
+	return sentemailentry.GetSentEmailEntryTableSchema()
+}
+
+// GetSentEmailEntryPostgresTableSchema returns the PostgreSQL schema
+func GetSentEmailEntryPostgresTableSchema() string {
+	return sentemailentry.GetSentEmailEntryPostgresTableSchema()
+}
+
+// NewSentEmailEntry returns a Sent_Email_Entry record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewSentEmailEntry(p0 tables.Source) *SentEmailEntry {
+	return sentemailentry.NewSentEmailEntry(p0)
+}
+
+// Table 345 Setup_Checklist_Comment
+
+// SetupChecklistComment represents Table 345: Setup_Checklist_Comment
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterSetupChecklistCommentLogic.
+type SetupChecklistComment = setupchecklistcomment.SetupChecklistComment
+
+const SetupChecklistCommentTableID = setupchecklistcomment.SetupChecklistCommentTableID
+const SetupChecklistCommentTableName = setupchecklistcomment.SetupChecklistCommentTableName
+
+var SetupChecklistComment_FieldNo = setupchecklistcomment.SetupChecklistComment_FieldNo
+
+type SetupChecklistCommentOnInsert = setupchecklistcomment.SetupChecklistCommentOnInsert
+
+type SetupChecklistCommentOnModify = setupchecklistcomment.SetupChecklistCommentOnModify
+
+type SetupChecklistCommentOnDelete = setupchecklistcomment.SetupChecklistCommentOnDelete
+
+type SetupChecklistCommentOnRename = setupchecklistcomment.SetupChecklistCommentOnRename
+
+type SetupChecklistCommentOnBeforeInsert = setupchecklistcomment.SetupChecklistCommentOnBeforeInsert
+
+type SetupChecklistCommentOnBeforeModify = setupchecklistcomment.SetupChecklistCommentOnBeforeModify
+
+type SetupChecklistCommentOnBeforeDelete = setupchecklistcomment.SetupChecklistCommentOnBeforeDelete
+
+type SetupChecklistCommentOnBeforeRename = setupchecklistcomment.SetupChecklistCommentOnBeforeRename
+
+// RegisterSetupChecklistCommentLogic adds business logic to Setup_Checklist_Comment: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterSetupChecklistCommentLogic(p0 any) {
+	setupchecklistcomment.RegisterSetupChecklistCommentLogic(p0)
+}
+
+// GetSetupChecklistCommentTableSchema returns the SQLite schema
+func GetSetupChecklistCommentTableSchema() string {
+	return setupchecklistcomment.GetSetupChecklistCommentTableSchema()
+}
+
+// GetSetupChecklistCommentPostgresTableSchema returns the PostgreSQL schema
+func GetSetupChecklistCommentPostgresTableSchema() string {
+	return setupchecklistcomment.GetSetupChecklistCommentPostgresTableSchema()
+}
+
+// NewSetupChecklistComment returns a Setup_Checklist_Comment record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewSetupChecklistComment(p0 tables.Source) *SetupChecklistComment {
+	return setupchecklistcomment.NewSetupChecklistComment(p0)
+}
+
+// Table 344 Setup_Checklist_Line
+
+// SetupChecklistLineStatus represents the status option field
+type SetupChecklistLineStatus = setupchecklistline.SetupChecklistLineStatus
+
+// SetupChecklistLine represents Table 344: Setup_Checklist_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterSetupChecklistLineLogic.
+type SetupChecklistLine = setupchecklistline.SetupChecklistLine
+
+const SetupChecklistLineTableID = setupchecklistline.SetupChecklistLineTableID
+const SetupChecklistLineTableName = setupchecklistline.SetupChecklistLineTableName
+
+var SetupChecklistLine_Status = setupchecklistline.SetupChecklistLine_Status
+var SetupChecklistLine_FieldNo = setupchecklistline.SetupChecklistLine_FieldNo
+
+type SetupChecklistLineOnInsert = setupchecklistline.SetupChecklistLineOnInsert
+
+type SetupChecklistLineOnModify = setupchecklistline.SetupChecklistLineOnModify
+
+type SetupChecklistLineOnDelete = setupchecklistline.SetupChecklistLineOnDelete
+
+type SetupChecklistLineOnRename = setupchecklistline.SetupChecklistLineOnRename
+
+type SetupChecklistLineOnBeforeInsert = setupchecklistline.SetupChecklistLineOnBeforeInsert
+
+type SetupChecklistLineOnBeforeModify = setupchecklistline.SetupChecklistLineOnBeforeModify
+
+type SetupChecklistLineOnBeforeDelete = setupchecklistline.SetupChecklistLineOnBeforeDelete
+
+type SetupChecklistLineOnBeforeRename = setupchecklistline.SetupChecklistLineOnBeforeRename
+
+// RegisterSetupChecklistLineLogic adds business logic to Setup_Checklist_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterSetupChecklistLineLogic(p0 any) {
+	setupchecklistline.RegisterSetupChecklistLineLogic(p0)
+}
+
+// GetSetupChecklistLineTableSchema returns the SQLite schema
+func GetSetupChecklistLineTableSchema() string {
+	return setupchecklistline.GetSetupChecklistLineTableSchema()
+}
+
+// GetSetupChecklistLinePostgresTableSchema returns the PostgreSQL schema
+func GetSetupChecklistLinePostgresTableSchema() string {
+	return setupchecklistline.GetSetupChecklistLinePostgresTableSchema()
+}
+
+// NewSetupChecklistLine returns a Setup_Checklist_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewSetupChecklistLine(p0 tables.Source) *SetupChecklistLine {
+	return setupchecklistline.NewSetupChecklistLine(p0)
+}
+
+// Table 222 Ship_to_Address
+
+// ShipToAddress represents Table 222: Ship_to_Address
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterShipToAddressLogic.
+type ShipToAddress = shiptoaddress.ShipToAddress
+
+const ShipToAddressTableID = shiptoaddress.ShipToAddressTableID
+const ShipToAddressTableName = shiptoaddress.ShipToAddressTableName
+
+var ShipToAddress_FieldNo = shiptoaddress.ShipToAddress_FieldNo
+
+type ShipToAddressOnInsert = shiptoaddress.ShipToAddressOnInsert
+
+type ShipToAddressOnModify = shiptoaddress.ShipToAddressOnModify
+
+type ShipToAddressOnDelete = shiptoaddress.ShipToAddressOnDelete
+
+type ShipToAddressOnRename = shiptoaddress.ShipToAddressOnRename
+
+type ShipToAddressOnBeforeInsert = shiptoaddress.ShipToAddressOnBeforeInsert
+
+type ShipToAddressOnBeforeModify = shiptoaddress.ShipToAddressOnBeforeModify
+
+type ShipToAddressOnBeforeDelete = shiptoaddress.ShipToAddressOnBeforeDelete
+
+type ShipToAddressOnBeforeRename = shiptoaddress.ShipToAddressOnBeforeRename
+
+// RegisterShipToAddressLogic adds business logic to Ship_to_Address: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterShipToAddressLogic(p0 any) {
+	shiptoaddress.RegisterShipToAddressLogic(p0)
+}
+
+// GetShipToAddressTableSchema returns the SQLite schema
+func GetShipToAddressTableSchema() string {
+	return shiptoaddress.GetShipToAddressTableSchema()
+}
+
+// GetShipToAddressPostgresTableSchema returns the PostgreSQL schema
+func GetShipToAddressPostgresTableSchema() string {
+	return shiptoaddress.GetShipToAddressPostgresTableSchema()
+}
+
+// NewShipToAddress returns a Ship_to_Address record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewShipToAddress(p0 tables.Source) *ShipToAddress {
+	return shiptoaddress.NewShipToAddress(p0)
+}
+
+// Table 10 Shipment_Method
+
+// ShipmentMethod represents Table 10: Shipment_Method
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterShipmentMethodLogic.
+type ShipmentMethod = shipmentmethod.ShipmentMethod
+
+const ShipmentMethodTableID = shipmentmethod.ShipmentMethodTableID
+const ShipmentMethodTableName = shipmentmethod.ShipmentMethodTableName
+
+var ShipmentMethod_FieldNo = shipmentmethod.ShipmentMethod_FieldNo
+
+type ShipmentMethodOnInsert = shipmentmethod.ShipmentMethodOnInsert
+
+type ShipmentMethodOnModify = shipmentmethod.ShipmentMethodOnModify
+
+type ShipmentMethodOnDelete = shipmentmethod.ShipmentMethodOnDelete
+
+type ShipmentMethodOnRename = shipmentmethod.ShipmentMethodOnRename
+
+type ShipmentMethodOnBeforeInsert = shipmentmethod.ShipmentMethodOnBeforeInsert
+
+type ShipmentMethodOnBeforeModify = shipmentmethod.ShipmentMethodOnBeforeModify
+
+type ShipmentMethodOnBeforeDelete = shipmentmethod.ShipmentMethodOnBeforeDelete
+
+type ShipmentMethodOnBeforeRename = shipmentmethod.ShipmentMethodOnBeforeRename
+
+// RegisterShipmentMethodLogic adds business logic to Shipment_Method: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterShipmentMethodLogic(p0 any) {
+	shipmentmethod.RegisterShipmentMethodLogic(p0)
+}
+
+// GetShipmentMethodTableSchema returns the SQLite schema
+func GetShipmentMethodTableSchema() string {
+	return shipmentmethod.GetShipmentMethodTableSchema()
+}
+
+// GetShipmentMethodPostgresTableSchema returns the PostgreSQL schema
+func GetShipmentMethodPostgresTableSchema() string {
+	return shipmentmethod.GetShipmentMethodPostgresTableSchema()
+}
+
+// NewShipmentMethod returns a Shipment_Method record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewShipmentMethod(p0 tables.Source) *ShipmentMethod {
+	return shipmentmethod.NewShipmentMethod(p0)
+}
+
+// Table 291 Shipping_Agent
+
+// ShippingAgent represents Table 291: Shipping_Agent
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterShippingAgentLogic.
+type ShippingAgent = shippingagent.ShippingAgent
+
+const ShippingAgentTableID = shippingagent.ShippingAgentTableID
+const ShippingAgentTableName = shippingagent.ShippingAgentTableName
+
+var ShippingAgent_FieldNo = shippingagent.ShippingAgent_FieldNo
+
+type ShippingAgentOnInsert = shippingagent.ShippingAgentOnInsert
+
+type ShippingAgentOnModify = shippingagent.ShippingAgentOnModify
+
+type ShippingAgentOnDelete = shippingagent.ShippingAgentOnDelete
+
+type ShippingAgentOnRename = shippingagent.ShippingAgentOnRename
+
+type ShippingAgentOnBeforeInsert = shippingagent.ShippingAgentOnBeforeInsert
+
+type ShippingAgentOnBeforeModify = shippingagent.ShippingAgentOnBeforeModify
+
+type ShippingAgentOnBeforeDelete = shippingagent.ShippingAgentOnBeforeDelete
+
+type ShippingAgentOnBeforeRename = shippingagent.ShippingAgentOnBeforeRename
+
+// RegisterShippingAgentLogic adds business logic to Shipping_Agent: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterShippingAgentLogic(p0 any) {
+	shippingagent.RegisterShippingAgentLogic(p0)
+}
+
+// GetShippingAgentTableSchema returns the SQLite schema
+func GetShippingAgentTableSchema() string {
+	return shippingagent.GetShippingAgentTableSchema()
+}
+
+// GetShippingAgentPostgresTableSchema returns the PostgreSQL schema
+func GetShippingAgentPostgresTableSchema() string {
+	return shippingagent.GetShippingAgentPostgresTableSchema()
+}
+
+// NewShippingAgent returns a Shipping_Agent record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewShippingAgent(p0 tables.Source) *ShippingAgent {
+	return shippingagent.NewShippingAgent(p0)
+}
+
+// Table 409 SMTP_Setup
+
+// SMTPSetup represents Table 409: SMTP_Setup
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterSMTPSetupLogic.
+type SMTPSetup = smtpsetup.SMTPSetup
+
+const SMTPSetupTableID = smtpsetup.SMTPSetupTableID
+const SMTPSetupTableName = smtpsetup.SMTPSetupTableName
+
+var SMTPSetup_FieldNo = smtpsetup.SMTPSetup_FieldNo
+
+type SMTPSetupOnInsert = smtpsetup.SMTPSetupOnInsert
+
+type SMTPSetupOnModify = smtpsetup.SMTPSetupOnModify
+
+type SMTPSetupOnDelete = smtpsetup.SMTPSetupOnDelete
+
+type SMTPSetupOnRename = smtpsetup.SMTPSetupOnRename
+
+type SMTPSetupOnBeforeInsert = smtpsetup.SMTPSetupOnBeforeInsert
+
+type SMTPSetupOnBeforeModify = smtpsetup.SMTPSetupOnBeforeModify
+
+type SMTPSetupOnBeforeDelete = smtpsetup.SMTPSetupOnBeforeDelete
+
+type SMTPSetupOnBeforeRename = smtpsetup.SMTPSetupOnBeforeRename
+
+// RegisterSMTPSetupLogic adds business logic to SMTP_Setup: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterSMTPSetupLogic(p0 any) {
+	smtpsetup.RegisterSMTPSetupLogic(p0)
+}
+
+// GetSMTPSetup reads the single SMTP_Setup record (classic SETUP.GET) in the database
+// and company of another record (from, e.g. the record a trigger works on) — a blank one, with
+// the definition's defaults, when it does not exist yet
+func GetSMTPSetup(p0 tables.Source) *SMTPSetup {
+	return smtpsetup.GetSMTPSetup(p0)
+}
+
+// GetSMTPSetupTableSchema returns the SQLite schema
+func GetSMTPSetupTableSchema() string {
+	return smtpsetup.GetSMTPSetupTableSchema()
+}
+
+// GetSMTPSetupPostgresTableSchema returns the PostgreSQL schema
+func GetSMTPSetupPostgresTableSchema() string {
+	return smtpsetup.GetSMTPSetupPostgresTableSchema()
+}
+
+// NewSMTPSetup returns a SMTP_Setup record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewSMTPSetup(p0 tables.Source) *SMTPSetup {
+	return smtpsetup.NewSMTPSetup(p0)
+}
+
+// Table 230 Source_Code
+
+// SourceCode represents Table 230: Source_Code
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterSourceCodeLogic.
+type SourceCode = sourcecode.SourceCode
+
+const SourceCodeTableID = sourcecode.SourceCodeTableID
+const SourceCodeTableName = sourcecode.SourceCodeTableName
+
+var SourceCode_FieldNo = sourcecode.SourceCode_FieldNo
+
+type SourceCodeOnInsert = sourcecode.SourceCodeOnInsert
+
+type SourceCodeOnModify = sourcecode.SourceCodeOnModify
+
+type SourceCodeOnDelete = sourcecode.SourceCodeOnDelete
+
+type SourceCodeOnRename = sourcecode.SourceCodeOnRename
+
+type SourceCodeOnBeforeInsert = sourcecode.SourceCodeOnBeforeInsert
+
+type SourceCodeOnBeforeModify = sourcecode.SourceCodeOnBeforeModify
+
+type SourceCodeOnBeforeDelete = sourcecode.SourceCodeOnBeforeDelete
+
+type SourceCodeOnBeforeRename = sourcecode.SourceCodeOnBeforeRename
+
+// RegisterSourceCodeLogic adds business logic to Source_Code: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterSourceCodeLogic(p0 any) {
+	sourcecode.RegisterSourceCodeLogic(p0)
+}
+
+// GetSourceCodeTableSchema returns the SQLite schema
+func GetSourceCodeTableSchema() string {
+	return sourcecode.GetSourceCodeTableSchema()
+}
+
+// GetSourceCodePostgresTableSchema returns the PostgreSQL schema
+func GetSourceCodePostgresTableSchema() string {
+	return sourcecode.GetSourceCodePostgresTableSchema()
+}
+
+// NewSourceCode returns a Source_Code record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewSourceCode(p0 tables.Source) *SourceCode {
+	return sourcecode.NewSourceCode(p0)
+}
+
+// Table 242 Source_Code_Setup
+
+// SourceCodeSetup represents Table 242: Source_Code_Setup
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterSourceCodeSetupLogic.
+type SourceCodeSetup = sourcecodesetup.SourceCodeSetup
+
+const SourceCodeSetupTableID = sourcecodesetup.SourceCodeSetupTableID
+const SourceCodeSetupTableName = sourcecodesetup.SourceCodeSetupTableName
+
+var SourceCodeSetup_FieldNo = sourcecodesetup.SourceCodeSetup_FieldNo
+
+type SourceCodeSetupOnInsert = sourcecodesetup.SourceCodeSetupOnInsert
+
+type SourceCodeSetupOnModify = sourcecodesetup.SourceCodeSetupOnModify
+
+type SourceCodeSetupOnDelete = sourcecodesetup.SourceCodeSetupOnDelete
+
+type SourceCodeSetupOnRename = sourcecodesetup.SourceCodeSetupOnRename
+
+type SourceCodeSetupOnBeforeInsert = sourcecodesetup.SourceCodeSetupOnBeforeInsert
+
+type SourceCodeSetupOnBeforeModify = sourcecodesetup.SourceCodeSetupOnBeforeModify
+
+type SourceCodeSetupOnBeforeDelete = sourcecodesetup.SourceCodeSetupOnBeforeDelete
+
+type SourceCodeSetupOnBeforeRename = sourcecodesetup.SourceCodeSetupOnBeforeRename
+
+// RegisterSourceCodeSetupLogic adds business logic to Source_Code_Setup: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterSourceCodeSetupLogic(p0 any) {
+	sourcecodesetup.RegisterSourceCodeSetupLogic(p0)
+}
+
+// GetSourceCodeSetup reads the single Source_Code_Setup record (classic SETUP.GET) in the database
+// and company of another record (from, e.g. the record a trigger works on) — a blank one, with
+// the definition's defaults, when it does not exist yet
+func GetSourceCodeSetup(p0 tables.Source) *SourceCodeSetup {
+	return sourcecodesetup.GetSourceCodeSetup(p0)
+}
+
+// GetSourceCodeSetupTableSchema returns the SQLite schema
+func GetSourceCodeSetupTableSchema() string {
+	return sourcecodesetup.GetSourceCodeSetupTableSchema()
+}
+
+// GetSourceCodeSetupPostgresTableSchema returns the PostgreSQL schema
+func GetSourceCodeSetupPostgresTableSchema() string {
+	return sourcecodesetup.GetSourceCodeSetupPostgresTableSchema()
+}
+
+// NewSourceCodeSetup returns a Source_Code_Setup record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewSourceCodeSetup(p0 tables.Source) *SourceCodeSetup {
+	return sourcecodesetup.NewSourceCodeSetup(p0)
+}
+
+// Table 7 Standard_Text
+
+// StandardText represents Table 7: Standard_Text
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterStandardTextLogic.
+type StandardText = standardtext.StandardText
+
+const StandardTextTableID = standardtext.StandardTextTableID
+const StandardTextTableName = standardtext.StandardTextTableName
+
+var StandardText_FieldNo = standardtext.StandardText_FieldNo
+
+type StandardTextOnInsert = standardtext.StandardTextOnInsert
+
+type StandardTextOnModify = standardtext.StandardTextOnModify
+
+type StandardTextOnDelete = standardtext.StandardTextOnDelete
+
+type StandardTextOnRename = standardtext.StandardTextOnRename
+
+type StandardTextOnBeforeInsert = standardtext.StandardTextOnBeforeInsert
+
+type StandardTextOnBeforeModify = standardtext.StandardTextOnBeforeModify
+
+type StandardTextOnBeforeDelete = standardtext.StandardTextOnBeforeDelete
+
+type StandardTextOnBeforeRename = standardtext.StandardTextOnBeforeRename
+
+// RegisterStandardTextLogic adds business logic to Standard_Text: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterStandardTextLogic(p0 any) {
+	standardtext.RegisterStandardTextLogic(p0)
+}
+
+// GetStandardTextTableSchema returns the SQLite schema
+func GetStandardTextTableSchema() string {
+	return standardtext.GetStandardTextTableSchema()
+}
+
+// GetStandardTextPostgresTableSchema returns the PostgreSQL schema
+func GetStandardTextPostgresTableSchema() string {
+	return standardtext.GetStandardTextPostgresTableSchema()
+}
+
+// NewStandardText returns a Standard_Text record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewStandardText(p0 tables.Source) *StandardText {
+	return standardtext.NewStandardText(p0)
+}
+
+// Table 163 Step
+
+// Step represents Table 163: Step
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterStepLogic.
+type Step = step.Step
+
+const StepTableID = step.StepTableID
+const StepTableName = step.StepTableName
+
+var Step_FieldNo = step.Step_FieldNo
+
+type StepOnInsert = step.StepOnInsert
+
+type StepOnModify = step.StepOnModify
+
+type StepOnDelete = step.StepOnDelete
+
+type StepOnRename = step.StepOnRename
+
+type StepOnBeforeInsert = step.StepOnBeforeInsert
+
+type StepOnBeforeModify = step.StepOnBeforeModify
+
+type StepOnBeforeDelete = step.StepOnBeforeDelete
+
+type StepOnBeforeRename = step.StepOnBeforeRename
+
+// RegisterStepLogic adds business logic to Step: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterStepLogic(p0 any) {
+	step.RegisterStepLogic(p0)
+}
+
+// GetStepTableSchema returns the SQLite schema
+func GetStepTableSchema() string {
+	return step.GetStepTableSchema()
+}
+
+// GetStepPostgresTableSchema returns the PostgreSQL schema
+func GetStepPostgresTableSchema() string {
+	return step.GetStepPostgresTableSchema()
+}
+
+// NewStep returns a Step record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewStep(p0 tables.Source) *Step {
+	return step.NewStep(p0)
+}
+
+// Table 260 Tariff_Number
+
+// TariffNumber represents Table 260: Tariff_Number
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterTariffNumberLogic.
+type TariffNumber = tariffnumber.TariffNumber
+
+const TariffNumberTableID = tariffnumber.TariffNumberTableID
+const TariffNumberTableName = tariffnumber.TariffNumberTableName
+
+var TariffNumber_FieldNo = tariffnumber.TariffNumber_FieldNo
+
+type TariffNumberOnInsert = tariffnumber.TariffNumberOnInsert
+
+type TariffNumberOnModify = tariffnumber.TariffNumberOnModify
+
+type TariffNumberOnDelete = tariffnumber.TariffNumberOnDelete
+
+type TariffNumberOnRename = tariffnumber.TariffNumberOnRename
+
+type TariffNumberOnBeforeInsert = tariffnumber.TariffNumberOnBeforeInsert
+
+type TariffNumberOnBeforeModify = tariffnumber.TariffNumberOnBeforeModify
+
+type TariffNumberOnBeforeDelete = tariffnumber.TariffNumberOnBeforeDelete
+
+type TariffNumberOnBeforeRename = tariffnumber.TariffNumberOnBeforeRename
+
+// RegisterTariffNumberLogic adds business logic to Tariff_Number: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterTariffNumberLogic(p0 any) {
+	tariffnumber.RegisterTariffNumberLogic(p0)
+}
+
+// GetTariffNumberTableSchema returns the SQLite schema
+func GetTariffNumberTableSchema() string {
+	return tariffnumber.GetTariffNumberTableSchema()
+}
+
+// GetTariffNumberPostgresTableSchema returns the PostgreSQL schema
+func GetTariffNumberPostgresTableSchema() string {
+	return tariffnumber.GetTariffNumberPostgresTableSchema()
+}
+
+// NewTariffNumber returns a Tariff_Number record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewTariffNumber(p0 tables.Source) *TariffNumber {
+	return tariffnumber.NewTariffNumber(p0)
+}
+
+// Table 162 Task
+
+// Task represents Table 162: Task
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterTaskLogic.
+type Task = task.Task
+
+const TaskTableID = task.TaskTableID
+const TaskTableName = task.TaskTableName
+
+var Task_FieldNo = task.Task_FieldNo
+
+type TaskOnInsert = task.TaskOnInsert
+
+type TaskOnModify = task.TaskOnModify
+
+type TaskOnDelete = task.TaskOnDelete
+
+type TaskOnRename = task.TaskOnRename
+
+type TaskOnBeforeInsert = task.TaskOnBeforeInsert
+
+type TaskOnBeforeModify = task.TaskOnBeforeModify
+
+type TaskOnBeforeDelete = task.TaskOnBeforeDelete
+
+type TaskOnBeforeRename = task.TaskOnBeforeRename
+
+// RegisterTaskLogic adds business logic to Task: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterTaskLogic(p0 any) {
+	task.RegisterTaskLogic(p0)
+}
+
+// GetTaskTableSchema returns the SQLite schema
+func GetTaskTableSchema() string {
+	return task.GetTaskTableSchema()
+}
+
+// GetTaskPostgresTableSchema returns the PostgreSQL schema
+func GetTaskPostgresTableSchema() string {
+	return task.GetTaskPostgresTableSchema()
+}
+
+// NewTask returns a Task record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewTask(p0 tables.Source) *Task {
+	return task.NewTask(p0)
+}
+
+// Table 318 Tax_Area
+
+// TaxArea represents Table 318: Tax_Area
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterTaxAreaLogic.
+type TaxArea = taxarea.TaxArea
+
+const TaxAreaTableID = taxarea.TaxAreaTableID
+const TaxAreaTableName = taxarea.TaxAreaTableName
+
+var TaxArea_FieldNo = taxarea.TaxArea_FieldNo
+
+type TaxAreaOnInsert = taxarea.TaxAreaOnInsert
+
+type TaxAreaOnModify = taxarea.TaxAreaOnModify
+
+type TaxAreaOnDelete = taxarea.TaxAreaOnDelete
+
+type TaxAreaOnRename = taxarea.TaxAreaOnRename
+
+type TaxAreaOnBeforeInsert = taxarea.TaxAreaOnBeforeInsert
+
+type TaxAreaOnBeforeModify = taxarea.TaxAreaOnBeforeModify
+
+type TaxAreaOnBeforeDelete = taxarea.TaxAreaOnBeforeDelete
+
+type TaxAreaOnBeforeRename = taxarea.TaxAreaOnBeforeRename
+
+// RegisterTaxAreaLogic adds business logic to Tax_Area: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterTaxAreaLogic(p0 any) {
+	taxarea.RegisterTaxAreaLogic(p0)
+}
+
+// GetTaxAreaTableSchema returns the SQLite schema
+func GetTaxAreaTableSchema() string {
+	return taxarea.GetTaxAreaTableSchema()
+}
+
+// GetTaxAreaPostgresTableSchema returns the PostgreSQL schema
+func GetTaxAreaPostgresTableSchema() string {
+	return taxarea.GetTaxAreaPostgresTableSchema()
+}
+
+// NewTaxArea returns a Tax_Area record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewTaxArea(p0 tables.Source) *TaxArea {
+	return taxarea.NewTaxArea(p0)
+}
+
+// Table 319 Tax_Area_Line
+
+// TaxAreaLine represents Table 319: Tax_Area_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterTaxAreaLineLogic.
+type TaxAreaLine = taxarealine.TaxAreaLine
+
+const TaxAreaLineTableID = taxarealine.TaxAreaLineTableID
+const TaxAreaLineTableName = taxarealine.TaxAreaLineTableName
+
+var TaxAreaLine_FieldNo = taxarealine.TaxAreaLine_FieldNo
+
+type TaxAreaLineOnInsert = taxarealine.TaxAreaLineOnInsert
+
+type TaxAreaLineOnModify = taxarealine.TaxAreaLineOnModify
+
+type TaxAreaLineOnDelete = taxarealine.TaxAreaLineOnDelete
+
+type TaxAreaLineOnRename = taxarealine.TaxAreaLineOnRename
+
+type TaxAreaLineOnBeforeInsert = taxarealine.TaxAreaLineOnBeforeInsert
+
+type TaxAreaLineOnBeforeModify = taxarealine.TaxAreaLineOnBeforeModify
+
+type TaxAreaLineOnBeforeDelete = taxarealine.TaxAreaLineOnBeforeDelete
+
+type TaxAreaLineOnBeforeRename = taxarealine.TaxAreaLineOnBeforeRename
+
+// RegisterTaxAreaLineLogic adds business logic to Tax_Area_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterTaxAreaLineLogic(p0 any) {
+	taxarealine.RegisterTaxAreaLineLogic(p0)
+}
+
+// GetTaxAreaLineTableSchema returns the SQLite schema
+func GetTaxAreaLineTableSchema() string {
+	return taxarealine.GetTaxAreaLineTableSchema()
+}
+
+// GetTaxAreaLinePostgresTableSchema returns the PostgreSQL schema
+func GetTaxAreaLinePostgresTableSchema() string {
+	return taxarealine.GetTaxAreaLinePostgresTableSchema()
+}
+
+// NewTaxAreaLine returns a Tax_Area_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewTaxAreaLine(p0 tables.Source) *TaxAreaLine {
+	return taxarealine.NewTaxAreaLine(p0)
+}
+
+// Table 323 Tax_Business_Posting_Group
+
+// TaxBusinessPostingGroup represents Table 323: Tax_Business_Posting_Group
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterTaxBusinessPostingGroupLogic.
+type TaxBusinessPostingGroup = taxbusinesspostinggroup.TaxBusinessPostingGroup
+
+const TaxBusinessPostingGroupTableID = taxbusinesspostinggroup.TaxBusinessPostingGroupTableID
+const TaxBusinessPostingGroupTableName = taxbusinesspostinggroup.TaxBusinessPostingGroupTableName
+
+var TaxBusinessPostingGroup_FieldNo = taxbusinesspostinggroup.TaxBusinessPostingGroup_FieldNo
+
+type TaxBusinessPostingGroupOnInsert = taxbusinesspostinggroup.TaxBusinessPostingGroupOnInsert
+
+type TaxBusinessPostingGroupOnModify = taxbusinesspostinggroup.TaxBusinessPostingGroupOnModify
+
+type TaxBusinessPostingGroupOnDelete = taxbusinesspostinggroup.TaxBusinessPostingGroupOnDelete
+
+type TaxBusinessPostingGroupOnRename = taxbusinesspostinggroup.TaxBusinessPostingGroupOnRename
+
+type TaxBusinessPostingGroupOnBeforeInsert = taxbusinesspostinggroup.TaxBusinessPostingGroupOnBeforeInsert
+
+type TaxBusinessPostingGroupOnBeforeModify = taxbusinesspostinggroup.TaxBusinessPostingGroupOnBeforeModify
+
+type TaxBusinessPostingGroupOnBeforeDelete = taxbusinesspostinggroup.TaxBusinessPostingGroupOnBeforeDelete
+
+type TaxBusinessPostingGroupOnBeforeRename = taxbusinesspostinggroup.TaxBusinessPostingGroupOnBeforeRename
+
+// RegisterTaxBusinessPostingGroupLogic adds business logic to Tax_Business_Posting_Group: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterTaxBusinessPostingGroupLogic(p0 any) {
+	taxbusinesspostinggroup.RegisterTaxBusinessPostingGroupLogic(p0)
+}
+
+// GetTaxBusinessPostingGroupTableSchema returns the SQLite schema
+func GetTaxBusinessPostingGroupTableSchema() string {
+	return taxbusinesspostinggroup.GetTaxBusinessPostingGroupTableSchema()
+}
+
+// GetTaxBusinessPostingGroupPostgresTableSchema returns the PostgreSQL schema
+func GetTaxBusinessPostingGroupPostgresTableSchema() string {
+	return taxbusinesspostinggroup.GetTaxBusinessPostingGroupPostgresTableSchema()
+}
+
+// NewTaxBusinessPostingGroup returns a Tax_Business_Posting_Group record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewTaxBusinessPostingGroup(p0 tables.Source) *TaxBusinessPostingGroup {
+	return taxbusinesspostinggroup.NewTaxBusinessPostingGroup(p0)
+}
+
+// Table 322 Tax_Detail
+
+// TaxDetailTax_type represents the tax_type option field
+type TaxDetailTax_type = taxdetail.TaxDetailTax_type
+
+// TaxDetail represents Table 322: Tax_Detail
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterTaxDetailLogic.
+type TaxDetail = taxdetail.TaxDetail
+
+const TaxDetailTableID = taxdetail.TaxDetailTableID
+const TaxDetailTableName = taxdetail.TaxDetailTableName
+
+var TaxDetail_Tax_type = taxdetail.TaxDetail_Tax_type
+var TaxDetail_FieldNo = taxdetail.TaxDetail_FieldNo
+
+type TaxDetailOnInsert = taxdetail.TaxDetailOnInsert
+
+type TaxDetailOnModify = taxdetail.TaxDetailOnModify
+
+type TaxDetailOnDelete = taxdetail.TaxDetailOnDelete
+
+type TaxDetailOnRename = taxdetail.TaxDetailOnRename
+
+type TaxDetailOnBeforeInsert = taxdetail.TaxDetailOnBeforeInsert
+
+type TaxDetailOnBeforeModify = taxdetail.TaxDetailOnBeforeModify
+
+type TaxDetailOnBeforeDelete = taxdetail.TaxDetailOnBeforeDelete
+
+type TaxDetailOnBeforeRename = taxdetail.TaxDetailOnBeforeRename
+
+// RegisterTaxDetailLogic adds business logic to Tax_Detail: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterTaxDetailLogic(p0 any) {
+	taxdetail.RegisterTaxDetailLogic(p0)
+}
+
+// GetTaxDetailTableSchema returns the SQLite schema
+func GetTaxDetailTableSchema() string {
+	return taxdetail.GetTaxDetailTableSchema()
+}
+
+// GetTaxDetailPostgresTableSchema returns the PostgreSQL schema
+func GetTaxDetailPostgresTableSchema() string {
+	return taxdetail.GetTaxDetailPostgresTableSchema()
+}
+
+// NewTaxDetail returns a Tax_Detail record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewTaxDetail(p0 tables.Source) *TaxDetail {
+	return taxdetail.NewTaxDetail(p0)
+}
+
+// Table 254 Tax_Entry
+
+// TaxEntryDocument_type represents the document_type option field
+type TaxEntryDocument_type = taxentry.TaxEntryDocument_type
+
+// TaxEntryType represents the type option field
+type TaxEntryType = taxentry.TaxEntryType
+
+// TaxEntryTax_calculation_type represents the tax_calculation_type option field
+type TaxEntryTax_calculation_type = taxentry.TaxEntryTax_calculation_type
+
+// TaxEntryTax_type represents the tax_type option field
+type TaxEntryTax_type = taxentry.TaxEntryTax_type
+
+// TaxEntry represents Table 254: Tax_Entry
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterTaxEntryLogic.
+type TaxEntry = taxentry.TaxEntry
+
+const TaxEntryTableID = taxentry.TaxEntryTableID
+const TaxEntryTableName = taxentry.TaxEntryTableName
+
+var TaxEntry_Document_type = taxentry.TaxEntry_Document_type
+var TaxEntry_Type = taxentry.TaxEntry_Type
+var TaxEntry_Tax_calculation_type = taxentry.TaxEntry_Tax_calculation_type
+var TaxEntry_Tax_type = taxentry.TaxEntry_Tax_type
+var TaxEntry_FieldNo = taxentry.TaxEntry_FieldNo
+
+type TaxEntryOnInsert = taxentry.TaxEntryOnInsert
+
+type TaxEntryOnModify = taxentry.TaxEntryOnModify
+
+type TaxEntryOnDelete = taxentry.TaxEntryOnDelete
+
+type TaxEntryOnRename = taxentry.TaxEntryOnRename
+
+type TaxEntryOnBeforeInsert = taxentry.TaxEntryOnBeforeInsert
+
+type TaxEntryOnBeforeModify = taxentry.TaxEntryOnBeforeModify
+
+type TaxEntryOnBeforeDelete = taxentry.TaxEntryOnBeforeDelete
+
+type TaxEntryOnBeforeRename = taxentry.TaxEntryOnBeforeRename
+
+// RegisterTaxEntryLogic adds business logic to Tax_Entry: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterTaxEntryLogic(p0 any) {
+	taxentry.RegisterTaxEntryLogic(p0)
+}
+
+// GetTaxEntryTableSchema returns the SQLite schema
+func GetTaxEntryTableSchema() string {
+	return taxentry.GetTaxEntryTableSchema()
+}
+
+// GetTaxEntryPostgresTableSchema returns the PostgreSQL schema
+func GetTaxEntryPostgresTableSchema() string {
+	return taxentry.GetTaxEntryPostgresTableSchema()
+}
+
+// NewTaxEntry returns a Tax_Entry record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewTaxEntry(p0 tables.Source) *TaxEntry {
+	return taxentry.NewTaxEntry(p0)
+}
+
+// Table 321 Tax_Group
+
+// TaxGroup represents Table 321: Tax_Group
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterTaxGroupLogic.
+type TaxGroup = taxgroup.TaxGroup
+
+const TaxGroupTableID = taxgroup.TaxGroupTableID
+const TaxGroupTableName = taxgroup.TaxGroupTableName
+
+var TaxGroup_FieldNo = taxgroup.TaxGroup_FieldNo
+
+type TaxGroupOnInsert = taxgroup.TaxGroupOnInsert
+
+type TaxGroupOnModify = taxgroup.TaxGroupOnModify
+
+type TaxGroupOnDelete = taxgroup.TaxGroupOnDelete
+
+type TaxGroupOnRename = taxgroup.TaxGroupOnRename
+
+type TaxGroupOnBeforeInsert = taxgroup.TaxGroupOnBeforeInsert
+
+type TaxGroupOnBeforeModify = taxgroup.TaxGroupOnBeforeModify
+
+type TaxGroupOnBeforeDelete = taxgroup.TaxGroupOnBeforeDelete
+
+type TaxGroupOnBeforeRename = taxgroup.TaxGroupOnBeforeRename
+
+// RegisterTaxGroupLogic adds business logic to Tax_Group: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterTaxGroupLogic(p0 any) {
+	taxgroup.RegisterTaxGroupLogic(p0)
+}
+
+// GetTaxGroupTableSchema returns the SQLite schema
+func GetTaxGroupTableSchema() string {
+	return taxgroup.GetTaxGroupTableSchema()
+}
+
+// GetTaxGroupPostgresTableSchema returns the PostgreSQL schema
+func GetTaxGroupPostgresTableSchema() string {
+	return taxgroup.GetTaxGroupPostgresTableSchema()
+}
+
+// NewTaxGroup returns a Tax_Group record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewTaxGroup(p0 tables.Source) *TaxGroup {
+	return taxgroup.NewTaxGroup(p0)
+}
+
+// Table 320 Tax_Jurisdiction
+
+// TaxJurisdictionUnrealized_tax_type represents the unrealized_tax_type option field
+type TaxJurisdictionUnrealized_tax_type = taxjurisdiction.TaxJurisdictionUnrealized_tax_type
+
+// TaxJurisdiction represents Table 320: Tax_Jurisdiction
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterTaxJurisdictionLogic.
+type TaxJurisdiction = taxjurisdiction.TaxJurisdiction
+
+const TaxJurisdictionTableID = taxjurisdiction.TaxJurisdictionTableID
+const TaxJurisdictionTableName = taxjurisdiction.TaxJurisdictionTableName
+
+var TaxJurisdiction_Unrealized_tax_type = taxjurisdiction.TaxJurisdiction_Unrealized_tax_type
+var TaxJurisdiction_FieldNo = taxjurisdiction.TaxJurisdiction_FieldNo
+
+type TaxJurisdictionOnInsert = taxjurisdiction.TaxJurisdictionOnInsert
+
+type TaxJurisdictionOnModify = taxjurisdiction.TaxJurisdictionOnModify
+
+type TaxJurisdictionOnDelete = taxjurisdiction.TaxJurisdictionOnDelete
+
+type TaxJurisdictionOnRename = taxjurisdiction.TaxJurisdictionOnRename
+
+type TaxJurisdictionOnBeforeInsert = taxjurisdiction.TaxJurisdictionOnBeforeInsert
+
+type TaxJurisdictionOnBeforeModify = taxjurisdiction.TaxJurisdictionOnBeforeModify
+
+type TaxJurisdictionOnBeforeDelete = taxjurisdiction.TaxJurisdictionOnBeforeDelete
+
+type TaxJurisdictionOnBeforeRename = taxjurisdiction.TaxJurisdictionOnBeforeRename
+
+// RegisterTaxJurisdictionLogic adds business logic to Tax_Jurisdiction: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterTaxJurisdictionLogic(p0 any) {
+	taxjurisdiction.RegisterTaxJurisdictionLogic(p0)
+}
+
+// GetTaxJurisdictionTableSchema returns the SQLite schema
+func GetTaxJurisdictionTableSchema() string {
+	return taxjurisdiction.GetTaxJurisdictionTableSchema()
+}
+
+// GetTaxJurisdictionPostgresTableSchema returns the PostgreSQL schema
+func GetTaxJurisdictionPostgresTableSchema() string {
+	return taxjurisdiction.GetTaxJurisdictionPostgresTableSchema()
+}
+
+// NewTaxJurisdiction returns a Tax_Jurisdiction record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewTaxJurisdiction(p0 tables.Source) *TaxJurisdiction {
+	return taxjurisdiction.NewTaxJurisdiction(p0)
+}
+
+// Table 325 Tax_Posting_Setup
+
+// TaxPostingSetupTax_calculation_type represents the tax_calculation_type option field
+type TaxPostingSetupTax_calculation_type = taxpostingsetup.TaxPostingSetupTax_calculation_type
+
+// TaxPostingSetupUnrealized_tax_type represents the unrealized_tax_type option field
+type TaxPostingSetupUnrealized_tax_type = taxpostingsetup.TaxPostingSetupUnrealized_tax_type
+
+// TaxPostingSetup represents Table 325: Tax_Posting_Setup
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterTaxPostingSetupLogic.
+type TaxPostingSetup = taxpostingsetup.TaxPostingSetup
+
+const TaxPostingSetupTableID = taxpostingsetup.TaxPostingSetupTableID
+const TaxPostingSetupTableName = taxpostingsetup.TaxPostingSetupTableName
+
+var TaxPostingSetup_Tax_calculation_type = taxpostingsetup.TaxPostingSetup_Tax_calculation_type
+var TaxPostingSetup_Unrealized_tax_type = taxpostingsetup.TaxPostingSetup_Unrealized_tax_type
+var TaxPostingSetup_FieldNo = taxpostingsetup.TaxPostingSetup_FieldNo
+
+type TaxPostingSetupOnInsert = taxpostingsetup.TaxPostingSetupOnInsert
+
+type TaxPostingSetupOnModify = taxpostingsetup.TaxPostingSetupOnModify
+
+type TaxPostingSetupOnDelete = taxpostingsetup.TaxPostingSetupOnDelete
+
+type TaxPostingSetupOnRename = taxpostingsetup.TaxPostingSetupOnRename
+
+type TaxPostingSetupOnBeforeInsert = taxpostingsetup.TaxPostingSetupOnBeforeInsert
+
+type TaxPostingSetupOnBeforeModify = taxpostingsetup.TaxPostingSetupOnBeforeModify
+
+type TaxPostingSetupOnBeforeDelete = taxpostingsetup.TaxPostingSetupOnBeforeDelete
+
+type TaxPostingSetupOnBeforeRename = taxpostingsetup.TaxPostingSetupOnBeforeRename
+
+// RegisterTaxPostingSetupLogic adds business logic to Tax_Posting_Setup: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterTaxPostingSetupLogic(p0 any) {
+	taxpostingsetup.RegisterTaxPostingSetupLogic(p0)
+}
+
+// GetTaxPostingSetupTableSchema returns the SQLite schema
+func GetTaxPostingSetupTableSchema() string {
+	return taxpostingsetup.GetTaxPostingSetupTableSchema()
+}
+
+// GetTaxPostingSetupPostgresTableSchema returns the PostgreSQL schema
+func GetTaxPostingSetupPostgresTableSchema() string {
+	return taxpostingsetup.GetTaxPostingSetupPostgresTableSchema()
+}
+
+// NewTaxPostingSetup returns a Tax_Posting_Setup record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewTaxPostingSetup(p0 tables.Source) *TaxPostingSetup {
+	return taxpostingsetup.NewTaxPostingSetup(p0)
+}
+
+// Table 324 Tax_Product_Posting_Group
+
+// TaxProductPostingGroup represents Table 324: Tax_Product_Posting_Group
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterTaxProductPostingGroupLogic.
+type TaxProductPostingGroup = taxproductpostinggroup.TaxProductPostingGroup
+
+const TaxProductPostingGroupTableID = taxproductpostinggroup.TaxProductPostingGroupTableID
+const TaxProductPostingGroupTableName = taxproductpostinggroup.TaxProductPostingGroupTableName
+
+var TaxProductPostingGroup_FieldNo = taxproductpostinggroup.TaxProductPostingGroup_FieldNo
+
+type TaxProductPostingGroupOnInsert = taxproductpostinggroup.TaxProductPostingGroupOnInsert
+
+type TaxProductPostingGroupOnModify = taxproductpostinggroup.TaxProductPostingGroupOnModify
+
+type TaxProductPostingGroupOnDelete = taxproductpostinggroup.TaxProductPostingGroupOnDelete
+
+type TaxProductPostingGroupOnRename = taxproductpostinggroup.TaxProductPostingGroupOnRename
+
+type TaxProductPostingGroupOnBeforeInsert = taxproductpostinggroup.TaxProductPostingGroupOnBeforeInsert
+
+type TaxProductPostingGroupOnBeforeModify = taxproductpostinggroup.TaxProductPostingGroupOnBeforeModify
+
+type TaxProductPostingGroupOnBeforeDelete = taxproductpostinggroup.TaxProductPostingGroupOnBeforeDelete
+
+type TaxProductPostingGroupOnBeforeRename = taxproductpostinggroup.TaxProductPostingGroupOnBeforeRename
+
+// RegisterTaxProductPostingGroupLogic adds business logic to Tax_Product_Posting_Group: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterTaxProductPostingGroupLogic(p0 any) {
+	taxproductpostinggroup.RegisterTaxProductPostingGroupLogic(p0)
+}
+
+// GetTaxProductPostingGroupTableSchema returns the SQLite schema
+func GetTaxProductPostingGroupTableSchema() string {
+	return taxproductpostinggroup.GetTaxProductPostingGroupTableSchema()
+}
+
+// GetTaxProductPostingGroupPostgresTableSchema returns the PostgreSQL schema
+func GetTaxProductPostingGroupPostgresTableSchema() string {
+	return taxproductpostinggroup.GetTaxProductPostingGroupPostgresTableSchema()
+}
+
+// NewTaxProductPostingGroup returns a Tax_Product_Posting_Group record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewTaxProductPostingGroup(p0 tables.Source) *TaxProductPostingGroup {
+	return taxproductpostinggroup.NewTaxProductPostingGroup(p0)
+}
+
+// Table 256 Tax_Statement_Line
+
+// TaxStatementLineType represents the type option field
+type TaxStatementLineType = taxstatementline.TaxStatementLineType
+
+// TaxStatementLineGen_posting_type represents the gen_posting_type option field
+type TaxStatementLineGen_posting_type = taxstatementline.TaxStatementLineGen_posting_type
+
+// TaxStatementLineAmount_type represents the amount_type option field
+type TaxStatementLineAmount_type = taxstatementline.TaxStatementLineAmount_type
+
+// TaxStatementLineCalculate_with represents the calculate_with option field
+type TaxStatementLineCalculate_with = taxstatementline.TaxStatementLineCalculate_with
+
+// TaxStatementLinePrint_with represents the print_with option field
+type TaxStatementLinePrint_with = taxstatementline.TaxStatementLinePrint_with
+
+// TaxStatementLine represents Table 256: Tax_Statement_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterTaxStatementLineLogic.
+type TaxStatementLine = taxstatementline.TaxStatementLine
+
+const TaxStatementLineTableID = taxstatementline.TaxStatementLineTableID
+const TaxStatementLineTableName = taxstatementline.TaxStatementLineTableName
+
+var TaxStatementLine_Type = taxstatementline.TaxStatementLine_Type
+var TaxStatementLine_Gen_posting_type = taxstatementline.TaxStatementLine_Gen_posting_type
+var TaxStatementLine_Amount_type = taxstatementline.TaxStatementLine_Amount_type
+var TaxStatementLine_Calculate_with = taxstatementline.TaxStatementLine_Calculate_with
+var TaxStatementLine_Print_with = taxstatementline.TaxStatementLine_Print_with
+var TaxStatementLine_FieldNo = taxstatementline.TaxStatementLine_FieldNo
+
+type TaxStatementLineOnInsert = taxstatementline.TaxStatementLineOnInsert
+
+type TaxStatementLineOnModify = taxstatementline.TaxStatementLineOnModify
+
+type TaxStatementLineOnDelete = taxstatementline.TaxStatementLineOnDelete
+
+type TaxStatementLineOnRename = taxstatementline.TaxStatementLineOnRename
+
+type TaxStatementLineOnBeforeInsert = taxstatementline.TaxStatementLineOnBeforeInsert
+
+type TaxStatementLineOnBeforeModify = taxstatementline.TaxStatementLineOnBeforeModify
+
+type TaxStatementLineOnBeforeDelete = taxstatementline.TaxStatementLineOnBeforeDelete
+
+type TaxStatementLineOnBeforeRename = taxstatementline.TaxStatementLineOnBeforeRename
+
+// RegisterTaxStatementLineLogic adds business logic to Tax_Statement_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterTaxStatementLineLogic(p0 any) {
+	taxstatementline.RegisterTaxStatementLineLogic(p0)
+}
+
+// GetTaxStatementLineTableSchema returns the SQLite schema
+func GetTaxStatementLineTableSchema() string {
+	return taxstatementline.GetTaxStatementLineTableSchema()
+}
+
+// GetTaxStatementLinePostgresTableSchema returns the PostgreSQL schema
+func GetTaxStatementLinePostgresTableSchema() string {
+	return taxstatementline.GetTaxStatementLinePostgresTableSchema()
+}
+
+// NewTaxStatementLine returns a Tax_Statement_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewTaxStatementLine(p0 tables.Source) *TaxStatementLine {
+	return taxstatementline.NewTaxStatementLine(p0)
+}
+
+// Table 257 Tax_Statement_Name
+
+// TaxStatementName represents Table 257: Tax_Statement_Name
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterTaxStatementNameLogic.
+type TaxStatementName = taxstatementname.TaxStatementName
+
+const TaxStatementNameTableID = taxstatementname.TaxStatementNameTableID
+const TaxStatementNameTableName = taxstatementname.TaxStatementNameTableName
+
+var TaxStatementName_FieldNo = taxstatementname.TaxStatementName_FieldNo
+
+type TaxStatementNameOnInsert = taxstatementname.TaxStatementNameOnInsert
+
+type TaxStatementNameOnModify = taxstatementname.TaxStatementNameOnModify
+
+type TaxStatementNameOnDelete = taxstatementname.TaxStatementNameOnDelete
+
+type TaxStatementNameOnRename = taxstatementname.TaxStatementNameOnRename
+
+type TaxStatementNameOnBeforeInsert = taxstatementname.TaxStatementNameOnBeforeInsert
+
+type TaxStatementNameOnBeforeModify = taxstatementname.TaxStatementNameOnBeforeModify
+
+type TaxStatementNameOnBeforeDelete = taxstatementname.TaxStatementNameOnBeforeDelete
+
+type TaxStatementNameOnBeforeRename = taxstatementname.TaxStatementNameOnBeforeRename
+
+// RegisterTaxStatementNameLogic adds business logic to Tax_Statement_Name: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterTaxStatementNameLogic(p0 any) {
+	taxstatementname.RegisterTaxStatementNameLogic(p0)
+}
+
+// GetTaxStatementNameTableSchema returns the SQLite schema
+func GetTaxStatementNameTableSchema() string {
+	return taxstatementname.GetTaxStatementNameTableSchema()
+}
+
+// GetTaxStatementNamePostgresTableSchema returns the PostgreSQL schema
+func GetTaxStatementNamePostgresTableSchema() string {
+	return taxstatementname.GetTaxStatementNamePostgresTableSchema()
+}
+
+// NewTaxStatementName returns a Tax_Statement_Name record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewTaxStatementName(p0 tables.Source) *TaxStatementName {
+	return taxstatementname.NewTaxStatementName(p0)
+}
+
+// Table 255 Tax_Statement_Template
+
+// TaxStatementTemplate represents Table 255: Tax_Statement_Template
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterTaxStatementTemplateLogic.
+type TaxStatementTemplate = taxstatementtemplate.TaxStatementTemplate
+
+const TaxStatementTemplateTableID = taxstatementtemplate.TaxStatementTemplateTableID
+const TaxStatementTemplateTableName = taxstatementtemplate.TaxStatementTemplateTableName
+
+var TaxStatementTemplate_FieldNo = taxstatementtemplate.TaxStatementTemplate_FieldNo
+
+type TaxStatementTemplateOnInsert = taxstatementtemplate.TaxStatementTemplateOnInsert
+
+type TaxStatementTemplateOnModify = taxstatementtemplate.TaxStatementTemplateOnModify
+
+type TaxStatementTemplateOnDelete = taxstatementtemplate.TaxStatementTemplateOnDelete
+
+type TaxStatementTemplateOnRename = taxstatementtemplate.TaxStatementTemplateOnRename
+
+type TaxStatementTemplateOnBeforeInsert = taxstatementtemplate.TaxStatementTemplateOnBeforeInsert
+
+type TaxStatementTemplateOnBeforeModify = taxstatementtemplate.TaxStatementTemplateOnBeforeModify
+
+type TaxStatementTemplateOnBeforeDelete = taxstatementtemplate.TaxStatementTemplateOnBeforeDelete
+
+type TaxStatementTemplateOnBeforeRename = taxstatementtemplate.TaxStatementTemplateOnBeforeRename
+
+// RegisterTaxStatementTemplateLogic adds business logic to Tax_Statement_Template: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterTaxStatementTemplateLogic(p0 any) {
+	taxstatementtemplate.RegisterTaxStatementTemplateLogic(p0)
+}
+
+// GetTaxStatementTemplateTableSchema returns the SQLite schema
+func GetTaxStatementTemplateTableSchema() string {
+	return taxstatementtemplate.GetTaxStatementTemplateTableSchema()
+}
+
+// GetTaxStatementTemplatePostgresTableSchema returns the PostgreSQL schema
+func GetTaxStatementTemplatePostgresTableSchema() string {
+	return taxstatementtemplate.GetTaxStatementTemplatePostgresTableSchema()
+}
+
+// NewTaxStatementTemplate returns a Tax_Statement_Template record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewTaxStatementTemplate(p0 tables.Source) *TaxStatementTemplate {
+	return taxstatementtemplate.NewTaxStatementTemplate(p0)
+}
+
+// Table 286 Territory
+
+// Territory represents Table 286: Territory
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterTerritoryLogic.
+type Territory = territory.Territory
+
+const TerritoryTableID = territory.TerritoryTableID
+const TerritoryTableName = territory.TerritoryTableName
+
+var Territory_FieldNo = territory.Territory_FieldNo
+
+type TerritoryOnInsert = territory.TerritoryOnInsert
+
+type TerritoryOnModify = territory.TerritoryOnModify
+
+type TerritoryOnDelete = territory.TerritoryOnDelete
+
+type TerritoryOnRename = territory.TerritoryOnRename
+
+type TerritoryOnBeforeInsert = territory.TerritoryOnBeforeInsert
+
+type TerritoryOnBeforeModify = territory.TerritoryOnBeforeModify
+
+type TerritoryOnBeforeDelete = territory.TerritoryOnBeforeDelete
+
+type TerritoryOnBeforeRename = territory.TerritoryOnBeforeRename
+
+// RegisterTerritoryLogic adds business logic to Territory: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterTerritoryLogic(p0 any) {
+	territory.RegisterTerritoryLogic(p0)
+}
+
+// GetTerritoryTableSchema returns the SQLite schema
+func GetTerritoryTableSchema() string {
+	return territory.GetTerritoryTableSchema()
+}
+
+// GetTerritoryPostgresTableSchema returns the PostgreSQL schema
+func GetTerritoryPostgresTableSchema() string {
+	return territory.GetTerritoryPostgresTableSchema()
+}
+
+// NewTerritory returns a Territory record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewTerritory(p0 tables.Source) *Territory {
+	return territory.NewTerritory(p0)
+}
+
+// Table 901 Theme
+
+// ThemeMode represents the mode option field
+type ThemeMode = theme.ThemeMode
+
+// Theme represents Table 901: Theme
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterThemeLogic.
+type Theme = theme.Theme
+
+const ThemeTableID = theme.ThemeTableID
+const ThemeTableName = theme.ThemeTableName
+
+var Theme_Mode = theme.Theme_Mode
+var Theme_FieldNo = theme.Theme_FieldNo
+
+type ThemeOnInsert = theme.ThemeOnInsert
+
+type ThemeOnModify = theme.ThemeOnModify
+
+type ThemeOnDelete = theme.ThemeOnDelete
+
+type ThemeOnRename = theme.ThemeOnRename
+
+type ThemeOnBeforeInsert = theme.ThemeOnBeforeInsert
+
+type ThemeOnBeforeModify = theme.ThemeOnBeforeModify
+
+type ThemeOnBeforeDelete = theme.ThemeOnBeforeDelete
+
+type ThemeOnBeforeRename = theme.ThemeOnBeforeRename
+
+// RegisterThemeLogic adds business logic to Theme: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterThemeLogic(p0 any) {
+	theme.RegisterThemeLogic(p0)
+}
+
+// GetThemeTableSchema returns the SQLite schema
+func GetThemeTableSchema() string {
+	return theme.GetThemeTableSchema()
+}
+
+// GetThemePostgresTableSchema returns the PostgreSQL schema
+func GetThemePostgresTableSchema() string {
+	return theme.GetThemePostgresTableSchema()
+}
+
+// NewTheme returns a Theme record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewTheme(p0 tables.Source) *Theme {
+	return theme.NewTheme(p0)
+}
+
+// Table 902 Theme_Asset
+
+// ThemeAsset represents Table 902: Theme_Asset
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterThemeAssetLogic.
+type ThemeAsset = themeasset.ThemeAsset
+
+const ThemeAssetTableID = themeasset.ThemeAssetTableID
+const ThemeAssetTableName = themeasset.ThemeAssetTableName
+
+var ThemeAsset_FieldNo = themeasset.ThemeAsset_FieldNo
+
+type ThemeAssetOnInsert = themeasset.ThemeAssetOnInsert
+
+type ThemeAssetOnModify = themeasset.ThemeAssetOnModify
+
+type ThemeAssetOnDelete = themeasset.ThemeAssetOnDelete
+
+type ThemeAssetOnRename = themeasset.ThemeAssetOnRename
+
+type ThemeAssetOnBeforeInsert = themeasset.ThemeAssetOnBeforeInsert
+
+type ThemeAssetOnBeforeModify = themeasset.ThemeAssetOnBeforeModify
+
+type ThemeAssetOnBeforeDelete = themeasset.ThemeAssetOnBeforeDelete
+
+type ThemeAssetOnBeforeRename = themeasset.ThemeAssetOnBeforeRename
+
+// RegisterThemeAssetLogic adds business logic to Theme_Asset: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterThemeAssetLogic(p0 any) {
+	themeasset.RegisterThemeAssetLogic(p0)
+}
+
+// GetThemeAssetTableSchema returns the SQLite schema
+func GetThemeAssetTableSchema() string {
+	return themeasset.GetThemeAssetTableSchema()
+}
+
+// GetThemeAssetPostgresTableSchema returns the PostgreSQL schema
+func GetThemeAssetPostgresTableSchema() string {
+	return themeasset.GetThemeAssetPostgresTableSchema()
+}
+
+// NewThemeAsset returns a Theme_Asset record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewThemeAsset(p0 tables.Source) *ThemeAsset {
+	return themeasset.NewThemeAsset(p0)
+}
+
+// Table 285 Transaction_Specification
+
+// TransactionSpecification represents Table 285: Transaction_Specification
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterTransactionSpecificationLogic.
+type TransactionSpecification = transactionspecification.TransactionSpecification
+
+const TransactionSpecificationTableID = transactionspecification.TransactionSpecificationTableID
+const TransactionSpecificationTableName = transactionspecification.TransactionSpecificationTableName
+
+var TransactionSpecification_FieldNo = transactionspecification.TransactionSpecification_FieldNo
+
+type TransactionSpecificationOnInsert = transactionspecification.TransactionSpecificationOnInsert
+
+type TransactionSpecificationOnModify = transactionspecification.TransactionSpecificationOnModify
+
+type TransactionSpecificationOnDelete = transactionspecification.TransactionSpecificationOnDelete
+
+type TransactionSpecificationOnRename = transactionspecification.TransactionSpecificationOnRename
+
+type TransactionSpecificationOnBeforeInsert = transactionspecification.TransactionSpecificationOnBeforeInsert
+
+type TransactionSpecificationOnBeforeModify = transactionspecification.TransactionSpecificationOnBeforeModify
+
+type TransactionSpecificationOnBeforeDelete = transactionspecification.TransactionSpecificationOnBeforeDelete
+
+type TransactionSpecificationOnBeforeRename = transactionspecification.TransactionSpecificationOnBeforeRename
+
+// RegisterTransactionSpecificationLogic adds business logic to Transaction_Specification: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterTransactionSpecificationLogic(p0 any) {
+	transactionspecification.RegisterTransactionSpecificationLogic(p0)
+}
+
+// GetTransactionSpecificationTableSchema returns the SQLite schema
+func GetTransactionSpecificationTableSchema() string {
+	return transactionspecification.GetTransactionSpecificationTableSchema()
+}
+
+// GetTransactionSpecificationPostgresTableSchema returns the PostgreSQL schema
+func GetTransactionSpecificationPostgresTableSchema() string {
+	return transactionspecification.GetTransactionSpecificationPostgresTableSchema()
+}
+
+// NewTransactionSpecification returns a Transaction_Specification record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewTransactionSpecification(p0 tables.Source) *TransactionSpecification {
+	return transactionspecification.NewTransactionSpecification(p0)
+}
+
+// Table 258 Transaction_Type
+
+// TransactionType represents Table 258: Transaction_Type
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterTransactionTypeLogic.
+type TransactionType = transactiontype.TransactionType
+
+const TransactionTypeTableID = transactiontype.TransactionTypeTableID
+const TransactionTypeTableName = transactiontype.TransactionTypeTableName
+
+var TransactionType_FieldNo = transactiontype.TransactionType_FieldNo
+
+type TransactionTypeOnInsert = transactiontype.TransactionTypeOnInsert
+
+type TransactionTypeOnModify = transactiontype.TransactionTypeOnModify
+
+type TransactionTypeOnDelete = transactiontype.TransactionTypeOnDelete
+
+type TransactionTypeOnRename = transactiontype.TransactionTypeOnRename
+
+type TransactionTypeOnBeforeInsert = transactiontype.TransactionTypeOnBeforeInsert
+
+type TransactionTypeOnBeforeModify = transactiontype.TransactionTypeOnBeforeModify
+
+type TransactionTypeOnBeforeDelete = transactiontype.TransactionTypeOnBeforeDelete
+
+type TransactionTypeOnBeforeRename = transactiontype.TransactionTypeOnBeforeRename
+
+// RegisterTransactionTypeLogic adds business logic to Transaction_Type: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterTransactionTypeLogic(p0 any) {
+	transactiontype.RegisterTransactionTypeLogic(p0)
+}
+
+// GetTransactionTypeTableSchema returns the SQLite schema
+func GetTransactionTypeTableSchema() string {
+	return transactiontype.GetTransactionTypeTableSchema()
+}
+
+// GetTransactionTypePostgresTableSchema returns the PostgreSQL schema
+func GetTransactionTypePostgresTableSchema() string {
+	return transactiontype.GetTransactionTypePostgresTableSchema()
+}
+
+// NewTransactionType returns a Transaction_Type record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewTransactionType(p0 tables.Source) *TransactionType {
+	return transactiontype.NewTransactionType(p0)
+}
+
+// Table 259 Transport_Method
+
+// TransportMethod represents Table 259: Transport_Method
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterTransportMethodLogic.
+type TransportMethod = transportmethod.TransportMethod
+
+const TransportMethodTableID = transportmethod.TransportMethodTableID
+const TransportMethodTableName = transportmethod.TransportMethodTableName
+
+var TransportMethod_FieldNo = transportmethod.TransportMethod_FieldNo
+
+type TransportMethodOnInsert = transportmethod.TransportMethodOnInsert
+
+type TransportMethodOnModify = transportmethod.TransportMethodOnModify
+
+type TransportMethodOnDelete = transportmethod.TransportMethodOnDelete
+
+type TransportMethodOnRename = transportmethod.TransportMethodOnRename
+
+type TransportMethodOnBeforeInsert = transportmethod.TransportMethodOnBeforeInsert
+
+type TransportMethodOnBeforeModify = transportmethod.TransportMethodOnBeforeModify
+
+type TransportMethodOnBeforeDelete = transportmethod.TransportMethodOnBeforeDelete
+
+type TransportMethodOnBeforeRename = transportmethod.TransportMethodOnBeforeRename
+
+// RegisterTransportMethodLogic adds business logic to Transport_Method: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterTransportMethodLogic(p0 any) {
+	transportmethod.RegisterTransportMethodLogic(p0)
+}
+
+// GetTransportMethodTableSchema returns the SQLite schema
+func GetTransportMethodTableSchema() string {
+	return transportmethod.GetTransportMethodTableSchema()
+}
+
+// GetTransportMethodPostgresTableSchema returns the PostgreSQL schema
+func GetTransportMethodPostgresTableSchema() string {
+	return transportmethod.GetTransportMethodPostgresTableSchema()
+}
+
+// NewTransportMethod returns a Transport_Method record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewTransportMethod(p0 tables.Source) *TransportMethod {
+	return transportmethod.NewTransportMethod(p0)
+}
+
+// Table 204 Unit_of_Measure
+
+// UnitOfMeasure represents Table 204: Unit_of_Measure
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterUnitOfMeasureLogic.
+type UnitOfMeasure = unitofmeasure.UnitOfMeasure
+
+const UnitOfMeasureTableID = unitofmeasure.UnitOfMeasureTableID
+const UnitOfMeasureTableName = unitofmeasure.UnitOfMeasureTableName
+
+var UnitOfMeasure_FieldNo = unitofmeasure.UnitOfMeasure_FieldNo
+
+type UnitOfMeasureOnInsert = unitofmeasure.UnitOfMeasureOnInsert
+
+type UnitOfMeasureOnModify = unitofmeasure.UnitOfMeasureOnModify
+
+type UnitOfMeasureOnDelete = unitofmeasure.UnitOfMeasureOnDelete
+
+type UnitOfMeasureOnRename = unitofmeasure.UnitOfMeasureOnRename
+
+type UnitOfMeasureOnBeforeInsert = unitofmeasure.UnitOfMeasureOnBeforeInsert
+
+type UnitOfMeasureOnBeforeModify = unitofmeasure.UnitOfMeasureOnBeforeModify
+
+type UnitOfMeasureOnBeforeDelete = unitofmeasure.UnitOfMeasureOnBeforeDelete
+
+type UnitOfMeasureOnBeforeRename = unitofmeasure.UnitOfMeasureOnBeforeRename
+
+// RegisterUnitOfMeasureLogic adds business logic to Unit_of_Measure: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterUnitOfMeasureLogic(p0 any) {
+	unitofmeasure.RegisterUnitOfMeasureLogic(p0)
+}
+
+// GetUnitOfMeasureTableSchema returns the SQLite schema
+func GetUnitOfMeasureTableSchema() string {
+	return unitofmeasure.GetUnitOfMeasureTableSchema()
+}
+
+// GetUnitOfMeasurePostgresTableSchema returns the PostgreSQL schema
+func GetUnitOfMeasurePostgresTableSchema() string {
+	return unitofmeasure.GetUnitOfMeasurePostgresTableSchema()
+}
+
+// NewUnitOfMeasure returns a Unit_of_Measure record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewUnitOfMeasure(p0 tables.Source) *UnitOfMeasure {
+	return unitofmeasure.NewUnitOfMeasure(p0)
+}
+
+// Table 5402 Unit_of_Measure_Translation
+
+// UnitOfMeasureTranslation represents Table 5402: Unit_of_Measure_Translation
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterUnitOfMeasureTranslationLogic.
+type UnitOfMeasureTranslation = unitofmeasuretranslation.UnitOfMeasureTranslation
+
+const UnitOfMeasureTranslationTableID = unitofmeasuretranslation.UnitOfMeasureTranslationTableID
+const UnitOfMeasureTranslationTableName = unitofmeasuretranslation.UnitOfMeasureTranslationTableName
+
+var UnitOfMeasureTranslation_FieldNo = unitofmeasuretranslation.UnitOfMeasureTranslation_FieldNo
+
+type UnitOfMeasureTranslationOnInsert = unitofmeasuretranslation.UnitOfMeasureTranslationOnInsert
+
+type UnitOfMeasureTranslationOnModify = unitofmeasuretranslation.UnitOfMeasureTranslationOnModify
+
+type UnitOfMeasureTranslationOnDelete = unitofmeasuretranslation.UnitOfMeasureTranslationOnDelete
+
+type UnitOfMeasureTranslationOnRename = unitofmeasuretranslation.UnitOfMeasureTranslationOnRename
+
+type UnitOfMeasureTranslationOnBeforeInsert = unitofmeasuretranslation.UnitOfMeasureTranslationOnBeforeInsert
+
+type UnitOfMeasureTranslationOnBeforeModify = unitofmeasuretranslation.UnitOfMeasureTranslationOnBeforeModify
+
+type UnitOfMeasureTranslationOnBeforeDelete = unitofmeasuretranslation.UnitOfMeasureTranslationOnBeforeDelete
+
+type UnitOfMeasureTranslationOnBeforeRename = unitofmeasuretranslation.UnitOfMeasureTranslationOnBeforeRename
+
+// RegisterUnitOfMeasureTranslationLogic adds business logic to Unit_of_Measure_Translation: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterUnitOfMeasureTranslationLogic(p0 any) {
+	unitofmeasuretranslation.RegisterUnitOfMeasureTranslationLogic(p0)
+}
+
+// GetUnitOfMeasureTranslationTableSchema returns the SQLite schema
+func GetUnitOfMeasureTranslationTableSchema() string {
+	return unitofmeasuretranslation.GetUnitOfMeasureTranslationTableSchema()
+}
+
+// GetUnitOfMeasureTranslationPostgresTableSchema returns the PostgreSQL schema
+func GetUnitOfMeasureTranslationPostgresTableSchema() string {
+	return unitofmeasuretranslation.GetUnitOfMeasureTranslationPostgresTableSchema()
+}
+
+// NewUnitOfMeasureTranslation returns a Unit_of_Measure_Translation record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewUnitOfMeasureTranslation(p0 tables.Source) *UnitOfMeasureTranslation {
+	return unitofmeasuretranslation.NewUnitOfMeasureTranslation(p0)
+}
+
+// Table 2000000002 User
+
+// UserKind represents the kind option field
+type UserKind = user.UserKind
+
+// User represents Table 2000000002: User
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterUserLogic.
+type User = user.User
+
+const UserTableID = user.UserTableID
+const UserTableName = user.UserTableName
+
+var User_Kind = user.User_Kind
+var User_FieldNo = user.User_FieldNo
+
+type UserOnInsert = user.UserOnInsert
+
+type UserOnModify = user.UserOnModify
+
+type UserOnDelete = user.UserOnDelete
+
+type UserOnRename = user.UserOnRename
+
+type UserOnBeforeInsert = user.UserOnBeforeInsert
+
+type UserOnBeforeModify = user.UserOnBeforeModify
+
+type UserOnBeforeDelete = user.UserOnBeforeDelete
+
+type UserOnBeforeRename = user.UserOnBeforeRename
+
+// RegisterUserLogic adds business logic to User: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterUserLogic(p0 any) {
+	user.RegisterUserLogic(p0)
+}
+
+// GetUserTableSchema returns the SQLite schema
+func GetUserTableSchema() string {
+	return user.GetUserTableSchema()
+}
+
+// GetUserPostgresTableSchema returns the PostgreSQL schema
+func GetUserPostgresTableSchema() string {
+	return user.GetUserPostgresTableSchema()
+}
+
+// NewUser returns a User record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewUser(p0 tables.Source) *User {
+	return user.NewUser(p0)
+}
+
+// Table 2000000073 User_Personalization
+
+// UserPersonalizationMode represents the mode option field
+type UserPersonalizationMode = userpersonalization.UserPersonalizationMode
+
+// UserPersonalizationFont represents the font option field
+type UserPersonalizationFont = userpersonalization.UserPersonalizationFont
+
+// UserPersonalizationDensity represents the density option field
+type UserPersonalizationDensity = userpersonalization.UserPersonalizationDensity
+
+// UserPersonalizationDate_format represents the date_format option field
+type UserPersonalizationDate_format = userpersonalization.UserPersonalizationDate_format
+
+// UserPersonalizationNumber_format represents the number_format option field
+type UserPersonalizationNumber_format = userpersonalization.UserPersonalizationNumber_format
+
+// UserPersonalizationAmount_font represents the amount_font option field
+type UserPersonalizationAmount_font = userpersonalization.UserPersonalizationAmount_font
+
+// UserPersonalizationShortcut_keys represents the shortcut_keys option field
+type UserPersonalizationShortcut_keys = userpersonalization.UserPersonalizationShortcut_keys
+
+// UserPersonalization represents Table 2000000073: User_Personalization
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterUserPersonalizationLogic.
+type UserPersonalization = userpersonalization.UserPersonalization
+
+const UserPersonalizationTableID = userpersonalization.UserPersonalizationTableID
+const UserPersonalizationTableName = userpersonalization.UserPersonalizationTableName
+
+var UserPersonalization_Mode = userpersonalization.UserPersonalization_Mode
+var UserPersonalization_Font = userpersonalization.UserPersonalization_Font
+var UserPersonalization_Density = userpersonalization.UserPersonalization_Density
+var UserPersonalization_Date_format = userpersonalization.UserPersonalization_Date_format
+var UserPersonalization_Number_format = userpersonalization.UserPersonalization_Number_format
+var UserPersonalization_Amount_font = userpersonalization.UserPersonalization_Amount_font
+var UserPersonalization_Shortcut_keys = userpersonalization.UserPersonalization_Shortcut_keys
+var UserPersonalization_FieldNo = userpersonalization.UserPersonalization_FieldNo
+
+type UserPersonalizationOnInsert = userpersonalization.UserPersonalizationOnInsert
+
+type UserPersonalizationOnModify = userpersonalization.UserPersonalizationOnModify
+
+type UserPersonalizationOnDelete = userpersonalization.UserPersonalizationOnDelete
+
+type UserPersonalizationOnRename = userpersonalization.UserPersonalizationOnRename
+
+type UserPersonalizationOnBeforeInsert = userpersonalization.UserPersonalizationOnBeforeInsert
+
+type UserPersonalizationOnBeforeModify = userpersonalization.UserPersonalizationOnBeforeModify
+
+type UserPersonalizationOnBeforeDelete = userpersonalization.UserPersonalizationOnBeforeDelete
+
+type UserPersonalizationOnBeforeRename = userpersonalization.UserPersonalizationOnBeforeRename
+
+// RegisterUserPersonalizationLogic adds business logic to User_Personalization: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterUserPersonalizationLogic(p0 any) {
+	userpersonalization.RegisterUserPersonalizationLogic(p0)
+}
+
+// GetUserPersonalizationTableSchema returns the SQLite schema
+func GetUserPersonalizationTableSchema() string {
+	return userpersonalization.GetUserPersonalizationTableSchema()
+}
+
+// GetUserPersonalizationPostgresTableSchema returns the PostgreSQL schema
+func GetUserPersonalizationPostgresTableSchema() string {
+	return userpersonalization.GetUserPersonalizationPostgresTableSchema()
+}
+
+// NewUserPersonalization returns a User_Personalization record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewUserPersonalization(p0 tables.Source) *UserPersonalization {
+	return userpersonalization.NewUserPersonalization(p0)
+}
+
+// Table 2000000075 User_Preferences
+
+// UserPreferences represents Table 2000000075: User_Preferences
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterUserPreferencesLogic.
+type UserPreferences = userpreferences.UserPreferences
+
+const UserPreferencesTableID = userpreferences.UserPreferencesTableID
+const UserPreferencesTableName = userpreferences.UserPreferencesTableName
+
+var UserPreferences_FieldNo = userpreferences.UserPreferences_FieldNo
+
+type UserPreferencesOnInsert = userpreferences.UserPreferencesOnInsert
+
+type UserPreferencesOnModify = userpreferences.UserPreferencesOnModify
+
+type UserPreferencesOnDelete = userpreferences.UserPreferencesOnDelete
+
+type UserPreferencesOnRename = userpreferences.UserPreferencesOnRename
+
+type UserPreferencesOnBeforeInsert = userpreferences.UserPreferencesOnBeforeInsert
+
+type UserPreferencesOnBeforeModify = userpreferences.UserPreferencesOnBeforeModify
+
+type UserPreferencesOnBeforeDelete = userpreferences.UserPreferencesOnBeforeDelete
+
+type UserPreferencesOnBeforeRename = userpreferences.UserPreferencesOnBeforeRename
+
+// RegisterUserPreferencesLogic adds business logic to User_Preferences: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterUserPreferencesLogic(p0 any) {
+	userpreferences.RegisterUserPreferencesLogic(p0)
+}
+
+// GetUserPreferencesTableSchema returns the SQLite schema
+func GetUserPreferencesTableSchema() string {
+	return userpreferences.GetUserPreferencesTableSchema()
+}
+
+// GetUserPreferencesPostgresTableSchema returns the PostgreSQL schema
+func GetUserPreferencesPostgresTableSchema() string {
+	return userpreferences.GetUserPreferencesPostgresTableSchema()
+}
+
+// NewUserPreferences returns a User_Preferences record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewUserPreferences(p0 tables.Source) *UserPreferences {
+	return userpreferences.NewUserPreferences(p0)
+}
+
+// Table 91 User_Setup
+
+// UserSetup represents Table 91: User_Setup
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterUserSetupLogic.
+type UserSetup = usersetup.UserSetup
+
+const UserSetupTableID = usersetup.UserSetupTableID
+const UserSetupTableName = usersetup.UserSetupTableName
+
+var UserSetup_FieldNo = usersetup.UserSetup_FieldNo
+
+type UserSetupOnInsert = usersetup.UserSetupOnInsert
+
+type UserSetupOnModify = usersetup.UserSetupOnModify
+
+type UserSetupOnDelete = usersetup.UserSetupOnDelete
+
+type UserSetupOnRename = usersetup.UserSetupOnRename
+
+type UserSetupOnBeforeInsert = usersetup.UserSetupOnBeforeInsert
+
+type UserSetupOnBeforeModify = usersetup.UserSetupOnBeforeModify
+
+type UserSetupOnBeforeDelete = usersetup.UserSetupOnBeforeDelete
+
+type UserSetupOnBeforeRename = usersetup.UserSetupOnBeforeRename
+
+// RegisterUserSetupLogic adds business logic to User_Setup: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterUserSetupLogic(p0 any) {
+	usersetup.RegisterUserSetupLogic(p0)
+}
+
+// GetUserSetupTableSchema returns the SQLite schema
+func GetUserSetupTableSchema() string {
+	return usersetup.GetUserSetupTableSchema()
+}
+
+// GetUserSetupPostgresTableSchema returns the PostgreSQL schema
+func GetUserSetupPostgresTableSchema() string {
+	return usersetup.GetUserSetupPostgresTableSchema()
+}
+
+// NewUserSetup returns a User_Setup record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewUserSetup(p0 tables.Source) *UserSetup {
+	return usersetup.NewUserSetup(p0)
+}
+
+// Table 903 User_Theme
+
+// UserTheme represents Table 903: User_Theme
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterUserThemeLogic.
+type UserTheme = usertheme.UserTheme
+
+const UserThemeTableID = usertheme.UserThemeTableID
+const UserThemeTableName = usertheme.UserThemeTableName
+
+var UserTheme_FieldNo = usertheme.UserTheme_FieldNo
+
+type UserThemeOnInsert = usertheme.UserThemeOnInsert
+
+type UserThemeOnModify = usertheme.UserThemeOnModify
+
+type UserThemeOnDelete = usertheme.UserThemeOnDelete
+
+type UserThemeOnRename = usertheme.UserThemeOnRename
+
+type UserThemeOnBeforeInsert = usertheme.UserThemeOnBeforeInsert
+
+type UserThemeOnBeforeModify = usertheme.UserThemeOnBeforeModify
+
+type UserThemeOnBeforeDelete = usertheme.UserThemeOnBeforeDelete
+
+type UserThemeOnBeforeRename = usertheme.UserThemeOnBeforeRename
+
+// RegisterUserThemeLogic adds business logic to User_Theme: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterUserThemeLogic(p0 any) {
+	usertheme.RegisterUserThemeLogic(p0)
+}
+
+// GetUserThemeTableSchema returns the SQLite schema
+func GetUserThemeTableSchema() string {
+	return usertheme.GetUserThemeTableSchema()
+}
+
+// GetUserThemePostgresTableSchema returns the PostgreSQL schema
+func GetUserThemePostgresTableSchema() string {
+	return usertheme.GetUserThemePostgresTableSchema()
+}
+
+// NewUserTheme returns a User_Theme record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewUserTheme(p0 tables.Source) *UserTheme {
+	return usertheme.NewUserTheme(p0)
+}
+
+// Table 51 User_Time_Register
+
+// UserTimeRegister represents Table 51: User_Time_Register
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterUserTimeRegisterLogic.
+type UserTimeRegister = usertimeregister.UserTimeRegister
+
+const UserTimeRegisterTableID = usertimeregister.UserTimeRegisterTableID
+const UserTimeRegisterTableName = usertimeregister.UserTimeRegisterTableName
+
+var UserTimeRegister_FieldNo = usertimeregister.UserTimeRegister_FieldNo
+
+type UserTimeRegisterOnInsert = usertimeregister.UserTimeRegisterOnInsert
+
+type UserTimeRegisterOnModify = usertimeregister.UserTimeRegisterOnModify
+
+type UserTimeRegisterOnDelete = usertimeregister.UserTimeRegisterOnDelete
+
+type UserTimeRegisterOnRename = usertimeregister.UserTimeRegisterOnRename
+
+type UserTimeRegisterOnBeforeInsert = usertimeregister.UserTimeRegisterOnBeforeInsert
+
+type UserTimeRegisterOnBeforeModify = usertimeregister.UserTimeRegisterOnBeforeModify
+
+type UserTimeRegisterOnBeforeDelete = usertimeregister.UserTimeRegisterOnBeforeDelete
+
+type UserTimeRegisterOnBeforeRename = usertimeregister.UserTimeRegisterOnBeforeRename
+
+// RegisterUserTimeRegisterLogic adds business logic to User_Time_Register: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterUserTimeRegisterLogic(p0 any) {
+	usertimeregister.RegisterUserTimeRegisterLogic(p0)
+}
+
+// GetUserTimeRegisterTableSchema returns the SQLite schema
+func GetUserTimeRegisterTableSchema() string {
+	return usertimeregister.GetUserTimeRegisterTableSchema()
+}
+
+// GetUserTimeRegisterPostgresTableSchema returns the PostgreSQL schema
+func GetUserTimeRegisterPostgresTableSchema() string {
+	return usertimeregister.GetUserTimeRegisterPostgresTableSchema()
+}
+
+// NewUserTimeRegister returns a User_Time_Register record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewUserTimeRegister(p0 tables.Source) *UserTimeRegister {
+	return usertimeregister.NewUserTimeRegister(p0)
+}
+
+// Table 2000000003 User_Member
+
+// UserMember represents Table 2000000003: User_Member
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterUserMemberLogic.
+type UserMember = usermember.UserMember
+
+const UserMemberTableID = usermember.UserMemberTableID
+const UserMemberTableName = usermember.UserMemberTableName
+
+var UserMember_FieldNo = usermember.UserMember_FieldNo
+
+type UserMemberOnInsert = usermember.UserMemberOnInsert
+
+type UserMemberOnModify = usermember.UserMemberOnModify
+
+type UserMemberOnDelete = usermember.UserMemberOnDelete
+
+type UserMemberOnRename = usermember.UserMemberOnRename
+
+type UserMemberOnBeforeInsert = usermember.UserMemberOnBeforeInsert
+
+type UserMemberOnBeforeModify = usermember.UserMemberOnBeforeModify
+
+type UserMemberOnBeforeDelete = usermember.UserMemberOnBeforeDelete
+
+type UserMemberOnBeforeRename = usermember.UserMemberOnBeforeRename
+
+// RegisterUserMemberLogic adds business logic to User_Member: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterUserMemberLogic(p0 any) {
+	usermember.RegisterUserMemberLogic(p0)
+}
+
+// GetUserMemberTableSchema returns the SQLite schema
+func GetUserMemberTableSchema() string {
+	return usermember.GetUserMemberTableSchema()
+}
+
+// GetUserMemberPostgresTableSchema returns the PostgreSQL schema
+func GetUserMemberPostgresTableSchema() string {
+	return usermember.GetUserMemberPostgresTableSchema()
+}
+
+// NewUserMember returns a User_Member record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewUserMember(p0 tables.Source) *UserMember {
+	return usermember.NewUserMember(p0)
+}
+
+// Table 2000000004 User_Role
+
+// UserRole represents Table 2000000004: User_Role
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterUserRoleLogic.
+type UserRole = userrole.UserRole
+
+const UserRoleTableID = userrole.UserRoleTableID
+const UserRoleTableName = userrole.UserRoleTableName
+
+var UserRole_FieldNo = userrole.UserRole_FieldNo
+
+type UserRoleOnInsert = userrole.UserRoleOnInsert
+
+type UserRoleOnModify = userrole.UserRoleOnModify
+
+type UserRoleOnDelete = userrole.UserRoleOnDelete
+
+type UserRoleOnRename = userrole.UserRoleOnRename
+
+type UserRoleOnBeforeInsert = userrole.UserRoleOnBeforeInsert
+
+type UserRoleOnBeforeModify = userrole.UserRoleOnBeforeModify
+
+type UserRoleOnBeforeDelete = userrole.UserRoleOnBeforeDelete
+
+type UserRoleOnBeforeRename = userrole.UserRoleOnBeforeRename
+
+// RegisterUserRoleLogic adds business logic to User_Role: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterUserRoleLogic(p0 any) {
+	userrole.RegisterUserRoleLogic(p0)
+}
+
+// GetUserRoleTableSchema returns the SQLite schema
+func GetUserRoleTableSchema() string {
+	return userrole.GetUserRoleTableSchema()
+}
+
+// GetUserRolePostgresTableSchema returns the PostgreSQL schema
+func GetUserRolePostgresTableSchema() string {
+	return userrole.GetUserRolePostgresTableSchema()
+}
+
+// NewUserRole returns a User_Role record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewUserRole(p0 tables.Source) *UserRole {
+	return userrole.NewUserRole(p0)
+}
+
+// Table 23 Vendor
+
+// VendorApplication_method represents the application_method option field
+type VendorApplication_method = vendor.VendorApplication_method
+
+// VendorReserve represents the reserve option field
+type VendorReserve = vendor.VendorReserve
+
+// Vendor represents Table 23: Vendor
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterVendorLogic.
+type Vendor = vendor.Vendor
+
+const VendorTableID = vendor.VendorTableID
+const VendorTableName = vendor.VendorTableName
+
+var Vendor_Application_method = vendor.Vendor_Application_method
+var Vendor_Reserve = vendor.Vendor_Reserve
+var Vendor_FieldNo = vendor.Vendor_FieldNo
+
+type VendorOnInsert = vendor.VendorOnInsert
+
+type VendorOnModify = vendor.VendorOnModify
+
+type VendorOnDelete = vendor.VendorOnDelete
+
+type VendorOnRename = vendor.VendorOnRename
+
+type VendorOnBeforeInsert = vendor.VendorOnBeforeInsert
+
+type VendorOnBeforeModify = vendor.VendorOnBeforeModify
+
+type VendorOnBeforeDelete = vendor.VendorOnBeforeDelete
+
+type VendorOnBeforeRename = vendor.VendorOnBeforeRename
+
+// RegisterVendorLogic adds business logic to Vendor: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterVendorLogic(p0 any) {
+	vendor.RegisterVendorLogic(p0)
+}
+
+// GetVendorTableSchema returns the SQLite schema
+func GetVendorTableSchema() string {
+	return vendor.GetVendorTableSchema()
+}
+
+// GetVendorPostgresTableSchema returns the PostgreSQL schema
+func GetVendorPostgresTableSchema() string {
+	return vendor.GetVendorPostgresTableSchema()
+}
+
+// NewVendor returns a Vendor record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewVendor(p0 tables.Source) *Vendor {
+	return vendor.NewVendor(p0)
+}
+
+// Table 288 Vendor_Bank_Account
+
+// VendorBankAccount represents Table 288: Vendor_Bank_Account
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterVendorBankAccountLogic.
+type VendorBankAccount = vendorbankaccount.VendorBankAccount
+
+const VendorBankAccountTableID = vendorbankaccount.VendorBankAccountTableID
+const VendorBankAccountTableName = vendorbankaccount.VendorBankAccountTableName
+
+var VendorBankAccount_FieldNo = vendorbankaccount.VendorBankAccount_FieldNo
+
+type VendorBankAccountOnInsert = vendorbankaccount.VendorBankAccountOnInsert
+
+type VendorBankAccountOnModify = vendorbankaccount.VendorBankAccountOnModify
+
+type VendorBankAccountOnDelete = vendorbankaccount.VendorBankAccountOnDelete
+
+type VendorBankAccountOnRename = vendorbankaccount.VendorBankAccountOnRename
+
+type VendorBankAccountOnBeforeInsert = vendorbankaccount.VendorBankAccountOnBeforeInsert
+
+type VendorBankAccountOnBeforeModify = vendorbankaccount.VendorBankAccountOnBeforeModify
+
+type VendorBankAccountOnBeforeDelete = vendorbankaccount.VendorBankAccountOnBeforeDelete
+
+type VendorBankAccountOnBeforeRename = vendorbankaccount.VendorBankAccountOnBeforeRename
+
+// RegisterVendorBankAccountLogic adds business logic to Vendor_Bank_Account: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterVendorBankAccountLogic(p0 any) {
+	vendorbankaccount.RegisterVendorBankAccountLogic(p0)
+}
+
+// GetVendorBankAccountTableSchema returns the SQLite schema
+func GetVendorBankAccountTableSchema() string {
+	return vendorbankaccount.GetVendorBankAccountTableSchema()
+}
+
+// GetVendorBankAccountPostgresTableSchema returns the PostgreSQL schema
+func GetVendorBankAccountPostgresTableSchema() string {
+	return vendorbankaccount.GetVendorBankAccountPostgresTableSchema()
+}
+
+// NewVendorBankAccount returns a Vendor_Bank_Account record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewVendorBankAccount(p0 tables.Source) *VendorBankAccount {
+	return vendorbankaccount.NewVendorBankAccount(p0)
+}
+
+// Table 24 Vendor_Invoice_Disc
+
+// VendorInvoiceDisc represents Table 24: Vendor_Invoice_Disc
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterVendorInvoiceDiscLogic.
+type VendorInvoiceDisc = vendorinvoicedisc.VendorInvoiceDisc
+
+const VendorInvoiceDiscTableID = vendorinvoicedisc.VendorInvoiceDiscTableID
+const VendorInvoiceDiscTableName = vendorinvoicedisc.VendorInvoiceDiscTableName
+
+var VendorInvoiceDisc_FieldNo = vendorinvoicedisc.VendorInvoiceDisc_FieldNo
+
+type VendorInvoiceDiscOnInsert = vendorinvoicedisc.VendorInvoiceDiscOnInsert
+
+type VendorInvoiceDiscOnModify = vendorinvoicedisc.VendorInvoiceDiscOnModify
+
+type VendorInvoiceDiscOnDelete = vendorinvoicedisc.VendorInvoiceDiscOnDelete
+
+type VendorInvoiceDiscOnRename = vendorinvoicedisc.VendorInvoiceDiscOnRename
+
+type VendorInvoiceDiscOnBeforeInsert = vendorinvoicedisc.VendorInvoiceDiscOnBeforeInsert
+
+type VendorInvoiceDiscOnBeforeModify = vendorinvoicedisc.VendorInvoiceDiscOnBeforeModify
+
+type VendorInvoiceDiscOnBeforeDelete = vendorinvoicedisc.VendorInvoiceDiscOnBeforeDelete
+
+type VendorInvoiceDiscOnBeforeRename = vendorinvoicedisc.VendorInvoiceDiscOnBeforeRename
+
+// RegisterVendorInvoiceDiscLogic adds business logic to Vendor_Invoice_Disc: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterVendorInvoiceDiscLogic(p0 any) {
+	vendorinvoicedisc.RegisterVendorInvoiceDiscLogic(p0)
+}
+
+// GetVendorInvoiceDiscTableSchema returns the SQLite schema
+func GetVendorInvoiceDiscTableSchema() string {
+	return vendorinvoicedisc.GetVendorInvoiceDiscTableSchema()
+}
+
+// GetVendorInvoiceDiscPostgresTableSchema returns the PostgreSQL schema
+func GetVendorInvoiceDiscPostgresTableSchema() string {
+	return vendorinvoicedisc.GetVendorInvoiceDiscPostgresTableSchema()
+}
+
+// NewVendorInvoiceDisc returns a Vendor_Invoice_Disc record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewVendorInvoiceDisc(p0 tables.Source) *VendorInvoiceDisc {
+	return vendorinvoicedisc.NewVendorInvoiceDisc(p0)
+}
+
+// Table 93 Vendor_Posting_Group
+
+// VendorPostingGroup represents Table 93: Vendor_Posting_Group
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterVendorPostingGroupLogic.
+type VendorPostingGroup = vendorpostinggroup.VendorPostingGroup
+
+const VendorPostingGroupTableID = vendorpostinggroup.VendorPostingGroupTableID
+const VendorPostingGroupTableName = vendorpostinggroup.VendorPostingGroupTableName
+
+var VendorPostingGroup_FieldNo = vendorpostinggroup.VendorPostingGroup_FieldNo
+
+type VendorPostingGroupOnInsert = vendorpostinggroup.VendorPostingGroupOnInsert
+
+type VendorPostingGroupOnModify = vendorpostinggroup.VendorPostingGroupOnModify
+
+type VendorPostingGroupOnDelete = vendorpostinggroup.VendorPostingGroupOnDelete
+
+type VendorPostingGroupOnRename = vendorpostinggroup.VendorPostingGroupOnRename
+
+type VendorPostingGroupOnBeforeInsert = vendorpostinggroup.VendorPostingGroupOnBeforeInsert
+
+type VendorPostingGroupOnBeforeModify = vendorpostinggroup.VendorPostingGroupOnBeforeModify
+
+type VendorPostingGroupOnBeforeDelete = vendorpostinggroup.VendorPostingGroupOnBeforeDelete
+
+type VendorPostingGroupOnBeforeRename = vendorpostinggroup.VendorPostingGroupOnBeforeRename
+
+// RegisterVendorPostingGroupLogic adds business logic to Vendor_Posting_Group: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterVendorPostingGroupLogic(p0 any) {
+	vendorpostinggroup.RegisterVendorPostingGroupLogic(p0)
+}
+
+// GetVendorPostingGroupTableSchema returns the SQLite schema
+func GetVendorPostingGroupTableSchema() string {
+	return vendorpostinggroup.GetVendorPostingGroupTableSchema()
+}
+
+// GetVendorPostingGroupPostgresTableSchema returns the PostgreSQL schema
+func GetVendorPostingGroupPostgresTableSchema() string {
+	return vendorpostinggroup.GetVendorPostingGroupPostgresTableSchema()
+}
+
+// NewVendorPostingGroup returns a Vendor_Posting_Group record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewVendorPostingGroup(p0 tables.Source) *VendorPostingGroup {
+	return vendorpostinggroup.NewVendorPostingGroup(p0)
+}
+
+// Table 25 Vendor Ledger Entry
+
+// VendorLedgerEntryDocument_type represents the document_type option field
+type VendorLedgerEntryDocument_type = vendorledgerentry.VendorLedgerEntryDocument_type
+
+// VendorLedgerEntryApplies_to_doc_type represents the applies_to_doc_type option field
+type VendorLedgerEntryApplies_to_doc_type = vendorledgerentry.VendorLedgerEntryApplies_to_doc_type
+
+// VendorLedgerEntryBal_account_type represents the bal_account_type option field
+type VendorLedgerEntryBal_account_type = vendorledgerentry.VendorLedgerEntryBal_account_type
+
+// VendorLedgerEntry represents Table 25: Vendor Ledger Entry
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterVendorLedgerEntryLogic.
+type VendorLedgerEntry = vendorledgerentry.VendorLedgerEntry
+
+const VendorLedgerEntryTableID = vendorledgerentry.VendorLedgerEntryTableID
+const VendorLedgerEntryTableName = vendorledgerentry.VendorLedgerEntryTableName
+
+var VendorLedgerEntry_Document_type = vendorledgerentry.VendorLedgerEntry_Document_type
+var VendorLedgerEntry_Applies_to_doc_type = vendorledgerentry.VendorLedgerEntry_Applies_to_doc_type
+var VendorLedgerEntry_Bal_account_type = vendorledgerentry.VendorLedgerEntry_Bal_account_type
+var VendorLedgerEntry_FieldNo = vendorledgerentry.VendorLedgerEntry_FieldNo
+
+type VendorLedgerEntryOnInsert = vendorledgerentry.VendorLedgerEntryOnInsert
+
+type VendorLedgerEntryOnModify = vendorledgerentry.VendorLedgerEntryOnModify
+
+type VendorLedgerEntryOnDelete = vendorledgerentry.VendorLedgerEntryOnDelete
+
+type VendorLedgerEntryOnRename = vendorledgerentry.VendorLedgerEntryOnRename
+
+type VendorLedgerEntryOnBeforeInsert = vendorledgerentry.VendorLedgerEntryOnBeforeInsert
+
+type VendorLedgerEntryOnBeforeModify = vendorledgerentry.VendorLedgerEntryOnBeforeModify
+
+type VendorLedgerEntryOnBeforeDelete = vendorledgerentry.VendorLedgerEntryOnBeforeDelete
+
+type VendorLedgerEntryOnBeforeRename = vendorledgerentry.VendorLedgerEntryOnBeforeRename
+
+// RegisterVendorLedgerEntryLogic adds business logic to Vendor Ledger Entry: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterVendorLedgerEntryLogic(p0 any) {
+	vendorledgerentry.RegisterVendorLedgerEntryLogic(p0)
+}
+
+// GetVendorLedgerEntryTableSchema returns the SQLite schema
+func GetVendorLedgerEntryTableSchema() string {
+	return vendorledgerentry.GetVendorLedgerEntryTableSchema()
+}
+
+// GetVendorLedgerEntryPostgresTableSchema returns the PostgreSQL schema
+func GetVendorLedgerEntryPostgresTableSchema() string {
+	return vendorledgerentry.GetVendorLedgerEntryPostgresTableSchema()
+}
+
+// NewVendorLedgerEntry returns a Vendor Ledger Entry record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewVendorLedgerEntry(p0 tables.Source) *VendorLedgerEntry {
+	return vendorledgerentry.NewVendorLedgerEntry(p0)
+}
+
+// Table 200 Work_Type
+
+// WorkType represents Table 200: Work_Type
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterWorkTypeLogic.
+type WorkType = worktype.WorkType
+
+const WorkTypeTableID = worktype.WorkTypeTableID
+const WorkTypeTableName = worktype.WorkTypeTableName
+
+var WorkType_FieldNo = worktype.WorkType_FieldNo
+
+type WorkTypeOnInsert = worktype.WorkTypeOnInsert
+
+type WorkTypeOnModify = worktype.WorkTypeOnModify
+
+type WorkTypeOnDelete = worktype.WorkTypeOnDelete
+
+type WorkTypeOnRename = worktype.WorkTypeOnRename
+
+type WorkTypeOnBeforeInsert = worktype.WorkTypeOnBeforeInsert
+
+type WorkTypeOnBeforeModify = worktype.WorkTypeOnBeforeModify
+
+type WorkTypeOnBeforeDelete = worktype.WorkTypeOnBeforeDelete
+
+type WorkTypeOnBeforeRename = worktype.WorkTypeOnBeforeRename
+
+// RegisterWorkTypeLogic adds business logic to Work_Type: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterWorkTypeLogic(p0 any) {
+	worktype.RegisterWorkTypeLogic(p0)
+}
+
+// GetWorkTypeTableSchema returns the SQLite schema
+func GetWorkTypeTableSchema() string {
+	return worktype.GetWorkTypeTableSchema()
+}
+
+// GetWorkTypePostgresTableSchema returns the PostgreSQL schema
+func GetWorkTypePostgresTableSchema() string {
+	return worktype.GetWorkTypePostgresTableSchema()
+}
+
+// NewWorkType returns a Work_Type record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewWorkType(p0 tables.Source) *WorkType {
+	return worktype.NewWorkType(p0)
 }

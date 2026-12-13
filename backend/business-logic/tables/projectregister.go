@@ -6,7 +6,7 @@ import (
 
 // projectRegisterLogic is the business logic of table 240 Project_Register.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/projectregister_gen.go. The field rules of the definition
+// top of generated/tables/internal/projectregister/projectregister_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type projectRegisterLogic struct{}
 

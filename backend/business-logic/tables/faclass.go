@@ -6,7 +6,7 @@ import (
 
 // fAClassLogic is the business logic of table 5607 FA_Class.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/faclass_gen.go. The field rules of the definition
+// top of generated/tables/internal/faclass/faclass_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type fAClassLogic struct{}
 

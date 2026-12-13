@@ -8,7 +8,7 @@ import (
 
 // currencyExchangeRateLogic is the business logic of table 330 Currency_Exchange_Rate.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/currencyexchangerate_gen.go. The field rules of the definition
+// top of generated/tables/internal/currencyexchangerate/currencyexchangerate_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type currencyExchangeRateLogic struct{}
 

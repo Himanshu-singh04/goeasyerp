@@ -6,7 +6,7 @@ import (
 
 // objectTranslationLogic is the business logic of table 377 Object Translation.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/objecttranslation_gen.go. The field rules of the definition
+// top of generated/tables/internal/objecttranslation/objecttranslation_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type objectTranslationLogic struct{}
 

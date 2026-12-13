@@ -6,7 +6,7 @@ import (
 
 // custInvoiceDiscLogic is the business logic of table 19 Cust_Invoice_Disc.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/custinvoicedisc_gen.go. The field rules of the definition
+// top of generated/tables/internal/custinvoicedisc/custinvoicedisc_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type custInvoiceDiscLogic struct{}
 

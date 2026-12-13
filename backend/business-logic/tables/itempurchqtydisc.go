@@ -6,7 +6,7 @@ import (
 
 // itemPurchQtyDiscLogic is the business logic of table 100 Item_Purch_Qty_Disc.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/itempurchqtydisc_gen.go. The field rules of the definition
+// top of generated/tables/internal/itempurchqtydisc/itempurchqtydisc_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type itemPurchQtyDiscLogic struct{}
 

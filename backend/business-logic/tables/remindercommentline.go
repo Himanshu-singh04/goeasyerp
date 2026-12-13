@@ -6,7 +6,7 @@ import (
 
 // reminderCommentLineLogic is the business logic of table 299 Reminder_Comment_Line.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/remindercommentline_gen.go. The field rules of the definition
+// top of generated/tables/internal/remindercommentline/remindercommentline_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type reminderCommentLineLogic struct{}
 

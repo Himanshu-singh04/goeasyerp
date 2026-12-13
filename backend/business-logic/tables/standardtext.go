@@ -6,7 +6,7 @@ import (
 
 // standardTextLogic is the business logic of table 7 Standard_Text.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/standardtext_gen.go. The field rules of the definition
+// top of generated/tables/internal/standardtext/standardtext_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type standardTextLogic struct{}
 

@@ -7,7 +7,7 @@ import (
 
 // paymentMethodLogic is the business logic of table 289 Payment_Method.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/paymentmethod_gen.go. The field rules of the definition
+// top of generated/tables/internal/paymentmethod/paymentmethod_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type paymentMethodLogic struct{}
 

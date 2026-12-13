@@ -6,7 +6,7 @@ import (
 
 // issuedFinChargeMemoHeaderLogic is the business logic of table 304 Issued_Fin_Charge_Memo_Header.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/issuedfinchargememoheader_gen.go. The field rules of the definition
+// top of generated/tables/internal/issuedfinchargememoheader/issuedfinchargememoheader_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type issuedFinChargeMemoHeaderLogic struct{}
 

@@ -6,7 +6,7 @@ import (
 
 // bOMRegisterLogic is the business logic of table 239 BOM_Register.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/bomregister_gen.go. The field rules of the definition
+// top of generated/tables/internal/bomregister/bomregister_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type bOMRegisterLogic struct{}
 

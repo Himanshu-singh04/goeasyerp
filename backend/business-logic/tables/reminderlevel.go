@@ -6,7 +6,7 @@ import (
 
 // reminderLevelLogic is the business logic of table 293 Reminder_Level.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/reminderlevel_gen.go. The field rules of the definition
+// top of generated/tables/internal/reminderlevel/reminderlevel_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type reminderLevelLogic struct{}
 

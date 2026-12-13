@@ -6,7 +6,7 @@ import (
 
 // applicationAreaLineLogic is the business logic of table 346 Application_Area_Line.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/applicationarealine_gen.go. The field rules of the definition
+// top of generated/tables/internal/applicationarealine/applicationarealine_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type applicationAreaLineLogic struct{}
 

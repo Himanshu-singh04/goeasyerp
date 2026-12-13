@@ -6,7 +6,7 @@ import (
 
 // userSetupLogic is the business logic of table 91 User_Setup.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/usersetup_gen.go. The field rules of the definition
+// top of generated/tables/internal/usersetup/usersetup_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type userSetupLogic struct{}
 

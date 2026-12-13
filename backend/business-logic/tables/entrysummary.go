@@ -6,7 +6,7 @@ import (
 
 // entrySummaryLogic is the business logic of table 338 Entry_Summary.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/entrysummary_gen.go. The field rules of the definition
+// top of generated/tables/internal/entrysummary/entrysummary_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type entrySummaryLogic struct{}
 

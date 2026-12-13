@@ -6,7 +6,7 @@ import (
 
 // noSeriesLogic is the business logic of table 308 No_Series.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/noseries_gen.go. The field rules of the definition
+// top of generated/tables/internal/noseries/noseries_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type noSeriesLogic struct{}
 

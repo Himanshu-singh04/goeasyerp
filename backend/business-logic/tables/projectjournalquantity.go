@@ -6,7 +6,7 @@ import (
 
 // projectJournalQuantityLogic is the business logic of table 278 Project_Journal_Quantity.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/projectjournalquantity_gen.go. The field rules of the definition
+// top of generated/tables/internal/projectjournalquantity/projectjournalquantity_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type projectJournalQuantityLogic struct{}
 

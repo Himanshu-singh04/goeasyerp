@@ -6,7 +6,7 @@ import (
 
 // entryApplicationLogic is the business logic of table 905 Entry_Application.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/entryapplication_gen.go. The field rules of the definition
+// top of generated/tables/internal/entryapplication/entryapplication_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type entryApplicationLogic struct{}
 

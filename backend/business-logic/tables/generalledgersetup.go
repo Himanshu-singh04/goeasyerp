@@ -13,7 +13,7 @@ import (
 
 // generalLedgerSetupLogic is the business logic of table 98 General_Ledger_Setup.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/generalledgersetup_gen.go. The field rules of the definition
+// top of generated/tables/internal/generalledgersetup/generalledgersetup_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 //
 // Not migrated yet: Additional Reporting Currency's confirmation and recalculation report, the

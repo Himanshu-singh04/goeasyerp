@@ -9,7 +9,7 @@ import (
 
 // currencyLogic is the business logic of table 4 Currency.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/currency_gen.go. The field rules of the definition
+// top of generated/tables/internal/currency/currency_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 //
 // Not migrated yet (their tables come later): the G/L account fields and their checks.

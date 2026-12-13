@@ -6,7 +6,7 @@ import (
 
 // fASubclassLogic is the business logic of table 5608 FA_Subclass.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/fasubclass_gen.go. The field rules of the definition
+// top of generated/tables/internal/fasubclass/fasubclass_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type fASubclassLogic struct{}
 

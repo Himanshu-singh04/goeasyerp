@@ -6,7 +6,7 @@ import (
 
 // userThemeLogic is the business logic of table 903 User_Theme.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/usertheme_gen.go. The field rules of the definition
+// top of generated/tables/internal/usertheme/usertheme_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type userThemeLogic struct{}
 

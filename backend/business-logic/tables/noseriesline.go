@@ -7,7 +7,7 @@ import (
 
 // noSeriesLineLogic is the business logic of table 309 No_Series_Line.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/noseriesline_gen.go. The field rules of the definition
+// top of generated/tables/internal/noseriesline/noseriesline_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type noSeriesLineLogic struct{}
 

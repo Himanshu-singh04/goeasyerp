@@ -6,7 +6,7 @@ import (
 
 // salespersonPurchaserLogic is the business logic of table 13 Salesperson_Purchaser.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/salespersonpurchaser_gen.go. The field rules of the definition
+// top of generated/tables/internal/salespersonpurchaser/salespersonpurchaser_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type salespersonPurchaserLogic struct{}
 

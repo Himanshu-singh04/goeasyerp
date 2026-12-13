@@ -6,7 +6,7 @@ import (
 
 // resourcesSetupLogic is the business logic of table 314 Resources_Setup.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/resourcessetup_gen.go. The field rules of the definition
+// top of generated/tables/internal/resourcessetup/resourcessetup_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type resourcesSetupLogic struct{}
 

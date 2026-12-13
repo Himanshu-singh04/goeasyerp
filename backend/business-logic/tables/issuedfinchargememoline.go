@@ -6,7 +6,7 @@ import (
 
 // issuedFinChargeMemoLineLogic is the business logic of table 305 Issued_Fin_Charge_Memo_Line.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/issuedfinchargememoline_gen.go. The field rules of the definition
+// top of generated/tables/internal/issuedfinchargememoline/issuedfinchargememoline_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type issuedFinChargeMemoLineLogic struct{}
 

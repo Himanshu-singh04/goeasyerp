@@ -300,28 +300,21 @@ func (b *builder) build(ctx context.Context, no int, list fapps.BuildList, log *
 	return sha, nil
 }
 
-// tablesPackage: the generated table code, the one package that needs much memory to compile
-const tablesPackage = "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
-
 // EnvLowMemory: "false" builds with Go's defaults — a machine with memory to spare, e.g. a
-// developer's workstation running the development container (docker-compose.dev.yml), where a
-// change of the app's tables compiles the table code again on every F5
+// developer's workstation running the development container (docker-compose.dev.yml)
 const EnvLowMemory = "APP_BUILD_LOW_MEMORY"
 
-// lowMemoryBuild: the go build flags and environment that keep the compile of the generated
-// table code within a small server's memory (one package of some 40 MB source: about 8 GB with
-// Go's defaults, about 4.6 GB with one compile thread and GOGC=25). What the operator sets in
-// the builder's environment wins: GOFLAGS with -gcflags or -p, and GOGC; APP_BUILD_LOW_MEMORY=false
-// leaves all three to Go.
+// lowMemoryBuild: the go build flags and environment that keep a build within a small server's
+// memory — fewer packages compiled at a time and the compiler's garbage collected more often.
+// The generated table code is one package per table (tools/tablegen), so no package needs much
+// memory on its own any more (one package of all tables needed about 8 GB with Go's defaults;
+// split, a whole build peaks near 1.2 GB). What the operator sets in the builder's environment
+// wins: GOFLAGS with -p, and GOGC; APP_BUILD_LOW_MEMORY=false leaves both to Go.
 func lowMemoryBuild(getenv func(string) string) (args, env []string) {
 	if strings.EqualFold(strings.TrimSpace(getenv(EnvLowMemory)), "false") {
 		return nil, nil
 	}
-	goflags := getenv("GOFLAGS")
-	if !strings.Contains(goflags, "-gcflags") {
-		args = append(args, "-gcflags="+tablesPackage+"=-c=1")
-	}
-	if !strings.Contains(goflags, "-p=") {
+	if !strings.Contains(getenv("GOFLAGS"), "-p=") {
 		args = append(args, fmt.Sprintf("-p=%d", parallelCompiles))
 	}
 	if getenv("GOGC") == "" {
@@ -411,9 +404,8 @@ func copyFile(from, to string) error {
 	return closeErr
 }
 
-// parallelCompiles: the packages go build compiles at a time (Go's default is one per CPU);
-// the other packages of the server need far less than the table code, but four at once on top
-// of it would not fit a small server
+// parallelCompiles: the packages go build compiles at a time in a low-memory build (Go's
+// default is one per CPU)
 const parallelCompiles = 2
 
 // stepTimer times the steps of a build in its log: each step's time when it ends, and all of

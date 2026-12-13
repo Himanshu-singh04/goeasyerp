@@ -6,7 +6,7 @@ import (
 
 // gLAccountNetChangeLogic is the business logic of table 269 G_L_Account_Net_Change.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/glaccountnetchange_gen.go. The field rules of the definition
+// top of generated/tables/internal/glaccountnetchange/glaccountnetchange_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type gLAccountNetChangeLogic struct{}
 

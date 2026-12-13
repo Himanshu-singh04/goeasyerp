@@ -6,7 +6,7 @@ import (
 
 // taxBusinessPostingGroupLogic is the business logic of table 323 Tax_Business_Posting_Group.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/taxbusinesspostinggroup_gen.go. The field rules of the definition
+// top of generated/tables/internal/taxbusinesspostinggroup/taxbusinesspostinggroup_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type taxBusinessPostingGroupLogic struct{}
 

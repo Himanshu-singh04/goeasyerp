@@ -6,7 +6,7 @@ import (
 
 // bankAccountStatementLineLogic is the business logic of table 276 Bank_Account_Statement_Line.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/bankaccountstatementline_gen.go. The field rules of the definition
+// top of generated/tables/internal/bankaccountstatementline/bankaccountstatementline_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type bankAccountStatementLineLogic struct{}
 

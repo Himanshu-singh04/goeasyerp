@@ -491,13 +491,19 @@ workstation with 4 CPUs:
 |---|---|---|
 | The first publish in a new container | about 2 minutes | the build cache is empty |
 | Its Go code, pages, menus or texts | about 6 s (live in about 15 s) | only the app's own packages compile |
-| Its tables (a field, a new table) | about 40 s | the generated table code compiles again |
+| Its tables (a field, a new table) | about 20 s | the changed table's package and the code that uses the tables compile again |
 
 The development container compiles with Go's own settings (`APP_BUILD_LOW_MEMORY=false` in its
-`.env`, the default there): a table change compiles in 35 s with a peak of 3.1 GB. An
-installation's builder keeps the settings of a small server (one compile thread for the table
-code, `GOGC=25`): 62 s and 2.2 GB for the same change — set `APP_BUILD_LOW_MEMORY=true` in the
+`.env`, the default there): a table change compiles in about 19 s with a peak of 1.3 GB. An
+installation's builder keeps the settings of a small server (two packages at a time,
+`GOGC=25`): about 25 s and 1.2 GB for the same change — set `APP_BUILD_LOW_MEMORY=true` in the
 development container's `.env` on a computer with little memory.
+
+The generated table code is one package per table (`backend/generated/tables/internal/<table>/`),
+so a table change compiles that table's package, not every table's code. An app keeps importing
+`backend/generated/tables` (`gtables.Customer`, `gtables.RegisterCustomerLogic` …): that package
+declares every table package's names again. An app cannot import the table packages themselves
+(Go's `internal` rule).
 
 Production never takes apps this way: a released version is installed with Install App or Upload
 App (section 10).

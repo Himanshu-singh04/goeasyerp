@@ -6,7 +6,7 @@ import (
 
 // itemApplicationEntryLogic is the business logic of table 339 Item_Application_Entry.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/itemapplicationentry_gen.go. The field rules of the definition
+// top of generated/tables/internal/itemapplicationentry/itemapplicationentry_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type itemApplicationEntryLogic struct{}
 

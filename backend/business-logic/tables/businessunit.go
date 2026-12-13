@@ -9,7 +9,7 @@ import (
 
 // businessUnitLogic is the business logic of table 220 Business_Unit.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/businessunit_gen.go. The field rules of the definition
+// top of generated/tables/internal/businessunit/businessunit_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type businessUnitLogic struct{}
 

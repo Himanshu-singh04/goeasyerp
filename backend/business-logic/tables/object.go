@@ -6,7 +6,7 @@ import (
 
 // objectLogic is the business logic of table 2000000001 Object.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/object_gen.go. The field rules of the definition
+// top of generated/tables/internal/object/object_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type objectLogic struct{}
 

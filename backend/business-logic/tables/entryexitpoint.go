@@ -6,7 +6,7 @@ import (
 
 // entryExitPointLogic is the business logic of table 282 Entry_Exit_Point.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/entryexitpoint_gen.go. The field rules of the definition
+// top of generated/tables/internal/entryexitpoint/entryexitpoint_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type entryExitPointLogic struct{}
 

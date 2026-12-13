@@ -7,7 +7,7 @@ import (
 
 // userPreferencesLogic is the business logic of table 2000000075 User_Preferences.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/userpreferences_gen.go. The field rules of the definition
+// top of generated/tables/internal/userpreferences/userpreferences_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type userPreferencesLogic struct{}
 

@@ -6,7 +6,7 @@ import (
 
 // exchRateAdjmtRegLogic is the business logic of table 86 Exch_Rate_Adjmt_Reg.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/exchrateadjmtreg_gen.go. The field rules of the definition
+// top of generated/tables/internal/exchrateadjmtreg/exchrateadjmtreg_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type exchRateAdjmtRegLogic struct{}
 

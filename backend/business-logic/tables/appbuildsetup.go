@@ -11,7 +11,7 @@ import (
 
 // appBuildSetupLogic is the business logic of table 2000000156 App_Build_Setup.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/appbuildsetup_gen.go. The field rules of the definition
+// top of generated/tables/internal/appbuildsetup/appbuildsetup_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type appBuildSetupLogic struct{}
 

@@ -6,7 +6,7 @@ import (
 
 // itemRegisterLogic is the business logic of table 46 Item_Register.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/itemregister_gen.go. The field rules of the definition
+// top of generated/tables/internal/itemregister/itemregister_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type itemRegisterLogic struct{}
 

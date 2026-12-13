@@ -10,7 +10,7 @@ import (
 
 // shippingAgentLogic is the business logic of table 291 Shipping_Agent.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/shippingagent_gen.go. The field rules of the definition
+// top of generated/tables/internal/shippingagent/shippingagent_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type shippingAgentLogic struct{}
 

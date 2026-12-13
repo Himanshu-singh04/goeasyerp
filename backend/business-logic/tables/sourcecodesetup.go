@@ -6,7 +6,7 @@ import (
 
 // sourceCodeSetupLogic is the business logic of table 242 Source_Code_Setup.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/sourcecodesetup_gen.go. The field rules of the definition
+// top of generated/tables/internal/sourcecodesetup/sourcecodesetup_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type sourceCodeSetupLogic struct{}
 

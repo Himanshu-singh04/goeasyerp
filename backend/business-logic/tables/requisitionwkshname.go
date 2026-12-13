@@ -7,7 +7,7 @@ import (
 
 // requisitionWkshNameLogic is the business logic of table 245 Requisition_Wksh_Name.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/requisitionwkshname_gen.go. The field rules of the definition
+// top of generated/tables/internal/requisitionwkshname/requisitionwkshname_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type requisitionWkshNameLogic struct{}
 

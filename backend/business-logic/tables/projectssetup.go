@@ -6,7 +6,7 @@ import (
 
 // projectsSetupLogic is the business logic of table 315 Projects_Setup.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/projectssetup_gen.go. The field rules of the definition
+// top of generated/tables/internal/projectssetup/projectssetup_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type projectsSetupLogic struct{}
 

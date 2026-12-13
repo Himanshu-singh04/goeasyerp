@@ -13,7 +13,7 @@ const (
 
 // reqWkshTemplateLogic is the business logic of table 244 Req_Wksh_Template.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/reqwkshtemplate_gen.go. The field rules of the definition
+// top of generated/tables/internal/reqwkshtemplate/reqwkshtemplate_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type reqWkshTemplateLogic struct{}
 

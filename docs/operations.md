@@ -159,11 +159,11 @@ database, so `scripts/backup.sh` covers them.
 1. Start the builder: put `COMPOSE_PROFILES=apps` in `prod.env` (the one-computer trial: in the
    `.env` next to the compose file), then `scripts/prod.sh pull && scripts/prod.sh up -d`.
    The builder image is large (the Go toolchain), so it is downloaded only with this profile.
-   A build needs about **2.5 GB of memory** while it compiles (the largest compile, the
-   server's generated table code, peaks at about 1.5 GB). The builder compiles that package
-   with one thread, `GOGC=25` and two packages at a time to stay there; a server with less
-   memory should use the CI pipeline route below.
-   `GOFLAGS` (`-p=`, `-gcflags`) and `GOGC` in the builder's environment replace these settings.
+   A build needs about **2 GB of memory** while it compiles (the first build, with an empty
+   cache; a later build that changes an app's tables about 1.2 GB). The builder compiles two
+   packages at a time with `GOGC=25` to stay there; a server with less memory should use the
+   CI pipeline route below.
+   `GOFLAGS` (`-p=`) and `GOGC` in the builder's environment replace these settings.
 2. In App Build Setup, set **Builds By** to *Local Builder*, **Allow Upload** if apps may
    come as packages, and **Allowed Repositories**: the GitHub owners (`acme`) or repositories
    (`acme/loyalty`) apps may be installed from, separated by commas. Blank allows none. Name only

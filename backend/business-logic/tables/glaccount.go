@@ -10,7 +10,7 @@ import (
 
 // gLAccountLogic is the business logic of table 15 G_L_Account.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/glaccount_gen.go. The field rules of the definition
+// top of generated/tables/internal/glaccount/glaccount_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 //
 // Not migrated yet (their tables come later): OnDelete moves the account's G/L entries

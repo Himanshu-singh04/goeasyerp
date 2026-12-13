@@ -6,7 +6,7 @@ import (
 
 // printerSelectionLogic is the business logic of table 78 Printer_Selection.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/printerselection_gen.go. The field rules of the definition
+// top of generated/tables/internal/printerselection/printerselection_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type printerSelectionLogic struct{}
 

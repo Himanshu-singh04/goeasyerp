@@ -6,7 +6,7 @@ import (
 
 // territoryLogic is the business logic of table 286 Territory.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/territory_gen.go. The field rules of the definition
+// top of generated/tables/internal/territory/territory_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type territoryLogic struct{}
 

@@ -6,7 +6,7 @@ import (
 
 // resourceRegisterLogic is the business logic of table 240 Resource_Register.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/resourceregister_gen.go. The field rules of the definition
+// top of generated/tables/internal/resourceregister/resourceregister_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type resourceRegisterLogic struct{}
 

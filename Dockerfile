@@ -53,7 +53,7 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH} go build -ldflags
 # this release's source, which cmd/app-builder copies for each build, merges the requested apps
 # into and builds into a bundle in the builds volume. The build cache is filled here, so a build
 # in the installation compiles little more than the apps: with the flags the builder compiles
-# with (cmd/app-builder build.go: -trimpath, one compile thread for the table code) — other
+# with (cmd/app-builder build.go: -trimpath; -p and GOGC do not change the cache keys) — other
 # flags give other cache keys, and nothing filled here would be used. The builder adds this
 # cache to its own in the builds volume (cache.go).
 FROM golang:1.26-alpine AS app-builder
@@ -78,7 +78,7 @@ COPY --chown=65532:65532 . .
 # vulnerability database (vuln.go.dev) when a build checks such an app
 RUN go build -o /home/builder/app-builder ./cmd/app-builder && \
     go install golang.org/x/vuln/cmd/govulncheck@v1.10.0 && \
-    go build -trimpath -gcflags=github.com/hansjlachmann/goeasyerp/backend/generated/tables=-c=1 -o /dev/null ./cmd/api-server && \
+    go build -trimpath -o /dev/null ./cmd/api-server && \
     go build -o /dev/null ./tools/extmerge && \
     go build -o /dev/null ./tools/tablegen/main.go
 

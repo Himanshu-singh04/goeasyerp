@@ -432,32 +432,42 @@ func main() {
 		}
 	}
 
-	// The output directory holds generated code only: remove the files of the last run,
-	// so a table removed from the definitions leaves nothing behind
-	old, _ := filepath.Glob(filepath.Join(*outDir, "*_gen.go"))
-	for _, f := range old {
-		if err := os.Remove(f); err != nil {
-			fmt.Printf("Error removing %s: %v\n", f, err)
-			os.Exit(1)
-		}
-	}
-
 	// Pass 2: generate — the data in table order (its warnings print in that order), the files
 	// in parallel: each table's file is independent, and formatting the code is most of the
-	// time (an app build on a small server runs this every time)
+	// time (an app build on a small server runs this every time). Each table is a package of
+	// its own (facade.go); a file is written only when it changed.
+	tableNameByStruct = map[string]string{}
+	for s, d := range byStruct {
+		tableNameByStruct[s] = d.Table.Name
+	}
 	var all []TemplateData
 	jobs := make([]genJob, 0, len(defs))
+	packages := map[string]string{}
+	written := map[string]bool{}
 	for _, p := range defs {
 		data := prepareTemplateData(p.def)
+		if other, ok := packages[data.PackageName]; ok {
+			fmt.Printf("✗ %s: tables %s and %s would share the package %s\n", filepath.Base(p.file), other, data.Table.Name, data.PackageName)
+			os.Exit(1)
+		}
+		packages[data.PackageName] = data.Table.Name
 		all = append(all, data)
+		file := filepath.Join(tablePackageDir(*outDir, data.PackageName), data.PackageName+"_gen.go")
+		written[file] = true
 		jobs = append(jobs, genJob{
-			file:   filepath.Join(*outDir, strings.ToLower(data.StructName)+"_gen.go"),
+			file:   file,
 			source: filepath.Base(p.file),
 			data:   data,
 		})
 	}
 	if err := generateAll(jobs, runtime.NumCPU()); err != nil {
 		fmt.Printf("✗ %v\n", err)
+		os.Exit(1)
+	}
+	sharedFile := filepath.Join(tablePackageDir(*outDir, sharedPackage), sharedPackage+"_gen.go")
+	written[sharedFile] = true
+	if err := generateFile(sharedFile, "shared", sharedTemplate, nil); err != nil {
+		fmt.Printf("✗ shared_gen.go: %v\n", err)
 		os.Exit(1)
 	}
 	for _, data := range all {
@@ -471,8 +481,21 @@ func main() {
 			fmt.Printf("  ✓ Created business logic: %s\n", logicFile)
 		}
 	}
-	if err := generateFile(filepath.Join(*outDir, "tables_gen.go"), "tables", tablesTemplate, all); err != nil {
+	tablesSrc, err := renderFile("tables", tablesTemplate, all)
+	if err == nil {
+		tablesSrc, err = facadeSource(tablesSrc, jobs)
+	}
+	if err == nil {
+		err = writeIfChanged(filepath.Join(*outDir, "tables_gen.go"), tablesSrc)
+	}
+	if err != nil {
 		fmt.Printf("✗ tables_gen.go: %v\n", err)
+		os.Exit(1)
+	}
+	// What an earlier run left and this one did not write: a removed table, an uninstalled
+	// app, the former single-package files
+	if err := removeStale(*outDir, written); err != nil {
+		fmt.Printf("✗ %v\n", err)
 		os.Exit(1)
 	}
 
@@ -555,7 +578,7 @@ func prepareTemplateData(def *TableDef) TemplateData {
 	data := TemplateData{
 		TableDef:     *def,
 		StructName:   structName,
-		PackageName:  "tables",
+		PackageName:  tablePackageName(structName),
 		GeneratedPkg: "gtables",
 	}
 
@@ -1394,6 +1417,7 @@ type genJob struct {
 	file   string // the file written
 	source string // the definition it comes from (errors name it)
 	data   TemplateData
+	src    []byte // the code written (tables_gen.go repeats its exported names)
 }
 
 // generateAll writes the tables' files with workers in parallel; the first error (in table
@@ -1410,7 +1434,12 @@ func generateAll(jobs []genJob, workers int) error {
 		go func() {
 			defer wg.Done()
 			for i := range next {
-				errs[i] = generateFile(jobs[i].file, "gen", boilerplateTemplate, jobs[i].data)
+				src, err := renderFile("gen", boilerplateTemplate, jobs[i].data)
+				if err == nil {
+					jobs[i].src = src
+					err = writeIfChanged(jobs[i].file, src)
+				}
+				errs[i] = err
 			}
 		}()
 	}
@@ -1443,21 +1472,31 @@ func parsedTemplate(name, text string) (*template.Template, error) {
 	return t, nil
 }
 
-// generateFile writes a template's output to filename, formatted as gofmt does
+// generateFile writes a template's output to filename, formatted as gofmt does (only when
+// it changed)
 func generateFile(filename, name, text string, data any) error {
-	tmpl, err := parsedTemplate(name, text)
+	src, err := renderFile(name, text, data)
 	if err != nil {
 		return err
+	}
+	return writeIfChanged(filename, src)
+}
+
+// renderFile: a template's output, formatted as gofmt does
+func renderFile(name, text string, data any) ([]byte, error) {
+	tmpl, err := parsedTemplate(name, text)
+	if err != nil {
+		return nil, err
 	}
 	var buf bytes.Buffer
 	if err := tmpl.Execute(&buf, data); err != nil {
-		return err
+		return nil, err
 	}
 	src, err := formatWithoutUnusedImports(buf.Bytes())
 	if err != nil {
-		return fmt.Errorf("format: %w", err)
+		return nil, fmt.Errorf("format: %w", err)
 	}
-	return os.WriteFile(filename, src, 0644)
+	return src, nil
 }
 
 // formatWithoutUnusedImports removes the imports the generated code does not use (a package
@@ -1534,9 +1573,12 @@ func templateFuncs() template.FuncMap {
 		"keyArgsFrom":   keyArgsFrom,
 		"fieldInfoType": fieldInfoType,
 		"lowerFirst":    lowerFirst,
-		"sqlType":       getSQLType,
-		"goDefault":     goDefault,
-		"rangeCheck":    rangeCheck,
+		// sourceTableName: a FlowField's source table name as a literal (each table is a
+		// package of its own: no table package refers to another)
+		"sourceTableName": sourceTableName,
+		"sqlType":         getSQLType,
+		"goDefault":       goDefault,
+		"rangeCheck":      rangeCheck,
 		// appChecked: a field an extension app added that has field checks — they run only while
 		// the app is enabled
 		"appChecked": func(f Field) bool {
@@ -1889,7 +1931,7 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func Register{{ .StructName }}Logic(logic any) {
-	checkLogic({{ .StructName }}TableName, "{{ .StructName }}", logic, {{ lowerFirst .StructName }}Trigger)
+	shared.CheckLogic({{ .StructName }}TableName, "{{ .StructName }}", logic, {{ lowerFirst .StructName }}Trigger)
 	{{ lowerFirst .StructName }}Logic = append({{ lowerFirst .StructName }}Logic, logic)
 	{{ lowerFirst .StructName }}LogicApp = append({{ lowerFirst .StructName }}LogicApp, extensions.Current())
 }
@@ -1925,7 +1967,7 @@ func {{ lowerFirst .StructName }}Trigger(name string, logic any) (known, ok bool
 // arguments runs no triggers at all.
 func (t *{{ .StructName }}) SetLogic(logic ...any) {
 	for _, l := range logic {
-		checkLogic({{ .StructName }}TableName, "{{ .StructName }}", l, {{ lowerFirst .StructName }}Trigger)
+		shared.CheckLogic({{ .StructName }}TableName, "{{ .StructName }}", l, {{ lowerFirst .StructName }}Trigger)
 	}
 	if logic == nil {
 		logic = []any{}
@@ -2122,6 +2164,7 @@ import (
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/sift"
 {{- end }}
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/shared"
 {{- if or .HasCodeField .HasTextField .HasDecimalField .HasDateField .HasDateTimeField }}
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 {{- end }}
@@ -3765,12 +3808,12 @@ func (t *{{ .StructName }}) Validate(fieldName string, value interface{}) error 
 
 // TableCaption returns the table's caption in a language (default en-US)
 func (t *{{ .StructName }}) TableCaption(language ...string) string {
-	return t.GetCaption(captionLanguage(language))
+	return t.GetCaption(shared.CaptionLanguage(language))
 }
 
 // FieldCaption returns a field's caption in a language (default en-US)
 func (t *{{ .StructName }}) FieldCaption(fieldName string, language ...string) string {
-	return t.GetFieldCaption(fieldName, captionLanguage(language))
+	return t.GetFieldCaption(fieldName, shared.CaptionLanguage(language))
 }
 
 // ========================================
@@ -3904,7 +3947,7 @@ var {{ lowerFirst .StructName }}Fields = &tables.TableFields{
 		{
 			Field:        "{{ .DBName }}",
 			Formula:      "{{ .CalcFormula }}",
-			Source:       {{ toPascalCase .SourceTable }}TableName,
+			Source:       {{ sourceTableName .SourceTable }},
 {{- if .SourceGlobal }}
 			SourceGlobal: true,
 {{- end }}
@@ -4077,7 +4120,7 @@ import (
 
 // {{ lowerFirst .StructName }}Logic is the business logic of table {{ .Table.ID }} {{ .Table.Name }}.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/{{ lower .StructName }}_gen.go. The field rules of the definition
+// top of generated/tables/internal/{{ .PackageName }}/{{ .PackageName }}_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type {{ lowerFirst .StructName }}Logic struct{}
 
@@ -4270,19 +4313,32 @@ func EncryptStoredSecrets(db database.Executor, dbType database.DBType, companie
 	}
 	return total, nil
 }
+`
 
-// captionLanguage is the language of TableCaption/FieldCaption: the one given, else en-US
-func captionLanguage(language []string) string {
+// sharedTemplate is internal/shared/shared_gen.go: what the table packages share
+const sharedTemplate = `// Code generated by tablegen. DO NOT EDIT.
+
+// Package shared holds what the generated table packages share.
+package shared
+
+import (
+	"fmt"
+	"reflect"
+	"strings"
+)
+
+// CaptionLanguage is the language of TableCaption/FieldCaption: the one given, else en-US
+func CaptionLanguage(language []string) string {
 	if len(language) > 0 && language[0] != "" {
 		return language[0]
 	}
 	return "en-US"
 }
 
-// checkLogic panics when business logic registered for a table has a method named like a
+// CheckLogic panics when business logic registered for a table has a method named like a
 // trigger ("On…") that the table does not have, or with the wrong signature: such a
 // trigger would never run. The message names the method and the table.
-func checkLogic(table, record string, logic any, trigger func(name string, logic any) (known, ok bool)) {
+func CheckLogic(table, record string, logic any, trigger func(name string, logic any) (known, ok bool)) {
 	if logic == nil {
 		panic(fmt.Sprintf("business logic of table %s is nil", table))
 	}
@@ -4369,4 +4425,291 @@ func keyArgsFrom(structName string, fields []Field, values string) string {
 		i++
 	}
 	return strings.Join(args, ", ")
+}
+
+// The generated table code is one package per table (internal/<package>/<package>_gen.go), so
+// a change of one table compiles that table's package and not every table's code (an app's F5
+// after a table change). The package backend/generated/tables stays what the base and the
+// apps import: tables_gen.go declares every exported name of the table packages again —
+// type aliases, constants, variables and functions that call the table package's function
+// (real functions, never function variables: Go inlines them) — so gtables.Customer,
+// gtables.NewCustomer and gtables.RegisterCustomerLogic work as before. Apps cannot import the
+// table packages themselves (Go's internal rule).
+
+// generatedModule: the import path of the generated table code
+const generatedModule = "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
+
+// sharedPackage: what the table packages share (CaptionLanguage, CheckLogic)
+const sharedPackage = "shared"
+
+// reservedPackageNames: names a table package cannot take — Go's keywords and predeclared
+// names, and the names the table code and tables_gen.go import (an import of the same name
+// would hide the table package in tables_gen.go). A table whose name is one of them gets
+// the suffix "tbl".
+var reservedPackageNames = func() map[string]bool {
+	m := map[string]bool{}
+	for _, w := range strings.Fields(`break case chan const continue default defer else fallthrough for func go goto if
+import interface map package range return select struct switch type var
+any bool byte comparable complex64 complex128 error float32 float64 int int8 int16 int32 int64 rune string
+uint uint8 uint16 uint32 uint64 uintptr true false iota nil append cap clear close complex copy delete imag
+len make max min new panic print println real recover
+sql base64 errors fmt slices strconv strings time reflect sort
+database apperrors extensions i18n recordid recref flowfilter secrets sift tables types shared`) {
+		m[w] = true
+	}
+	return m
+}()
+
+// tablePackageName: the package of a table's generated code — its struct name in lower case
+func tablePackageName(structName string) string {
+	name := strings.ToLower(structName)
+	if reservedPackageNames[name] {
+		name += "tbl"
+	}
+	return name
+}
+
+// tablePackageDir: the folder of a table package under the output folder
+func tablePackageDir(outDir, pkg string) string {
+	return filepath.Join(outDir, "internal", pkg)
+}
+
+// facadeDecls: the declarations tables_gen.go repeats for one table package's exported
+// names (src: the package's formatted code), and the imports its function signatures use
+// (path → name)
+func facadeDecls(pkg string, src []byte) (string, map[string]string, error) {
+	fset := token.NewFileSet()
+	file, err := parser.ParseFile(fset, pkg+"_gen.go", src, parser.ParseComments)
+	if err != nil {
+		return "", nil, err
+	}
+	text := func(n ast.Node) string {
+		return string(src[fset.Position(n.Pos()).Offset:fset.Position(n.End()).Offset])
+	}
+	doc := func(cg *ast.CommentGroup) string {
+		if cg == nil {
+			return ""
+		}
+		return text(cg) + "\n"
+	}
+	byName := map[string]string{}
+	for _, imp := range file.Imports {
+		path, err := strconv.Unquote(imp.Path.Value)
+		if err != nil {
+			return "", nil, err
+		}
+		name := path[strings.LastIndex(path, "/")+1:]
+		if imp.Name != nil {
+			name = imp.Name.Name
+		}
+		byName[name] = path
+	}
+	imports := map[string]string{}
+	useImports := func(n ast.Node) {
+		ast.Inspect(n, func(m ast.Node) bool {
+			if se, ok := m.(*ast.SelectorExpr); ok {
+				if id, ok := se.X.(*ast.Ident); ok {
+					if path, ok := byName[id.Name]; ok {
+						imports[path] = id.Name
+					}
+				}
+			}
+			return true
+		})
+	}
+
+	var b strings.Builder
+	for _, decl := range file.Decls {
+		switch d := decl.(type) {
+		case *ast.GenDecl:
+			for _, spec := range d.Specs {
+				switch s := spec.(type) {
+				case *ast.TypeSpec:
+					if !s.Name.IsExported() {
+						continue
+					}
+					if s.TypeParams != nil {
+						return "", nil, fmt.Errorf("%s: generic type %s cannot be aliased", pkg, s.Name.Name)
+					}
+					comment := s.Doc
+					if comment == nil && len(d.Specs) == 1 {
+						comment = d.Doc
+					}
+					fmt.Fprintf(&b, "%stype %s = %s.%s\n\n", doc(comment), s.Name.Name, pkg, s.Name.Name)
+				case *ast.ValueSpec:
+					keyword := "var"
+					if d.Tok == token.CONST {
+						keyword = "const"
+					}
+					for _, n := range s.Names {
+						if n.IsExported() {
+							fmt.Fprintf(&b, "%s %s = %s.%s\n", keyword, n.Name, pkg, n.Name)
+						}
+					}
+				}
+			}
+		case *ast.FuncDecl:
+			if d.Recv != nil || !d.Name.IsExported() {
+				continue
+			}
+			if d.Type.TypeParams != nil {
+				return "", nil, fmt.Errorf("%s: generic function %s cannot be repeated", pkg, d.Name.Name)
+			}
+			useImports(d.Type)
+			var params, args []string
+			variadic := false
+			for _, field := range d.Type.Params.List {
+				if _, ok := field.Type.(*ast.Ellipsis); ok {
+					variadic = true
+				}
+				count := len(field.Names)
+				if count == 0 {
+					count = 1
+				}
+				for i := 0; i < count; i++ {
+					name := fmt.Sprintf("p%d", len(params))
+					params = append(params, name+" "+text(field.Type))
+					args = append(args, name)
+				}
+			}
+			call := fmt.Sprintf("%s.%s(%s", pkg, d.Name.Name, strings.Join(args, ", "))
+			if variadic {
+				call += "..."
+			}
+			call += ")"
+			results := ""
+			if d.Type.Results != nil {
+				results = " " + text(d.Type.Results)
+				call = "return " + call
+			}
+			fmt.Fprintf(&b, "\n%sfunc %s(%s)%s {\n\t%s\n}\n", doc(d.Doc), d.Name.Name, strings.Join(params, ", "), results, call)
+		}
+	}
+	return b.String(), imports, nil
+}
+
+// facadeSource: tables_gen.go — the registry (tablesSrc, from tablesTemplate) with the table
+// packages imported and their exported names repeated
+func facadeSource(tablesSrc []byte, jobs []genJob) ([]byte, error) {
+	imports := map[string]string{}
+	var decls strings.Builder
+	for _, job := range jobs {
+		pkg := job.data.PackageName
+		imports[generatedModule+"/internal/"+pkg] = pkg
+		d, used, err := facadeDecls(pkg, job.src)
+		if err != nil {
+			return nil, err
+		}
+		for path, name := range used {
+			imports[path] = name
+		}
+		decls.WriteString("\n// Table " + strconv.Itoa(job.data.Table.ID) + " " + job.data.Table.Name + "\n\n")
+		decls.WriteString(d)
+	}
+	src := string(tablesSrc)
+	marker := "import (\n"
+	at := strings.Index(src, marker)
+	if at < 0 {
+		return nil, fmt.Errorf("tables_gen.go has no import block")
+	}
+	paths := make([]string, 0, len(imports))
+	for path := range imports {
+		if !strings.Contains(src[at:at+strings.Index(src[at:], "\n)\n")], strconv.Quote(path)) {
+			paths = append(paths, path)
+		}
+	}
+	sort.Strings(paths)
+	var lines strings.Builder
+	for _, path := range paths {
+		name := imports[path]
+		if path[strings.LastIndex(path, "/")+1:] == name {
+			fmt.Fprintf(&lines, "\t%q\n", path)
+		} else {
+			fmt.Fprintf(&lines, "\t%s %q\n", name, path)
+		}
+	}
+	src = src[:at+len(marker)] + lines.String() + src[at+len(marker):] + decls.String()
+	return formatWithoutUnusedImports([]byte(src))
+}
+
+// writeIfChanged writes a generated file only when its bytes changed, so an unchanged table
+// keeps its file as it is
+func writeIfChanged(filename string, src []byte) error {
+	old, err := os.ReadFile(filename)
+	if err == nil && string(old) == string(src) {
+		return nil
+	}
+	if err := os.MkdirAll(filepath.Dir(filename), 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(filename, src, 0o644)
+}
+
+// removeStale removes what an earlier run left that this run did not write: table files of
+// the former single package in the output folder (all *_gen.go but tables_gen.go), and every
+// folder and file under internal/ that is not a package or file of this run — the generator
+// owns internal/ completely (a removed table or an uninstalled app leaves nothing behind)
+func removeStale(outDir string, written map[string]bool) error {
+	old, _ := filepath.Glob(filepath.Join(outDir, "*_gen.go"))
+	for _, f := range old {
+		if filepath.Base(f) == "tables_gen.go" {
+			continue
+		}
+		if err := os.Remove(f); err != nil {
+			return err
+		}
+	}
+	internal := filepath.Join(outDir, "internal")
+	dirs, err := os.ReadDir(internal)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return nil
+		}
+		return err
+	}
+	for _, dir := range dirs {
+		path := filepath.Join(internal, dir.Name())
+		if !dir.IsDir() {
+			if err := os.Remove(path); err != nil {
+				return err
+			}
+			continue
+		}
+		files, err := os.ReadDir(path)
+		if err != nil {
+			return err
+		}
+		kept := 0
+		for _, f := range files {
+			fp := filepath.Join(path, f.Name())
+			if written[fp] {
+				kept++
+				continue
+			}
+			if err := os.RemoveAll(fp); err != nil {
+				return err
+			}
+		}
+		if kept == 0 {
+			if err := os.Remove(path); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// tableNameByStruct: every table's name by its struct name (set before the files are
+// generated; tests that generate one table leave it empty)
+var tableNameByStruct map[string]string
+
+// sourceTableName: the name of the table a FlowField sums or looks up, as a Go string
+// literal — the value of its <Table>TableName constant, which another table's package
+// cannot refer to; without the map (a test generating one table) the constant
+func sourceTableName(sourceTable string) string {
+	structName := toPascalCase(sourceTable)
+	if name, ok := tableNameByStruct[structName]; ok {
+		return strconv.Quote(name)
+	}
+	return structName + "TableName"
 }

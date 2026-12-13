@@ -6,7 +6,7 @@ import (
 
 // customerDiscountGroupLogic is the business logic of table 340 Customer_Discount_Group.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/customerdiscountgroup_gen.go. The field rules of the definition
+// top of generated/tables/internal/customerdiscountgroup/customerdiscountgroup_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type customerDiscountGroupLogic struct{}
 

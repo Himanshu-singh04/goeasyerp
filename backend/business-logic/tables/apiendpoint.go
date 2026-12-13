@@ -6,7 +6,7 @@ import (
 
 // aPIEndpointLogic is the business logic of table 2000000161 API_Endpoint.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/apiendpoint_gen.go. The field rules of the definition
+// top of generated/tables/internal/apiendpoint/apiendpoint_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type aPIEndpointLogic struct{}
 

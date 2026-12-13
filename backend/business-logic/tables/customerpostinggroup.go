@@ -8,7 +8,7 @@ import (
 
 // customerPostingGroupLogic is the business logic of table 92 Customer_Posting_Group.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/customerpostinggroup_gen.go. The field rules of the definition
+// top of generated/tables/internal/customerpostinggroup/customerpostinggroup_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type customerPostingGroupLogic struct{}
 

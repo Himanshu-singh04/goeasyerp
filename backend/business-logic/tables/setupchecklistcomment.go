@@ -7,7 +7,7 @@ import (
 
 // setupChecklistCommentLogic is the business logic of table 345 Setup_Checklist_Comment.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/setupchecklistcomment_gen.go. The field rules of the definition
+// top of generated/tables/internal/setupchecklistcomment/setupchecklistcomment_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type setupChecklistCommentLogic struct{}
 

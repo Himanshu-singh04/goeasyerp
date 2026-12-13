@@ -6,7 +6,7 @@ import (
 
 // shipmentMethodLogic is the business logic of table 10 Shipment_Method.
 // Add a trigger when it is needed: the available triggers are listed at the
-// top of generated/tables/shipmentmethod_gen.go. The field rules of the definition
+// top of generated/tables/internal/shipmentmethod/shipmentmethod_gen.go. The field rules of the definition
 // (required, length, range) are checked after OnInsert and OnModify.
 type shipmentMethodLogic struct{}
 

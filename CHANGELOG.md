@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.222](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.221...v0.1.222) (2026-12-13)
+
+
+### CI/CD
+
+* push the release's .env commit with RELEASE_TOKEN, past the pull request rule ([766b33a](https://github.com/hansjlachmann/goeasyerp/commit/766b33add22f35afdab7a573f42ee9b51573d102))
+
 ## [0.1.221](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.220...v0.1.221) (2026-12-13)
 
 

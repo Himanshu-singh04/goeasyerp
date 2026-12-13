@@ -474,6 +474,10 @@ common:
 
   # Menu items
   menu:
+    code_coverage: "Code Coverage"
+    record_code_coverage: "Record Code Coverage"
+    code_coverage_objects: "Code Coverage Objects"
+    code_coverage_lines: "Code Coverage Lines"
     ai_agent_list: "AI Agents"
     ai_agent_runs: "AI Agent Runs"
     ai_skills: "AI Skills"

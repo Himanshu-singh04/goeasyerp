@@ -1363,6 +1363,10 @@ pages:
       record: "Post"
   bulk_deletes:
     caption: "Massesletninger"
+  code_coverage:
+    caption: "Kodedækning"
+  code_coverage_lines:
+    caption: "Kodedækningslinjer"
   ai_agents:
     caption: "AI-agenter"
   ai_agent_card:

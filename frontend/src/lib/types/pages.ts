@@ -246,6 +246,7 @@ export interface MenuItem {
 	name?: string;
 	page_id?: number;
 	run_object?: string; // runs a report or codeunit ("report:93", "codeunit:6")
+	window?: string; // opens a tool in a window of its own ("code-coverage": utils/codeCoverage.ts)
 	items?: MenuItem[]; // a sub-menu (Setup, Activities …)
 	icon?: string;
 	description?: string;

@@ -522,6 +522,21 @@ releases from 0.1.195 have them):
 # yaml-language-server: $schema=https://raw.githubusercontent.com/hansjlachmann/goeasyerp/v0.1.195/backend/schemas/page-extension.schema.json
 ```
 
+**Code Coverage.** Which lines of business logic run while you work — the base's and your app's.
+The development container builds every bundle as a coverage build (`APP_BUILD_COVERAGE=true` in
+`docker-compose.dev.yml`; never in production: a coverage build counts every code block it runs).
+A SUPER user opens Administration → Code Coverage → Record Code Coverage, a window of its own,
+presses Start, does the work in the main window (posts a document, runs a routine) and presses
+Stop. The main window then shows page 929 Code Coverage: one row per object that ran — a table
+(its triggers), a routine, a report, a page (its triggers) — with its hits and the share of its
+lines that ran; Lines (Alt+L) opens page 930 with every code line, those that did not run in red.
+A file belongs to the object registered in it (`Register<Table>Logic`, `codeunits.Register`,
+`reports.Register`, `pages.On…`, else the one object its package declares); everything else is
+"(other business logic)". While a recording runs, the server answers other users' requests with
+"… is recording Code Coverage" and the Job Queue waits, so the recording holds only your work.
+Only one recording at a time; Start deletes the last one. It records only on a database that the
+development endpoint accepts (no production data).
+
 
 ## 13. RecordRef, FieldRef and RecordID
 

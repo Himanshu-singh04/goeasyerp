@@ -2,6 +2,7 @@ package pages
 
 import (
 	"fmt"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/objects"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	"strings"
 	"sync"
@@ -101,6 +102,7 @@ var (
 // (OnAfterGetRecord); rec is the page's source table record (*gtables.<Table>). Several
 // triggers of a page run in registration order.
 func OnAfterGetRecord[T any](pageID int, fn func(rec T, page *Control)) {
+	objects.NoteSource(objects.TypePage, pageID, "", 1) // the trigger's file (Code Coverage)
 	triggersMu.Lock()
 	defer triggersMu.Unlock()
 	afterGetRecord[pageID] = append(afterGetRecord[pageID], func(rec any, page *Control) error {
@@ -151,6 +153,7 @@ func RunAfterGetRecordControl(pageID int, rec any) (*Control, error) {
 // new one is inserted next to — below it when belowXRec, above it otherwise; an empty record
 // when the page has none. Used for values taken from the neighbour (SetupNewGLAcc).
 func OnNewRecord[T any](pageID int, fn func(rec, xRec T, belowXRec bool)) {
+	objects.NoteSource(objects.TypePage, pageID, "", 1) // the trigger's file (Code Coverage)
 	triggersMu.Lock()
 	defer triggersMu.Unlock()
 	newRecord[pageID] = append(newRecord[pageID], func(rec, xRec any, below bool) error {
@@ -303,6 +306,7 @@ var openPage = map[int][]func(rec any, page *Open) error{}
 // page's parameters and sets the filters of the records the page shows, or asks the user to
 // pick a record first (SelectRecord); an error stops the page from opening and is shown.
 func OnOpenPage[T any](pageID int, fn func(rec T, page *Open) error) {
+	objects.NoteSource(objects.TypePage, pageID, "", 1) // the trigger's file (Code Coverage)
 	triggersMu.Lock()
 	defer triggersMu.Unlock()
 	openPage[pageID] = append(openPage[pageID], func(rec any, page *Open) error {
@@ -358,6 +362,7 @@ var findRecords = map[int][]func(rec any, page *Open) error{}
 //		return navigate.FindRecords(rec, page.Param("document_no"), page.Param("posting_date"))
 //	})
 func OnFindRecords[T any](pageID int, fn func(rec T, page *Open) error) {
+	objects.NoteSource(objects.TypePage, pageID, "", 1) // the trigger's file (Code Coverage)
 	triggersMu.Lock()
 	defer triggersMu.Unlock()
 	findRecords[pageID] = append(findRecords[pageID], func(rec any, page *Open) error {
@@ -391,6 +396,7 @@ var matrixValidate = map[int]func(rec any, value types.Decimal) error{}
 // row's FlowFilters set (the column's period, the card record's and the user's filters), value
 // the amount typed. One per page.
 func OnMatrixValidate[T any](pageID int, fn func(rec T, value types.Decimal) error) {
+	objects.NoteSource(objects.TypePage, pageID, "", 1) // the trigger's file (Code Coverage)
 	triggersMu.Lock()
 	defer triggersMu.Unlock()
 	matrixValidate[pageID] = func(rec any, value types.Decimal) error {
@@ -416,6 +422,7 @@ var matrixColumnValidate = map[int]func(rec any, column map[string]string, value
 // saved: rec is the row's record, column the cell's column — the MatrixColumn's
 // DrilldownFilters its OnMatrixCalculate gave it (e.g. item_discount_group → PAPER). One per page.
 func OnMatrixColumnValidate[T any](pageID int, fn func(rec T, column map[string]string, value types.Decimal) error) {
+	objects.NoteSource(objects.TypePage, pageID, "", 1) // the trigger's file (Code Coverage)
 	triggersMu.Lock()
 	defer triggersMu.Unlock()
 	matrixColumnValidate[pageID] = func(rec any, column map[string]string, value types.Decimal) error {
@@ -435,6 +442,7 @@ var matrixCardColumnValidate = map[int]func(card, rec any, column map[string]str
 // against the Dimension 2 values): card is the card's record with its FlowFilters (the matrix's
 // period in its card_date_filter, the matrix's filters), rec the row's record. One per page.
 func OnMatrixCardColumnValidate[C any, T any](pageID int, fn func(card C, rec T, column map[string]string, value types.Decimal) error) {
+	objects.NoteSource(objects.TypePage, pageID, "", 1) // the trigger's file (Code Coverage)
 	triggersMu.Lock()
 	defer triggersMu.Unlock()
 	matrixCardColumnValidate[pageID] = func(card, rec any, column map[string]string, value types.Decimal) error {
@@ -492,6 +500,7 @@ var matrixCalculate = map[int]func(card, rows any) ([]MatrixColumn, map[string][
 // key (ftables.KeyString), each row's values (decimals as text, or a text shown as it is). One
 // per page.
 func OnMatrixCalculate[C, R any](pageID int, fn func(card C, rows R) ([]MatrixColumn, map[string][]string, error)) {
+	objects.NoteSource(objects.TypePage, pageID, "", 1) // the trigger's file (Code Coverage)
 	triggersMu.Lock()
 	defer triggersMu.Unlock()
 	matrixCalculate[pageID] = func(card, rows any) ([]MatrixColumn, map[string][]string, error) {
@@ -525,6 +534,7 @@ var matrixCellDrilldown = map[int]func(card, row any, column int) (*MatrixDrilld
 // opens: card is the card's record, row the row's record with the matrix's filters and period
 // set, column the cell's column (0-based, as OnMatrixCalculate returned them). One per page.
 func OnMatrixCellDrilldown[C, R any](pageID int, fn func(card C, row R, column int) (*MatrixDrilldown, error)) {
+	objects.NoteSource(objects.TypePage, pageID, "", 1) // the trigger's file (Code Coverage)
 	triggersMu.Lock()
 	defer triggersMu.Unlock()
 	matrixCellDrilldown[pageID] = func(card, row any, column int) (*MatrixDrilldown, error) {

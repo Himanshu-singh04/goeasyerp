@@ -51,6 +51,10 @@
         },
         "separator": {
           "type": "boolean"
+        },
+        "window": {
+          "description": "Window: a tool that opens in a window of its own, not attached to the main menu (the frontend route /tools/<window>; known windows: Windows)",
+          "type": "string"
         }
       },
       "type": "object"

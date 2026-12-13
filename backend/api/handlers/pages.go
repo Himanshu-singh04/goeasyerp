@@ -488,6 +488,10 @@ func menuEntries(items []pages.MenuItem, ts *i18n.TranslationService, language s
 		case item.RunObject != "":
 			out[i].Enabled = runObjectExists(item.RunObject)
 			out[i].Denied = out[i].Enabled && !runObjectAllowed(sess, item.RunObject)
+		case item.Window != "":
+			superOnly, known := pages.Windows[item.Window]
+			out[i].Enabled = known
+			out[i].Denied = known && superOnly && (sess == nil || !sess.IsSuper)
 		}
 		if out[i].Denied {
 			out[i].Enabled = false

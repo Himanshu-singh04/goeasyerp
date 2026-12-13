@@ -10,6 +10,8 @@
 	import '@fontsource/ibm-plex-mono/500.css';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
+	import { goto } from '$app/navigation';
+	import { OPEN_PAGE_MESSAGE } from '#lib/utils/codeCoverage.js';
 	import { session } from '#lib/stores/session.js';
 	import { currentUser } from '#lib/stores/user.js';
 	import { toast } from '#lib/stores/toast.js';
@@ -47,8 +49,21 @@
 		if (updated.current && reloadsAtOnce(page.url.pathname)) reloadForUpdate();
 	});
 
-	// Help pages open in a detached window (window.open): no menu bar or breadcrumb
-	const detached = $derived(page.url.pathname.startsWith('/help/'));
+	// Help pages and tool windows open detached (window.open): no menu bar or breadcrumb
+	const detached = $derived(page.url.pathname.startsWith('/help/') || page.url.pathname.startsWith('/tools/'));
+
+	// A tool window asks this window to open a page (Code Coverage → its results): same origin only
+	onMount(() => {
+		function onMessage(event: MessageEvent) {
+			if (event.origin !== window.location.origin) return;
+			const data = event.data as { type?: string; path?: string } | null;
+			if (data?.type !== OPEN_PAGE_MESSAGE || typeof data.path !== 'string' || !data.path.startsWith('/pages/')) return;
+			window.focus();
+			void goto(data.path);
+		}
+		window.addEventListener('message', onMessage);
+		return () => window.removeEventListener('message', onMessage);
+	});
 
 	// The browser tab's title: the page shown (the breadcrumb's last item) and the product name
 	const pageTitle = $derived.by(() => {

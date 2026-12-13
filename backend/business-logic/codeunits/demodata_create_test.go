@@ -51,6 +51,8 @@ var demoDataNotNeeded = map[string]bool{
 	"Change_Log_Setup":     true, // a setup of the installation (on by default without a record)
 	"Change_Log_Entry":     true, // written only by changes of the tables the change log records
 	"AI_Provider":          true, // a setup of the installation with the administrator's own API key, like SMTP Setup
+	"Code_Coverage_Object": true, // written by a Code Coverage recording on a development server
+	"Code_Coverage_Line":   true,
 	"AI_Agent":             true, // global, one per agent user (users are global, demo data is a company's)
 	"AI_Skill":             true, // the built-in skills are written at every start (EnsureBuiltInAISkills)
 	"AI_Agent_Run":         true, // written by the agents, which demo data has none of

@@ -102,6 +102,8 @@ codeunits:
     caption: "Ressurskladd – bokfør bunke"
   "228":
     caption: "Kontrollrapport – utskrift"
+  "229":
+    caption: "Dokumentutskrift"
   "233":
     caption: "Finanskladd – bokfør bunker"
   "234":

@@ -137,7 +137,8 @@ func (s *Server) Setup() {
 
 	// API routes; every request runs in the user's context (company: the dimension names in the
 	// captions, user: work date and formats)
-	api := s.app.Group("/api", middleware.UserContext())
+	// CodeCoverageHold: while a Code Coverage recording runs, other users wait (development servers)
+	api := s.app.Group("/api", middleware.CodeCoverageHold(), middleware.UserContext())
 
 	// Initialize handlers
 	sessionHandler := handlers.NewSessionHandler()
@@ -170,6 +171,9 @@ func (s *Server) Setup() {
 			log.Printf("WARNING: %s=true, but the development endpoint stays off: %s", blapps.EnvDevEndpoint, reason)
 		}
 	}
+	// Code Coverage: records which business logic lines run (a coverage build on a development
+	// database only; SUPER)
+	handlers.NewCodeCoverageHandler(s.db, s.dbType).Register(api)
 	api.Post("/auth/init", middleware.NoAPIToken(), authHandler.CreateInitialUser) // the setup token is checked by the login guard (wrong ones lock the address)
 	api.Get("/auth/companies", authHandler.ListCompanies)
 	api.Post("/auth/companies", middleware.NoAPIToken(), authHandler.CreateCompany)

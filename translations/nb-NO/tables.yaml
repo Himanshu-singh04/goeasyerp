@@ -7439,6 +7439,51 @@ tables:
       no_of_records: "Antall poster"
       filters: "Filtre"
       deleted_keys: "Slettede nøkler"
+  code_coverage_object:
+    caption: "Kodedekningsobjekt"
+    fields:
+      object_type: "Objekttype"
+      object_id: "Objekt-ID"
+      object_name: "Objektnavn"
+      hits: "Treff"
+      no_of_lines: "Antall linjer"
+      lines_hit: "Linjer truffet"
+      coverage_pct: "Dekning %"
+    options:
+      object_type:
+        table: "Tabell"
+        page: "Side"
+        report: "Rapport"
+        dataport: "Dataport"
+        codeunit: "Rutine"
+  code_coverage_line:
+    caption: "Kodedekningslinje"
+    fields:
+      object_type: "Objekttype"
+      object_id: "Objekt-ID"
+      file: "Fil"
+      line_no: "Linjenr."
+      code: "Kode"
+      hits: "Treff"
+      hit: "Truffet"
+      module: "Modul"
+    options:
+      object_type:
+        table: "Tabell"
+        page: "Side"
+        report: "Rapport"
+        dataport: "Dataport"
+        codeunit: "Rutine"
+  code_coverage_recording:
+    caption: "Kodedekningsopptak"
+    fields:
+      primary_key: "Primærnøkkel"
+      recorded_by: "Tatt opp av"
+      started_at: "Startet"
+      stopped_at: "Stoppet"
+      refused_requests: "Avviste forespørsler"
+      no_of_objects: "Antall objekter"
+      no_of_lines: "Antall linjer"
   refused_posting:
     caption: "Avvist bokføring"
     fields:

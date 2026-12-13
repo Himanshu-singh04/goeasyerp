@@ -18,6 +18,7 @@ package functions
 
 import (
 	"fmt"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/objects"
 	"strconv"
 	"strings"
 	"sync"
@@ -272,6 +273,9 @@ func Register(objectType, object, name string, fn Func, opts ...Option) {
 	f := &Function{ObjectType: strings.ToLower(objectType), Object: object, Name: name, Fn: fn, App: extensions.Current()}
 	if f.ObjectType == "table" {
 		f.Table = object
+		objects.NoteFunctionSource(objects.TypeTable, 0, object, 1) // the function's file (Code Coverage)
+	} else if id, err := strconv.Atoi(object); err == nil && f.ObjectType == "codeunit" {
+		objects.NoteFunctionSource(objects.TypeCodeunit, id, "", 1)
 	}
 	for _, o := range opts {
 		o(f)

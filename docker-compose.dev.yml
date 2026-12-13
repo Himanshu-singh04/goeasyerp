@@ -31,3 +31,6 @@ services:
       # build with Go's defaults: a workstation has memory to spare, and a change of the app's
       # tables compiles the table code again on every publish (true: the small server's settings)
       APP_BUILD_LOW_MEMORY: ${APP_BUILD_LOW_MEMORY:-false}
+      # Code Coverage (Administration → Code Coverage): every development build is a coverage
+      # build — business logic counts the code blocks it runs; never in production
+      APP_BUILD_COVERAGE: ${APP_BUILD_COVERAGE:-true}

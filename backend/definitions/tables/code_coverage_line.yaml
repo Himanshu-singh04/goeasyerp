@@ -1,0 +1,63 @@
+table:
+  id: 2000000167
+  name: "Code_Coverage_Line"
+  caption: Code Coverage Line
+  global: true
+  posted: true               # written by Code Coverage's Stop
+  description: "Code Coverage Line: the code lines of the objects that ran during the last Code Coverage recording, with the file's path in its repository, the line number as an editor counts it, the line's text and how often it ran"
+  lookup_page_id: 930
+  fields:
+    - name: object_type
+      no: 1
+      type: Option
+      db_name: object_type
+      primary_key: true
+      options: [" ", "Table", "Page", "Report", "Dataport", "Codeunit"]   # the Object table's numbers (Dataport unused)
+
+    - name: object_id
+      no: 2
+      type: int
+      db_name: object_id
+      primary_key: true
+
+    # the path in its repository (backend/business-logic/tables/customer.go; an app's path in its own repository)
+    - name: file
+      no: 3
+      type: types.Text
+      db_name: file
+      length: 250
+      primary_key: true
+
+    - name: line_no
+      no: 4
+      type: int
+      db_name: line_no
+      primary_key: true
+
+    - name: code
+      no: 5
+      type: types.Text
+      db_name: code
+      length: 250
+
+    - name: hits
+      no: 6
+      type: int
+      db_name: hits
+
+    - name: hit
+      no: 7
+      type: bool
+      db_name: hit
+
+    # the Go module of the file (the base application or an extension app)
+    - name: module
+      no: 8
+      type: types.Text
+      db_name: module
+      length: 250
+
+  keys:
+    - name: Primary
+      fields: [object_type, object_id, file, line_no]
+      clustered: true

@@ -30,6 +30,7 @@ package reports
 
 import (
 	"errors"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/objects"
 	"sort"
 	"sync"
 
@@ -188,6 +189,7 @@ var (
 
 // Register adds a report with its number and a name
 func Register(id int, name string, factory Factory) {
+	objects.NoteSource(objects.TypeReport, id, "", 1) // the report's file (Code Coverage)
 	registryMu.Lock()
 	defer registryMu.Unlock()
 	registry[id] = factory

@@ -1,0 +1,27 @@
+page:
+  id: 930
+  type: List
+  name: Code Coverage Lines
+  source_table: Code_Coverage_Line
+  caption: Code Coverage Lines
+  editable: false   # written by Code Coverage's Stop
+
+  layout:
+    repeater:
+      fields:
+        - source: object_type
+          width: 90
+        - source: object_id
+          width: 90
+        - source: file
+          width: 320
+        - source: line_no
+          width: 80
+        - source: hits
+          width: 80
+          style_expr: {field: hit, equal: false, style: Unfavorable}
+        - source: code
+          width: 600
+          style_expr: {field: hit, equal: false, style: Unfavorable}
+        - source: module
+          width: 260

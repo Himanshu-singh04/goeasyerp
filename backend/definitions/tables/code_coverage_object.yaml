@@ -1,0 +1,55 @@
+table:
+  id: 2000000166
+  name: "Code_Coverage_Object"
+  caption: Code Coverage Object
+  global: true               # one recording for the server, kept when a company is deleted
+  posted: true               # written by Code Coverage's Stop; the table API does not insert, delete or rename
+  description: "Code Coverage Object: the objects whose business logic ran during the last Code Coverage recording (development servers), with how often and how much of their code ran"
+  lookup_page_id: 929
+  fields:
+    # blank: business logic that belongs to no object (helpers of a package with several objects)
+    - name: object_type
+      no: 1
+      type: Option
+      db_name: object_type
+      primary_key: true
+      options: [" ", "Table", "Page", "Report", "Dataport", "Codeunit"]   # the Object table's numbers (Dataport unused)
+
+    - name: object_id
+      no: 2
+      type: int
+      db_name: object_id
+      primary_key: true
+
+    - name: object_name
+      no: 3
+      type: types.Text
+      db_name: object_name
+      length: 250
+
+    # the highest hit count of its lines
+    - name: hits
+      no: 4
+      type: int
+      db_name: hits
+
+    - name: no_of_lines
+      no: 5
+      type: int
+      db_name: no_of_lines
+
+    - name: lines_hit
+      no: 6
+      type: int
+      db_name: lines_hit
+
+    - name: coverage_pct
+      no: 7
+      type: types.Decimal
+      db_name: coverage_pct
+      decimal_places: "0:1"
+
+  keys:
+    - name: Primary
+      fields: [object_type, object_id]
+      clustered: true

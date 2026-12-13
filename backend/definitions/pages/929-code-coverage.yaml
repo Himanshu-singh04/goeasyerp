@@ -1,0 +1,40 @@
+page:
+  id: 929
+  type: List
+  name: Code Coverage
+  source_table: Code_Coverage_Object
+  caption: Code Coverage
+  editable: false   # written by Code Coverage's Stop (its window: Administration → Code Coverage)
+
+  layout:
+    repeater:
+      fields:
+        - source: object_type
+          width: 100
+        - source: object_id
+          width: 100
+        - source: object_name
+          width: 280
+        - source: hits
+          width: 90
+        - source: no_of_lines
+          width: 100
+          drilldown: 930
+          drilldown_filter_field: object_id
+          drilldown_filter_value: object_id
+        - source: lines_hit
+          width: 100
+        - source: coverage_pct
+          width: 110
+
+  actions:
+    # the object's code lines with their hits (lines that did not run marked)
+    - name: Lines
+      caption: Lines
+      shortcut: Alt+L
+      image: Lines
+      promoted: true
+      run_page: 930
+      run_page_filters:
+        - {field: object_type, value: object_type}
+        - {field: object_id, value: object_id}

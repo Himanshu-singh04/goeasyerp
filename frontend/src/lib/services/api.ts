@@ -16,6 +16,7 @@ import { handleApiResponse, handleApiResponseVoid, handleApiResponseFull, handle
 import type { CompanyInfo } from '#lib/utils/company.js';
 import type { MainMenuTextLine } from '#lib/utils/mainMenuText.js';
 import type { AboutInfo } from '#lib/utils/about.js';
+import type { CodeCoverageStatus } from '#lib/utils/codeCoverage.js';
 import { showNotes } from '#lib/utils/notes.js';
 import { fetchAnswering } from '#lib/utils/questions.js';
 import { ask } from '#lib/stores/question.js';
@@ -272,6 +273,18 @@ export const api = {
 
 	// Every field of one record (Zoom, Ctrl+F8): number, database name, caption, type and value,
 	// the FlowFields calculated with the FlowFilters given
+	/** Code Coverage: whether this server can record, the recording in progress, the last one */
+	async codeCoverageStatus(): Promise<CodeCoverageStatus> {
+		const response = await fetch(`${API_BASE}/code-coverage/status`);
+		return handleApiResponse<CodeCoverageStatus>(response, 'code coverage status');
+	},
+
+	/** Code Coverage: start (the last recording deleted) or stop (the recording stored) */
+	async codeCoverage(action: 'start' | 'stop'): Promise<CodeCoverageStatus> {
+		const response = await fetch(`${API_BASE}/code-coverage/${action}`, { method: 'POST' });
+		return handleApiResponse<CodeCoverageStatus>(response, `code coverage ${action}`);
+	},
+
 	async getZoom(tableName: string, id: string, flowFilters?: TableFilter[]): Promise<ZoomData> {
 		const query = flowFilters && flowFilters.length > 0 ? `?flow_filters=${encodeURIComponent(JSON.stringify(flowFilters))}` : '';
 		const url = id === '' ? `${API_BASE}/tables/${tableName}/zoom` : `${API_BASE}/tables/${tableName}/zoom/${recordKeyPath(id)}`;

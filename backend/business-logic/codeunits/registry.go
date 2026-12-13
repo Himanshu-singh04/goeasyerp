@@ -2,6 +2,7 @@ package codeunits
 
 import (
 	"fmt"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/objects"
 	"sync"
 
 	fcodeunits "github.com/hansjlachmann/goeasyerp/backend/foundation/codeunits"
@@ -21,6 +22,7 @@ var (
 // Register adds a codeunit factory to the registry; a number or name registered twice is a
 // programming error (the second would replace the first)
 func Register(id int, name string, factory fcodeunits.Factory) {
+	objects.NoteSource(objects.TypeCodeunit, id, "", 1) // the routine's file (Code Coverage)
 	registryMu.Lock()
 	defer registryMu.Unlock()
 	if _, ok := registry[id]; ok {

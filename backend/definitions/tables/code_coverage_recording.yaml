@@ -1,0 +1,52 @@
+table:
+  id: 2000000168
+  name: "Code_Coverage_Recording"
+  caption: Code Coverage Recording
+  global: true
+  posted: true               # written by Code Coverage's Start and Stop
+  setup_table: true          # one record: the last recording
+  description: "Code Coverage Recording: who recorded the last Code Coverage and when, and how many other users' requests were refused meanwhile"
+  fields:
+    - name: primary_key
+      no: 1
+      type: types.Code
+      db_name: primary_key
+      length: 10
+      primary_key: true
+
+    - name: recorded_by
+      no: 2
+      type: types.Code
+      db_name: recorded_by
+      length: 50
+
+    - name: started_at
+      no: 3
+      type: types.DateTime
+      db_name: started_at
+
+    - name: stopped_at
+      no: 4
+      type: types.DateTime
+      db_name: stopped_at
+
+    # other users' requests refused while it ran (they did not run, so they are not in it)
+    - name: refused_requests
+      no: 5
+      type: int
+      db_name: refused_requests
+
+    - name: no_of_objects
+      no: 6
+      type: int
+      db_name: no_of_objects
+
+    - name: no_of_lines
+      no: 7
+      type: int
+      db_name: no_of_lines
+
+  keys:
+    - name: Primary
+      fields: [primary_key]
+      clustered: true

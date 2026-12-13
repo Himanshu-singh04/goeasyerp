@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/codecoverage"
 	"io"
 	"os"
 	"os/exec"
@@ -252,6 +253,14 @@ func (b *builder) build(ctx context.Context, no int, list fapps.BuildList, log *
 	args := []string{"build", "-trimpath", "-ldflags=" + ldflags}
 	memArgs, memEnv := lowMemoryBuild(os.Getenv)
 	args = append(args, memArgs...)
+	coverArgs, coverSources, err := coverageBuild(os.Getenv, src, list)
+	if err != nil {
+		return "", err
+	}
+	if len(coverArgs) > 0 {
+		log.Printf("   a coverage build (%s=true): business logic and the apps' code instrumented for Code Coverage", EnvCoverage)
+	}
+	args = append(args, coverArgs...)
 	args = append(args, "-o", appbundle.BinaryName, "./cmd/api-server")
 	err = b.runEnv(ctx, src, log, memEnv, "go", args...)
 	if err != nil {
@@ -280,6 +289,12 @@ func (b *builder) build(ctx context.Context, no int, list fapps.BuildList, log *
 		if err != nil {
 			return "", err
 		}
+	}
+	// a coverage build: the counted source files as built, so Code Coverage shows each line's
+	// text from exactly the code that ran
+	err = copyCoverageSources(tmp, coverSources)
+	if err != nil {
+		return "", err
 	}
 	sha, err := appbundle.FileSHA256(filepath.Join(tmp, appbundle.BinaryName))
 	if err != nil {
@@ -321,6 +336,87 @@ func lowMemoryBuild(getenv func(string) string) (args, env []string) {
 		env = append(env, "GOGC=25")
 	}
 	return args, env
+}
+
+// EnvCoverage: "true" makes every build a coverage build — the development container
+// (docker-compose.dev.yml) for Code Coverage; never production (a coverage build counts every
+// code block it runs)
+const EnvCoverage = "APP_BUILD_COVERAGE"
+
+// coverageSource: source files a coverage build counts — the directory and the name its files
+// have in the coverage data (with -trimpath: module path + path in the module)
+type coverageSource struct {
+	dir    string
+	prefix string
+}
+
+// coverageBuild: with APP_BUILD_COVERAGE=true, the go build flags of a coverage build and the
+// sources it counts. Only business logic is instrumented — the base's backend/business-logic
+// and the apps' modules — plus the program's main package: Go clears and writes the counters of
+// a running program only when its main package is instrumented (in atomic mode).
+func coverageBuild(getenv func(string) string, src string, list fapps.BuildList) (args []string, sources []coverageSource, err error) {
+	if !strings.EqualFold(strings.TrimSpace(getenv(EnvCoverage)), "true") {
+		return nil, nil, nil
+	}
+	pkgs := []string{codecoverage.BaseModule + "/backend/business-logic/...", codecoverage.BaseModule + "/cmd/api-server"}
+	sources = append(sources, coverageSource{dir: filepath.Join(src, "backend", "business-logic"), prefix: codecoverage.BaseModule + "/backend/business-logic"})
+	for _, app := range list.Apps {
+		dir := filepath.Join(src, "apps", app.ID)
+		data, err := os.ReadFile(filepath.Join(dir, "go.mod"))
+		if errors.Is(err, os.ErrNotExist) {
+			continue // no Go code
+		}
+		if err != nil {
+			return nil, nil, err
+		}
+		module := goModulePath(data)
+		if module == "" {
+			return nil, nil, fmt.Errorf("%s: no module line in its go.mod", app.Name)
+		}
+		pkgs = append(pkgs, module+"/...")
+		sources = append(sources, coverageSource{dir: dir, prefix: module})
+	}
+	return []string{"-cover", "-covermode=atomic", "-coverpkg=" + strings.Join(pkgs, ",")}, sources, nil
+}
+
+// goModulePath: the module path of a go.mod file
+func goModulePath(data []byte) string {
+	for _, line := range strings.Split(string(data), "\n") {
+		fields := strings.Fields(line)
+		if len(fields) >= 2 && fields[0] == "module" {
+			return strings.Trim(fields[1], `"`)
+		}
+	}
+	return ""
+}
+
+// copyCoverageSources copies the counted .go files (not tests) into the bundle's
+// coverage-source directory by their name in the coverage data
+func copyCoverageSources(bundle string, sources []coverageSource) error {
+	for _, source := range sources {
+		err := filepath.WalkDir(source.dir, func(path string, d os.DirEntry, err error) error {
+			if err != nil {
+				return err
+			}
+			if d.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
+				return nil
+			}
+			rel, err := filepath.Rel(source.dir, path)
+			if err != nil {
+				return err
+			}
+			to := filepath.Join(bundle, codecoverage.SourceDir, filepath.FromSlash(source.prefix), rel)
+			err = os.MkdirAll(filepath.Dir(to), 0o755)
+			if err != nil {
+				return err
+			}
+			return copyFile(path, to)
+		})
+		if err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // run runs a command in dir, its output into the log

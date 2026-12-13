@@ -10,6 +10,7 @@ package scheduler
 import (
 	"errors"
 	"fmt"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/codecoverage"
 	"log"
 	"os"
 	"strconv"
@@ -139,6 +140,10 @@ func (s *Scheduler) tick() {
 			log.Printf("Job Queue scheduler: recovered from panic in tick: %v", r)
 		}
 	}()
+	// a Code Coverage recording holds only its user's work: the Job Queue waits until it stops
+	if codecoverage.Recording() {
+		return
+	}
 
 	acquired, err := s.tryAcquireLock()
 	if err != nil {

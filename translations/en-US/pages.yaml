@@ -1363,6 +1363,10 @@ pages:
       record: "Record"
   bulk_deletes:
     caption: "Bulk Deletes"
+  code_coverage:
+    caption: "Code Coverage"
+  code_coverage_lines:
+    caption: "Code Coverage Lines"
   ai_agents:
     caption: "AI Agents"
   ai_agent_card:

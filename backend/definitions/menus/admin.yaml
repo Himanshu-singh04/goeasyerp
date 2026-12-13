@@ -999,6 +999,15 @@ menu:
         page_id: 1173
       - name: "Sent E-mails"
         page_id: 927
+      # which business logic lines run while you work (development servers built with coverage)
+      - name: "Code Coverage"
+        items:
+          - name: "Record Code Coverage"
+            window: code-coverage
+          - name: "Code Coverage Objects"
+            page_id: 929
+          - name: "Code Coverage Lines"
+            page_id: 930
       - name: "AI Agents"
         items:
           - name: "AI Agent List"

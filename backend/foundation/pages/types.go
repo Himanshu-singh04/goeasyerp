@@ -438,10 +438,13 @@ type MenuGroup struct {
 type MenuItem struct {
 	// App: the extension app that added it (merged by extmerge); "" the base application — a
 	// disabled app's parts are left out of the page and menu sent to the browser
-	App         string     `yaml:"app,omitempty" json:"-"`
-	Name        string     `yaml:"name,omitempty" json:"name,omitempty"`
-	PageID      int        `yaml:"page_id,omitempty" json:"page_id,omitempty"`
-	RunObject   string     `yaml:"run_object,omitempty" json:"run_object,omitempty"`
+	App       string `yaml:"app,omitempty" json:"-"`
+	Name      string `yaml:"name,omitempty" json:"name,omitempty"`
+	PageID    int    `yaml:"page_id,omitempty" json:"page_id,omitempty"`
+	RunObject string `yaml:"run_object,omitempty" json:"run_object,omitempty"`
+	// Window: a tool that opens in a window of its own, not attached to the main menu (the
+	// frontend route /tools/<window>; known windows: Windows)
+	Window      string     `yaml:"window,omitempty" json:"window,omitempty"`
 	Items       []MenuItem `yaml:"items,omitempty" json:"items,omitempty"`
 	Icon        string     `yaml:"icon,omitempty" json:"icon,omitempty"`
 	Description string     `yaml:"description,omitempty" json:"description,omitempty"`
@@ -450,6 +453,12 @@ type MenuItem struct {
 	// Denied: the entry's object exists but the user may not run it (no Execute on the report
 	// or codeunit, no Read on the page's table) — greyed out like an entry not built yet
 	Denied bool `yaml:"-" json:"denied,omitempty"`
+}
+
+// Windows are the tools a menu entry can open in a window of their own (MenuItem.Window), with
+// whether only a SUPER user may use them
+var Windows = map[string]bool{
+	"code-coverage": true, // Code Coverage (records which business logic lines run)
 }
 
 // cloneActions copies actions and their menu items (captions are translated per request)

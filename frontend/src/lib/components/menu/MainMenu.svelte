@@ -16,6 +16,7 @@
 	import { formatShortcut } from '#lib/utils/shortcutDisplay.svelte.js';
 	import { visibleRows, searchMenu, parentKeys, type MenuRow, type MenuSearchResult } from '#lib/utils/mainMenu.js';
 	import ObjectRunner from '../ObjectRunner.svelte';
+	import { openToolWindow } from '#lib/utils/codeCoverage.js';
 
 	interface Props {
 		menu: MenuDefinition;
@@ -82,6 +83,7 @@
 		sessionStorage.setItem(LAST_ENTRY_KEY, key);
 		if (item.page_id) goto(`/pages/${item.page_id}`);
 		else if (item.run_object) void runner?.run(item.run_object, {});
+		else if (item.window) openToolWindow(item.window);
 	}
 
 	function activate(row: MenuRow) {

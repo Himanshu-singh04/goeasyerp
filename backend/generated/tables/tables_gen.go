@@ -43,6 +43,9 @@ import (
 	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/changelogsetupfield"
 	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/changelogsetuptable"
 	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/checkledgerentry"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/codecoverageline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/codecoverageobject"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/codecoveragerecording"
 	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/commentline"
 	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/company"
 	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/companyinformation"
@@ -326,6 +329,9 @@ var tableRegistry = map[string]tables.TableFactory{
 	"Change_Log_Setup_Field":        func() tables.Table { return &ChangeLogSetupField{} },
 	"Change_Log_Setup_Table":        func() tables.Table { return &ChangeLogSetupTable{} },
 	"Check_Ledger_Entry":            func() tables.Table { return &CheckLedgerEntry{} },
+	"Code_Coverage_Line":            func() tables.Table { return &CodeCoverageLine{} },
+	"Code_Coverage_Object":          func() tables.Table { return &CodeCoverageObject{} },
+	"Code_Coverage_Recording":       func() tables.Table { return &CodeCoverageRecording{} },
 	"Comment_Line":                  func() tables.Table { return &CommentLine{} },
 	"Company":                       func() tables.Table { return &Company{} },
 	"Company_Information":           func() tables.Table { return &CompanyInformation{} },
@@ -603,6 +609,9 @@ func NewRecords() map[int]tables.Table {
 		ChangeLogSetupFieldTableID:       &ChangeLogSetupField{},
 		ChangeLogSetupTableTableID:       &ChangeLogSetupTable{},
 		CheckLedgerEntryTableID:          &CheckLedgerEntry{},
+		CodeCoverageLineTableID:          &CodeCoverageLine{},
+		CodeCoverageObjectTableID:        &CodeCoverageObject{},
+		CodeCoverageRecordingTableID:     &CodeCoverageRecording{},
 		CommentLineTableID:               &CommentLine{},
 		CompanyTableID:                   &Company{},
 		CompanyInformationTableID:        &CompanyInformation{},
@@ -920,6 +929,12 @@ func NewRecordByID(tableID int) (tables.Table, bool) {
 		return &ChangeLogSetupTable{}, true
 	case CheckLedgerEntryTableID:
 		return &CheckLedgerEntry{}, true
+	case CodeCoverageLineTableID:
+		return &CodeCoverageLine{}, true
+	case CodeCoverageObjectTableID:
+		return &CodeCoverageObject{}, true
+	case CodeCoverageRecordingTableID:
+		return &CodeCoverageRecording{}, true
 	case CommentLineTableID:
 		return &CommentLine{}, true
 	case CompanyTableID:
@@ -1431,6 +1446,9 @@ var tableIDs = map[string]int{
 	"Change_Log_Setup_Field":        ChangeLogSetupFieldTableID,
 	"Change_Log_Setup_Table":        ChangeLogSetupTableTableID,
 	"Check_Ledger_Entry":            CheckLedgerEntryTableID,
+	"Code_Coverage_Line":            CodeCoverageLineTableID,
+	"Code_Coverage_Object":          CodeCoverageObjectTableID,
+	"Code_Coverage_Recording":       CodeCoverageRecordingTableID,
 	"Comment_Line":                  CommentLineTableID,
 	"Company":                       CompanyTableID,
 	"Company_Information":           CompanyInformationTableID,
@@ -1717,6 +1735,9 @@ var registryNames = map[int]string{
 	ChangeLogSetupFieldTableID:       "Change_Log_Setup_Field",
 	ChangeLogSetupTableTableID:       "Change_Log_Setup_Table",
 	CheckLedgerEntryTableID:          "Check_Ledger_Entry",
+	CodeCoverageLineTableID:          "Code_Coverage_Line",
+	CodeCoverageObjectTableID:        "Code_Coverage_Object",
+	CodeCoverageRecordingTableID:     "Code_Coverage_Recording",
 	CommentLineTableID:               "Comment_Line",
 	CompanyTableID:                   "Company",
 	CompanyInformationTableID:        "Company_Information",
@@ -4321,6 +4342,183 @@ func GetCheckLedgerEntryPostgresTableSchema() string {
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewCheckLedgerEntry(p0 tables.Source) *CheckLedgerEntry {
 	return checkledgerentry.NewCheckLedgerEntry(p0)
+}
+
+// Table 2000000167 Code_Coverage_Line
+
+// CodeCoverageLineObject_type represents the object_type option field
+type CodeCoverageLineObject_type = codecoverageline.CodeCoverageLineObject_type
+
+// CodeCoverageLine represents Table 2000000167: Code_Coverage_Line
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterCodeCoverageLineLogic.
+type CodeCoverageLine = codecoverageline.CodeCoverageLine
+
+const CodeCoverageLineTableID = codecoverageline.CodeCoverageLineTableID
+const CodeCoverageLineTableName = codecoverageline.CodeCoverageLineTableName
+
+var CodeCoverageLine_Object_type = codecoverageline.CodeCoverageLine_Object_type
+var CodeCoverageLine_FieldNo = codecoverageline.CodeCoverageLine_FieldNo
+
+type CodeCoverageLineOnInsert = codecoverageline.CodeCoverageLineOnInsert
+
+type CodeCoverageLineOnModify = codecoverageline.CodeCoverageLineOnModify
+
+type CodeCoverageLineOnDelete = codecoverageline.CodeCoverageLineOnDelete
+
+type CodeCoverageLineOnRename = codecoverageline.CodeCoverageLineOnRename
+
+type CodeCoverageLineOnBeforeInsert = codecoverageline.CodeCoverageLineOnBeforeInsert
+
+type CodeCoverageLineOnBeforeModify = codecoverageline.CodeCoverageLineOnBeforeModify
+
+type CodeCoverageLineOnBeforeDelete = codecoverageline.CodeCoverageLineOnBeforeDelete
+
+type CodeCoverageLineOnBeforeRename = codecoverageline.CodeCoverageLineOnBeforeRename
+
+// RegisterCodeCoverageLineLogic adds business logic to Code_Coverage_Line: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterCodeCoverageLineLogic(p0 any) {
+	codecoverageline.RegisterCodeCoverageLineLogic(p0)
+}
+
+// GetCodeCoverageLineTableSchema returns the SQLite schema
+func GetCodeCoverageLineTableSchema() string {
+	return codecoverageline.GetCodeCoverageLineTableSchema()
+}
+
+// GetCodeCoverageLinePostgresTableSchema returns the PostgreSQL schema
+func GetCodeCoverageLinePostgresTableSchema() string {
+	return codecoverageline.GetCodeCoverageLinePostgresTableSchema()
+}
+
+// NewCodeCoverageLine returns a Code_Coverage_Line record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewCodeCoverageLine(p0 tables.Source) *CodeCoverageLine {
+	return codecoverageline.NewCodeCoverageLine(p0)
+}
+
+// Table 2000000166 Code_Coverage_Object
+
+// CodeCoverageObjectObject_type represents the object_type option field
+type CodeCoverageObjectObject_type = codecoverageobject.CodeCoverageObjectObject_type
+
+// CodeCoverageObject represents Table 2000000166: Code_Coverage_Object
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterCodeCoverageObjectLogic.
+type CodeCoverageObject = codecoverageobject.CodeCoverageObject
+
+const CodeCoverageObjectTableID = codecoverageobject.CodeCoverageObjectTableID
+const CodeCoverageObjectTableName = codecoverageobject.CodeCoverageObjectTableName
+
+var CodeCoverageObject_Object_type = codecoverageobject.CodeCoverageObject_Object_type
+var CodeCoverageObject_FieldNo = codecoverageobject.CodeCoverageObject_FieldNo
+
+type CodeCoverageObjectOnInsert = codecoverageobject.CodeCoverageObjectOnInsert
+
+type CodeCoverageObjectOnModify = codecoverageobject.CodeCoverageObjectOnModify
+
+type CodeCoverageObjectOnDelete = codecoverageobject.CodeCoverageObjectOnDelete
+
+type CodeCoverageObjectOnRename = codecoverageobject.CodeCoverageObjectOnRename
+
+type CodeCoverageObjectOnBeforeInsert = codecoverageobject.CodeCoverageObjectOnBeforeInsert
+
+type CodeCoverageObjectOnBeforeModify = codecoverageobject.CodeCoverageObjectOnBeforeModify
+
+type CodeCoverageObjectOnBeforeDelete = codecoverageobject.CodeCoverageObjectOnBeforeDelete
+
+type CodeCoverageObjectOnBeforeRename = codecoverageobject.CodeCoverageObjectOnBeforeRename
+
+// RegisterCodeCoverageObjectLogic adds business logic to Code_Coverage_Object: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterCodeCoverageObjectLogic(p0 any) {
+	codecoverageobject.RegisterCodeCoverageObjectLogic(p0)
+}
+
+// GetCodeCoverageObjectTableSchema returns the SQLite schema
+func GetCodeCoverageObjectTableSchema() string {
+	return codecoverageobject.GetCodeCoverageObjectTableSchema()
+}
+
+// GetCodeCoverageObjectPostgresTableSchema returns the PostgreSQL schema
+func GetCodeCoverageObjectPostgresTableSchema() string {
+	return codecoverageobject.GetCodeCoverageObjectPostgresTableSchema()
+}
+
+// NewCodeCoverageObject returns a Code_Coverage_Object record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewCodeCoverageObject(p0 tables.Source) *CodeCoverageObject {
+	return codecoverageobject.NewCodeCoverageObject(p0)
+}
+
+// Table 2000000168 Code_Coverage_Recording
+
+// CodeCoverageRecording represents Table 2000000168: Code_Coverage_Recording
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterCodeCoverageRecordingLogic.
+type CodeCoverageRecording = codecoveragerecording.CodeCoverageRecording
+
+const CodeCoverageRecordingTableID = codecoveragerecording.CodeCoverageRecordingTableID
+const CodeCoverageRecordingTableName = codecoveragerecording.CodeCoverageRecordingTableName
+
+var CodeCoverageRecording_FieldNo = codecoveragerecording.CodeCoverageRecording_FieldNo
+
+type CodeCoverageRecordingOnInsert = codecoveragerecording.CodeCoverageRecordingOnInsert
+
+type CodeCoverageRecordingOnModify = codecoveragerecording.CodeCoverageRecordingOnModify
+
+type CodeCoverageRecordingOnDelete = codecoveragerecording.CodeCoverageRecordingOnDelete
+
+type CodeCoverageRecordingOnRename = codecoveragerecording.CodeCoverageRecordingOnRename
+
+type CodeCoverageRecordingOnBeforeInsert = codecoveragerecording.CodeCoverageRecordingOnBeforeInsert
+
+type CodeCoverageRecordingOnBeforeModify = codecoveragerecording.CodeCoverageRecordingOnBeforeModify
+
+type CodeCoverageRecordingOnBeforeDelete = codecoveragerecording.CodeCoverageRecordingOnBeforeDelete
+
+type CodeCoverageRecordingOnBeforeRename = codecoveragerecording.CodeCoverageRecordingOnBeforeRename
+
+// RegisterCodeCoverageRecordingLogic adds business logic to Code_Coverage_Recording: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterCodeCoverageRecordingLogic(p0 any) {
+	codecoveragerecording.RegisterCodeCoverageRecordingLogic(p0)
+}
+
+// GetCodeCoverageRecording reads the single Code_Coverage_Recording record (classic SETUP.GET) in the database
+// and company of another record (from, e.g. the record a trigger works on) — a blank one, with
+// the definition's defaults, when it does not exist yet
+func GetCodeCoverageRecording(p0 tables.Source) *CodeCoverageRecording {
+	return codecoveragerecording.GetCodeCoverageRecording(p0)
+}
+
+// GetCodeCoverageRecordingTableSchema returns the SQLite schema
+func GetCodeCoverageRecordingTableSchema() string {
+	return codecoveragerecording.GetCodeCoverageRecordingTableSchema()
+}
+
+// GetCodeCoverageRecordingPostgresTableSchema returns the PostgreSQL schema
+func GetCodeCoverageRecordingPostgresTableSchema() string {
+	return codecoveragerecording.GetCodeCoverageRecordingPostgresTableSchema()
+}
+
+// NewCodeCoverageRecording returns a Code_Coverage_Recording record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewCodeCoverageRecording(p0 tables.Source) *CodeCoverageRecording {
+	return codecoveragerecording.NewCodeCoverageRecording(p0)
 }
 
 // Table 97 Comment_Line

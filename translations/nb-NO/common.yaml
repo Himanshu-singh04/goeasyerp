@@ -474,6 +474,10 @@ common:
 
   # Menu items
   menu:
+    code_coverage: "Kodedekning"
+    record_code_coverage: "Ta opp kodedekning"
+    code_coverage_objects: "Kodedekningsobjekter"
+    code_coverage_lines: "Kodedekningslinjer"
     ai_agent_list: "KI-agenter"
     ai_agent_runs: "KI-agentkjøringer"
     ai_skills: "KI-ferdigheter"

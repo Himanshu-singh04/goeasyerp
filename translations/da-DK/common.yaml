@@ -474,6 +474,10 @@ common:
 
   # Menu items
   menu:
+    code_coverage: "Kodedækning"
+    record_code_coverage: "Optag kodedækning"
+    code_coverage_objects: "Kodedækningsobjekter"
+    code_coverage_lines: "Kodedækningslinjer"
     ai_agent_list: "AI-agenter"
     ai_agent_runs: "AI-agentkørsler"
     ai_skills: "AI-færdigheder"

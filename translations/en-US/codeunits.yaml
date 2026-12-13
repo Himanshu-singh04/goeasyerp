@@ -102,6 +102,8 @@ codeunits:
     caption: "Res. Jnl.-Post Batch"
   "228":
     caption: "Test Report-Print"
+  "229":
+    caption: "Document-Print"
   "233":
     caption: "Gen. Jnl.-B.Post"
   "234":

@@ -4325,6 +4325,8 @@ import (
 	"fmt"
 	"reflect"
 	"strings"
+
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/objects"
 )
 
 // CaptionLanguage is the language of TableCaption/FieldCaption: the one given, else en-US
@@ -4342,6 +4344,10 @@ func CheckLogic(table, record string, logic any, trigger func(name string, logic
 	if logic == nil {
 		panic(fmt.Sprintf("business logic of table %s is nil", table))
 	}
+	// the file the logic is registered from: Code Coverage puts its lines under the table. The
+	// business logic calls the facade's Register<Table>Logic (tables_gen.go), which calls the
+	// table package's, which calls this — the caller is three frames up
+	objects.NoteSource(objects.TypeTable, 0, table, 3)
 	typ := reflect.TypeOf(logic)
 	for i := 0; i < typ.NumMethod(); i++ {
 		name := typ.Method(i).Name

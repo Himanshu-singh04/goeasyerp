@@ -7439,6 +7439,51 @@ tables:
       no_of_records: "No. of Records"
       filters: "Filters"
       deleted_keys: "Deleted Keys"
+  code_coverage_object:
+    caption: "Code Coverage Object"
+    fields:
+      object_type: "Object Type"
+      object_id: "Object ID"
+      object_name: "Object Name"
+      hits: "Hits"
+      no_of_lines: "No. of Lines"
+      lines_hit: "Lines Hit"
+      coverage_pct: "Coverage %"
+    options:
+      object_type:
+        table: "Table"
+        page: "Page"
+        report: "Report"
+        dataport: "Dataport"
+        codeunit: "Routine"
+  code_coverage_line:
+    caption: "Code Coverage Line"
+    fields:
+      object_type: "Object Type"
+      object_id: "Object ID"
+      file: "File"
+      line_no: "Line No."
+      code: "Code"
+      hits: "Hits"
+      hit: "Hit"
+      module: "Module"
+    options:
+      object_type:
+        table: "Table"
+        page: "Page"
+        report: "Report"
+        dataport: "Dataport"
+        codeunit: "Routine"
+  code_coverage_recording:
+    caption: "Code Coverage Recording"
+    fields:
+      primary_key: "Primary Key"
+      recorded_by: "Recorded By"
+      started_at: "Started At"
+      stopped_at: "Stopped At"
+      refused_requests: "Refused Requests"
+      no_of_objects: "No. of Objects"
+      no_of_lines: "No. of Lines"
   refused_posting:
     caption: "Refused Posting"
     fields:

@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.221](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.220...v0.1.221) (2026-12-13)
+
+
+### Bug Fixes
+
+* **deps:** klauspost/compress 1.20.5 (zstd panic on two-block frames, s2 out-of-bounds write) ([0d14cd6](https://github.com/hansjlachmann/goeasyerp/commit/0d14cd6d93d5041cef38d0d3ab3b78b5e87df223))
+
+
+### Performance
+
+* one package per generated table, so a table change compiles in half the time ([cfe4f62](https://github.com/hansjlachmann/goeasyerp/commit/cfe4f623476b64d68cadf73af51c2a949c0d8487))
+
 ## [0.1.220](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.219...v0.1.220) (2026-12-10)
 
 

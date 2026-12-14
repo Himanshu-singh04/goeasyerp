@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.225](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.224...v0.1.225) (2026-12-14)
+
+
+### Features
+
+* load a production copy into a development container ([a9f092d](https://github.com/hansjlachmann/goeasyerp/commit/a9f092daa2f81641ee8bbe3bf41f3a3379dc0a2b))
+
 ## [0.1.224](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.223...v0.1.224) (2026-12-13)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.226](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.225...v0.1.226) (2026-12-14)
+
+
+### Features
+
+* debug extension apps and the base in VS Code ([59a7c7c](https://github.com/hansjlachmann/goeasyerp/commit/59a7c7ca8dad895f4c34fdebbc0e6710b908d4ae))
+
 ## [0.1.225](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.224...v0.1.225) (2026-12-14)
 
 

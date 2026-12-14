@@ -93,7 +93,7 @@ COPY deploy/builder/entrypoint.sh /usr/local/bin/builder-entrypoint
 ENTRYPOINT ["builder-entrypoint"]
 
 # Runtime stage (the default target: the last stage)
-FROM alpine:3.24
+FROM alpine:3.25
 
 WORKDIR /app
 

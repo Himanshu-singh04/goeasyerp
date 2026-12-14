@@ -12,6 +12,10 @@ type BuildList struct {
 	// AllowedGoModules: Go modules the apps' go.mod may require besides the base (App Build
 	// Setup), for the app audit (S55)
 	AllowedGoModules []string `yaml:"allowed_go_modules,omitempty" json:"allowed_go_modules,omitempty"`
+	// Debug: a debug build, run under the debugger — asked by a development publish (VS Code's
+	// launch configuration "debug": true); the builder makes one only where its container allows
+	// it (APP_BUILD_DEBUG, the development container)
+	Debug bool `yaml:"debug,omitempty" json:"debug,omitempty"`
 }
 
 // AuditException is a finding of the app audit a SUPER user approved for this app's source

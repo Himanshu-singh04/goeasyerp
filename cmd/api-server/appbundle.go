@@ -144,7 +144,12 @@ func watchAppBuilds(db *sql.DB, switchTo chan<- struct{}) {
 // (GOEASYERP_DEBUG=true) and for development, the database is one development may use (no
 // production data, or a prepared production copy) and the bundle is a debug build
 func debugBundle(db *sql.DB, dir string) bool {
+	// a normal build (the publish did not ask for a debug build): started as it is
+	if !appbundle.HasDebugger(dir) {
+		return false
+	}
 	if !appbundle.DebugRequested() {
+		log.Printf("app builds: a debug build, but %s is not true — started without the debugger", appbundle.EnvDebug)
 		return false
 	}
 	if !blapps.DevelopmentRequested() {
@@ -154,10 +159,6 @@ func debugBundle(db *sql.DB, dir string) bool {
 	ok, reason := blapps.DevelopmentAllowed(db, database.DBTypePostgres)
 	if !ok {
 		log.Printf("app builds: not debugging: %s", reason)
-		return false
-	}
-	if !appbundle.HasDebugger(dir) {
-		log.Printf("app builds: not debugging: the build is not a debug build (the builder's APP_BUILD_DEBUG)")
 		return false
 	}
 	return true

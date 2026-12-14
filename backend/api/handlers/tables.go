@@ -238,6 +238,7 @@ func (h *TablesHandler) buildLookup(tableName, fieldName string, relInfo ftables
 	if !ok {
 		return nil
 	}
+	relInfo = withLookupColumns(relInfo, relFactory())
 	if !canReadRelated(sess, relInfo.Table) {
 		lookup := &LookupData{Rows: []map[string]interface{}{}, FreeText: true, KeyField: relInfo.Field, SearchTimeout: relInfo.SearchTimeout}
 		for _, col := range relInfo.LookupColumns {
@@ -332,6 +333,23 @@ func (h *TablesHandler) buildLookup(tableName, fieldName string, relInfo ftables
 	return lookup
 }
 
+// withLookupColumns gives a relation without lookup_columns its default dropdown columns: the
+// related key and the related table's display field, else its Description or Name — so every
+// relation field is a dropdown with New, also while the related table is empty
+func withLookupColumns(relInfo ftables.TableRelationInfo, relTable ftables.Table) ftables.TableRelationInfo {
+	if len(relInfo.LookupColumns) > 0 || relInfo.Field == "" {
+		return relInfo
+	}
+	relInfo.LookupColumns = []ftables.LookupColumnInfo{{Source: relInfo.Field, Width: 120}}
+	for _, name := range []string{relInfo.DisplayField, "description", "name"} {
+		if name != "" && name != relInfo.Field && ftables.IsQueryableColumn(relTable, name) {
+			relInfo.LookupColumns = append(relInfo.LookupColumns, ftables.LookupColumnInfo{Source: name, Width: 250})
+			break
+		}
+	}
+	return relInfo
+}
+
 // lookupFilterChars are the characters of filter expressions: a record value holding one is
 // not taken as an exact value
 const lookupFilterChars = "*|&<>=()@'?"
@@ -399,6 +417,7 @@ func (h *TablesHandler) LookupRows(c *fiber.Ctx) error {
 	}
 	relTable := relFactory()
 	relTable.InitWithDBType(h.db, company, h.dbType)
+	relInfo = withLookupColumns(relInfo, relTable)
 
 	// Columns shown in the dropdown (stored columns only), the key first
 	columns := []string{relInfo.Field}

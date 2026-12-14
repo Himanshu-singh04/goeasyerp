@@ -93,8 +93,9 @@ func telemetryOff() error {
 //
 // Delve ends on SIGTERM only while no client is attached, and ends with its program only while
 // one is: so a program that switches builds tells the supervisor (SIGUSR1) and exits, and the
-// supervisor ends the debugger — given a moment to end by itself, then SIGTERM, then SIGKILL
-// (its program has exited by then). A stop goes the same way, the debugger ending its program.
+// supervisor sends the debugger SIGTERM at once (it ends now, or with its program when a client
+// is attached), then SIGKILL if it is still there after a moment (its program has exited by
+// then). A stop goes the same way, the debugger ending its program.
 func Supervise(dir string, no int, home, port string) (stopped bool, err error) {
 	err = telemetryOff()
 	if err != nil {
@@ -117,27 +118,22 @@ func Supervise(dir string, no int, home, port string) (stopped bool, err error) 
 	}
 	done := make(chan error, 1)
 	go func() { done <- cmd.Wait() }()
-	var ending <-chan time.Time // the next step of ending the debugger
-	step := 0
+	var ending <-chan time.Time // when the debugger is killed if it has not ended
 	for {
 		select {
 		case sig := <-signals:
-			if sig != syscall.SIGUSR1 {
+			if sig == syscall.SIGUSR1 {
+				sig = syscall.SIGTERM // the program switched builds and has exited
+			} else {
 				stopped = true
-				_ = cmd.Process.Signal(sig)
 			}
+			_ = cmd.Process.Signal(sig)
 			if ending == nil {
 				ending = time.After(debuggerEndWait)
 			}
 		case <-ending:
-			step++
-			if step == 1 {
-				_ = cmd.Process.Signal(syscall.SIGTERM)
-				ending = time.After(debuggerEndWait)
-			} else {
-				_ = cmd.Process.Kill()
-				ending = nil
-			}
+			_ = cmd.Process.Kill()
+			ending = nil
 		case err := <-done:
 			if stopped {
 				return true, nil
@@ -151,7 +147,7 @@ func Supervise(dir string, no int, home, port string) (stopped bool, err error) 
 	}
 }
 
-// debuggerEndWait: how long the supervisor waits for the debugger to end before the next step
+// debuggerEndWait: how long the supervisor waits for the debugger to end before it kills it
 var debuggerEndWait = 3 * time.Second
 
 // EnvSupervisor: the supervisor's process, for the program the debugger runs

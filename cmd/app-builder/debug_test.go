@@ -9,8 +9,9 @@ import (
 	fapps "github.com/hansjlachmann/goeasyerp/backend/foundation/apps"
 )
 
-// APP_BUILD_DEBUG=true builds the base's own code and the apps' modules without optimizations
-// (one -gcflags per pattern) and puts the debugger and the build's own source into the bundle
+// A build list that asks for a debug build, where APP_BUILD_DEBUG=true allows it, builds the
+// base's own code and the apps' modules without optimizations (one -gcflags per pattern) and
+// puts the debugger and the build's own source into the bundle
 func TestDebugBuild(t *testing.T) {
 	src := t.TempDir()
 	write := func(rel, content string) {
@@ -34,19 +35,27 @@ func TestDebugBuild(t *testing.T) {
 	}
 	list := fapps.BuildList{Apps: []fapps.BuildApp{{ID: "app-1", Name: "Loyalty"}, {ID: "app-2", Name: "No Code"}}}
 
-	args, got, err := debugBuild(func(string) string { return "" }, src, list)
-	if err != nil || args != nil || got != "" {
-		t.Fatalf("without the switch: %v %q %v", args, got, err)
+	env := map[string]string{EnvDebug: "true", EnvDebugger: debugger}
+	getenv := func(k string) string { return env[k] }
+	// a build list that does not ask for one: a normal build, also where debug builds are allowed
+	args, got, refused, err := debugBuild(getenv, src, list)
+	if err != nil || args != nil || got != "" || refused {
+		t.Fatalf("not asked for: %v %q %v %v", args, got, refused, err)
+	}
+	list.Debug = true
+	// asked for where the builder does not allow them (production): a normal build, said so
+	args, got, refused, err = debugBuild(func(string) string { return "" }, src, list)
+	if err != nil || args != nil || got != "" || !refused {
+		t.Fatalf("not allowed: %v %q %v %v", args, got, refused, err)
 	}
 
-	env := map[string]string{EnvDebug: "true", EnvDebugger: filepath.Join(t.TempDir(), "missing")}
-	getenv := func(k string) string { return env[k] }
-	if _, _, err := debugBuild(getenv, src, list); err == nil {
+	env[EnvDebugger] = filepath.Join(t.TempDir(), "missing")
+	if _, _, _, err := debugBuild(getenv, src, list); err == nil {
 		t.Fatal("a missing debugger was accepted")
 	}
 
 	env[EnvDebugger] = debugger
-	args, got, err = debugBuild(getenv, src, list)
+	args, got, _, err = debugBuild(getenv, src, list)
 	if err != nil {
 		t.Fatal(err)
 	}

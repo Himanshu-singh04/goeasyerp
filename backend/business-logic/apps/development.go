@@ -89,13 +89,15 @@ type DevPublish struct {
 	Name    string `json:"name"`
 	Version string `json:"version"`
 	SHA256  string `json:"sha256"`
+	Debug   bool   `json:"debug"` // a debug build was asked for
 }
 
 // PublishDevelopment publishes an app package from VS Code: SUPER only, the installation's own
 // builder; the package is checked and audited as Upload App does (an *AuditError when the audit
 // refuses it), recorded — the same version replacing its package —, and a build is requested.
-// Refused while another build is requested or running (nothing is recorded then).
-func PublishDevelopment(src *gtables.InstalledApp, data []byte) (*DevPublish, error) {
+// Refused while another build is requested or running (nothing is recorded then). debug asks
+// for a debug build, run under the debugger (VS Code's launch configuration "debug": true).
+func PublishDevelopment(src *gtables.InstalledApp, data []byte, debug bool) (*DevPublish, error) {
 	ts := i18n.GetInstance()
 	lang := fcodeunits.CurrentLanguage()
 	err := superOnly(lang)
@@ -119,18 +121,18 @@ func PublishDevelopment(src *gtables.InstalledApp, data []byte) (*DevPublish, er
 		return nil, err
 	}
 	sum := sha256.Sum256(data)
-	build, err := RequestBuild(src, gtables.AppBuild_Trigger.Development)
+	build, err := requestDevelopmentBuild(src, debug)
 	if err != nil {
 		return nil, err
 	}
 	recordAdministration(fmt.Sprintf("publish app %s %s from VS Code (build %d)", pkg.App.Name, pkg.App.Version, build.Entry_no))
 	return &DevPublish{Build: build.Entry_no, AppID: pkg.App.ID, Name: pkg.App.Name, Version: pkg.App.Version,
-		SHA256: hex.EncodeToString(sum[:])}, nil
+		SHA256: hex.EncodeToString(sum[:]), Debug: debug}, nil
 }
 
 // UnpublishDevelopment takes a published app out again (Uninstall App) and requests the build
 // without it
-func UnpublishDevelopment(src *gtables.InstalledApp, appID string) (*DevPublish, error) {
+func UnpublishDevelopment(src *gtables.InstalledApp, appID string, debug bool) (*DevPublish, error) {
 	ts := i18n.GetInstance()
 	lang := fcodeunits.CurrentLanguage()
 	err := superOnly(lang)
@@ -150,10 +152,20 @@ func UnpublishDevelopment(src *gtables.InstalledApp, appID string) (*DevPublish,
 	if err != nil {
 		return nil, err
 	}
-	build, err := RequestBuild(src, gtables.AppBuild_Trigger.Development)
+	build, err := requestDevelopmentBuild(src, debug)
 	if err != nil {
 		return nil, err
 	}
 	recordAdministration(fmt.Sprintf("unpublish app %s %s from VS Code (build %d)", name, version, build.Entry_no))
-	return &DevPublish{Build: build.Entry_no, AppID: appID, Name: name, Version: version}, nil
+	return &DevPublish{Build: build.Entry_no, AppID: appID, Name: name, Version: version, Debug: debug}, nil
+}
+
+// requestDevelopmentBuild requests the build of a development publish, a debug build when asked
+func requestDevelopmentBuild(src *gtables.InstalledApp, debug bool) (*gtables.AppBuild, error) {
+	list, err := plannedBuild(src)
+	if err != nil {
+		return nil, err
+	}
+	list.Debug = debug
+	return insertBuild(src, list, gtables.AppBuild_Trigger.Development)
 }

@@ -132,8 +132,8 @@ func TestRestartUnderTheDebugger(t *testing.T) {
 	}
 }
 
-// A debugger that does not end by itself after its program switched builds (no client attached)
-// gets SIGTERM, then SIGKILL; the supervisor then starts again
+// After the program switched builds the debugger gets SIGTERM at once; one that does not end
+// (a client attached, a debugger that ignores it) is killed; the supervisor then starts again
 func TestSuperviseEndsAStubbornDebugger(t *testing.T) {
 	if _, err := exec.LookPath("sh"); err != nil {
 		t.Skip("no shell")
@@ -153,5 +153,26 @@ func TestSuperviseEndsAStubbornDebugger(t *testing.T) {
 	}
 	if time.Since(start) > 5*time.Second {
 		t.Errorf("ending took %s", time.Since(start))
+	}
+}
+
+// A debugger that ends on SIGTERM (no client attached: Delve's own case) ends at once, without
+// the wait
+func TestSuperviseEndsTheDebuggerAtOnce(t *testing.T) {
+	if _, err := exec.LookPath("sh"); err != nil {
+		t.Skip("no shell")
+	}
+	debuggerHome = t.TempDir()
+	old := debuggerEndWait
+	debuggerEndWait = 10 * time.Second
+	defer func() { debuggerEndWait = old }()
+	dir, _ := fakeDebugger(t, "trap 'exit 0' TERM\nkill -USR1 $"+EnvSupervisor+"\nwhile true; do sleep 0.1; done\n")
+	start := time.Now()
+	stopped, err := Supervise(dir, 10, "/app", "2345")
+	if err != nil || stopped {
+		t.Fatalf("stopped %v, %v", stopped, err)
+	}
+	if time.Since(start) > 3*time.Second {
+		t.Errorf("ending took %s: the debugger waited instead of getting SIGTERM at once", time.Since(start))
 	}
 }

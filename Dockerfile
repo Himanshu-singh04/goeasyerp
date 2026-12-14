@@ -78,9 +78,13 @@ COPY --chown=65532:65532 . .
 # vulnerability database (vuln.go.dev) when a build checks such an app
 # Delve: the debugger a debug build (the development container, APP_BUILD_DEBUG) carries in its
 # bundle — only in this image, never in the server image
+# Both are built with caches of their own that are removed (about 430 MB the app builds never use)
 RUN go build -o /home/builder/app-builder ./cmd/app-builder && \
-    go install golang.org/x/vuln/cmd/govulncheck@v1.10.0 && \
-    go install github.com/go-delve/delve/cmd/dlv@v1.27.2 && \
+    GOCACHE=/tmp/tools-cache GOMODCACHE=/tmp/tools-mod GOFLAGS=-modcacherw \
+        go install golang.org/x/vuln/cmd/govulncheck@v1.10.0 && \
+    GOCACHE=/tmp/tools-cache GOMODCACHE=/tmp/tools-mod GOFLAGS=-modcacherw \
+        go install github.com/go-delve/delve/cmd/dlv@v1.27.2 && \
+    rm -rf /tmp/tools-cache /tmp/tools-mod && \
     go build -trimpath -o /dev/null ./cmd/api-server && \
     go build -o /dev/null ./tools/extmerge && \
     go build -o /dev/null ./tools/tablegen/main.go

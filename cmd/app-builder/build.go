@@ -261,12 +261,15 @@ func (b *builder) build(ctx context.Context, no int, list fapps.BuildList, log *
 		log.Printf("   a coverage build (%s=true): business logic and the apps' code instrumented for Code Coverage", EnvCoverage)
 	}
 	args = append(args, coverArgs...)
-	debugArgs, debugger, err := debugBuild(os.Getenv, src, list)
+	debugArgs, debugger, refused, err := debugBuild(os.Getenv, src, list)
 	if err != nil {
 		return "", err
 	}
 	if len(debugArgs) > 0 {
-		log.Printf("   a debug build (%s=true): business logic, foundation, API and the apps' code without optimizations, for the debugger", EnvDebug)
+		log.Printf("   a debug build (asked by the publish): business logic, foundation, API and the apps' code without optimizations, for the debugger")
+	}
+	if refused {
+		log.Printf("   a debug build was asked for, but this builder does not make them (%s is not true: only the development container) — a normal build", EnvDebug)
 	}
 	args = append(args, debugArgs...)
 	args = append(args, "-o", appbundle.BinaryName, "./cmd/api-server")

@@ -12,9 +12,10 @@ import (
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/codecoverage"
 )
 
-// EnvDebug: "true" makes every build a debug build — the development container
-// (docker-compose.dev.yml) for breakpoints in VS Code; never production (code built for the
-// debugger runs slower, and the bundle carries the debugger)
+// EnvDebug: "true" allows debug builds — the development container (docker-compose.dev.yml),
+// for breakpoints in VS Code; never production (code built for the debugger runs slower, and
+// the bundle carries the debugger). A build is a debug build when its build list asks for one
+// (a development publish with "debug": true in VS Code's launch configuration).
 const EnvDebug = "APP_BUILD_DEBUG"
 
 // EnvDebugger: where the builder finds the debugger it puts into a debug build (default: the
@@ -28,12 +29,17 @@ const defaultDebugger = "/usr/local/bin/dlv"
 // package to compile, and a breakpoint there is rarely needed.
 var debugPackages = []string{"backend/business-logic", "backend/foundation", "backend/api"}
 
-// debugBuild: with APP_BUILD_DEBUG=true, the go build flags of a debug build (optimizations
-// and inlining off for the base's own code and the apps' modules — one -gcflags per package
-// pattern, as go build takes them) and the debugger to put into the bundle
-func debugBuild(getenv func(string) string, src string, list fapps.BuildList) (args []string, debugger string, err error) {
+// debugBuild: for a build list that asks for a debug build where APP_BUILD_DEBUG=true allows
+// it, the go build flags of a debug build (optimizations and inlining off for the base's own
+// code and the apps' modules — one -gcflags per package pattern, as go build takes them) and the
+// debugger to put into the bundle. refused: a debug build was asked for where it is not allowed
+// (the build is a normal one).
+func debugBuild(getenv func(string) string, src string, list fapps.BuildList) (args []string, debugger string, refused bool, err error) {
+	if !list.Debug {
+		return nil, "", false, nil
+	}
 	if !strings.EqualFold(strings.TrimSpace(getenv(EnvDebug)), "true") {
-		return nil, "", nil
+		return nil, "", true, nil
 	}
 	debugger = strings.TrimSpace(getenv(EnvDebugger))
 	if debugger == "" {
@@ -41,19 +47,19 @@ func debugBuild(getenv func(string) string, src string, list fapps.BuildList) (a
 	}
 	info, err := os.Stat(debugger)
 	if err != nil || info.IsDir() {
-		return nil, "", fmt.Errorf("%s=true, but the debugger %s is missing: use the builder image of this release", EnvDebug, debugger)
+		return nil, "", false, fmt.Errorf("%s=true, but the debugger %s is missing: use the builder image of this release", EnvDebug, debugger)
 	}
 	for _, pkg := range debugPackages {
 		args = append(args, "-gcflags="+codecoverage.BaseModule+"/"+pkg+"/...=-N -l")
 	}
 	modules, err := appModules(src, list)
 	if err != nil {
-		return nil, "", err
+		return nil, "", false, err
 	}
 	for _, m := range modules {
 		args = append(args, "-gcflags="+m.module+"/...=-N -l")
 	}
-	return args, debugger, nil
+	return args, debugger, false, nil
 }
 
 // debugSources: the source only the build has, relative to the merged tree — the table code

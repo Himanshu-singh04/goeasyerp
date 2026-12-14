@@ -30,11 +30,13 @@ import (
 // development (GOEASYERP_DEV_ENDPOINT=true, a database that does not look like production —
 // business-logic/apps DevelopmentAllowed); elsewhere the routes do not exist.
 //
-//	POST   /api/dev/apps         the app's package (.zip) as the body → the build requested
+//	POST   /api/dev/apps         the app's package (.zip) as the body → the build requested;
+//	                             ?debug=true: a debug build, run under the debugger (VS Code's
+//	                             launch configuration "debug": true), else a normal build
 //	GET    /api/dev/builds/:no   the build's status and log (from=<byte> for the log after that)
 //	GET    /api/dev/builds/:no/source  a debug build's own source (.zip: the generated table code
 //	                             and the installed apps' list, by module path) for the debugger
-//	DELETE /api/dev/apps/:id     unpublish the app → the build requested
+//	DELETE /api/dev/apps/:id     unpublish the app → the build requested (?debug=true as above)
 //	GET    /api/dev/schemas      the names of the YAML definitions' JSON schemas (no login)
 //	GET    /api/dev/schemas/:name  one schema (table.schema.json …; no login)
 //
@@ -123,7 +125,7 @@ func (h *DevAppsHandler) Publish(c *fiber.Ctx) error {
 	}
 	pkg := append([]byte(nil), data...) // Fiber reuses the body's buffer
 	return h.inTransaction(c, language, func(src *gtables.InstalledApp) (*blapps.DevPublish, error) {
-		return blapps.PublishDevelopment(src, pkg)
+		return blapps.PublishDevelopment(src, pkg, c.QueryBool("debug"))
 	})
 }
 
@@ -131,8 +133,9 @@ func (h *DevAppsHandler) Publish(c *fiber.Ctx) error {
 func (h *DevAppsHandler) Unpublish(c *fiber.Ctx) error {
 	language := getLanguageOrDefault(getSession(c))
 	appID := c.Params("id")
+	debug := c.QueryBool("debug")
 	return h.inTransaction(c, language, func(src *gtables.InstalledApp) (*blapps.DevPublish, error) {
-		return blapps.UnpublishDevelopment(src, appID)
+		return blapps.UnpublishDevelopment(src, appID, debug)
 	})
 }
 

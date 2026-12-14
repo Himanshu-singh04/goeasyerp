@@ -11,6 +11,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/database"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/session"
+	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 )
 
@@ -143,5 +144,30 @@ func TestLookupRowsEndpoint(t *testing.T) {
 	// Not a relation field
 	if status, _ := getJSON(t, app, "/api/tables/Customer/lookup/name"); status != 404 {
 		t.Errorf("lookup on a field without relation = %d, want 404", status)
+	}
+}
+
+// A relation without lookup_columns gets the related key and its Description (or Name) as
+// dropdown columns, so it is a dropdown with New like every other relation; a relation with
+// its own columns keeps them
+func TestDefaultLookupColumns(t *testing.T) {
+	sources := func(info ftables.TableRelationInfo) []string {
+		var s []string
+		for _, col := range info.LookupColumns {
+			s = append(s, col.Source)
+		}
+		return s
+	}
+	got := sources(withLookupColumns(ftables.TableRelationInfo{Table: "Payment_terms", Field: "code"}, &gtables.PaymentTerms{}))
+	if fmt.Sprint(got) != "[code description]" {
+		t.Errorf("Payment Terms: %v, want [code description]", got)
+	}
+	got = sources(withLookupColumns(ftables.TableRelationInfo{Table: "User", Field: "user_id"}, &gtables.User{}))
+	if fmt.Sprint(got) != "[user_id]" {
+		t.Errorf("User: %v, want [user_id]", got)
+	}
+	own := ftables.TableRelationInfo{Table: "Payment_terms", Field: "code", LookupColumns: []ftables.LookupColumnInfo{{Source: "code"}}}
+	if got := sources(withLookupColumns(own, &gtables.PaymentTerms{})); fmt.Sprint(got) != "[code]" {
+		t.Errorf("own columns: %v, want them kept", got)
 	}
 }

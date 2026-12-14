@@ -547,15 +547,18 @@ must run production's base version (the copy is refused otherwise), and it build
 apps again at their versions. Every page shows that it is a copy; it holds real data, so delete it
 when you are done. docs/operations.md, "A production copy for development".
 
-**Debugging.** Breakpoints in VS Code, in your app's code and in the base application's: F5
-publishes the app, and the development container runs the new build under the debugger (Delve),
-which VS Code attaches to. You step from your app's code into the base's (triggers, routines,
+**Debugging.** Breakpoints in VS Code, in your app's code and in the base application's. The
+launch configuration (`launch.json`) decides: `"debug": true` makes F5 publish a debug build,
+which the development container runs under the debugger (Delve) and VS Code attaches to;
+`"debug": false` (and Ctrl+F5, Run Without Debugging) publishes a normal build, started as
+production starts it — faster to build and to run. Keep one configuration of each and pick it in
+the Run and Debug list. You step from your app's code into the base's (triggers, routines,
 `foundation/…`) and back, with the variables shown; the base's files come from the downloaded
 base (Download Base: the release the container runs), the table code generated from the merged
-definitions from the build itself (`GET /api/dev/builds/<no>/source`). Every development build
-is a debug build (`GOEASYERP_DEBUG=true` in `docker-compose.dev.yml`: the base's own code and
-your app's built without optimizations, so it runs slower than production; `false` in the
-`.env` builds and runs as production does). While the program stands at a breakpoint the whole
+definitions from the build itself (`GET /api/dev/builds/<no>/source`). A debug build has the
+base's own code and your app's built without optimizations, so it runs slower than production
+(the publish asks for it: `POST /api/dev/apps?debug=true`). `GOEASYERP_DEBUG=false` in the
+container's `.env` allows no debug builds at all (`docker-compose.dev.yml`: `true`). While the program stands at a breakpoint the whole
 server waits — the browser too. After each F5 the server starts the new build under a new
 debugger and VS Code attaches again. A debugger that went away without detaching (VS Code
 closed) can leave the server stopped at a breakpoint: `docker compose restart backend` starts it

@@ -62,7 +62,7 @@ services:
 
   nginx:
     # a fixed nginx version (raise it for nginx security releases: 1.31.9 fixes the 2026-11 HTTP/2 flaws)
-    image: nginx:1.31.10-alpine
+    image: nginx:1.31.11-alpine
     ports:
       - "80:80"
       - "443:443"

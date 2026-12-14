@@ -7,6 +7,8 @@ import (
 	"encoding/json"
 	"io"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -14,6 +16,7 @@ import (
 
 	"github.com/hansjlachmann/goeasyerp/backend/api/middleware"
 	blapps "github.com/hansjlachmann/goeasyerp/backend/business-logic/apps"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/appbundle"
 	fapps "github.com/hansjlachmann/goeasyerp/backend/foundation/apps"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/database"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/session"
@@ -188,5 +191,49 @@ func TestLocalAddress(t *testing.T) {
 		if got := localAddress(address); got != want {
 			t.Errorf("localAddress(%q) = %v", address, got)
 		}
+	}
+}
+
+// A debug build's own source comes as a zip by module path; a build without it is 404; SUPER only
+func TestDevEndpointBuildSource(t *testing.T) {
+	builds := t.TempDir()
+	t.Setenv(appbundle.EnvBuildsDir, builds)
+	file := filepath.Join(builds, "7", appbundle.DebugSourceDir, "github.com", "hansjlachmann", "goeasyerp", "backend", "installedapps", "apps_gen.go")
+	if err := os.MkdirAll(filepath.Dir(file), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(file, []byte("package installedapps\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(builds, "8"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	admin := &session.Session{UserID: "ADMIN", Company: "main", Language: "en-US", HasRoles: true, IsSuper: true}
+	app, _ := devTestApp(t, admin, false)
+
+	req := httptest.NewRequest("GET", "/api/dev/builds/7/source", nil)
+	req.Header.Set(fiber.HeaderXForwardedFor, "127.0.0.1")
+	resp, err := app.Test(req, -1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, _ := io.ReadAll(resp.Body)
+	if resp.StatusCode != fiber.StatusOK || resp.Header.Get(fiber.HeaderContentType) != "application/zip" {
+		t.Fatalf("debug build: %d %s", resp.StatusCode, data)
+	}
+	zr, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(zr.File) != 1 || zr.File[0].Name != "github.com/hansjlachmann/goeasyerp/backend/installedapps/apps_gen.go" {
+		t.Errorf("zip entries: %v", zr.File)
+	}
+
+	if status, _ := devRequest(t, app, "GET", "/api/dev/builds/8/source", "127.0.0.1", nil); status != fiber.StatusNotFound {
+		t.Errorf("a build without debug source: %d", status)
+	}
+	clerk, _ := devTestApp(t, &session.Session{UserID: "CLERK", Company: "main", Language: "en-US", HasRoles: true}, false)
+	if status, _ := devRequest(t, clerk, "GET", "/api/dev/builds/7/source", "127.0.0.1", nil); status == fiber.StatusOK {
+		t.Error("a user without SUPER got the source")
 	}
 }

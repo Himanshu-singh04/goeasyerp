@@ -319,8 +319,9 @@ func main() {
 
 	sched.Stop()
 
-	if switching {
-		// the next program takes the socket: the port stays open, requests wait for it
+	if switching && !appbundle.Debugged() {
+		// the next program takes the socket: the port stays open, requests wait for it (under
+		// the debugger the next program listens itself)
 		if err := appbundle.HandOver(listener); err != nil {
 			log.Printf("app builds: handing the socket over: %v", err)
 		}

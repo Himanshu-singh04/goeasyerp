@@ -261,6 +261,14 @@ func (b *builder) build(ctx context.Context, no int, list fapps.BuildList, log *
 		log.Printf("   a coverage build (%s=true): business logic and the apps' code instrumented for Code Coverage", EnvCoverage)
 	}
 	args = append(args, coverArgs...)
+	debugArgs, debugger, err := debugBuild(os.Getenv, src, list)
+	if err != nil {
+		return "", err
+	}
+	if len(debugArgs) > 0 {
+		log.Printf("   a debug build (%s=true): business logic, foundation, API and the apps' code without optimizations, for the debugger", EnvDebug)
+	}
+	args = append(args, debugArgs...)
 	args = append(args, "-o", appbundle.BinaryName, "./cmd/api-server")
 	err = b.runEnv(ctx, src, log, memEnv, "go", args...)
 	if err != nil {
@@ -296,12 +304,20 @@ func (b *builder) build(ctx context.Context, no int, list fapps.BuildList, log *
 	if err != nil {
 		return "", err
 	}
+	// a debug build: the debugger and the source only the build has, so the developer's
+	// debugger shows every file it steps into
+	if len(debugArgs) > 0 {
+		err = copyDebugFiles(tmp, src, debugger)
+		if err != nil {
+			return "", err
+		}
+	}
 	sha, err := appbundle.FileSHA256(filepath.Join(tmp, appbundle.BinaryName))
 	if err != nil {
 		return "", err
 	}
 	err = appbundle.WriteManifest(tmp, &appbundle.Manifest{BuildNo: no, BaseVersion: list.Base.Version, Apps: list.Apps,
-		BinarySHA256: sha, BuiltAt: time.Now().UTC().Format(time.RFC3339)})
+		BinarySHA256: sha, BuiltAt: time.Now().UTC().Format(time.RFC3339), Debug: len(debugArgs) > 0})
 	if err != nil {
 		return "", err
 	}
@@ -360,6 +376,26 @@ func coverageBuild(getenv func(string) string, src string, list fapps.BuildList)
 	}
 	pkgs := []string{codecoverage.BaseModule + "/backend/business-logic/...", codecoverage.BaseModule + "/cmd/api-server"}
 	sources = append(sources, coverageSource{dir: filepath.Join(src, "backend", "business-logic"), prefix: codecoverage.BaseModule + "/backend/business-logic"})
+	modules, err := appModules(src, list)
+	if err != nil {
+		return nil, nil, err
+	}
+	for _, m := range modules {
+		pkgs = append(pkgs, m.module+"/...")
+		sources = append(sources, coverageSource{dir: m.dir, prefix: m.module})
+	}
+	return []string{"-cover", "-covermode=atomic", "-coverpkg=" + strings.Join(pkgs, ",")}, sources, nil
+}
+
+// appModule: an app's Go module in the merged tree — its folder and module path
+type appModule struct {
+	dir    string
+	module string
+}
+
+// appModules: the Go modules of the build list's apps (apps without Go code left out)
+func appModules(src string, list fapps.BuildList) ([]appModule, error) {
+	var modules []appModule
 	for _, app := range list.Apps {
 		dir := filepath.Join(src, "apps", app.ID)
 		data, err := os.ReadFile(filepath.Join(dir, "go.mod"))
@@ -367,16 +403,15 @@ func coverageBuild(getenv func(string) string, src string, list fapps.BuildList)
 			continue // no Go code
 		}
 		if err != nil {
-			return nil, nil, err
+			return nil, err
 		}
 		module := goModulePath(data)
 		if module == "" {
-			return nil, nil, fmt.Errorf("%s: no module line in its go.mod", app.Name)
+			return nil, fmt.Errorf("%s: no module line in its go.mod", app.Name)
 		}
-		pkgs = append(pkgs, module+"/...")
-		sources = append(sources, coverageSource{dir: dir, prefix: module})
+		modules = append(modules, appModule{dir: dir, module: module})
 	}
-	return []string{"-cover", "-covermode=atomic", "-coverpkg=" + strings.Join(pkgs, ",")}, sources, nil
+	return modules, nil
 }
 
 // goModulePath: the module path of a go.mod file

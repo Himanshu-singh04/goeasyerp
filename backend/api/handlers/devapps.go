@@ -1,9 +1,14 @@
 package handlers
 
 import (
+	"archive/zip"
+	"bytes"
 	"database/sql"
 	"errors"
+	"io/fs"
 	"net"
+	"os"
+	"path/filepath"
 	"strconv"
 
 	"github.com/gofiber/fiber/v2"
@@ -27,6 +32,8 @@ import (
 //
 //	POST   /api/dev/apps         the app's package (.zip) as the body → the build requested
 //	GET    /api/dev/builds/:no   the build's status and log (from=<byte> for the log after that)
+//	GET    /api/dev/builds/:no/source  a debug build's own source (.zip: the generated table code
+//	                             and the installed apps' list, by module path) for the debugger
 //	DELETE /api/dev/apps/:id     unpublish the app → the build requested
 //	GET    /api/dev/schemas      the names of the YAML definitions' JSON schemas (no login)
 //	GET    /api/dev/schemas/:name  one schema (table.schema.json …; no login)
@@ -53,6 +60,7 @@ func (h *DevAppsHandler) Register(api fiber.Router) {
 	dev.Post("/apps", h.loggedIn, h.Publish)
 	dev.Delete("/apps/:id", h.loggedIn, h.Unpublish)
 	dev.Get("/builds/:no", h.loggedIn, h.super, h.Build)
+	dev.Get("/builds/:no/source", h.loggedIn, h.super, h.BuildSource)
 }
 
 // local: from this machine, unless remote publishing is allowed
@@ -198,4 +206,63 @@ func (h *DevAppsHandler) Build(c *fiber.Ctx) error {
 		"running_build": appbundle.Current(),
 		"live":          appbundle.Current() == build.Entry_no,
 	}})
+}
+
+// BuildSource gives a debug build's own source as a zip (GET /api/dev/builds/:no/source): the
+// files the program was built from that exist only in the build — the table code generated from
+// the merged definitions and the list of installed apps — under their module path, as the
+// program names them (built with -trimpath). VS Code maps them for the debugger; everything
+// else comes from the downloaded base and the app's own folder.
+func (h *DevAppsHandler) BuildSource(c *fiber.Ctx) error {
+	language := getLanguageOrDefault(getSession(c))
+	no, err := strconv.Atoi(c.Params("no"))
+	if err != nil || no <= 0 {
+		return c.Status(fiber.StatusBadRequest).JSON(apitypes.NewErrorResponse(apperrors.InvalidRequestBody().Message(language)))
+	}
+	buildsDir := os.Getenv(appbundle.EnvBuildsDir)
+	dir := filepath.Join(appbundle.Dir(buildsDir, no), appbundle.DebugSourceDir)
+	info, err := os.Stat(dir)
+	if buildsDir == "" || err != nil || !info.IsDir() {
+		return c.Status(fiber.StatusNotFound).JSON(apitypes.NewErrorResponse(
+			"Build " + strconv.Itoa(no) + " is not a debug build (the builder's APP_BUILD_DEBUG): it has no source for the debugger"))
+	}
+	var buf bytes.Buffer
+	err = zipTree(&buf, dir)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(apitypes.NewErrorResponse(err.Error()))
+	}
+	c.Set(fiber.HeaderContentType, "application/zip")
+	c.Set(fiber.HeaderContentDisposition, `attachment; filename="build-`+strconv.Itoa(no)+`-source.zip"`)
+	return c.Send(buf.Bytes())
+}
+
+// zipTree writes the regular files under dir into a zip, by their path below dir
+func zipTree(w *bytes.Buffer, dir string) error {
+	zw := zip.NewWriter(w)
+	err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if !d.Type().IsRegular() {
+			return nil
+		}
+		rel, err := filepath.Rel(dir, path)
+		if err != nil {
+			return err
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		f, err := zw.Create(filepath.ToSlash(rel))
+		if err != nil {
+			return err
+		}
+		_, err = f.Write(data)
+		return err
+	})
+	if err != nil {
+		return err
+	}
+	return zw.Close()
 }

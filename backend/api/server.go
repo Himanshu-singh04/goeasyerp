@@ -279,12 +279,17 @@ func (s *Server) Setup() {
 	})
 
 	// Version endpoint; build: the app build the server runs (0: the program without apps) —
-	// VS Code waits for its published build here
+	// VS Code waits for its published build here; debugger: the build runs under the debugger
+	// (the development container), so VS Code attaches to it
 	s.app.Get("/api/version", func(c *fiber.Ctx) error {
-		return c.JSON(fiber.Map{
+		answer := fiber.Map{
 			"version": Version,
 			"build":   appbundle.Current(),
-		})
+		}
+		if appbundle.Debugged() {
+			answer["debugger"] = true
+		}
+		return c.JSON(answer)
 	})
 
 	// The AI agents call this router in the server itself, as their users

@@ -27,6 +27,11 @@ import (
 const (
 	BinaryName   = "api-server"
 	ManifestName = "build.json"
+	// DebuggerName: a debug build's debugger (Delve), next to its program
+	DebuggerName = "dlv"
+	// DebugSourceDir: a debug build's source that exists only in the build — the table code
+	// generated from the merged definitions and the installed apps' list — at its module paths
+	DebugSourceDir = "debug-source"
 )
 
 // Environment
@@ -47,6 +52,9 @@ type Manifest struct {
 	Apps         []fapps.BuildApp `json:"apps"`
 	BinarySHA256 string           `json:"binary_sha256"`
 	BuiltAt      string           `json:"built_at"`
+	// Debug: a debug build (the development container, APP_BUILD_DEBUG) — built for the
+	// debugger, with it and the build's own source in the bundle
+	Debug bool `json:"debug,omitempty"`
 }
 
 // Dir is the folder of build no in the builds volume

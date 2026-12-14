@@ -135,8 +135,14 @@ func Exec(dir string, no int, home string) error {
 }
 
 // Restart replaces this process with the standard program, whose launcher takes the newest
-// bundle (a bundle's program: the standard program in its home folder)
+// bundle (a bundle's program: the standard program in its home folder; a program under the
+// debugger: see endDebugger)
 func Restart() error {
+	// under the debugger the program cannot replace itself (the debugger does not follow an
+	// exec): it ends its debugger, and the supervisor starts the newest build
+	if Debugged() {
+		return endDebugger()
+	}
 	home := os.Getenv(EnvHome)
 	program, err := os.Executable()
 	if err != nil {

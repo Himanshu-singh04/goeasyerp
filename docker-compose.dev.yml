@@ -9,7 +9,7 @@
 #   JWT_SECRET=<a long random text>          POSTGRES_PASSWORD=<another one>
 #   OPENERP_ENCRYPTION_KEY=<another one>     SETUP_TOKEN=<another one (the first user)>
 #   BUILDER_DB_PASSWORD=<another one>        COMPOSE_PROFILES=apps   (the app builder)
-#   GOEASYERP_PORT=8080
+#   GOEASYERP_PORT=8080                       GOEASYERP_DEBUG_PORT=2345 (the debugger)
 # Then http://localhost:8080 (this computer only: the port is published on 127.0.0.1).
 #
 # Its own Compose project (goeasyerp-dev): its database and builds are not a trial
@@ -25,6 +25,13 @@ services:
       GOEASYERP_DEV_ENDPOINT: "true"
       # a demo company to develop against (empty: none; LARGE, LARGE VAT …)
       DEMO_DATA: ${DEMO_DATA-SMALL}
+      # debugging (breakpoints in VS Code): the published build runs under its debugger (Delve),
+      # which VS Code attaches to; GOEASYERP_DEBUG=false in the .env runs it as production does
+      GOEASYERP_DEBUG: ${GOEASYERP_DEBUG:-true}
+      GOEASYERP_DEBUG_PORT: "2345"
+    ports:
+      # the debugger's port, on this computer only: whoever reaches it can run code in the server
+      - "127.0.0.1:${GOEASYERP_DEBUG_PORT:-2345}:2345"
 
   builder:
     environment:
@@ -34,3 +41,6 @@ services:
       # Code Coverage (Administration → Code Coverage): every development build is a coverage
       # build — business logic counts the code blocks it runs; never in production
       APP_BUILD_COVERAGE: ${APP_BUILD_COVERAGE:-true}
+      # debugging: every development build is a debug build — the base's own code and the apps'
+      # built without optimizations, the debugger and the build's own source in the bundle
+      APP_BUILD_DEBUG: ${GOEASYERP_DEBUG:-true}

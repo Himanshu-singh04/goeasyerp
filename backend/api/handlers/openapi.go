@@ -101,8 +101,9 @@ func BuildOpenAPI(version string, sess *session.Session, tableNames []string) ma
 					"200": jsonResponse("The version", map[string]any{
 						"type": "object",
 						"properties": map[string]any{
-							"version": map[string]any{"type": "string"},
-							"build":   map[string]any{"type": "integer", "description": "The app build the server runs (0: the base without extension apps)"},
+							"version":  map[string]any{"type": "string"},
+							"build":    map[string]any{"type": "integer", "description": "The app build the server runs (0: the base without extension apps)"},
+							"debugger": map[string]any{"type": "boolean", "description": "The build runs under the debugger (development container only; left out otherwise)"},
 						},
 					}),
 				},

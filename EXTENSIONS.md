@@ -547,6 +547,22 @@ must run production's base version (the copy is refused otherwise), and it build
 apps again at their versions. Every page shows that it is a copy; it holds real data, so delete it
 when you are done. docs/operations.md, "A production copy for development".
 
+**Debugging.** Breakpoints in VS Code, in your app's code and in the base application's: F5
+publishes the app, and the development container runs the new build under the debugger (Delve),
+which VS Code attaches to. You step from your app's code into the base's (triggers, routines,
+`foundation/…`) and back, with the variables shown; the base's files come from the downloaded
+base (Download Base: the release the container runs), the table code generated from the merged
+definitions from the build itself (`GET /api/dev/builds/<no>/source`). Every development build
+is a debug build (`GOEASYERP_DEBUG=true` in `docker-compose.dev.yml`: the base's own code and
+your app's built without optimizations, so it runs slower than production; `false` in the
+`.env` builds and runs as production does). While the program stands at a breakpoint the whole
+server waits — the browser too. After each F5 the server starts the new build under a new
+debugger and VS Code attaches again. A debugger that went away without detaching (VS Code
+closed) can leave the server stopped at a breakpoint: `docker compose restart backend` starts it
+again. The debugger's port (`GOEASYERP_DEBUG_PORT`, 2345) runs any code in the server: it is
+published on 127.0.0.1 only, and only the development container has it — the server image has no
+debugger, and production never builds for one.
+
 
 ## 13. RecordRef, FieldRef and RecordID
 

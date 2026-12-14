@@ -87,6 +87,11 @@ func launchAppBundle(starting *appbundle.Starting) *appbundle.Starting {
 	if d.Bundle == nil {
 		return starting
 	}
+	if debugBundle(db, d.Dir) {
+		_ = db.Close() // the supervisor needs no database
+		superviseDebugger(starting, d, home)
+		return nil
+	}
 	log.Printf("app builds: starting %s", d)
 	err = starting.HandOver()
 	if err != nil {
@@ -133,4 +138,53 @@ func watchAppBuilds(db *sql.DB, switchTo chan<- struct{}) {
 		switchTo <- struct{}{}
 		return
 	}
+}
+
+// debugBundle: the bundle runs under its debugger — the server was started for debugging
+// (GOEASYERP_DEBUG=true) and for development, the database is one development may use (no
+// production data, or a prepared production copy) and the bundle is a debug build
+func debugBundle(db *sql.DB, dir string) bool {
+	if !appbundle.DebugRequested() {
+		return false
+	}
+	if !blapps.DevelopmentRequested() {
+		log.Printf("app builds: %s=true without the development endpoint — not debugging", appbundle.EnvDebug)
+		return false
+	}
+	ok, reason := blapps.DevelopmentAllowed(db, database.DBTypePostgres)
+	if !ok {
+		log.Printf("app builds: not debugging: %s", reason)
+		return false
+	}
+	if !appbundle.HasDebugger(dir) {
+		log.Printf("app builds: not debugging: the build is not a debug build (the builder's APP_BUILD_DEBUG)")
+		return false
+	}
+	return true
+}
+
+// superviseDebugger: the standard program stays as the supervisor of the debugger, which runs
+// the bundle's program; when the program switches to a newer build it ends its debugger, and the
+// supervisor starts again (Restart) with the newest bundle — or stops with the container
+func superviseDebugger(starting *appbundle.Starting, d appbundle.Decision, home string) {
+	// the program listens itself: the starting notice gives the port up
+	ln, err := starting.Take()
+	if err != nil {
+		log.Printf("app builds: the starting notice: %v", err)
+	}
+	if ln != nil {
+		_ = ln.Close()
+	}
+	port := appbundle.DebugPort()
+	log.Printf("app builds: starting %s under the debugger (port %s — VS Code attaches there)", d, port)
+	stopped, err := appbundle.Supervise(d.Dir, d.Bundle.No, home, port)
+	if err != nil {
+		log.Fatalf("app builds: the debugger: %v", err)
+	}
+	if stopped {
+		os.Exit(0)
+	}
+	log.Printf("app builds: the debugger ended — starting the newest build")
+	err = appbundle.Restart()
+	log.Fatalf("app builds: restarting: %v", err)
 }

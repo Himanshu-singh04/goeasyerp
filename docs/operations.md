@@ -570,6 +570,8 @@ addresses, e-mails. Keep it on a machine only the developer uses and delete it w
    runs the safety step and starts the containers again. On Windows the VS Code extension's
    GoEasyERP: Load Production Copy will do the same (in a coming release of the extension).
 4. Log in with a production user who has SUPER, with that user's production password.
+   Debug in VS Code as on any development container (EXTENSIONS.md §12, "Debugging"): the
+   debugger exists only there — production's images have none.
 
 The safety step (`api-server prepare-dev-copy`, run by the script) makes sure the copy cannot act
 like production, in one transaction:

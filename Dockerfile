@@ -76,8 +76,11 @@ COPY --chown=65532:65532 . .
 
 # govulncheck: the known vulnerabilities of the modules an app brings in (S55); it reads the Go
 # vulnerability database (vuln.go.dev) when a build checks such an app
+# Delve: the debugger a debug build (the development container, APP_BUILD_DEBUG) carries in its
+# bundle — only in this image, never in the server image
 RUN go build -o /home/builder/app-builder ./cmd/app-builder && \
     go install golang.org/x/vuln/cmd/govulncheck@v1.10.0 && \
+    go install github.com/go-delve/delve/cmd/dlv@v1.27.2 && \
     go build -trimpath -o /dev/null ./cmd/api-server && \
     go build -o /dev/null ./tools/extmerge && \
     go build -o /dev/null ./tools/tablegen/main.go
@@ -88,7 +91,8 @@ ENV APP_BUILDS_DIR=/builds
 # Started as root only to give an older builds volume to 65532, then the builder runs as 65532
 # (deploy/builder/entrypoint.sh); compose drops every capability but CHOWN, SETUID and SETGID
 USER root
-RUN mv /home/builder/app-builder /usr/local/bin/app-builder
+RUN mv /home/builder/app-builder /usr/local/bin/app-builder && \
+    mv /go/bin/dlv /usr/local/bin/dlv
 COPY deploy/builder/entrypoint.sh /usr/local/bin/builder-entrypoint
 ENTRYPOINT ["builder-entrypoint"]
 

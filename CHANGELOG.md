@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.227](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.226...v0.1.227) (2026-12-14)
+
+
+### Features
+
+* choose a debug or a normal build with each publish from VS Code ([70f930f](https://github.com/hansjlachmann/goeasyerp/commit/70f930f77ce753ed6a2ffdc8320222751b25e521))
+
 ## [0.1.226](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.225...v0.1.226) (2026-12-14)
 
 

@@ -1,6 +1,8 @@
 package appbundle
 
 import (
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/debugbreak"
+
 	"os"
 	"os/exec"
 	"os/signal"
@@ -174,5 +176,12 @@ func TestSuperviseEndsTheDebuggerAtOnce(t *testing.T) {
 	}
 	if time.Since(start) > 3*time.Second {
 		t.Errorf("ending took %s: the debugger waited instead of getting SIGTERM at once", time.Since(start))
+	}
+}
+
+// The debugged program's variable is the one foundation/debugbreak reads (breakOnError)
+func TestDebugbreakReadsTheDebuggedVariable(t *testing.T) {
+	if EnvDebugged != debugbreak.EnvDebugged {
+		t.Errorf("appbundle %q, debugbreak %q", EnvDebugged, debugbreak.EnvDebugged)
 	}
 }

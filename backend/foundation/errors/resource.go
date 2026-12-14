@@ -10,7 +10,7 @@ const (
 // ResCodeWhenTypeAll: a price or cost for all resources has no code ("Code cannot be specified
 // when Type is All")
 func ResCodeWhenTypeAll(table, field, field2 string, value any) *AppError {
-	return &AppError{Code: ErrResCodeWhenTypeAll, Table: table, Field: field, Field2: field2, Value: value}
+	return raised(&AppError{Code: ErrResCodeWhenTypeAll, Table: table, Field: field, Field2: field2, Value: value})
 }
 
 // Bills of materials (BOM journal posting)
@@ -26,28 +26,28 @@ const (
 // BOMCostingMethod: an assembled item's costing method cannot be Specific ("The Costing Method
 // for BOM 1000 cannot be Specific.")
 func BOMCostingMethod(table, field, no string, value any) *AppError {
-	return &AppError{Code: ErrBOMCostingMethod, Table: table, Field: field, Params: []string{no}, Value: value}
+	return raised(&AppError{Code: ErrBOMCostingMethod, Table: table, Field: field, Params: []string{no}, Value: value})
 }
 
 // BOMCompCostingMethod: a component's costing method cannot be Specific
 func BOMCompCostingMethod(table, field, no string, value any) *AppError {
-	return &AppError{Code: ErrBOMCompCostingMethod, Table: table, Field: field, Params: []string{no}, Value: value}
+	return raised(&AppError{Code: ErrBOMCompCostingMethod, Table: table, Field: field, Params: []string{no}, Value: value})
 }
 
 // BOMComponentOfItself: a bill of materials cannot be a component of itself
-func BOMComponentOfItself() *AppError { return &AppError{Code: ErrBOMComponentOfItself} }
+func BOMComponentOfItself() *AppError { return raised(&AppError{Code: ErrBOMComponentOfItself}) }
 
 // BOMNotBillOfMaterials: an item (no.) to explode is not a bill of materials
 func BOMNotBillOfMaterials(no string) *AppError {
-	return &AppError{Code: ErrBOMNotBillOfMaterials, Params: []string{no}}
+	return raised(&AppError{Code: ErrBOMNotBillOfMaterials, Params: []string{no}})
 }
 
 // BOMNoSpaceToExplode: there are no free line numbers for the exploded lines
-func BOMNoSpaceToExplode() *AppError { return &AppError{Code: ErrBOMNoSpaceToExplode} }
+func BOMNoSpaceToExplode() *AppError { return raised(&AppError{Code: ErrBOMNoSpaceToExplode}) }
 
 // BOMTooManyLevels: a bill of materials has more levels than the cost calculation follows
 func BOMTooManyLevels(levels int) *AppError {
-	return &AppError{Code: ErrBOMTooManyLevels, Params: []string{strconv.Itoa(levels)}}
+	return raised(&AppError{Code: ErrBOMTooManyLevels, Params: []string{strconv.Itoa(levels)}})
 }
 
 // Extended texts (tables 279/280, codeunit 378)
@@ -59,8 +59,8 @@ const (
 // ExtTextNoResourcePurch: an extended text of a resource cannot be used on purchases ("You cannot
 // purchase resources.")
 func ExtTextNoResourcePurch(table, field string) *AppError {
-	return &AppError{Code: ErrExtTextNoResourcePurch, Table: table, Field: field}
+	return raised(&AppError{Code: ErrExtTextNoResourcePurch, Table: table, Field: field})
 }
 
 // ExtTextNoSpace: there are no free line numbers for the extended text lines
-func ExtTextNoSpace() *AppError { return &AppError{Code: ErrExtTextNoSpace} }
+func ExtTextNoSpace() *AppError { return raised(&AppError{Code: ErrExtTextNoSpace}) }

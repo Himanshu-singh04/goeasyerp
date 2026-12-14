@@ -22,58 +22,58 @@ const (
 // cannot change ("You cannot change %1 because the order line is associated with purchase order
 // %2.")
 func SalesLineAssocPurchOrder(table, field, purchOrderNo string) *AppError {
-	return &AppError{Code: ErrSalesLineAssocPurchOrder, Table: table, Field: field, Params: []string{purchOrderNo}}
+	return raised(&AppError{Code: ErrSalesLineAssocPurchOrder, Table: table, Field: field, Params: []string{purchOrderNo}})
 }
 
 // SalesLineDeleteAssoc: a sales order line linked to a purchase order line is not deleted
 func SalesLineDeleteAssoc(purchOrderNo string) *AppError {
-	return &AppError{Code: ErrSalesLineDeleteAssoc, Params: []string{purchOrderNo}}
+	return raised(&AppError{Code: ErrSalesLineDeleteAssoc, Params: []string{purchOrderNo}})
 }
 
 // PurchLineAssocSalesOrder: a field of a drop shipment purchase line cannot change
 func PurchLineAssocSalesOrder(table, field, salesOrderNo string) *AppError {
-	return &AppError{Code: ErrPurchLineAssocSalesOrder, Table: table, Field: field, Params: []string{salesOrderNo}}
+	return raised(&AppError{Code: ErrPurchLineAssocSalesOrder, Table: table, Field: field, Params: []string{salesOrderNo}})
 }
 
 // PurchHeaderAssocSales: the customer and ship-to address of a purchase order with drop
 // shipment lines cannot change
 func PurchHeaderAssocSales(table, field string) *AppError {
-	return &AppError{Code: ErrPurchHeaderAssocSales, Table: table, Field: field}
+	return raised(&AppError{Code: ErrPurchHeaderAssocSales, Table: table, Field: field})
 }
 
 // DropShptNoLinesToRetrieve: Get Sales Order found no drop shipment lines on the sales order
 func DropShptNoLinesToRetrieve(salesOrderNo string) *AppError {
-	return &AppError{Code: ErrDropShptNoLinesToRetrieve, Params: []string{salesOrderNo}}
+	return raised(&AppError{Code: ErrDropShptNoLinesToRetrieve, Params: []string{salesOrderNo}})
 }
 
 // DropShptNoSalesLines: Get Sales Orders found no drop shipment lines
 func DropShptNoSalesLines() *AppError {
-	return &AppError{Code: ErrDropShptNoSalesLines}
+	return raised(&AppError{Code: ErrDropShptNoSalesLines})
 }
 
 // DropShptNotAssociated: a drop shipment line without purchase order cannot ship
 func DropShptNotAssociated(lineNo int) *AppError {
-	return &AppError{Code: ErrDropShptNotAssociated, Params: []string{strconv.Itoa(lineNo)}}
+	return raised(&AppError{Code: ErrDropShptNotAssociated, Params: []string{strconv.Itoa(lineNo)}})
 }
 
 // DropShptReceiveAndInvoice: a drop shipment purchase line is received and invoiced in two
 // postings
 func DropShptReceiveAndInvoice() *AppError {
-	return &AppError{Code: ErrDropShptReceiveAndInvoice}
+	return raised(&AppError{Code: ErrDropShptReceiveAndInvoice})
 }
 
 // DropShptInvoiceSalesFirst: the purchase of a drop shipment is invoiced after its sale
 func DropShptInvoiceSalesFirst(salesOrderNo string) *AppError {
-	return &AppError{Code: ErrDropShptInvoiceSalesFirst, Params: []string{salesOrderNo}}
+	return raised(&AppError{Code: ErrDropShptInvoiceSalesFirst, Params: []string{salesOrderNo}})
 }
 
 // DropShptAlreadyAssociated: Make Orders finds the sales order line linked already
 func DropShptAlreadyAssociated(itemNo, salesOrderNo, purchOrderNo string) *AppError {
-	return &AppError{Code: ErrDropShptAlreadyAssociated, Params: []string{itemNo, salesOrderNo, purchOrderNo}}
+	return raised(&AppError{Code: ErrDropShptAlreadyAssociated, Params: []string{itemNo, salesOrderNo, purchOrderNo}})
 }
 
 // DropShptReserved: a line with a reservation cannot be a drop shipment (field: Drop Shipment,
 // Sales Order No. …)
 func DropShptReserved(table, field string) *AppError {
-	return &AppError{Code: ErrDropShptReserved, Table: table, Field: field}
+	return raised(&AppError{Code: ErrDropShptReserved, Table: table, Field: field})
 }

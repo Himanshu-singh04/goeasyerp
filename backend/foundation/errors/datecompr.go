@@ -9,10 +9,10 @@ const (
 // DateComprNoPeriod: no accounting period (fiscal year) covers the date — the date compression
 // works on the fiscal years of the accounting periods
 func DateComprNoPeriod(date any) *AppError {
-	return &AppError{Code: ErrDateComprNoPeriod, Table: "Accounting_Period", WithTableCaption: true, Value: date}
+	return raised(&AppError{Code: ErrDateComprNoPeriod, Table: "Accounting_Period", WithTableCaption: true, Value: date})
 }
 
 // DateComprEndingDate: a date compression needs its Ending Date
 func DateComprEndingDate() *AppError {
-	return &AppError{Code: ErrDateComprEndingDate, Table: "Date_Compr_Register", Field: "ending_date"}
+	return raised(&AppError{Code: ErrDateComprEndingDate, Table: "Date_Compr_Register", Field: "ending_date"})
 }

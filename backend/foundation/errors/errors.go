@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/debugbreak"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/i18n"
 )
 
@@ -243,6 +244,13 @@ type AppError struct {
 	Details *Details
 }
 
+// raised: every AppError is made through it, so the debugger's breakOnError stops where an
+// error is raised (foundation/debugbreak; nothing happens without the debugger)
+func raised(e *AppError) *AppError {
+	debugbreak.Error(e)
+	return e
+}
+
 // Error implements the error interface
 func (e *AppError) Error() string {
 	return e.Message("en-US")
@@ -273,7 +281,7 @@ func (e *AppError) Message(language string) string {
 		params = append(params, e.formatValue(language))
 	}
 	for _, v := range e.Values {
-		params = append(params, (&AppError{Table: e.Table, Field: e.Field, Value: v}).formatValue(language))
+		params = append(params, (raised(&AppError{Table: e.Table, Field: e.Field, Value: v})).formatValue(language))
 	}
 
 	// Replace placeholders %1, %2, %3, etc. with params
@@ -290,82 +298,82 @@ func (e *AppError) Message(language string) string {
 
 // DuplicateRecord creates an error for duplicate record insertion
 func DuplicateRecord(tableName, value string) *AppError {
-	return &AppError{
+	return raised(&AppError{
 		Code:   ErrDuplicateRecord,
 		Params: []string{tableName, value},
-	}
+	})
 }
 
 // RecordNotFound creates an error for record not found
 func RecordNotFound(tableName, value string) *AppError {
-	return &AppError{
+	return raised(&AppError{
 		Code:   ErrRecordNotFound,
 		Params: []string{tableName, value},
-	}
+	})
 }
 
 // ValidationFailed creates an error for validation failure
 func ValidationFailed(fieldName, reason string) *AppError {
-	return &AppError{
+	return raised(&AppError{
 		Code:   ErrValidationFailed,
 		Params: []string{fieldName, reason},
-	}
+	})
 }
 
 // RequiredField creates an error for missing required field
 func RequiredField(fieldName string) *AppError {
-	return &AppError{
+	return raised(&AppError{
 		Code:   ErrRequiredField,
 		Params: []string{fieldName},
-	}
+	})
 }
 
 // InvalidValue creates an error for invalid field value
 func InvalidValue(fieldName, value string) *AppError {
-	return &AppError{
+	return raised(&AppError{
 		Code:   ErrInvalidValue,
 		Params: []string{fieldName, value},
-	}
+	})
 }
 
 // FieldRequired: a table field that must have a value is empty
 func FieldRequired(table, field string) *AppError {
-	return &AppError{Code: ErrRequiredField, Table: table, Field: field}
+	return raised(&AppError{Code: ErrRequiredField, Table: table, Field: field})
 }
 
 // FieldTooLong: a table field's value has more than max characters
 func FieldTooLong(table, field string, max int) *AppError {
-	return &AppError{Code: ErrFieldTooLong, Table: table, Field: field, Params: []string{strconv.Itoa(max)}}
+	return raised(&AppError{Code: ErrFieldTooLong, Table: table, Field: field, Params: []string{strconv.Itoa(max)}})
 }
 
 // FieldTooShort: a table field's value has fewer than min characters
 func FieldTooShort(table, field string, min int) *AppError {
-	return &AppError{Code: ErrFieldTooShort, Table: table, Field: field, Params: []string{strconv.Itoa(min)}}
+	return raised(&AppError{Code: ErrFieldTooShort, Table: table, Field: field, Params: []string{strconv.Itoa(min)}})
 }
 
 // FieldBelowMin: a table field's value is below its minimum (a range with only a lower bound)
 func FieldBelowMin(table, field, min string) *AppError {
-	return &AppError{Code: ErrFieldBelowMin, Table: table, Field: field, Params: []string{min}}
+	return raised(&AppError{Code: ErrFieldBelowMin, Table: table, Field: field, Params: []string{min}})
 }
 
 // FieldAboveMax: a table field's value is above its maximum (a range with only an upper bound)
 func FieldAboveMax(table, field, max string) *AppError {
-	return &AppError{Code: ErrFieldAboveMax, Table: table, Field: field, Params: []string{max}}
+	return raised(&AppError{Code: ErrFieldAboveMax, Table: table, Field: field, Params: []string{max}})
 }
 
 // FieldOutOfRange: a table field's value is outside min..max
 func FieldOutOfRange(table, field, min, max string) *AppError {
-	return &AppError{Code: ErrFieldOutOfRange, Table: table, Field: field, Params: []string{min, max}}
+	return raised(&AppError{Code: ErrFieldOutOfRange, Table: table, Field: field, Params: []string{min, max}})
 }
 
 // FieldFormat: a table field's value does not have the expected format (e.g. "xx-XX")
 func FieldFormat(table, field, format string) *AppError {
-	return &AppError{Code: ErrFieldFormat, Table: table, Field: field, Params: []string{format}}
+	return raised(&AppError{Code: ErrFieldFormat, Table: table, Field: field, Params: []string{format}})
 }
 
 // RelatedNotFound: a table field refers to a record (value) that does not exist
 func RelatedNotFound(table, field, value string) *AppError {
-	return &AppError{Code: ErrRelatedNotFound, Table: table, Field: field, Params: []string{value}}
+	return raised(&AppError{Code: ErrRelatedNotFound, Table: table, Field: field, Params: []string{value}})
 }
 
 // formatValue is Value in the language: Yes/No, an option's caption, otherwise as printed
@@ -392,667 +400,667 @@ func (e *AppError) formatValue(language string) string {
 // NoSeriesManual: numbers of a series may not be entered manually (field Manual Nos. of
 // table No. Series, series code)
 func NoSeriesManual(table, field, series string) *AppError {
-	return &AppError{Code: ErrNoSeriesManual, Table: table, Field: field, WithTableCaption: true, Params: []string{series}}
+	return raised(&AppError{Code: ErrNoSeriesManual, Table: table, Field: field, WithTableCaption: true, Params: []string{series}})
 }
 
 // NoSeriesDefault: a series does not assign numbers automatically (field Default Nos.)
 func NoSeriesDefault(table, field, series string) *AppError {
-	return &AppError{Code: ErrNoSeriesDefault, Table: table, Field: field, WithTableCaption: true, Params: []string{series}}
+	return raised(&AppError{Code: ErrNoSeriesDefault, Table: table, Field: field, WithTableCaption: true, Params: []string{series}})
 }
 
 // NoSeriesNoLineOnDate: a series has lines but none open on the date
 func NoSeriesNoLineOnDate(series, date string) *AppError {
-	return &AppError{Code: ErrNoSeriesNoLineOnDate, Params: []string{series, date}}
+	return raised(&AppError{Code: ErrNoSeriesNoLineOnDate, Params: []string{series, date}})
 }
 
 // NoSeriesNoLine: a series has no lines
 func NoSeriesNoLine(series string) *AppError {
-	return &AppError{Code: ErrNoSeriesNoLine, Params: []string{series}}
+	return raised(&AppError{Code: ErrNoSeriesNoLine, Params: []string{series}})
 }
 
 // NoSeriesDateOrder: a series in date order cannot give a number on a date before its last
 // date used
 func NoSeriesDateOrder(series, lastDate string) *AppError {
-	return &AppError{Code: ErrNoSeriesDateOrder, Params: []string{series, lastDate}}
+	return raised(&AppError{Code: ErrNoSeriesDateOrder, Params: []string{series, lastDate}})
 }
 
 // NoSeriesEndingNo: a series has no numbers after its ending number (also the warning
 // when the warning number is reached)
 func NoSeriesEndingNo(endingNo, series string) *AppError {
-	return &AppError{Code: ErrNoSeriesEndingNo, Params: []string{endingNo, series}}
+	return raised(&AppError{Code: ErrNoSeriesEndingNo, Params: []string{endingNo, series}})
 }
 
 // NoSeriesNoNumber: a number series field (e.g. Starting No.) holds a value without a number
 func NoSeriesNoNumber(table, field string) *AppError {
-	return &AppError{Code: ErrNoSeriesNoNumber, Table: table, Field: field}
+	return raised(&AppError{Code: ErrNoSeriesNoNumber, Table: table, Field: field})
 }
 
 // NoSeriesNumberFormat: a number series field's number format differs from Last No. Used's
 func NoSeriesNumberFormat(table, field, lastNoUsedField string) *AppError {
-	return &AppError{Code: ErrNoSeriesNumberFormat, Table: table, Field: field, Field2: lastNoUsedField}
+	return raised(&AppError{Code: ErrNoSeriesNumberFormat, Table: table, Field: field, Field2: lastNoUsedField})
 }
 
 // NoSeriesTooLong: a number would become longer than 20 characters
 func NoSeriesTooLong(no string) *AppError {
-	return &AppError{Code: ErrNoSeriesTooLong, Params: []string{no}}
+	return raised(&AppError{Code: ErrNoSeriesTooLong, Params: []string{no}})
 }
 
 // DeleteHasEntries: a record (table, key) cannot be deleted while it has ledger entries in a
 // fiscal year that is not closed
 func DeleteHasEntries(table, key string) *AppError {
-	return &AppError{Code: ErrDeleteHasEntries, Table: table, WithTableCaption: true, Params: []string{key}}
+	return raised(&AppError{Code: ErrDeleteHasEntries, Table: table, WithTableCaption: true, Params: []string{key}})
 }
 
 // DeleteOpenEntries: a record (table, key) cannot be deleted while it has open ledger entries
 func DeleteOpenEntries(table, key string) *AppError {
-	return &AppError{Code: ErrDeleteOpenEntries, Table: table, WithTableCaption: true, Params: []string{key}}
+	return raised(&AppError{Code: ErrDeleteOpenEntries, Table: table, WithTableCaption: true, Params: []string{key}})
 }
 
 // DeleteInUse: a record (table, key) cannot be deleted while a field of another table's record
 // refers to it
 func DeleteInUse(table, key, usedByTable, usedByField string) *AppError {
-	return &AppError{Code: ErrDeleteInUse, Table: usedByTable, Field: usedByField, WithTableCaption: true, Table2: table, Params: []string{key}}
+	return raised(&AppError{Code: ErrDeleteInUse, Table: usedByTable, Field: usedByField, WithTableCaption: true, Table2: table, Params: []string{key}})
 }
 
 // DeleteBalanceNotZero: a record (table, key) cannot be deleted while its ledger entries have a
 // balance
 func DeleteBalanceNotZero(table, key string) *AppError {
-	return &AppError{Code: ErrDeleteBalanceNotZero, Table: table, WithTableCaption: true, Params: []string{key}}
+	return raised(&AppError{Code: ErrDeleteBalanceNotZero, Table: table, WithTableCaption: true, Params: []string{key}})
 }
 
 // FAMainAssetDelete: a main asset cannot be deleted
-func FAMainAssetDelete() *AppError { return &AppError{Code: ErrFAMainAssetDelete} }
+func FAMainAssetDelete() *AppError { return raised(&AppError{Code: ErrFAMainAssetDelete}) }
 
 // FAHasDeprBooks: a fixed asset (key) still has depreciation books with entries
 func FAHasDeprBooks(table, key string) *AppError {
-	return &AppError{Code: ErrFAHasDeprBooks, Table: table, WithTableCaption: true, Params: []string{key}}
+	return raised(&AppError{Code: ErrFAHasDeprBooks, Table: table, WithTableCaption: true, Params: []string{key}})
 }
 
 // FANotDisposed: only disposed fixed assets with entries can be deleted
-func FANotDisposed() *AppError { return &AppError{Code: ErrFANotDisposed} }
+func FANotDisposed() *AppError { return raised(&AppError{Code: ErrFANotDisposed}) }
 
 // FADeleteEntries: a fixed asset has ledger entries in a fiscal year that is not closed
-func FADeleteEntries() *AppError { return &AppError{Code: ErrFADeleteEntries} }
+func FADeleteEntries() *AppError { return raised(&AppError{Code: ErrFADeleteEntries}) }
 
 // FABudgetEntries: Budgeted Asset cannot change for a fixed asset with ledger entries
 func FABudgetEntries(table, field string) *AppError {
-	return &AppError{Code: ErrFABudgetEntries, Table: table, Field: field}
+	return raised(&AppError{Code: ErrFABudgetEntries, Table: table, Field: field})
 }
 
 // FABudgetInsurance: Budgeted Asset cannot change for a fixed asset with insurance coverage
 func FABudgetInsurance(table, field string) *AppError {
-	return &AppError{Code: ErrFABudgetInsurance, Table: table, Field: field}
+	return raised(&AppError{Code: ErrFABudgetInsurance, Table: table, Field: field})
 }
 
 // FAIsA / FAIsNotA: a fixed asset (key) is / is not a main asset or component (value: the
 // option of field Main Asset/Component)
 func FAIsA(table, field, key string, value any) *AppError {
-	return &AppError{Code: ErrFAIsA, Table: table, Field: field, WithTableCaption: true, Params: []string{key}, Value: value}
+	return raised(&AppError{Code: ErrFAIsA, Table: table, Field: field, WithTableCaption: true, Params: []string{key}, Value: value})
 }
 
 func FAIsNotA(table, field, key string, value any) *AppError {
-	return &AppError{Code: ErrFAIsNotA, Table: table, Field: field, WithTableCaption: true, Params: []string{key}, Value: value}
+	return raised(&AppError{Code: ErrFAIsNotA, Table: table, Field: field, WithTableCaption: true, Params: []string{key}, Value: value})
 }
 
 // DeprBookInUse: a depreciation book has fixed assets
-func DeprBookInUse() *AppError { return &AppError{Code: ErrDeprBookInUse} }
+func DeprBookInUse() *AppError { return raised(&AppError{Code: ErrDeprBookInUse}) }
 
 // DeprBookInsurance: a depreciation book is the insurance book of a setup table's field
 func DeprBookInsurance(table, field, book string) *AppError {
-	return &AppError{Code: ErrDeprBookInsurance, Table: table, Field: field, WithTableCaption: true, Params: []string{book}}
+	return raised(&AppError{Code: ErrDeprBookInsurance, Table: table, Field: field, WithTableCaption: true, Params: []string{book}})
 }
 
 // RenameNotAllowed: records of a table cannot be renamed
 func RenameNotAllowed(table string) *AppError {
-	return &AppError{Code: ErrRenameNotAllowed, Table: table, WithTableCaption: true}
+	return raised(&AppError{Code: ErrRenameNotAllowed, Table: table, WithTableCaption: true})
 }
 
 // DateLater: a date field is later than another (field2)
 func DateLater(table, field, field2 string) *AppError {
-	return &AppError{Code: ErrDateLater, Table: table, Field: field, Field2: field2}
+	return raised(&AppError{Code: ErrDateLater, Table: table, Field: field, Field2: field2})
 }
 
 // ChangeOpenEntries: a field of a bank account cannot change while it has open ledger entries
 func ChangeOpenEntries(table, field string) *AppError {
-	return &AppError{Code: ErrChangeOpenEntries, Table: table, Field: field}
+	return raised(&AppError{Code: ErrChangeOpenEntries, Table: table, Field: field})
 }
 
 // TableRecordExists: a record of a table (key: its key values) exists already — the table's
 // caption in the user's language ("Customer C00010 already exists"), e.g. a number a number
 // series gave that is taken
 func TableRecordExists(table, key string) *AppError {
-	return &AppError{Code: ErrDuplicateRecord, Table: table, WithTableCaption: true, Params: []string{key}}
+	return raised(&AppError{Code: ErrDuplicateRecord, Table: table, WithTableCaption: true, Params: []string{key}})
 }
 
 // TableInsertFailed, TableModifyFailed, TableDeleteFailed: a record could not be written for
 // another reason than a trigger or a taken key (a database error) — the table's caption in the
 // user's language
 func TableInsertFailed(table string) *AppError {
-	return &AppError{Code: ErrInsertFailed, Table: table, WithTableCaption: true}
+	return raised(&AppError{Code: ErrInsertFailed, Table: table, WithTableCaption: true})
 }
 
 func TableModifyFailed(table, key string) *AppError {
-	return &AppError{Code: ErrModifyFailed, Table: table, WithTableCaption: true, Params: []string{key}}
+	return raised(&AppError{Code: ErrModifyFailed, Table: table, WithTableCaption: true, Params: []string{key}})
 }
 
 func TableDeleteFailed(table, key string) *AppError {
-	return &AppError{Code: ErrDeleteFailed, Table: table, WithTableCaption: true, Params: []string{key}}
+	return raised(&AppError{Code: ErrDeleteFailed, Table: table, WithTableCaption: true, Params: []string{key}})
 }
 
 // TableRecordNotFound: a record of a table (key: its key values) does not exist — the
 // table's caption in the user's language (Get without IF)
 func TableRecordNotFound(table, key string) *AppError {
-	return &AppError{Code: ErrRecordNotFound, Table: table, WithTableCaption: true, Params: []string{key}}
+	return raised(&AppError{Code: ErrRecordNotFound, Table: table, WithTableCaption: true, Params: []string{key}})
 }
 
 // FieldMustBeValue: a table field must have a certain value (TestField with a value); the
 // value is shown in the user's language (Yes/No, option captions)
 func FieldMustBeValue(table, field string, value any) *AppError {
-	return &AppError{Code: ErrFieldMustBe, Table: table, Field: field, Value: value}
+	return raised(&AppError{Code: ErrFieldMustBe, Table: table, Field: field, Value: value})
 }
 
 // FieldMustBe: a table field must have a certain value (TestField with a value)
 func FieldMustBe(table, field, value string) *AppError {
-	return &AppError{Code: ErrFieldMustBe, Table: table, Field: field, Params: []string{value}}
+	return raised(&AppError{Code: ErrFieldMustBe, Table: table, Field: field, Params: []string{value}})
 }
 
 // FieldErrorText: an error about a table field with a translated text (FieldError)
 func FieldErrorText(table, field, text string) *AppError {
-	return &AppError{Code: ErrFieldError, Table: table, Field: field, Params: []string{text}}
+	return raised(&AppError{Code: ErrFieldError, Table: table, Field: field, Params: []string{text}})
 }
 
 // RelatedInactive: a table field refers to a record (value) that may not be used
 func RelatedInactive(table, field, value string) *AppError {
-	return &AppError{Code: ErrRelatedInactive, Table: table, Field: field, Params: []string{value}}
+	return raised(&AppError{Code: ErrRelatedInactive, Table: table, Field: field, Params: []string{value}})
 }
 
 // DateFormulaInvalid: a date formula field holds a value (formula) that is not a date formula
 func DateFormulaInvalid(table, field, formula string) *AppError {
-	return &AppError{Code: ErrDateFormulaInvalid, Table: table, Field: field, Params: []string{formula}}
+	return raised(&AppError{Code: ErrDateFormulaInvalid, Table: table, Field: field, Params: []string{formula}})
 }
 
 // EmailInvalid: a table field's e-mail address list holds an item (address) that is not
 // an e-mail address
 func EmailInvalid(table, field, address string) *AppError {
-	return &AppError{Code: ErrEmailInvalid, Table: table, Field: field, Params: []string{address}}
+	return raised(&AppError{Code: ErrEmailInvalid, Table: table, Field: field, Params: []string{address}})
 }
 
 // ThemeWrongMode: a theme slot (light/dark theme) holds a theme made for the other mode
 func ThemeWrongMode(table, field, theme string) *AppError {
-	return &AppError{Code: ErrThemeWrongMode, Table: table, Field: field, Params: []string{theme}}
+	return raised(&AppError{Code: ErrThemeWrongMode, Table: table, Field: field, Params: []string{theme}})
 }
 
 // EmailDuplicate: a table field's e-mail address list holds an address twice
 func EmailDuplicate(table, field, address string) *AppError {
-	return &AppError{Code: ErrEmailDuplicate, Table: table, Field: field, Params: []string{address}}
+	return raised(&AppError{Code: ErrEmailDuplicate, Table: table, Field: field, Params: []string{address}})
 }
 
 // FilterInvalid: a filter expression the user typed for a field is not valid for its type
 func FilterInvalid(table, field, expr string) *AppError {
-	return &AppError{Code: ErrFilterInvalid, Table: table, Field: field, Params: []string{expr}}
+	return raised(&AppError{Code: ErrFilterInvalid, Table: table, Field: field, Params: []string{expr}})
 }
 
 // DeleteTooMany: a bulk delete selected more records than one delete may remove
 func DeleteTooMany(max int) *AppError {
-	return &AppError{Code: ErrDeleteTooMany, Params: []string{strconv.Itoa(max)}}
+	return raised(&AppError{Code: ErrDeleteTooMany, Params: []string{strconv.Itoa(max)}})
 }
 
 // DeleteTypeKey: a record whose delete must name it (type_to_delete) was deleted without its key
 // typed by the user
 func DeleteTypeKey(tableCaption, key string) *AppError {
-	return &AppError{Code: ErrDeleteTypeKey, Params: []string{tableCaption, key}}
+	return raised(&AppError{Code: ErrDeleteTypeKey, Params: []string{tableCaption, key}})
 }
 
 // DeleteOneAtATime: records whose delete must name them (type_to_delete) are deleted one at a
 // time
 func DeleteOneAtATime(tableCaption string) *AppError {
-	return &AppError{Code: ErrDeleteOneAtATime, Params: []string{tableCaption}}
+	return raised(&AppError{Code: ErrDeleteOneAtATime, Params: []string{tableCaption}})
 }
 
 // DeleteTypeCount: a bulk delete of more than a few records without their number typed by the
 // user
 func DeleteTypeCount(count int) *AppError {
-	return &AppError{Code: ErrDeleteTypeCount, Params: []string{strconv.Itoa(count)}}
+	return raised(&AppError{Code: ErrDeleteTypeCount, Params: []string{strconv.Itoa(count)}})
 }
 
 // DeleteCountChanged: the list holds another number of records than the user confirmed (records
 // were added or deleted since): nothing was deleted
 func DeleteCountChanged(now, confirmed int) *AppError {
-	return &AppError{Code: ErrDeleteCountChanged, Params: []string{strconv.Itoa(now), strconv.Itoa(confirmed)}}
+	return raised(&AppError{Code: ErrDeleteCountChanged, Params: []string{strconv.Itoa(now), strconv.Itoa(confirmed)}})
 }
 
 // ReportNotScheduled: a report that deletes entries for good (date compression) runs only from
 // its page, after its question — never as a scheduled job
 func ReportNotScheduled(reportID int) *AppError {
-	return &AppError{Code: ErrReportNotScheduled, Params: []string{strconv.Itoa(reportID)}}
+	return raised(&AppError{Code: ErrReportNotScheduled, Params: []string{strconv.Itoa(reportID)}})
 }
 
 // DateComprGLFilter: the G/L date compression takes no filters (an account filter would move
 // one side of each transaction to another date)
 func DateComprGLFilter(filter string) *AppError {
-	return &AppError{Code: ErrDateComprGLFilter, Params: []string{filter}}
+	return raised(&AppError{Code: ErrDateComprGLFilter, Params: []string{filter}})
 }
 
 // AppAuditSuperOnly: only a SUPER user approves a finding of the app audit (S55)
 func AppAuditSuperOnly() *AppError {
-	return &AppError{Code: ErrAppAuditSuperOnly}
+	return raised(&AppError{Code: ErrAppAuditSuperOnly})
 }
 
 // APITokenSuperOnly: only a SUPER user makes, revokes or changes API tokens
 func APITokenSuperOnly() *AppError {
-	return &AppError{Code: ErrAPITokenSuperOnly}
+	return raised(&AppError{Code: ErrAPITokenSuperOnly})
 }
 
 // APITokenInvalid: a bearer token that is refused (one message whatever the reason, so the
 // answer does not tell an outsider which tokens exist; the reason is in the security event)
 func APITokenInvalid() *AppError {
-	return &AppError{Code: ErrAPITokenInvalid}
+	return raised(&AppError{Code: ErrAPITokenInvalid})
 }
 
 // APITokenSuperUser: no API token for a user with the role SUPER (a token is for an
 // integration, not for administration)
 func APITokenSuperUser(userID string) *AppError {
-	return &AppError{Code: ErrAPITokenSuperUser, Params: []string{userID}}
+	return raised(&AppError{Code: ErrAPITokenSuperUser, Params: []string{userID}})
 }
 
 // APITokenUserInactive: no API token for a user that is not active
 func APITokenUserInactive(userID string) *AppError {
-	return &AppError{Code: ErrAPITokenUserInactive, Params: []string{userID}}
+	return raised(&AppError{Code: ErrAPITokenUserInactive, Params: []string{userID}})
 }
 
 // APITokenExpiry: a token's last day must be after today
 func APITokenExpiry() *AppError {
-	return &AppError{Code: ErrAPITokenExpiry}
+	return raised(&AppError{Code: ErrAPITokenExpiry})
 }
 
 // APITokenRevoked: the token is revoked already
 func APITokenRevoked(tokenID string) *AppError {
-	return &AppError{Code: ErrAPITokenRevoked, Params: []string{tokenID}}
+	return raised(&AppError{Code: ErrAPITokenRevoked, Params: []string{tokenID}})
 }
 
 // APITokenNotHere: a request with an API token cannot switch company, log out or change a
 // password (the token is bound to its company and the user has no browser session)
 func APITokenNotHere() *AppError {
-	return &AppError{Code: ErrAPITokenNotHere}
+	return raised(&AppError{Code: ErrAPITokenNotHere})
 }
 
 // SMTPSetupSuperOnly: only a SUPER user changes where the server sends mail (S49)
 func SMTPSetupSuperOnly() *AppError {
-	return &AppError{Code: ErrSMTPSetupSuperOnly}
+	return raised(&AppError{Code: ErrSMTPSetupSuperOnly})
 }
 
 // SMTPServerNotAllowed: the SMTP server entered is an address the server does not connect to
 // (loopback, link-local …; the reason in English)
 func SMTPServerNotAllowed(server, reason string) *AppError {
-	return &AppError{Code: ErrSMTPServerNotAllowed, Params: []string{server, reason}}
+	return raised(&AppError{Code: ErrSMTPServerNotAllowed, Params: []string{server, reason}})
 }
 
 // AISuperOnly: only a SUPER user sets up the AI providers and agents
 func AISuperOnly() *AppError {
-	return &AppError{Code: ErrAISuperOnly}
+	return raised(&AppError{Code: ErrAISuperOnly})
 }
 
 // AIProviderBaseURLHTTPS: an AI provider's Base URL must be an https address
 func AIProviderBaseURLHTTPS(address string) *AppError {
-	return &AppError{Code: ErrAIBaseURLHTTPS, Params: []string{address}}
+	return raised(&AppError{Code: ErrAIBaseURLHTTPS, Params: []string{address}})
 }
 
 // AIProviderBaseURLNotAllowed: the Base URL's host is an address the server does not connect to
 // (loopback, link-local …; the reason in English)
 func AIProviderBaseURLNotAllowed(address, reason string) *AppError {
-	return &AppError{Code: ErrAIBaseURLNotAllowed, Params: []string{address, reason}}
+	return raised(&AppError{Code: ErrAIBaseURLNotAllowed, Params: []string{address, reason}})
 }
 
 // AIProviderNoAPIKey: the provider has no API key
 func AIProviderNoAPIKey(provider string) *AppError {
-	return &AppError{Code: ErrAIProviderNoAPIKey, Params: []string{provider}}
+	return raised(&AppError{Code: ErrAIProviderNoAPIKey, Params: []string{provider}})
 }
 
 // AIProviderTestFailed: Test Connection got no answer, or a refusal (the service's message)
 func AIProviderTestFailed(provider, message string) *AppError {
-	return &AppError{Code: ErrAIProviderTestFailed, Params: []string{provider, message}}
+	return raised(&AppError{Code: ErrAIProviderTestFailed, Params: []string{provider, message}})
 }
 
 // AIAgentSuper: an AI agent's user never has the role SUPER
 func AIAgentSuper(userID string) *AppError {
-	return &AppError{Code: ErrAIAgentSuper, Params: []string{userID}}
+	return raised(&AppError{Code: ErrAIAgentSuper, Params: []string{userID}})
 }
 
 // AIAgentNoPassword: an AI agent's user has no password
 func AIAgentNoPassword(userID string) *AppError {
-	return &AppError{Code: ErrAIAgentNoPassword, Params: []string{userID}}
+	return raised(&AppError{Code: ErrAIAgentNoPassword, Params: []string{userID}})
 }
 
 // AIAgentKindChange: a user with an AI Agent record stays of kind AI Agent
 func AIAgentKindChange(userID string) *AppError {
-	return &AppError{Code: ErrAIAgentKindChange, Params: []string{userID}}
+	return raised(&AppError{Code: ErrAIAgentKindChange, Params: []string{userID}})
 }
 
 // AIAgentNoRole: the agent's user has no role in the agent's company
 func AIAgentNoRole(userID, company string) *AppError {
-	return &AppError{Code: ErrAIAgentNoRole, Params: []string{userID, company}}
+	return raised(&AppError{Code: ErrAIAgentNoRole, Params: []string{userID, company}})
 }
 
 // AIAgentActiveNeeds: an active agent needs the field filled in (the field's caption first)
 func AIAgentActiveNeeds(table, field, userID string) *AppError {
-	return &AppError{Code: ErrAIAgentActiveNeeds, Table: table, Field: field, Params: []string{userID}}
+	return raised(&AppError{Code: ErrAIAgentActiveNeeds, Table: table, Field: field, Params: []string{userID}})
 }
 
 // AIAgentNoSkill: an active agent needs a skill
 func AIAgentNoSkill(userID string) *AppError {
-	return &AppError{Code: ErrAIAgentNoSkill, Params: []string{userID}}
+	return raised(&AppError{Code: ErrAIAgentNoSkill, Params: []string{userID}})
 }
 
 // AIAgentSender: an Allowed Senders entry is neither an e-mail address nor @domain
 func AIAgentSender(entry string) *AppError {
-	return &AppError{Code: ErrAIAgentSender, Params: []string{entry}}
+	return raised(&AppError{Code: ErrAIAgentSender, Params: []string{entry}})
 }
 
 // AIAgentServerNotAllowed: the mailbox server is an address the server does not connect to
 // (the reason in English)
 func AIAgentServerNotAllowed(server, reason string) *AppError {
-	return &AppError{Code: ErrAIAgentServerNotAllowed, Params: []string{server, reason}}
+	return raised(&AppError{Code: ErrAIAgentServerNotAllowed, Params: []string{server, reason}})
 }
 
 // APITokenAIAgent: no API token for an AI agent's user
 func APITokenAIAgent(userID string) *AppError {
-	return &AppError{Code: ErrAPITokenAIAgent, Params: []string{userID}}
+	return raised(&AppError{Code: ErrAPITokenAIAgent, Params: []string{userID}})
 }
 
 // AISkillUnknownTable: a skill names a table that does not exist
 func AISkillUnknownTable(table string) *AppError {
-	return &AppError{Code: ErrAISkillUnknownTable, Params: []string{table}}
+	return raised(&AppError{Code: ErrAISkillUnknownTable, Params: []string{table}})
 }
 
 // AISkillTableNotAllowed: a skill names a table an agent may not use that way (security,
 // setup, posted entries)
 func AISkillTableNotAllowed(table string) *AppError {
-	return &AppError{Code: ErrAISkillTableNotAllowed, Params: []string{table}}
+	return raised(&AppError{Code: ErrAISkillTableNotAllowed, Params: []string{table}})
 }
 
 // AISkillWriteNotRead: a table in Write Tables is not in Read Tables
 func AISkillWriteNotRead(table string) *AppError {
-	return &AppError{Code: ErrAISkillWriteNotRead, Params: []string{table}}
+	return raised(&AppError{Code: ErrAISkillWriteNotRead, Params: []string{table}})
 }
 
 // AISkillUnknownRoutine: a skill names a routine, report or function that does not exist
 func AISkillUnknownRoutine(routine string) *AppError {
-	return &AppError{Code: ErrAISkillUnknownRoutine, Params: []string{routine}}
+	return raised(&AppError{Code: ErrAISkillUnknownRoutine, Params: []string{routine}})
 }
 
 // AISkillRoutineNotAllowed: a skill names a posting or administration routine
 func AISkillRoutineNotAllowed(routine string) *AppError {
-	return &AppError{Code: ErrAISkillRoutineNotAllowed, Params: []string{routine}}
+	return raised(&AppError{Code: ErrAISkillRoutineNotAllowed, Params: []string{routine}})
 }
 
 // AISkillBuiltInDelete: a built-in skill is not deleted
 func AISkillBuiltInDelete(code string) *AppError {
-	return &AppError{Code: ErrAISkillBuiltInDelete, Params: []string{code}}
+	return raised(&AppError{Code: ErrAISkillBuiltInDelete, Params: []string{code}})
 }
 
 // AISkillNotBuiltIn: Reset to Default on a skill that is not built in
 func AISkillNotBuiltIn(code string) *AppError {
-	return &AppError{Code: ErrAISkillNotBuiltIn, Params: []string{code}}
+	return raised(&AppError{Code: ErrAISkillNotBuiltIn, Params: []string{code}})
 }
 
 // AIAgentRunSuper: an agent whose user is SUPER in a company does not run
 func AIAgentRunSuper(agent string) *AppError {
-	return &AppError{Code: ErrAIAgentRunSuper, Params: []string{agent}}
+	return raised(&AppError{Code: ErrAIAgentRunSuper, Params: []string{agent}})
 }
 
 // AIAgentUserInactive: the agent's user is not active
 func AIAgentUserInactive(agent string) *AppError {
-	return &AppError{Code: ErrAIAgentUserInactive, Params: []string{agent}}
+	return raised(&AppError{Code: ErrAIAgentUserInactive, Params: []string{agent}})
 }
 
 // AIAgentProviderBlocked: the agent's provider is blocked or missing
 func AIAgentProviderBlocked(agent, provider string) *AppError {
-	return &AppError{Code: ErrAIAgentProviderBlocked, Params: []string{agent, provider}}
+	return raised(&AppError{Code: ErrAIAgentProviderBlocked, Params: []string{agent, provider}})
 }
 
 // AIAgentDayLimit: the agent's runs of today cost its Max Cost per Day
 func AIAgentDayLimit(agent, limit string) *AppError {
-	return &AppError{Code: ErrAIAgentDayLimit, Params: []string{agent, limit}}
+	return raised(&AppError{Code: ErrAIAgentDayLimit, Params: []string{agent, limit}})
 }
 
 // AIAgentWrongCompany: an agent runs only in its own company
 func AIAgentWrongCompany(agent, company string) *AppError {
-	return &AppError{Code: ErrAIAgentWrongCompany, Params: []string{agent, company}}
+	return raised(&AppError{Code: ErrAIAgentWrongCompany, Params: []string{agent, company}})
 }
 
 // AIAgentNoInput: a Try needs a text or a file
 func AIAgentNoInput() *AppError {
-	return &AppError{Code: ErrAIAgentNoInput}
+	return raised(&AppError{Code: ErrAIAgentNoInput})
 }
 
 // AIAgentEngineOff: no engine (code run outside the server)
 func AIAgentEngineOff() *AppError {
-	return &AppError{Code: ErrAIAgentEngineOff}
+	return raised(&AppError{Code: ErrAIAgentEngineOff})
 }
 
 // AIAgentRunStatus: a run's status only goes to Reviewed, from Done, Needs Review or Failed
 func AIAgentRunStatus(run, status string) *AppError {
-	return &AppError{Code: ErrAIAgentRunStatus, Params: []string{run, status}}
+	return raised(&AppError{Code: ErrAIAgentRunStatus, Params: []string{run, status}})
 }
 
 // AIAgentRunNoSource: the run's source file is gone (or there was none)
 func AIAgentRunNoSource(run string) *AppError {
-	return &AppError{Code: ErrAIAgentRunNoSource, Params: []string{run}}
+	return raised(&AppError{Code: ErrAIAgentRunNoSource, Params: []string{run}})
 }
 
 // AIAgentRunNoDocument: the run inserted no record
 func AIAgentRunNoDocument(run string) *AppError {
-	return &AppError{Code: ErrAIAgentRunNoDocument, Params: []string{run}}
+	return raised(&AppError{Code: ErrAIAgentRunNoDocument, Params: []string{run}})
 }
 
 // AIAgentNotActive: only an active agent reads its mailbox
 func AIAgentNotActive(agent string) *AppError {
-	return &AppError{Code: ErrAIAgentNotActive, Params: []string{agent}}
+	return raised(&AppError{Code: ErrAIAgentNotActive, Params: []string{agent}})
 }
 
 // AIAgentMailboxMissing: the agent's mailbox is not filled in
 func AIAgentMailboxMissing(agent string) *AppError {
-	return &AppError{Code: ErrAIAgentMailboxMissing, Params: []string{agent}}
+	return raised(&AppError{Code: ErrAIAgentMailboxMissing, Params: []string{agent}})
 }
 
 // AIAgentMailboxLogin: the mail server refused the agent's login
 func AIAgentMailboxLogin(agent string) *AppError {
-	return &AppError{Code: ErrAIAgentMailboxLogin, Params: []string{agent}}
+	return raised(&AppError{Code: ErrAIAgentMailboxLogin, Params: []string{agent}})
 }
 
 // AIAgentMailboxFailed: the agent's mailbox could not be read
 func AIAgentMailboxFailed(agent, reason string) *AppError {
-	return &AppError{Code: ErrAIAgentMailboxFailed, Params: []string{agent, reason}}
+	return raised(&AppError{Code: ErrAIAgentMailboxFailed, Params: []string{agent, reason}})
 }
 
 // AIAgentBatchStopped: the batch stopped before the inbox was done (the e-mails left wait for the next one)
 func AIAgentBatchStopped(agent, reason string) *AppError {
-	return &AppError{Code: ErrAIAgentBatchStopped, Params: []string{agent, reason}}
+	return raised(&AppError{Code: ErrAIAgentBatchStopped, Params: []string{agent, reason}})
 }
 
 // AIAgentStartSuper: only a SUPER user starts an agent or schedules it
 func AIAgentStartSuper() *AppError {
-	return &AppError{Code: ErrAIAgentStartSuper}
+	return raised(&AppError{Code: ErrAIAgentStartSuper})
 }
 
 // AIAgentParameter: routine 911's Parameter names no AI agent
 func AIAgentParameter(parameter string) *AppError {
-	return &AppError{Code: ErrAIAgentParameter, Params: []string{parameter}}
+	return raised(&AppError{Code: ErrAIAgentParameter, Params: []string{parameter}})
 }
 
 // AIAgentCleanupParameter: routine 912 takes KEEP_DAYS=<days>, at least 1
 func AIAgentCleanupParameter(parameter string) *AppError {
-	return &AppError{Code: ErrAIAgentCleanupParameter, Params: []string{parameter}}
+	return raised(&AppError{Code: ErrAIAgentCleanupParameter, Params: []string{parameter}})
 }
 
 // AIAgentRunRetry: only a run that needs review or failed is run again
 func AIAgentRunRetry(run, status string) *AppError {
-	return &AppError{Code: ErrAIAgentRunRetry, Params: []string{run, status}}
+	return raised(&AppError{Code: ErrAIAgentRunRetry, Params: []string{run, status}})
 }
 
 // ChangeLogSetupSuperOnly: only a SUPER user changes what the change log records (S47)
 func ChangeLogSetupSuperOnly() *AppError {
-	return &AppError{Code: ErrChangeLogSuperOnly}
+	return raised(&AppError{Code: ErrChangeLogSuperOnly})
 }
 
 // ChangeLogFieldUnknown: Change Log Setup (Field) names a field the table does not have
 func ChangeLogFieldUnknown(tableNo, fieldNo string) *AppError {
-	return &AppError{Code: ErrChangeLogFieldUnknown, Params: []string{fieldNo, tableNo}}
+	return raised(&AppError{Code: ErrChangeLogFieldUnknown, Params: []string{fieldNo, tableNo}})
 }
 
 // CompanyDeleteSuperOnly: only a SUPER user deletes a company (with all its data)
 func CompanyDeleteSuperOnly(name string) *AppError {
-	return &AppError{Code: ErrCompanyDeleteSuper, Params: []string{name}}
+	return raised(&AppError{Code: ErrCompanyDeleteSuper, Params: []string{name}})
 }
 
 // NoCompanyAccess: the user has roles in no existing company
 func NoCompanyAccess(userID string) *AppError {
-	return &AppError{Code: ErrNoCompanyAccess, Params: []string{userID}}
+	return raised(&AppError{Code: ErrNoCompanyAccess, Params: []string{userID}})
 }
 
 // OwnUserRowsOnly: a per-user table's rows of another user are changed by a SUPER user only
 func OwnUserRowsOnly(table, userID string) *AppError {
-	return &AppError{Code: ErrOwnUserRowsOnly, Params: []string{table, userID}}
+	return raised(&AppError{Code: ErrOwnUserRowsOnly, Params: []string{table, userID}})
 }
 
 // CompanySuperOnly: only a SUPER user creates or renames a company
 func CompanySuperOnly() *AppError {
-	return &AppError{Code: ErrCompanySuperOnly}
+	return raised(&AppError{Code: ErrCompanySuperOnly})
 }
 
 // RolesSuperOnly: roles and their permissions hold for every company, so only a user who is
 // SUPER in all companies changes them
 func RolesSuperOnly() *AppError {
-	return &AppError{Code: ErrRolesSuperOnly}
+	return raised(&AppError{Code: ErrRolesSuperOnly})
 }
 
 // MemberSuperOnly: a role in a company is given or removed only by a user who is SUPER there
 // (blank company: in all companies)
 func MemberSuperOnly(company string) *AppError {
 	if company == "" {
-		return &AppError{Code: ErrMemberAllSuperOnly}
+		return raised(&AppError{Code: ErrMemberAllSuperOnly})
 	}
-	return &AppError{Code: ErrMemberSuperOnly, Params: []string{company}}
+	return raised(&AppError{Code: ErrMemberSuperOnly, Params: []string{company}})
 }
 
 // UserSuperOnly: another user is changed only by a user who is SUPER wherever that user has
 // roles
 func UserSuperOnly(userID string) *AppError {
-	return &AppError{Code: ErrUserSuperOnly, Params: []string{userID}}
+	return raised(&AppError{Code: ErrUserSuperOnly, Params: []string{userID}})
 }
 
 // DeleteRecordFailed: a record of a bulk delete could not be deleted (reason: its trigger's
 // message); nothing was deleted
 func DeleteRecordFailed(tableCaption, key, reason string) *AppError {
-	return &AppError{Code: ErrDeleteRecordFailed, Params: []string{tableCaption, key, sentence(reason)}}
+	return raised(&AppError{Code: ErrDeleteRecordFailed, Params: []string{tableCaption, key, sentence(reason)}})
 }
 
 // MustBeRoundedTo: a precision field is not a multiple of another precision
 func MustBeRoundedTo(table, field, precision string) *AppError {
-	return &AppError{Code: ErrMustBeRoundedTo, Table: table, Field: field, Params: []string{precision}}
+	return raised(&AppError{Code: ErrMustBeRoundedTo, Table: table, Field: field, Params: []string{precision}})
 }
 
 // DecimalPlacesFormat: a decimal places setting is not "n" or "min:max" (0–9)
 func DecimalPlacesFormat(table, field string) *AppError {
-	return &AppError{Code: ErrDecimalPlaces, Table: table, Field: field}
+	return raised(&AppError{Code: ErrDecimalPlaces, Table: table, Field: field})
 }
 
 // SameCurrency: an exchange rate's currency and relational currency are the same
 func SameCurrency(table, field string) *AppError {
-	return &AppError{Code: ErrSameCurrency, Table: table, Field: field}
+	return raised(&AppError{Code: ErrSameCurrency, Table: table, Field: field})
 }
 
 // NoExchangeRate: a currency has no exchange rate on or before a date
 func NoExchangeRate(currency, date string) *AppError {
-	return &AppError{Code: ErrNoExchangeRate, Params: []string{currency, date}}
+	return raised(&AppError{Code: ErrNoExchangeRate, Params: []string{currency, date}})
 }
 
 // FieldMustNotBeValue: as FieldMustNotBe, with the value in the user's language (an option's
 // caption, Yes/No)
 func FieldMustNotBeValue(table, field string, value any) *AppError {
-	return &AppError{Code: ErrFieldMustNotBe, Table: table, Field: field, Value: value}
+	return raised(&AppError{Code: ErrFieldMustNotBe, Table: table, Field: field, Value: value})
 }
 
 // FieldMustNotBe: a table field has a value that does not allow the change (FieldError without
 // text: "Account Type must not be Posting")
 func FieldMustNotBe(table, field, value string) *AppError {
-	return &AppError{Code: ErrFieldMustNotBe, Table: table, Field: field, Params: []string{value}}
+	return raised(&AppError{Code: ErrFieldMustNotBe, Table: table, Field: field, Params: []string{value}})
 }
 
 // EndTotalWithoutBeginTotal: indenting the chart of accounts found an End-Total account
 // without a Begin-Total before it
 func EndTotalWithoutBeginTotal(account string) *AppError {
-	return &AppError{Code: ErrEndTotalNoBegin, Params: []string{account}}
+	return raised(&AppError{Code: ErrEndTotalNoBegin, Params: []string{account}})
 }
 
 // FieldNotEditable: a page tried to change a read-only field (editable: false)
 func FieldNotEditable(table, field string) *AppError {
-	return &AppError{Code: ErrFieldNotEditable, Table: table, Field: field}
+	return raised(&AppError{Code: ErrFieldNotEditable, Table: table, Field: field})
 }
 
 // Inconsistent: a transaction cannot be committed while tables are inconsistent (Consistent)
 func Inconsistent(tables string) *AppError {
-	return &AppError{Code: ErrInconsistent, Params: []string{tables}}
+	return raised(&AppError{Code: ErrInconsistent, Params: []string{tables}})
 }
 
 // GLNotBalanced: a transaction's G/L entries do not balance on a posting date — the document,
 // the date and the difference, formatted for the user; nothing was saved
 func GLNotBalanced(documentNo, postingDate, difference string) *AppError {
-	return &AppError{Code: ErrGLNotBalanced, Params: []string{documentNo, postingDate, difference}}
+	return raised(&AppError{Code: ErrGLNotBalanced, Params: []string{documentNo, postingDate, difference}})
 }
 
 // GLCheckFailed: the G/L check (codeunit 904) found posting dates and transactions that do not
 // balance, gaps in the entry numbers or register problems (the counts)
 func GLCheckFailed(dates, transactions, gaps, registers string) *AppError {
-	return &AppError{Code: ErrGLCheckFailed, Params: []string{dates, transactions, gaps, registers}}
+	return raised(&AppError{Code: ErrGLCheckFailed, Params: []string{dates, transactions, gaps, registers}})
 }
 
 // SecurityEventsFound: routine 909 Security Event Alerts found events to report — events
 // reported one by one, users with many refused requests, failed logins (0: not too many)
 func SecurityEventsFound(events, users, failedLogins string) *AppError {
-	return &AppError{Code: ErrSecurityEventsFound, Params: []string{events, users, failedLogins}}
+	return raised(&AppError{Code: ErrSecurityEventsFound, Params: []string{events, users, failedLogins}})
 }
 
 // SecurityAlertKeepDays: routine 909 keeps the security events at least minimum days (0: all)
 func SecurityAlertKeepDays(days, minimum int) *AppError {
-	return &AppError{Code: ErrSecurityAlertKeepDays, Params: []string{fmt.Sprint(days), fmt.Sprint(minimum)}}
+	return raised(&AppError{Code: ErrSecurityAlertKeepDays, Params: []string{fmt.Sprint(days), fmt.Sprint(minimum)}})
 }
 
 // SecurityAlertParameter: a part of routine 909's parameter it does not understand
 func SecurityAlertParameter(part string) *AppError {
-	return &AppError{Code: ErrSecurityAlertParameter, Params: []string{part}}
+	return raised(&AppError{Code: ErrSecurityAlertParameter, Params: []string{part}})
 }
 
 // PreviewExpired: a posting preview that is no longer kept (or not the user's)
 func PreviewExpired() *AppError {
-	return &AppError{Code: ErrPreviewExpired}
+	return raised(&AppError{Code: ErrPreviewExpired})
 }
 
 // PostedTable: the records of a posted table (ledger entries, registers) are written by posting
 // only — the table API cannot insert, delete or rename them (tableCaption: translated)
 func PostedTable(tableCaption string) *AppError {
-	return &AppError{Code: ErrPostedTable, Params: []string{tableCaption}}
+	return raised(&AppError{Code: ErrPostedTable, Params: []string{tableCaption}})
 }
 
 // SelectionTooMany: more records are selected than a codeunit may be run on (max)
 func SelectionTooMany(max int) *AppError {
-	return &AppError{Code: ErrSelectionTooMany, Params: []string{strconv.Itoa(max)}}
+	return raised(&AppError{Code: ErrSelectionTooMany, Params: []string{strconv.Itoa(max)}})
 }
 
 // CopyTooMany: a copy or paste holds more records than one copy/paste may (max)
 func CopyTooMany(max int) *AppError {
-	return &AppError{Code: ErrCopyTooMany, Params: []string{strconv.Itoa(max)}}
+	return raised(&AppError{Code: ErrCopyTooMany, Params: []string{strconv.Itoa(max)}})
 }
 
 // ExportTooMany: a list export of more records than may be exported at once (filter the list)
 func ExportTooMany(count, max int) *AppError {
-	return &AppError{Code: ErrExportTooMany, Params: []string{strconv.Itoa(count), strconv.Itoa(max)}}
+	return raised(&AppError{Code: ErrExportTooMany, Params: []string{strconv.Itoa(count), strconv.Itoa(max)}})
 }
 
 // PasteRecordFailed: record n of total of a paste could not be inserted (reason: the
 // insert's message, naming the record); nothing was pasted
 func PasteRecordFailed(n, total int, reason string) *AppError {
-	return &AppError{Code: ErrPasteRecordFailed, Params: []string{strconv.Itoa(n), strconv.Itoa(total), sentence(reason)}}
+	return raised(&AppError{Code: ErrPasteRecordFailed, Params: []string{strconv.Itoa(n), strconv.Itoa(total), sentence(reason)}})
 }
 
 // sentence ends a message that is followed by another sentence with a full stop
@@ -1066,285 +1074,285 @@ func sentence(s string) string {
 
 // DeleteFailed creates an error for failed delete operation
 func DeleteFailed(tableName, value string) *AppError {
-	return &AppError{
+	return raised(&AppError{
 		Code:   ErrDeleteFailed,
 		Params: []string{tableName, value},
-	}
+	})
 }
 
 // InsertFailed creates an error for failed insert operation
 func InsertFailed(tableName string) *AppError {
-	return &AppError{
+	return raised(&AppError{
 		Code:   ErrInsertFailed,
 		Params: []string{tableName},
-	}
+	})
 }
 
 // ModifyFailed creates an error for failed modify operation
 func ModifyFailed(tableName, value string) *AppError {
-	return &AppError{
+	return raised(&AppError{
 		Code:   ErrModifyFailed,
 		Params: []string{tableName, value},
-	}
+	})
 }
 
 // NoActiveSession creates an error for missing session
 func NoActiveSession() *AppError {
-	return &AppError{
+	return raised(&AppError{
 		Code:   ErrNoActiveSession,
 		Params: []string{},
-	}
+	})
 }
 
 // TableNotFound creates an error for unknown table
 func TableNotFound(tableName string) *AppError {
-	return &AppError{
+	return raised(&AppError{
 		Code:   ErrTableNotFound,
 		Params: []string{tableName},
-	}
+	})
 }
 
 // EmptyPrimaryKey creates an error for empty primary key value
 func EmptyPrimaryKey(tableName string) *AppError {
-	return &AppError{
+	return raised(&AppError{
 		Code:   ErrEmptyPrimaryKey,
 		Params: []string{tableName},
-	}
+	})
 }
 
 // NotLoggedIn creates an error for no user logged in
 func NotLoggedIn() *AppError {
-	return &AppError{Code: ErrNotLoggedIn}
+	return raised(&AppError{Code: ErrNotLoggedIn})
 }
 
 // InvalidCredentials creates an error for invalid login credentials
 func InvalidCredentials() *AppError {
-	return &AppError{Code: ErrInvalidCredentials}
+	return raised(&AppError{Code: ErrInvalidCredentials})
 }
 
 // UserInactive creates an error for inactive user account
 func UserInactive() *AppError {
-	return &AppError{Code: ErrUserInactive}
+	return raised(&AppError{Code: ErrUserInactive})
 }
 
 // UserNotFound creates an error for user not found
 func UserNotFound() *AppError {
-	return &AppError{Code: ErrUserNotFound}
+	return raised(&AppError{Code: ErrUserNotFound})
 }
 
 // UserRequired creates an error for missing user ID/password
 func UserRequired() *AppError {
-	return &AppError{Code: ErrUserRequired}
+	return raised(&AppError{Code: ErrUserRequired})
 }
 
 // UsersExist creates an error when trying to create first user but users already exist
 func UsersExist() *AppError {
-	return &AppError{Code: ErrUsersExist}
+	return raised(&AppError{Code: ErrUsersExist})
 }
 
 // SetupTokenInvalid: the setup token given for the first user is missing or wrong
 func SetupTokenInvalid() *AppError {
-	return &AppError{Code: ErrSetupTokenInvalid}
+	return raised(&AppError{Code: ErrSetupTokenInvalid})
 }
 
 // PasswordTooCommon: the password is one of the commonly used passwords
 func PasswordTooCommon() *AppError {
-	return &AppError{Code: ErrPasswordTooCommon}
+	return raised(&AppError{Code: ErrPasswordTooCommon})
 }
 
 // PasswordHasUserID: the password contains the user's user ID
 func PasswordHasUserID() *AppError {
-	return &AppError{Code: ErrPasswordHasUserID}
+	return raised(&AppError{Code: ErrPasswordHasUserID})
 }
 
 // PasswordCurrentInvalid: the current password given to change it is wrong
 func PasswordCurrentInvalid() *AppError {
-	return &AppError{Code: ErrPasswordCurrentInvalid}
+	return raised(&AppError{Code: ErrPasswordCurrentInvalid})
 }
 
 // CreateUserFailed creates an error for failed user creation
 func CreateUserFailed() *AppError {
-	return &AppError{Code: ErrCreateUserFailed}
+	return raised(&AppError{Code: ErrCreateUserFailed})
 }
 
 // InvalidRequestBody creates an error for invalid JSON body
 func InvalidRequestBody() *AppError {
-	return &AppError{Code: ErrInvalidRequestBody}
+	return raised(&AppError{Code: ErrInvalidRequestBody})
 }
 
 // InvalidFields creates an error for invalid fields parameter
 func InvalidFields() *AppError {
-	return &AppError{Code: ErrInvalidFields}
+	return raised(&AppError{Code: ErrInvalidFields})
 }
 
 // UnknownField: a field named in a request (compact fields) that the table does not have, or
 // one it never sends (sensitive)
 func UnknownField(field, tableCaption string) *AppError {
-	return &AppError{Code: ErrUnknownField, Params: []string{field, tableCaption}}
+	return raised(&AppError{Code: ErrUnknownField, Params: []string{field, tableCaption}})
 }
 
 // InvalidFilters creates an error for invalid filters parameter
 func InvalidFilters() *AppError {
-	return &AppError{Code: ErrInvalidFilters}
+	return raised(&AppError{Code: ErrInvalidFilters})
 }
 
 // InvalidSortField creates an error for a sort_by field that is not a column of the table
 func InvalidSortField() *AppError {
-	return &AppError{Code: ErrInvalidSortField}
+	return raised(&AppError{Code: ErrInvalidSortField})
 }
 
 // InvalidPageID creates an error for invalid page ID
 func InvalidPageID() *AppError {
-	return &AppError{Code: ErrInvalidPageID}
+	return raised(&AppError{Code: ErrInvalidPageID})
 }
 
 // LanguageRequired creates an error for missing language
 func LanguageRequired() *AppError {
-	return &AppError{Code: ErrLanguageRequired}
+	return raised(&AppError{Code: ErrLanguageRequired})
 }
 
 // UnsupportedLanguage creates an error for unsupported language code
 func UnsupportedLanguage(languageCode string) *AppError {
-	return &AppError{
+	return raised(&AppError{
 		Code:   ErrUnsupportedLanguage,
 		Params: []string{languageCode},
-	}
+	})
 }
 
 // CompanyNotFound creates an error for company not found
 func CompanyNotFound() *AppError {
-	return &AppError{Code: ErrCompanyNotFound}
+	return raised(&AppError{Code: ErrCompanyNotFound})
 }
 
 // CompanyVerifyFailed creates an error for failed company verification
 func CompanyVerifyFailed() *AppError {
-	return &AppError{Code: ErrCompanyVerifyFailed}
+	return raised(&AppError{Code: ErrCompanyVerifyFailed})
 }
 
 // CompanyRequired creates an error for missing company name
 func CompanyRequired() *AppError {
-	return &AppError{Code: ErrCompanyRequired}
+	return raised(&AppError{Code: ErrCompanyRequired})
 }
 
 // CompanyInvalidName creates an error for invalid company name characters
 func CompanyInvalidName() *AppError {
-	return &AppError{Code: ErrCompanyInvalidName}
+	return raised(&AppError{Code: ErrCompanyInvalidName})
 }
 
 // CompanyNameLength creates an error for invalid company name length
 func CompanyNameLength() *AppError {
-	return &AppError{Code: ErrCompanyNameLength}
+	return raised(&AppError{Code: ErrCompanyNameLength})
 }
 
 // CompanyListFailed creates an error for failed company listing
 func CompanyListFailed() *AppError {
-	return &AppError{Code: ErrCompanyListFailed}
+	return raised(&AppError{Code: ErrCompanyListFailed})
 }
 
 // CompanyAlreadyExists creates an error for company already exists
 func CompanyAlreadyExists(companyName string) *AppError {
-	return &AppError{
+	return raised(&AppError{
 		Code:   ErrCompanyAlreadyExists,
 		Params: []string{companyName},
-	}
+	})
 }
 
 // CompanyCreateFailed creates an error for failed company creation
 func CompanyCreateFailed() *AppError {
-	return &AppError{Code: ErrCompanyCreateFailed}
+	return raised(&AppError{Code: ErrCompanyCreateFailed})
 }
 
 // CompanyAccessDenied creates an error when user is not allowed to access a company
 func CompanyAccessDenied(companyName string) *AppError {
-	return &AppError{
+	return raised(&AppError{
 		Code:   ErrCompanyAccessDenied,
 		Params: []string{companyName},
-	}
+	})
 }
 
 // PreferenceNotFound creates an error for preference not found
 func PreferenceNotFound() *AppError {
-	return &AppError{Code: ErrPreferenceNotFound}
+	return raised(&AppError{Code: ErrPreferenceNotFound})
 }
 
 // PreferenceSerialize creates an error for failed preference serialization
 func PreferenceSerialize() *AppError {
-	return &AppError{Code: ErrPreferenceSerialize}
+	return raised(&AppError{Code: ErrPreferenceSerialize})
 }
 
 // PreferenceUpdateFailed creates an error for failed preference update
 func PreferenceUpdateFailed() *AppError {
-	return &AppError{Code: ErrPreferenceUpdateFailed}
+	return raised(&AppError{Code: ErrPreferenceUpdateFailed})
 }
 
 // PreferenceSaveFailed creates an error for failed preference save
 func PreferenceSaveFailed() *AppError {
-	return &AppError{Code: ErrPreferenceSaveFailed}
+	return raised(&AppError{Code: ErrPreferenceSaveFailed})
 }
 
 // PreferenceDeleteFailed creates an error for failed preference deletion
 func PreferenceDeleteFailed() *AppError {
-	return &AppError{Code: ErrPreferenceDeleteFailed}
+	return raised(&AppError{Code: ErrPreferenceDeleteFailed})
 }
 
 // PermissionDenied creates an error for permission denied on a table operation
 // NoPermissionCodeunit: the user may not run the codeunit (no Execute permission)
 func NoPermissionCodeunit(id int, name string) *AppError {
-	return &AppError{Code: ErrNoPermissionCodeunit, Params: []string{fmt.Sprint(id), name}}
+	return raised(&AppError{Code: ErrNoPermissionCodeunit, Params: []string{fmt.Sprint(id), name}})
 }
 
 // NoPermissionReport: the user may not run the report (no Execute permission)
 func NoPermissionReport(id int, name string) *AppError {
-	return &AppError{Code: ErrNoPermissionReport, Params: []string{fmt.Sprint(id), name}}
+	return raised(&AppError{Code: ErrNoPermissionReport, Params: []string{fmt.Sprint(id), name}})
 }
 
 // AppDisabled: the object or function belongs to an extension app that is disabled
 func AppDisabled() *AppError {
-	return &AppError{Code: ErrAppDisabled}
+	return raised(&AppError{Code: ErrAppDisabled})
 }
 
 // JobNoPermission: a Job Queue entry's user may not run its codeunit
 func JobNoPermission(userID string, id int) *AppError {
-	return &AppError{Code: ErrJobNoPermission, Params: []string{userID, fmt.Sprint(id)}}
+	return raised(&AppError{Code: ErrJobNoPermission, Params: []string{userID, fmt.Sprint(id)}})
 }
 
 // JobNoReportPermission: the job's user may not run its report (Execute permission)
 func JobNoReportPermission(userID string, id int) *AppError {
-	return &AppError{Code: ErrJobNoReportPermission, Params: []string{userID, fmt.Sprint(id)}}
+	return raised(&AppError{Code: ErrJobNoReportPermission, Params: []string{userID, fmt.Sprint(id)}})
 }
 
 func PermissionDenied(operation, tableName string) *AppError {
-	return &AppError{
+	return raised(&AppError{
 		Code:   ErrPermissionDenied,
 		Params: []string{operation, tableName},
-	}
+	})
 }
 
 // MenuNotFound creates an error for menu not found
 func MenuNotFound() *AppError {
-	return &AppError{Code: ErrMenuNotFound}
+	return raised(&AppError{Code: ErrMenuNotFound})
 }
 
 // PageNotFound creates an error for page not found
 func PageNotFound(pageID string) *AppError {
-	return &AppError{
+	return raised(&AppError{
 		Code:   ErrPageNotFound,
 		Params: []string{pageID},
-	}
+	})
 }
 
 // TooManyRequests: a client sent more requests than the rate limit allows
 func TooManyRequests() *AppError {
-	return &AppError{Code: ErrTooManyRequests}
+	return raised(&AppError{Code: ErrTooManyRequests})
 }
 
 // CrossSiteRequest: a change sent from another site (a form or script of another web site
 // acting with the user's session), refused
 func CrossSiteRequest() *AppError {
-	return &AppError{Code: ErrCrossSiteRequest}
+	return raised(&AppError{Code: ErrCrossSiteRequest})
 }
 
 // TooManyJobs: the user already runs as many routines and reports (limit) as one user may at once
 func TooManyJobs(limit int) *AppError {
-	return &AppError{Code: ErrTooManyJobs, Params: []string{strconv.Itoa(limit)}}
+	return raised(&AppError{Code: ErrTooManyJobs, Params: []string{strconv.Itoa(limit)}})
 }

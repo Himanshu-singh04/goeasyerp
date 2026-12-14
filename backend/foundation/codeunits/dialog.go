@@ -10,6 +10,7 @@ import (
 	"github.com/google/uuid"
 	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/debugbreak"
 	apperrors "github.com/hansjlachmann/goeasyerp/backend/foundation/errors"
 )
 
@@ -255,6 +256,7 @@ func (d *Dialog) CloseWithError(err error) {
 		return
 	}
 	d.closed = true
+	debugbreak.Shown(err)
 
 	// an AppError in the user's language, with its details
 	message := err.Error()

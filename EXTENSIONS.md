@@ -552,7 +552,13 @@ launch configuration (`launch.json`) decides: `"debug": true` makes F5 publish a
 which the development container runs under the debugger (Delve) and VS Code attaches to;
 `"debug": false` (and Ctrl+F5, Run Without Debugging) publishes a normal build, started as
 production starts it — faster to build and to run. Keep one configuration of each and pick it in
-the Run and Debug list. You step from your app's code into the base's (triggers, routines,
+the Run and Debug list. `"breakOnError": true` (with `"debug": true`) stops where an error is
+raised: Go has no exceptions, so the base passes every error it makes — every app error and
+`system.Error` — through `foundation/debugbreak`, and the debugger stops there; the line that
+raised it is the first frame of your code or the base's below `debugbreak` and `errors` in the
+call stack, with its variables. An error that was not raised that way (a plain Go error) stops
+where it reaches the user instead. Like the classic debugger it also stops for an error the code
+raises and handles itself: continue (F5) goes on. You step from your app's code into the base's (triggers, routines,
 `foundation/…`) and back, with the variables shown; the base's files come from the downloaded
 base (Download Base: the release the container runs), the table code generated from the merged
 definitions from the build itself (`GET /api/dev/builds/<no>/source`). A debug build has the

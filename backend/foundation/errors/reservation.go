@@ -29,105 +29,109 @@ const (
 )
 
 // ReservQtyNotPositive: a reservation's quantity must be greater than 0
-func ReservQtyNotPositive() *AppError { return &AppError{Code: ErrReservQtyNotPositive} }
+func ReservQtyNotPositive() *AppError { return raised(&AppError{Code: ErrReservQtyNotPositive}) }
 
 // ReservValidToDateMissing: a reservation needs a valid-to date
-func ReservValidToDateMissing() *AppError { return &AppError{Code: ErrReservValidToDateMissing} }
+func ReservValidToDateMissing() *AppError {
+	return raised(&AppError{Code: ErrReservValidToDateMissing})
+}
 
 // ReservQtyGreaterZero: a field (the entry's Quantity) must be greater than 0
 func ReservQtyGreaterZero(table, field string) *AppError {
-	return &AppError{Code: ErrReservQtyGreaterZero, Table: table, Field: field}
+	return raised(&AppError{Code: ErrReservQtyGreaterZero, Table: table, Field: field})
 }
 
 // ReservUseCancel: a reservation changed to 0 is canceled instead
-func ReservUseCancel() *AppError { return &AppError{Code: ErrReservUseCancel} }
+func ReservUseCancel() *AppError { return raised(&AppError{Code: ErrReservUseCancel}) }
 
 // ReservQtyOnlyReduced: a reservation's quantity (field) can only be reduced
 func ReservQtyOnlyReduced(table, field string) *AppError {
-	return &AppError{Code: ErrReservQtyOnlyReduced, Table: table, Field: field}
+	return raised(&AppError{Code: ErrReservQtyOnlyReduced, Table: table, Field: field})
 }
 
 // ReservDateBeforeExpected: the line's date (field) is before the supply's expected date
 func ReservDateBeforeExpected(table, field string) *AppError {
-	return &AppError{Code: ErrReservDateBeforeExpected, Table: table, Field: field}
+	return raised(&AppError{Code: ErrReservDateBeforeExpected, Table: table, Field: field})
 }
 
 // ReservQtyTooHigh: a line cannot reserve more than its quantity (the rest: max)
 func ReservQtyTooHigh(max string) *AppError {
-	return &AppError{Code: ErrReservQtyTooHigh, Params: []string{max}}
+	return raised(&AppError{Code: ErrReservQtyTooHigh, Params: []string{max}})
 }
 
 // ReservWrongSign: the line (table) has a quantity of the wrong sign for the reservation
 func ReservWrongSign(table string) *AppError {
-	return &AppError{Code: ErrReservWrongSign, Table: table, WithTableCaption: true}
+	return raised(&AppError{Code: ErrReservWrongSign, Table: table, WithTableCaption: true})
 }
 
 // ReservOnlyReduceInventory: a line that adds to the inventory reserves nothing
-func ReservOnlyReduceInventory() *AppError { return &AppError{Code: ErrReservOnlyReduceInventory} }
+func ReservOnlyReduceInventory() *AppError {
+	return raised(&AppError{Code: ErrReservOnlyReduceInventory})
+}
 
 // ReservFieldMustBeFilled: a field must have a value while the line has a reserved quantity
 func ReservFieldMustBeFilled(table, field string) *AppError {
-	return &AppError{Code: ErrReservFieldMustBeFilled, Table: table, Field: field}
+	return raised(&AppError{Code: ErrReservFieldMustBeFilled, Table: table, Field: field})
 }
 
 // ReservFieldMustNotBeFilled: a field must be blank while the line has a reserved quantity
 func ReservFieldMustNotBeFilled(table, field string) *AppError {
-	return &AppError{Code: ErrReservFieldMustNotBeFilled, Table: table, Field: field}
+	return raised(&AppError{Code: ErrReservFieldMustNotBeFilled, Table: table, Field: field})
 }
 
 // ReservFieldMustNotChange: a field cannot change while the line has a reserved quantity
 func ReservFieldMustNotChange(table, field string) *AppError {
-	return &AppError{Code: ErrReservFieldMustNotChange, Table: table, Field: field}
+	return raised(&AppError{Code: ErrReservFieldMustNotChange, Table: table, Field: field})
 }
 
 // ReservDateBeforeReceipt: the line's date (field) would come before the reserved supply's
 // expected receipt
 func ReservDateBeforeReceipt(table, field string) *AppError {
-	return &AppError{Code: ErrReservDateBeforeReceipt, Table: table, Field: field}
+	return raised(&AppError{Code: ErrReservDateBeforeReceipt, Table: table, Field: field})
 }
 
 // ReservDateAfterShipment: the supply's date (field) would come after the shipment it is
 // reserved for
 func ReservDateAfterShipment(table, field string) *AppError {
-	return &AppError{Code: ErrReservDateAfterShipment, Table: table, Field: field}
+	return raised(&AppError{Code: ErrReservDateAfterShipment, Table: table, Field: field})
 }
 
 // ReservFullyReserved: the line is reserved in full
-func ReservFullyReserved() *AppError { return &AppError{Code: ErrReservFullyReserved} }
+func ReservFullyReserved() *AppError { return raised(&AppError{Code: ErrReservFullyReserved}) }
 
 // ReservNothingAvailable: nothing could be reserved from the chosen source
-func ReservNothingAvailable() *AppError { return &AppError{Code: ErrReservNothingAvailable} }
+func ReservNothingAvailable() *AppError { return raised(&AppError{Code: ErrReservNothingAvailable}) }
 
 // ReservNegativeManually: a negative reservation is not canceled by hand
-func ReservNegativeManually() *AppError { return &AppError{Code: ErrReservNegativeManually} }
+func ReservNegativeManually() *AppError { return raised(&AppError{Code: ErrReservNegativeManually}) }
 
 // ReservNothingToCancel: the source has no reservations of the line
-func ReservNothingToCancel() *AppError { return &AppError{Code: ErrReservNothingToCancel} }
+func ReservNothingToCancel() *AppError { return raised(&AppError{Code: ErrReservNothingToCancel}) }
 
 // ReservAvailableQty: a supply line has only qty available
 func ReservAvailableQty(qty string) *AppError {
-	return &AppError{Code: ErrReservAvailableQty, Params: []string{qty}}
+	return raised(&AppError{Code: ErrReservAvailableQty, Params: []string{qty}})
 }
 
 // ReservNotOnInventory: the item (no.) reserved for the posted line is not on inventory yet
 func ReservNotOnInventory(no string) *AppError {
-	return &AppError{Code: ErrReservNotOnInventory, Params: []string{no}}
+	return raised(&AppError{Code: ErrReservNotOnInventory, Params: []string{no}})
 }
 
 // ReservError: the reservation entries of a posted line are not there
-func ReservError() *AppError { return &AppError{Code: ErrReservError} }
+func ReservError() *AppError { return raised(&AppError{Code: ErrReservError}) }
 
 // ReservOnlyPositive: only reservations from the line are transferred to an item ledger entry
-func ReservOnlyPositive() *AppError { return &AppError{Code: ErrReservOnlyPositive} }
+func ReservOnlyPositive() *AppError { return raised(&AppError{Code: ErrReservOnlyPositive}) }
 
 // ReservMustBeReduced: the reserved quantity (field) is more than the line's outstanding
 // quantity — reduce it first
 func ReservMustBeReduced(table, field string) *AppError {
-	return &AppError{Code: ErrReservMustBeReduced, Table: table, Field: field}
+	return raised(&AppError{Code: ErrReservMustBeReduced, Table: table, Field: field})
 }
 
 // ReservShipmentDateNotPostingDate: a line that posts a reserved quantity must have its shipment
 // (or expected receipt) date on the posting date
 func ReservShipmentDateNotPostingDate(table, field string) *AppError {
-	return &AppError{Code: ErrReservDateNotPostingDate, Table: table, Field: field}
+	return raised(&AppError{Code: ErrReservDateNotPostingDate, Table: table, Field: field})
 }

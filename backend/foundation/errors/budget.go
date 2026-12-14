@@ -9,17 +9,17 @@ const (
 
 // GLAccHasLedgerEntries: Account Type changed away from Posting while the account has G/L entries
 func GLAccHasLedgerEntries(table string) *AppError {
-	return &AppError{Code: ErrGLAccHasLedgerEntries, Table: table, Field: "account_type"}
+	return raised(&AppError{Code: ErrGLAccHasLedgerEntries, Table: table, Field: "account_type"})
 }
 
 // GLAccHasBudgetEntries: Account Type changed away from Posting while the account has budget
 // entries
 func GLAccHasBudgetEntries(table string) *AppError {
-	return &AppError{Code: ErrGLAccHasBudgetEntries, Table: table, Field: "account_type"}
+	return raised(&AppError{Code: ErrGLAccHasBudgetEntries, Table: table, Field: "account_type"})
 }
 
 // BudgetNotOneValue: a budgeted amount entered while a filter of the account (Budget Filter, Date
 // Filter …) is not one value, so the budget entry cannot get it
 func BudgetNotOneValue(table, field string) *AppError {
-	return &AppError{Code: ErrBudgetNotOneValue, Table: table, Field: field}
+	return raised(&AppError{Code: ErrBudgetNotOneValue, Table: table, Field: field})
 }

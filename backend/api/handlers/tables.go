@@ -17,6 +17,7 @@ import (
 	fcodeunits "github.com/hansjlachmann/goeasyerp/backend/foundation/codeunits"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/company"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/database"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/debugbreak"
 	apperrors "github.com/hansjlachmann/goeasyerp/backend/foundation/errors"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/flowfilter"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/i18n"
@@ -2026,6 +2027,7 @@ func (h *TablesHandler) deleteInTransaction(tableName string, table ftables.Tabl
 // errorMessage is an error as shown to the user: AppErrors (e.g. from table triggers) in
 // the user's language, others as they are.
 func errorMessage(err error, language string) string {
+	debugbreak.Shown(err)
 	var appErr *apperrors.AppError
 	if errors.As(err, &appErr) {
 		return appErr.Message(language)

@@ -11,25 +11,25 @@ const (
 
 // ReminderNoSpaceForText: no line numbers left before the first line for the beginning texts
 func ReminderNoSpaceForText() *AppError {
-	return &AppError{Code: ErrReminderNoSpaceForText}
+	return raised(&AppError{Code: ErrReminderNoSpaceForText})
 }
 
 // ReminderCurrencyMismatch: the entry's currency differs from the document's (table: the header)
 func ReminderCurrencyMismatch(table string) *AppError {
-	return &AppError{Code: ErrReminderCurrencyMismatch, Table: table, Field: "currency_code", WithTableCaption: true}
+	return raised(&AppError{Code: ErrReminderCurrencyMismatch, Table: table, Field: "currency_code", WithTableCaption: true})
 }
 
 // ReminderLineTypeMustBe: the line's Type must be one of two values (their captions)
 func ReminderLineTypeMustBe(table, field string, value1, value2 any) *AppError {
-	return &AppError{Code: ErrReminderLineTypeMustBe, Table: table, Field: field, Values: []any{value1, value2}}
+	return raised(&AppError{Code: ErrReminderLineTypeMustBe, Table: table, Field: field, Values: []any{value1, value2}})
 }
 
 // ReminderNothingToIssue: a document without interest, fee or remaining amount
 func ReminderNothingToIssue() *AppError {
-	return &AppError{Code: ErrReminderNothingToIssue}
+	return raised(&AppError{Code: ErrReminderNothingToIssue})
 }
 
 // ReminderAmountNegative: a line's Amount must be positive or 0
 func ReminderAmountNegative(table string) *AppError {
-	return &AppError{Code: ErrReminderAmountNegative, Table: table, Field: "amount"}
+	return raised(&AppError{Code: ErrReminderAmountNegative, Table: table, Field: "amount"})
 }

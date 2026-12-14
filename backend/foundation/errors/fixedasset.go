@@ -24,58 +24,58 @@ const (
 // FAMustBeIdentical: a date must be the same as another (the book's Use Same FA+G/L Posting
 // Dates)
 func FAMustBeIdentical(table, field, field2 string) *AppError {
-	return &AppError{Code: ErrFAMustBeIdentical, Table: table, Field: field, Field2: field2}
+	return raised(&AppError{Code: ErrFAMustBeIdentical, Table: table, Field: field, Field2: field2})
 }
 
 // FAPostInGenJnl: the posting type is G/L-integrated in the book: it is posted in the general
 // journal (value: the posting type)
 func FAPostInGenJnl(table, field string, value any) *AppError {
-	return &AppError{Code: ErrFAPostInGenJnl, Table: table, Field: field, Value: value}
+	return raised(&AppError{Code: ErrFAPostInGenJnl, Table: table, Field: field, Value: value})
 }
 
 // FAPostInFAJnl: the posting type is not G/L-integrated in the book: it is posted in the FA
 // journal (value: the posting type)
 func FAPostInFAJnl(table, field string, value any) *AppError {
-	return &AppError{Code: ErrFAPostInFAJnl, Table: table, Field: field, Value: value}
+	return raised(&AppError{Code: ErrFAPostInFAJnl, Table: table, Field: field, Value: value})
 }
 
 // FADeprGLIntegration: a field must not be used when the book's G/L Integration - Depreciation
 // is (or is not) on
 func FADeprGLIntegration(table, field, deprBookCode string, integration bool) *AppError {
-	return &AppError{Code: ErrFADeprGLIntegration, Table: table, Field: field, Params: []string{deprBookCode}, Value: integration}
+	return raised(&AppError{Code: ErrFADeprGLIntegration, Table: table, Field: field, Params: []string{deprBookCode}, Value: integration})
 }
 
 // FANotTogetherWith: a field must not be filled in with the line's posting type (field2 = the
 // posting type field, value: its value)
 func FANotTogetherWith(table, field, field2 string, value any) *AppError {
-	return &AppError{Code: ErrFANotTogetherWith, Table: table, Field: field, Field2: field2, Value: value}
+	return raised(&AppError{Code: ErrFANotTogetherWith, Table: table, Field: field, Field2: field2, Value: value})
 }
 
 // FANotWithErrorEntry: a field must not be filled in on a line that cancels an entry (FA Error
 // Entry No.)
 func FANotWithErrorEntry(table, field, field2 string) *AppError {
-	return &AppError{Code: ErrFANotWithErrorEntry, Table: table, Field: field, Field2: field2}
+	return raised(&AppError{Code: ErrFANotWithErrorEntry, Table: table, Field: field, Field2: field2})
 }
 
 // FANotDifferentThan: a field must differ from another (Duplicate in Depreciation Book)
 func FANotDifferentThan(table, field, field2 string) *AppError {
-	return &AppError{Code: ErrFANotDifferentThan, Table: table, Field: field, Field2: field2}
+	return raised(&AppError{Code: ErrFANotDifferentThan, Table: table, Field: field, Field2: field2})
 }
 
 // FAMainAssetPosting: a main asset cannot be posted to without the FA Setup's Allow Posting to
 // Main Assets
 func FAMainAssetPosting(faNo, deprBookCode string) *AppError {
-	return &AppError{Code: ErrFAMainAssetPosting, Params: []string{faNo, deprBookCode}}
+	return raised(&AppError{Code: ErrFAMainAssetPosting, Params: []string{faNo, deprBookCode}})
 }
 
 // FAFirstAcquisition: an asset's first entry in a book must be an acquisition cost
 func FAFirstAcquisition(faNo, deprBookCode string) *AppError {
-	return &AppError{Code: ErrFAFirstAcquisition, Params: []string{faNo, deprBookCode}}
+	return raised(&AppError{Code: ErrFAFirstAcquisition, Params: []string{faNo, deprBookCode}})
 }
 
 // FADisposed: the asset is disposed in the book
 func FADisposed(faNo, deprBookCode string) *AppError {
-	return &AppError{Code: ErrFADisposed, Params: []string{faNo, deprBookCode}}
+	return raised(&AppError{Code: ErrFADisposed, Params: []string{faNo, deprBookCode}})
 }
 
 // FAMustNotBeSigned: the posting type's total (accumulated: depreciation) must not become
@@ -86,28 +86,28 @@ func FAMustNotBeSigned(positive bool, faNo, deprBookCode, date string, table, fi
 	if positive {
 		code = ErrFAMustNotBePositive
 	}
-	return &AppError{Code: code, Table: table, Field: field, Params: []string{faNo, deprBookCode, date}, Value: value}
+	return raised(&AppError{Code: code, Table: table, Field: field, Params: []string{faNo, deprBookCode, date}, Value: value})
 }
 
 // FABookValueNegative: the book value must not be negative or less than the salvage value
 func FABookValueNegative(faNo, deprBookCode, date string) *AppError {
-	return &AppError{Code: ErrFABookValueNegative, Params: []string{faNo, deprBookCode, date}}
+	return raised(&AppError{Code: ErrFABookValueNegative, Params: []string{faNo, deprBookCode, date}})
 }
 
 // FADeprBasisNegative: the depreciable basis must not be negative
 func FADeprBasisNegative(faNo, deprBookCode, date string) *AppError {
-	return &AppError{Code: ErrFADeprBasisNegative, Params: []string{faNo, deprBookCode, date}}
+	return raised(&AppError{Code: ErrFADeprBasisNegative, Params: []string{faNo, deprBookCode, date}})
 }
 
 // FAErrorEntryNotFound: the entry a line cancels does not exist
 func FAErrorEntryNotFound(faNo, deprBookCode, entryNo string) *AppError {
-	return &AppError{Code: ErrFAErrorEntryNotFound, Params: []string{faNo, deprBookCode, entryNo}}
+	return raised(&AppError{Code: ErrFAErrorEntryNotFound, Params: []string{faNo, deprBookCode, entryNo}})
 }
 
 // FAErrorEntryNoMatch: the entry a line cancels is not its opposite (asset, book, posting type,
 // amount, date)
 func FAErrorEntryNoMatch(faNo, deprBookCode, entryNo string) *AppError {
-	return &AppError{Code: ErrFAErrorEntryNoMatch, Params: []string{faNo, deprBookCode, entryNo}}
+	return raised(&AppError{Code: ErrFAErrorEntryNoMatch, Params: []string{faNo, deprBookCode, entryNo}})
 }
 
 // ErrFANoSpaceForBalAccounts: Insert FA Bal. Account finds no free line numbers below the line
@@ -115,7 +115,7 @@ const ErrFANoSpaceForBalAccounts ErrorCode = "ERR_FA_NO_SPACE_FOR_BAL_ACCOUNTS"
 
 // FANoSpaceForBalAccounts: there is not enough space to insert the balancing accounts
 func FANoSpaceForBalAccounts() *AppError {
-	return &AppError{Code: ErrFANoSpaceForBalAccounts}
+	return raised(&AppError{Code: ErrFANoSpaceForBalAccounts})
 }
 
 // Depreciation errors (codeunits 5611–5618, report 5692)
@@ -137,63 +137,63 @@ const (
 // FAForceDaysLastEntry: Force No. of Days only with the book's Periodic Depr. Date Calc. = Last
 // Entry (value)
 func FAForceDaysLastEntry(table, field string, value any) *AppError {
-	return &AppError{Code: ErrFAForceDaysLastEntry, Table: table, Field: field, Value: value}
+	return raised(&AppError{Code: ErrFAForceDaysLastEntry, Table: table, Field: field, Value: value})
 }
 
 // FADBPercent100: the Declining-Balance % must be less than 100
 func FADBPercent100(faNo, deprBookCode string) *AppError {
-	return &AppError{Code: ErrFADBPercent100, Params: []string{faNo, deprBookCode}}
+	return raised(&AppError{Code: ErrFADBPercent100, Params: []string{faNo, deprBookCode}})
 }
 
 // FAMethodStraightLine: with the book's Periodic Depr. Date Calc. = Last Depr. Entry only
 // straight-line
 func FAMethodStraightLine(faNo, deprBookCode string) *AppError {
-	return &AppError{Code: ErrFAMethodStraightLine, Params: []string{faNo, deprBookCode}}
+	return raised(&AppError{Code: ErrFAMethodStraightLine, Params: []string{faNo, deprBookCode}})
 }
 
 // FADateNotLater: a date of the FA depreciation book must not be later than another
 func FADateNotLater(table, field, field2, faNo, deprBookCode string) *AppError {
-	return &AppError{Code: ErrFADateNotLater, Table: table, Field: field, Field2: field2, Params: []string{faNo, deprBookCode}}
+	return raised(&AppError{Code: ErrFADateNotLater, Table: table, Field: field, Field2: field2, Params: []string{faNo, deprBookCode}})
 }
 
 // FANewFiscalYearLater: the book's New Fiscal Year Starting Date is later than the FA posting date
 func FANewFiscalYearLater(table, field string) *AppError {
-	return &AppError{Code: ErrFANewFiscalYearLater, Table: table, Field: field}
+	return raised(&AppError{Code: ErrFANewFiscalYearLater, Table: table, Field: field})
 }
 
 // FANoFiscalYear: no accounting period starts a fiscal year before the date
 func FANoFiscalYear() *AppError {
-	return &AppError{Code: ErrFANoFiscalYear}
+	return raised(&AppError{Code: ErrFANoFiscalYear})
 }
 
 // FADeprTableNoLines: the depreciation table has no lines
 func FADeprTableNoLines(code string) *AppError {
-	return &AppError{Code: ErrFADeprTableNoLines, Params: []string{code}}
+	return raised(&AppError{Code: ErrFADeprTableNoLines, Params: []string{code}})
 }
 
 // FADeprTableFirstDate: the First User-Defined Depr. Date must start an accounting period
 func FADeprTableFirstDate(date, periodDate string) *AppError {
-	return &AppError{Code: ErrFADeprTableFirstDate, Params: []string{date, periodDate}}
+	return raised(&AppError{Code: ErrFADeprTableFirstDate, Params: []string{date, periodDate}})
 }
 
 // FADeprTablePeriodMissing / FADeprTablePeriodTooShort: the accounting periods of a table by
 // periods
 func FADeprTablePeriodMissing() *AppError {
-	return &AppError{Code: ErrFADeprTablePeriodMissing}
+	return raised(&AppError{Code: ErrFADeprTablePeriodMissing})
 }
 
 func FADeprTablePeriodTooShort() *AppError {
-	return &AppError{Code: ErrFADeprTablePeriodTooShort}
+	return raised(&AppError{Code: ErrFADeprTablePeriodTooShort})
 }
 
 // FACustom1EntryOnDate: a depreciation must be posted on the Depr. Ending Date (Custom 1) first
 func FACustom1EntryOnDate(faNo, deprBookCode, date string) *AppError {
-	return &AppError{Code: ErrFACustom1EntryOnDate, Params: []string{faNo, deprBookCode, date}}
+	return raised(&AppError{Code: ErrFACustom1EntryOnDate, Params: []string{faNo, deprBookCode, date}})
 }
 
 // FACustom1BookValuePositive: the book value is positive on the Depr. Ending Date (Custom 1)
 func FACustom1BookValuePositive(faNo, deprBookCode, date string) *AppError {
-	return &AppError{Code: ErrFACustom1BookValuePos, Params: []string{faNo, deprBookCode, date}}
+	return raised(&AppError{Code: ErrFACustom1BookValuePos, Params: []string{faNo, deprBookCode, date}})
 }
 
 // Disposal errors (codeunits 5632, 5606)
@@ -206,17 +206,17 @@ const (
 // FADisposalMethodChanged: the book's Disposal Calculation Method (table/field, value) differs
 // from the one of the asset's earlier disposal
 func FADisposalMethodChanged(faNo, deprBookCode, table, field string, value any) *AppError {
-	return &AppError{Code: ErrFADisposalMethodChanged, Table: table, Field: field, Params: []string{faNo, deprBookCode}, Value: value}
+	return raised(&AppError{Code: ErrFADisposalMethodChanged, Table: table, Field: field, Params: []string{faNo, deprBookCode}, Value: value})
 }
 
 // FADisposalCancelFirst: the last disposal must be cancelled first
 func FADisposalCancelFirst(faNo, deprBookCode, disposalEntryNo string) *AppError {
-	return &AppError{Code: ErrFADisposalCancelFirst, Params: []string{faNo, deprBookCode, disposalEntryNo}}
+	return raised(&AppError{Code: ErrFADisposalCancelFirst, Params: []string{faNo, deprBookCode, disposalEntryNo}})
 }
 
 // FADisposalLastDate: the disposal date must be the asset's last date in the book
 func FADisposalLastDate(faNo, deprBookCode string) *AppError {
-	return &AppError{Code: ErrFADisposalLastDate, Params: []string{faNo, deprBookCode}}
+	return raised(&AppError{Code: ErrFADisposalLastDate, Params: []string{faNo, deprBookCode}})
 }
 
 // ErrFADuplicateCurrentJnl: duplication would put the line in the journal it comes from
@@ -224,7 +224,7 @@ const ErrFADuplicateCurrentJnl ErrorCode = "ERR_FA_DUPLICATE_CURRENT_JNL"
 
 // FADuplicateCurrentJnl: you cannot duplicate using the current journal (check FA Journal Setup)
 func FADuplicateCurrentJnl(table string) *AppError {
-	return &AppError{Code: ErrFADuplicateCurrentJnl, Table: table, WithTableCaption: true}
+	return raised(&AppError{Code: ErrFADuplicateCurrentJnl, Table: table, WithTableCaption: true})
 }
 
 // Cancel FA Entries errors (codeunit 5624)
@@ -236,17 +236,17 @@ const (
 
 // FACancelSameBook: the canceled entries must all be in one depreciation book
 func FACancelSameBook(table string) *AppError {
-	return &AppError{Code: ErrFACancelSameBook, Table: table, Field: "depreciation_book_code"}
+	return raised(&AppError{Code: ErrFACancelSameBook, Table: table, Field: "depreciation_book_code"})
 }
 
 // FAAlreadyCanceled: the entry has been canceled (its FA No. is blank)
 func FAAlreadyCanceled(entryNo string) *AppError {
-	return &AppError{Code: ErrFAAlreadyCanceled, Params: []string{entryNo}}
+	return raised(&AppError{Code: ErrFAAlreadyCanceled, Params: []string{entryNo}})
 }
 
 // FACannotBeCanceled: a disposal entry is canceled by a disposal line (FA Posting Type, value)
 func FACannotBeCanceled(table, entryNo string, value any) *AppError {
-	return &AppError{Code: ErrFACannotBeCanceled, Table: table, Field: "fa_posting_type", Params: []string{entryNo}, Value: value}
+	return raised(&AppError{Code: ErrFACannotBeCanceled, Table: table, Field: "fa_posting_type", Params: []string{entryNo}, Value: value})
 }
 
 // FA reclassification errors (codeunits 5641, 5642)
@@ -265,51 +265,51 @@ const (
 
 // FAReclassSameBook: the lines of a reclassification are all in one depreciation book
 func FAReclassSameBook(table string) *AppError {
-	return &AppError{Code: ErrFAReclassSameBook, Table: table, Field: "depreciation_book_code"}
+	return raised(&AppError{Code: ErrFAReclassSameBook, Table: table, Field: "depreciation_book_code"})
 }
 
 // FAReclassBudgeted: one asset is budgeted and the other is not (the budgeted one's field first)
 func FAReclassBudgeted(table, field, field2 string) *AppError {
-	return &AppError{Code: ErrFAReclassBudgeted, Table: table, Field: field, Field2: field2}
+	return raised(&AppError{Code: ErrFAReclassBudgeted, Table: table, Field: field, Field2: field2})
 }
 
 // FAReclassSameAsset: FA No. and New FA No. are the same asset
 func FAReclassSameAsset(table string) *AppError {
-	return &AppError{Code: ErrFAReclassSameAsset, Table: table, Field: "fa_no", Field2: "new_fa_no"}
+	return raised(&AppError{Code: ErrFAReclassSameAsset, Table: table, Field: "fa_no", Field2: "new_fa_no"})
 }
 
 // FAReclassDisposed: the asset is disposed in the book
 func FAReclassDisposed(faNo, deprBookCode string) *AppError {
-	return &AppError{Code: ErrFAReclassDisposed, Params: []string{faNo, deprBookCode}}
+	return raised(&AppError{Code: ErrFAReclassDisposed, Params: []string{faNo, deprBookCode}})
 }
 
 // FAReclassNoAcqCost: the asset has no acquisition cost in the book
 func FAReclassNoAcqCost(faNo, deprBookCode string) *AppError {
-	return &AppError{Code: ErrFAReclassNoAcqCost, Params: []string{faNo, deprBookCode}}
+	return raised(&AppError{Code: ErrFAReclassNoAcqCost, Params: []string{faNo, deprBookCode}})
 }
 
 // FAReclassAmountTooLarge: Reclassify Acq. Cost Amount is above the asset's acquisition cost
 func FAReclassAmountTooLarge(table, faNo, deprBookCode string) *AppError {
-	return &AppError{Code: ErrFAReclassAmountTooLarge, Table: table, Field: "reclassify_acq_cost_amount", Params: []string{faNo, deprBookCode}}
+	return raised(&AppError{Code: ErrFAReclassAmountTooLarge, Table: table, Field: "reclassify_acq_cost_amount", Params: []string{faNo, deprBookCode}})
 }
 
 // FAMustNotBeBudgeted: a general journal line's fixed asset (field) must not be a budgeted asset
 func FAMustNotBeBudgeted(table, field string) *AppError {
-	return &AppError{Code: ErrFAMustNotBeBudgeted, Table: table, Field: field}
+	return raised(&AppError{Code: ErrFAMustNotBeBudgeted, Table: table, Field: field})
 }
 
 // FANotWhenBudgeted: a field (Budgeted FA No.) must not be filled in when the line's asset (field2)
 // is a budgeted asset
 func FANotWhenBudgeted(table, field, field2 string) *AppError {
-	return &AppError{Code: ErrFANotWhenBudgeted, Table: table, Field: field, Field2: field2}
+	return raised(&AppError{Code: ErrFANotWhenBudgeted, Table: table, Field: field, Field2: field2})
 }
 
 // FANotABudgetedAsset: the asset a line's Budgeted FA No. names is not a budgeted asset
 func FANotABudgetedAsset(faNo string) *AppError {
-	return &AppError{Code: ErrFANotABudgetedAsset, Params: []string{faNo}}
+	return raised(&AppError{Code: ErrFANotABudgetedAsset, Params: []string{faNo}})
 }
 
 // FABudgetCustom1: a budget report cannot calculate a book with Use Custom 1 Depreciation
 func FABudgetCustom1(table, field string) *AppError {
-	return &AppError{Code: ErrFABudgetCustom1, Table: table, Field: field}
+	return raised(&AppError{Code: ErrFABudgetCustom1, Table: table, Field: field})
 }

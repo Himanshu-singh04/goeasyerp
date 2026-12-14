@@ -17,42 +17,42 @@ const (
 // SalesShipOrInvoice: an order is posted with neither Ship nor Invoice ("Please enter Yes in
 // Ship and/or Invoice.")
 func SalesShipOrInvoice(table, field, field2 string) *AppError {
-	return &AppError{Code: ErrSalesShipOrInvoice, Table: table, Field: field, Field2: field2}
+	return raised(&AppError{Code: ErrSalesShipOrInvoice, Table: table, Field: field, Field2: field2})
 }
 
 // SalesNothingToPost: a document has no line with something to ship or invoice
 func SalesNothingToPost() *AppError {
-	return &AppError{Code: ErrSalesNothingToPost}
+	return raised(&AppError{Code: ErrSalesNothingToPost})
 }
 
 // SalesCannotPostType: a document of a type that is not posted (a quote, a blanket order) —
 // "Document Type Quote cannot be posted."
 func SalesCannotPostType(table, field string, value any) *AppError {
-	return &AppError{Code: ErrSalesCannotPostType, Table: table, Field: field, Value: value}
+	return raised(&AppError{Code: ErrSalesCannotPostType, Table: table, Field: field, Value: value})
 }
 
 // SalesQtyLessThan: a line's quantity is below what was shipped or invoiced ("Quantity must not
 // be less than Quantity Shipped.")
 func SalesQtyLessThan(table, field, field2 string) *AppError {
-	return &AppError{Code: ErrSalesQtyLessThan, Table: table, Field: field, Field2: field2}
+	return raised(&AppError{Code: ErrSalesQtyLessThan, Table: table, Field: field, Field2: field2})
 }
 
 // SalesCannotShipMore: Qty. to Ship above the outstanding quantity ("You cannot ship more than
 // %1 units."; base: in base units)
 func SalesCannotShipMore(qty string, base bool) *AppError {
 	if base {
-		return &AppError{Code: ErrSalesCannotShipMoreBase, Params: []string{qty}}
+		return raised(&AppError{Code: ErrSalesCannotShipMoreBase, Params: []string{qty}})
 	}
-	return &AppError{Code: ErrSalesCannotShipMore, Params: []string{qty}}
+	return raised(&AppError{Code: ErrSalesCannotShipMore, Params: []string{qty}})
 }
 
 // SalesCannotInvoiceMore: Qty. to Invoice above what can be invoiced ("You cannot invoice more
 // than %1 units."; base: in base units)
 func SalesCannotInvoiceMore(qty string, base bool) *AppError {
 	if base {
-		return &AppError{Code: ErrSalesCannotInvoiceMoreBs, Params: []string{qty}}
+		return raised(&AppError{Code: ErrSalesCannotInvoiceMoreBs, Params: []string{qty}})
 	}
-	return &AppError{Code: ErrSalesCannotInvoiceMore, Params: []string{qty}}
+	return raised(&AppError{Code: ErrSalesCannotInvoiceMore, Params: []string{qty}})
 }
 
 // ErrBlanketOrderQtyTooHigh: a blanket order line would ship / receive or invoice more than its
@@ -61,7 +61,7 @@ const ErrBlanketOrderQtyTooHigh ErrorCode = "ERR_BLANKET_ORDER_QTY_TOO_HIGH"
 
 // BlanketOrderQtyTooHigh: the field of the blanket order line would be greater than field2
 func BlanketOrderQtyTooHigh(table, field, field2 string) *AppError {
-	return &AppError{Code: ErrBlanketOrderQtyTooHigh, Table: table, Field: field, Field2: field2}
+	return raised(&AppError{Code: ErrBlanketOrderQtyTooHigh, Table: table, Field: field, Field2: field2})
 }
 
 // ErrBlanketOrderQtyToMake: a blanket order line's quantity to ship / receive is more than is
@@ -71,8 +71,8 @@ const ErrBlanketOrderQtyToMake ErrorCode = "ERR_BLANKET_ORDER_QTY_TO_MAKE"
 
 // BlanketOrderQtyToMake: the field (Qty. to Ship/Receive (Base)) of a blanket line is too high
 func BlanketOrderQtyToMake(table, field string, lineNo int, outstanding, onOrders, possible string) *AppError {
-	return &AppError{Code: ErrBlanketOrderQtyToMake, Table: table, Field: field,
-		Params: []string{strconv.Itoa(lineNo), outstanding, onOrders, possible}}
+	return raised(&AppError{Code: ErrBlanketOrderQtyToMake, Table: table, Field: field,
+		Params: []string{strconv.Itoa(lineNo), outstanding, onOrders, possible}})
 }
 
 // ErrBlanketOrderNoLines: Make Order on a blanket order with nothing to make
@@ -80,7 +80,7 @@ const ErrBlanketOrderNoLines ErrorCode = "ERR_BLANKET_ORDER_NO_LINES"
 
 // BlanketOrderNoLines: there are no lines to create
 func BlanketOrderNoLines() *AppError {
-	return &AppError{Code: ErrBlanketOrderNoLines}
+	return raised(&AppError{Code: ErrBlanketOrderNoLines})
 }
 
 // ErrIntrastatStatisticsPeriod: an Intrastat batch's Statistics Period is not YYMM (Field)
@@ -91,10 +91,10 @@ const ErrIntrastatMonth ErrorCode = "ERR_INTRASTAT_MONTH"
 
 // IntrastatStatisticsPeriod: the batch's Statistics Period must be 4 characters
 func IntrastatStatisticsPeriod(table string) *AppError {
-	return &AppError{Code: ErrIntrastatStatisticsPeriod, Table: table, Field: "statistics_period"}
+	return raised(&AppError{Code: ErrIntrastatStatisticsPeriod, Table: table, Field: "statistics_period"})
 }
 
 // IntrastatMonth: the Statistics Period's month is not a month
 func IntrastatMonth() *AppError {
-	return &AppError{Code: ErrIntrastatMonth}
+	return raised(&AppError{Code: ErrIntrastatMonth})
 }

@@ -24,24 +24,24 @@ const (
 // 1-based position of the error, 0 for none)
 func AccSchedFormula(code ErrorCode, position int) *AppError {
 	if position == 0 {
-		return &AppError{Code: code}
+		return raised(&AppError{Code: code})
 	}
-	return &AppError{Code: code, Params: []string{strconv.Itoa(position)}}
+	return raised(&AppError{Code: code, Params: []string{strconv.Itoa(position)}})
 }
 
 // AccSchedCalc: a cell that cannot be calculated; params are the error's own values followed by
 // the cell: the line's Row No., Line No. and Totaling, the column's Column No., Line No. and
 // Formula (the messages end with them)
 func AccSchedCalc(code ErrorCode, params ...string) *AppError {
-	return &AppError{Code: code, Params: params}
+	return raised(&AppError{Code: code, Params: params})
 }
 
 // AccSchedDateFilterRequired: an account schedule calculated without a date filter
 func AccSchedDateFilterRequired() *AppError {
-	return &AppError{Code: ErrAccSchedDateFilterRequired}
+	return raised(&AppError{Code: ErrAccSchedDateFilterRequired})
 }
 
 // AccSchedColumnLayoutNotExists: the column layout name does not exist
 func AccSchedColumnLayoutNotExists(name string) *AppError {
-	return &AppError{Code: ErrAccSchedColumnLayoutNotExists, Params: []string{name}}
+	return raised(&AppError{Code: ErrAccSchedColumnLayoutNotExists, Params: []string{name}})
 }

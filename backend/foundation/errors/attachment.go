@@ -16,42 +16,42 @@ const (
 )
 
 // FileEmpty: an uploaded file has no bytes
-func FileEmpty() *AppError { return &AppError{Code: ErrFileEmpty} }
+func FileEmpty() *AppError { return raised(&AppError{Code: ErrFileEmpty}) }
 
 // FileTooLarge: an uploaded file is above the limit (bytes; the message says MB)
 func FileTooLarge(max int) *AppError {
-	return &AppError{Code: ErrFileTooLarge, Params: []string{strconv.FormatFloat(float64(max)/1_000_000, 'f', -1, 64)}}
+	return raised(&AppError{Code: ErrFileTooLarge, Params: []string{strconv.FormatFloat(float64(max)/1_000_000, 'f', -1, 64)}})
 }
 
 // AttachmentRecordIDInvalid: the text is not a record's RecordID
 func AttachmentRecordIDInvalid(text string) *AppError {
-	return &AppError{Code: ErrAttachmentRecordIDInvalid, Params: []string{text}}
+	return raised(&AppError{Code: ErrAttachmentRecordIDInvalid, Params: []string{text}})
 }
 
 // AttachmentRecordNotFound: a file is attached to a record that does not exist (the record as
 // people read it)
 func AttachmentRecordNotFound(record string) *AppError {
-	return &AppError{Code: ErrAttachmentRecordNotFound, Params: []string{record}}
+	return raised(&AppError{Code: ErrAttachmentRecordNotFound, Params: []string{record}})
 }
 
 // AttachmentDuplicate: the same file (by its hash) is attached to the record already
 func AttachmentDuplicate(fileName, record string) *AppError {
-	return &AppError{Code: ErrAttachmentDuplicate, Params: []string{fileName, record}}
+	return raised(&AppError{Code: ErrAttachmentDuplicate, Params: []string{fileName, record}})
 }
 
 // AttachmentNotFound: no attachment with the entry number
 func AttachmentNotFound(entryNo string) *AppError {
-	return &AppError{Code: ErrAttachmentNotFound, Params: []string{entryNo}}
+	return raised(&AppError{Code: ErrAttachmentNotFound, Params: []string{entryNo}})
 }
 
 // AttachmentNoPreview: only PDF files and PNG, JPEG and WebP pictures are shown in the browser
-func AttachmentNoPreview() *AppError { return &AppError{Code: ErrAttachmentNoPreview} }
+func AttachmentNoPreview() *AppError { return raised(&AppError{Code: ErrAttachmentNoPreview}) }
 
 // AttachmentNoFile: an upload without a file
-func AttachmentNoFile() *AppError { return &AppError{Code: ErrAttachmentNoFile} }
+func AttachmentNoFile() *AppError { return raised(&AppError{Code: ErrAttachmentNoFile}) }
 
 // AttachmentNoPermission: the user may not read (or change) the records of the table the file
 // is attached to (its caption)
 func AttachmentNoPermission(table string) *AppError {
-	return &AppError{Code: ErrAttachmentNoPermission, Params: []string{table}}
+	return raised(&AppError{Code: ErrAttachmentNoPermission, Params: []string{table}})
 }

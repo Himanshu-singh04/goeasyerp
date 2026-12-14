@@ -12,16 +12,16 @@ const (
 // ApplyNothingToApply: Post Application found no other open entry marked with the entry's
 // Applies-to ID
 func ApplyNothingToApply(entryNo int) *AppError {
-	return &AppError{Code: ErrApplyNothingToApply, Params: []string{strconv.Itoa(entryNo)}}
+	return raised(&AppError{Code: ErrApplyNothingToApply, Params: []string{strconv.Itoa(entryNo)}})
 }
 
 // UnapplyNoApplication: the entry has no application to unapply
 func UnapplyNoApplication(entryNo int) *AppError {
-	return &AppError{Code: ErrUnapplyNoApplication, Params: []string{strconv.Itoa(entryNo)}}
+	return raised(&AppError{Code: ErrUnapplyNoApplication, Params: []string{strconv.Itoa(entryNo)}})
 }
 
 // UnapplyLaterApplication: an entry of the application was applied again later — that
 // application is unapplied first
 func UnapplyLaterApplication(entryNo, laterApplicationNo int) *AppError {
-	return &AppError{Code: ErrUnapplyLaterApplication, Params: []string{strconv.Itoa(entryNo), strconv.Itoa(laterApplicationNo)}}
+	return raised(&AppError{Code: ErrUnapplyLaterApplication, Params: []string{strconv.Itoa(entryNo), strconv.Itoa(laterApplicationNo)}})
 }

@@ -7,5 +7,5 @@ const (
 
 // ReportSelectionNone: no report is selected for the usage (its option value)
 func ReportSelectionNone(usage any) *AppError {
-	return &AppError{Code: ErrReportSelectionNone, Table: "Report_Selections", Field: "usage", WithTableCaption: true, Value: usage}
+	return raised(&AppError{Code: ErrReportSelectionNone, Table: "Report_Selections", Field: "usage", WithTableCaption: true, Value: usage})
 }

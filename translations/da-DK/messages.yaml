@@ -402,6 +402,8 @@ messages:
   CODE_COVERAGE_SHOW_OBJECTS: "Vis objekter"
   CODE_COVERAGE_SHOW_LINES: "Vis linjer"
   CODE_COVERAGE_UNAVAILABLE: "Kodedækning kan ikke optages på denne server."
+  DEV_COPY_NOTE: "Udviklingskopi af produktion (base %1, indlæst %2). Den indeholder rigtige data: slet den, når du er færdig."
+  DEV_COPY_DELETE: "Denne udviklingskopi af produktion blev indlæst for %1 dage siden og indeholder rigtige data: slet den (docker compose down -v)."
   ZOOM_TITLE: "Zoom"
   ZOOM_SEARCH: "Søg i felterne"
   ZOOM_FIELD_NO: "Nr."

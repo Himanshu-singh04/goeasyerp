@@ -1,0 +1,72 @@
+table:
+  id: 2000000169
+  name: "Development_Copy"
+  caption: Development Copy
+  global: true
+  posted: true               # written only by the safety step (api-server prepare-dev-copy)
+  setup_table: true          # one record: the copy this database is
+  description: "Development Copy: this database is a copy of a production database loaded into a development container, and the safety step has run on it (jobs on hold, only SUPER users can log in, API tokens revoked, AI agents and e-mail off)"
+  fields:
+    - name: primary_key
+      no: 1
+      type: types.Code
+      db_name: primary_key
+      length: 10
+      primary_key: true
+
+    - name: loaded_at
+      no: 2
+      type: types.DateTime
+      db_name: loaded_at
+
+    # who ran the safety step (the operating system user of the container, or a name given)
+    - name: loaded_by
+      no: 3
+      type: types.Text
+      db_name: loaded_by
+      length: 100
+
+    # the dump file's name (no path)
+    - name: source_file
+      no: 4
+      type: types.Text
+      db_name: source_file
+      length: 250
+
+    # the base version production ran when the dump was taken
+    - name: source_version
+      no: 5
+      type: types.Code
+      db_name: source_version
+      length: 30
+
+    # the version of the safety step's rules that ran
+    - name: safety_version
+      no: 6
+      type: int
+      db_name: safety_version
+
+    - name: jobs_on_hold
+      no: 7
+      type: int
+      db_name: jobs_on_hold
+
+    - name: users_deactivated
+      no: 8
+      type: int
+      db_name: users_deactivated
+
+    - name: tokens_revoked
+      no: 9
+      type: int
+      db_name: tokens_revoked
+
+    - name: ai_agents_stopped
+      no: 10
+      type: int
+      db_name: ai_agents_stopped
+
+  keys:
+    - name: Primary
+      fields: [primary_key]
+      clustered: true

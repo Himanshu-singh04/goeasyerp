@@ -65,6 +65,7 @@ import (
 	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/depreciationbook"
 	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/depreciationtableheader"
 	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/depreciationtableline"
+	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/developmentcopy"
 	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/dimension1"
 	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/dimension2"
 	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/documentattachment"
@@ -351,6 +352,7 @@ var tableRegistry = map[string]tables.TableFactory{
 	"Depreciation_Book":             func() tables.Table { return &DepreciationBook{} },
 	"Depreciation_Table_Header":     func() tables.Table { return &DepreciationTableHeader{} },
 	"Depreciation_Table_Line":       func() tables.Table { return &DepreciationTableLine{} },
+	"Development_Copy":              func() tables.Table { return &DevelopmentCopy{} },
 	"Dimension_1":                   func() tables.Table { return &Dimension1{} },
 	"Dimension_2":                   func() tables.Table { return &Dimension2{} },
 	"Document_Attachment":           func() tables.Table { return &DocumentAttachment{} },
@@ -631,6 +633,7 @@ func NewRecords() map[int]tables.Table {
 		DepreciationBookTableID:          &DepreciationBook{},
 		DepreciationTableHeaderTableID:   &DepreciationTableHeader{},
 		DepreciationTableLineTableID:     &DepreciationTableLine{},
+		DevelopmentCopyTableID:           &DevelopmentCopy{},
 		Dimension1TableID:                &Dimension1{},
 		Dimension2TableID:                &Dimension2{},
 		DocumentAttachmentTableID:        &DocumentAttachment{},
@@ -973,6 +976,8 @@ func NewRecordByID(tableID int) (tables.Table, bool) {
 		return &DepreciationTableHeader{}, true
 	case DepreciationTableLineTableID:
 		return &DepreciationTableLine{}, true
+	case DevelopmentCopyTableID:
+		return &DevelopmentCopy{}, true
 	case Dimension1TableID:
 		return &Dimension1{}, true
 	case Dimension2TableID:
@@ -1469,6 +1474,7 @@ var tableIDs = map[string]int{
 	"Depreciation_Book":             DepreciationBookTableID,
 	"Depreciation_Table_Header":     DepreciationTableHeaderTableID,
 	"Depreciation_Table_Line":       DepreciationTableLineTableID,
+	"Development_Copy":              DevelopmentCopyTableID,
 	"Dimension_1":                   Dimension1TableID,
 	"Dimension_2":                   Dimension2TableID,
 	"Document_Attachment":           DocumentAttachmentTableID,
@@ -1757,6 +1763,7 @@ var registryNames = map[int]string{
 	DepreciationBookTableID:          "Depreciation_Book",
 	DepreciationTableHeaderTableID:   "Depreciation_Table_Header",
 	DepreciationTableLineTableID:     "Depreciation_Table_Line",
+	DevelopmentCopyTableID:           "Development_Copy",
 	Dimension1TableID:                "Dimension_1",
 	Dimension2TableID:                "Dimension_2",
 	DocumentAttachmentTableID:        "Document_Attachment",
@@ -5608,6 +5615,67 @@ func GetDepreciationTableLinePostgresTableSchema() string {
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewDepreciationTableLine(p0 tables.Source) *DepreciationTableLine {
 	return depreciationtableline.NewDepreciationTableLine(p0)
+}
+
+// Table 2000000169 Development_Copy
+
+// DevelopmentCopy represents Table 2000000169: Development_Copy
+// (generated from the table definition). Its business logic — the table and field
+// triggers — is in business-logic/tables, registered with RegisterDevelopmentCopyLogic.
+type DevelopmentCopy = developmentcopy.DevelopmentCopy
+
+const DevelopmentCopyTableID = developmentcopy.DevelopmentCopyTableID
+const DevelopmentCopyTableName = developmentcopy.DevelopmentCopyTableName
+
+var DevelopmentCopy_FieldNo = developmentcopy.DevelopmentCopy_FieldNo
+
+type DevelopmentCopyOnInsert = developmentcopy.DevelopmentCopyOnInsert
+
+type DevelopmentCopyOnModify = developmentcopy.DevelopmentCopyOnModify
+
+type DevelopmentCopyOnDelete = developmentcopy.DevelopmentCopyOnDelete
+
+type DevelopmentCopyOnRename = developmentcopy.DevelopmentCopyOnRename
+
+type DevelopmentCopyOnBeforeInsert = developmentcopy.DevelopmentCopyOnBeforeInsert
+
+type DevelopmentCopyOnBeforeModify = developmentcopy.DevelopmentCopyOnBeforeModify
+
+type DevelopmentCopyOnBeforeDelete = developmentcopy.DevelopmentCopyOnBeforeDelete
+
+type DevelopmentCopyOnBeforeRename = developmentcopy.DevelopmentCopyOnBeforeRename
+
+// RegisterDevelopmentCopyLogic adds business logic to Development_Copy: a value whose methods are
+// triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
+// registered logic of an enabled app runs, in registration order; the first error stops the
+// operation. Call it from an init function (an extension app: from its Register). It panics on a method named like a trigger that the table does not have (a
+// misspelled trigger, or a field renamed or removed in the definition), so the program
+// does not start with a trigger that would never run.
+func RegisterDevelopmentCopyLogic(p0 any) {
+	developmentcopy.RegisterDevelopmentCopyLogic(p0)
+}
+
+// GetDevelopmentCopy reads the single Development_Copy record (classic SETUP.GET) in the database
+// and company of another record (from, e.g. the record a trigger works on) — a blank one, with
+// the definition's defaults, when it does not exist yet
+func GetDevelopmentCopy(p0 tables.Source) *DevelopmentCopy {
+	return developmentcopy.GetDevelopmentCopy(p0)
+}
+
+// GetDevelopmentCopyTableSchema returns the SQLite schema
+func GetDevelopmentCopyTableSchema() string {
+	return developmentcopy.GetDevelopmentCopyTableSchema()
+}
+
+// GetDevelopmentCopyPostgresTableSchema returns the PostgreSQL schema
+func GetDevelopmentCopyPostgresTableSchema() string {
+	return developmentcopy.GetDevelopmentCopyPostgresTableSchema()
+}
+
+// NewDevelopmentCopy returns a Development_Copy record in the database and company of another
+// record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
+func NewDevelopmentCopy(p0 tables.Source) *DevelopmentCopy {
+	return developmentcopy.NewDevelopmentCopy(p0)
 }
 
 // Table 11 Dimension_1

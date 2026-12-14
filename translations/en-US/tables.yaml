@@ -7484,6 +7484,19 @@ tables:
       refused_requests: "Refused Requests"
       no_of_objects: "No. of Objects"
       no_of_lines: "No. of Lines"
+  development_copy:
+    caption: "Development Copy"
+    fields:
+      primary_key: "Primary Key"
+      loaded_at: "Loaded At"
+      loaded_by: "Loaded By"
+      source_file: "Source File"
+      source_version: "Source Version"
+      safety_version: "Safety Version"
+      jobs_on_hold: "Jobs On Hold"
+      users_deactivated: "Users Deactivated"
+      tokens_revoked: "Tokens Revoked"
+      ai_agents_stopped: "AI Agents Stopped"
   refused_posting:
     caption: "Refused Posting"
     fields:

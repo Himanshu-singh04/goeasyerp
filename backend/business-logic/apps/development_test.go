@@ -124,7 +124,7 @@ func TestDevelopmentAllowed(t *testing.T) {
 	db := src.GetDB()
 	for _, rec := range []interface {
 		CreateTableWithDBType(database.Executor, string, database.DBType) error
-	}{&gtables.User{}, &gtables.Company{}} {
+	}{&gtables.User{}, &gtables.Company{}, &gtables.DevelopmentCopy{}} {
 		if err := rec.CreateTableWithDBType(db, "", database.DBTypeSQLite); err != nil {
 			t.Fatal(err)
 		}

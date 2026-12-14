@@ -402,6 +402,8 @@ messages:
   CODE_COVERAGE_SHOW_OBJECTS: "Show Objects"
   CODE_COVERAGE_SHOW_LINES: "Show Lines"
   CODE_COVERAGE_UNAVAILABLE: "Code Coverage cannot record on this server."
+  DEV_COPY_NOTE: "Development copy of production (base %1, loaded %2). It holds real data: delete it when you are done."
+  DEV_COPY_DELETE: "This development copy of production was loaded %1 days ago and holds real data: delete it (docker compose down -v)."
   ZOOM_TITLE: "Zoom"
   ZOOM_SEARCH: "Search fields"
   ZOOM_FIELD_NO: "No."

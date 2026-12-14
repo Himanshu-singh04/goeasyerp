@@ -549,6 +549,52 @@ scripts/prod.sh exec -T db psql -U openerp -d restore_test     # look around, th
 scripts/prod.sh exec -T db dropdb -U openerp restore_test
 ```
 
+## A production copy for development
+
+A problem in production is best investigated on a copy of its database in a development
+container — with Code Coverage or the debugger — so production keeps its speed and nobody is
+paused (a breakpoint or a recording holds the whole server). The copy holds real data: names,
+addresses, e-mails. Keep it on a machine only the developer uses and delete it when done.
+
+1. On the production server, take a backup (`scripts/backup.sh`) and copy the dump to the
+   developer's machine (scp, an encrypted disk — never a shared folder or a ticket).
+2. On the developer's machine, set up the development container for **production's version**
+   (the VS Code extension's Download Base, or the compose files of that release). Start it once.
+3. Load the copy, in the folder with the development container's compose files:
+
+   ```bash
+   scripts/load-prod-copy.sh ~/prod-2026-12-14.dump
+   ```
+
+   It stops the backend and the app builder, replaces the development database with the dump,
+   runs the safety step and starts the containers again. On Windows the VS Code extension's
+   GoEasyERP: Load Production Copy will do the same (in a coming release of the extension).
+4. Log in with a production user who has SUPER, with that user's production password.
+
+The safety step (`api-server prepare-dev-copy`, run by the script) makes sure the copy cannot act
+like production, in one transaction:
+
+- every Job Queue entry of every company is put On Hold — nothing runs by itself;
+- every user without a SUPER role is deactivated, and so are the API-only and AI agent users;
+- the API tokens are revoked, the AI agents switched off (they would read the real mailbox);
+- e-mail (SMTP Setup) is switched off;
+- App Build Setup is set to the local builder: the container builds the installed extension
+  apps again at their pinned versions, so the code is production's (maintenance until done);
+- the database is marked a development copy (table 2000000169), with who loaded it and when.
+
+It refuses a copy of another base version than the container runs (`--allow-version-mismatch`
+goes on anyway: the code and its line numbers then differ from production's), and it runs only
+in a container started for development (`GOEASYERP_DEV_ENDPOINT=true`). The development endpoint
+and Code Coverage accept the copy while its rules hold: a user switched on again, an AI agent or
+an API token makes them refuse it again.
+
+**Never copy `prod.env`** to the development machine. The copy's stored secrets (the SMTP
+password, AI provider keys, mailbox passwords) are encrypted with production's key and stay
+unreadable there — on purpose. Every page shows a strip saying the database is a development
+copy; after 30 days it asks for the copy to be deleted, and the server warns at every start.
+Delete it with `docker compose -f docker-compose.local.yml -f docker-compose.dev.yml down -v` (the
+database volume goes with it), and the dump file too.
+
 ## Changing the database password
 
 `POSTGRES_PASSWORD` is required (the compose file refuses to start without it) and is only

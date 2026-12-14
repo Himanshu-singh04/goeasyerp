@@ -17,6 +17,7 @@ import type { CompanyInfo } from '#lib/utils/company.js';
 import type { MainMenuTextLine } from '#lib/utils/mainMenuText.js';
 import type { AboutInfo } from '#lib/utils/about.js';
 import type { CodeCoverageStatus } from '#lib/utils/codeCoverage.js';
+import type { DevelopmentCopy } from '#lib/utils/developmentCopy.js';
 import { showNotes } from '#lib/utils/notes.js';
 import { fetchAnswering } from '#lib/utils/questions.js';
 import { ask } from '#lib/stores/question.js';
@@ -277,6 +278,12 @@ export const api = {
 	async codeCoverageStatus(): Promise<CodeCoverageStatus> {
 		const response = await fetch(`${API_BASE}/code-coverage/status`);
 		return handleApiResponse<CodeCoverageStatus>(response, 'code coverage status');
+	},
+
+	/** A production copy loaded for development (null on every other database) */
+	async developmentCopy(): Promise<DevelopmentCopy | null> {
+		const response = await fetch(`${API_BASE}/development-copy`);
+		return handleApiResponse<DevelopmentCopy | null>(response, 'development copy');
 	},
 
 	/** Code Coverage: start (the last recording deleted) or stop (the recording stored) */

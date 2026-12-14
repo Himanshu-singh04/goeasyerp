@@ -7484,6 +7484,19 @@ tables:
       refused_requests: "Avviste forespørsler"
       no_of_objects: "Antall objekter"
       no_of_lines: "Antall linjer"
+  development_copy:
+    caption: "Utviklingskopi"
+    fields:
+      primary_key: "Primærnøkkel"
+      loaded_at: "Lastet"
+      loaded_by: "Lastet av"
+      source_file: "Kildefil"
+      source_version: "Kildeversjon"
+      safety_version: "Sikkerhetsversjon"
+      jobs_on_hold: "Jobber satt på vent"
+      users_deactivated: "Brukere deaktivert"
+      tokens_revoked: "Tokener tilbakekalt"
+      ai_agents_stopped: "AI-agenter stoppet"
   refused_posting:
     caption: "Avvist bokføring"
     fields:

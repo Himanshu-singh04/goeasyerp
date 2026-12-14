@@ -535,7 +535,17 @@ A file belongs to the object registered in it (`Register<Table>Logic`, `codeunit
 "(other business logic)". While a recording runs, the server answers other users' requests with
 "… is recording Code Coverage" and the Job Queue waits, so the recording holds only your work.
 Only one recording at a time; Start deletes the last one. It records only on a database that the
-development endpoint accepts (no production data).
+development endpoint accepts (no production data — or a production copy, below).
+
+**A production copy.** To find out what goes wrong in production, load a copy of the production
+database into the development container (`scripts/load-prod-copy.sh <dump>`; the extension's
+Load Production Copy is coming) and record or debug there — production keeps its speed and nobody waits.
+The copy's safety step (`api-server prepare-dev-copy`) puts every job On Hold, deactivates every
+user but the SUPER users, revokes the API tokens and switches the AI agents and e-mail off; the
+development endpoint and Code Coverage then accept the copy while that still holds. The container
+must run production's base version (the copy is refused otherwise), and it builds the installed
+apps again at their versions. Every page shows that it is a copy; it holds real data, so delete it
+when you are done. docs/operations.md, "A production copy for development".
 
 
 ## 13. RecordRef, FieldRef and RecordID

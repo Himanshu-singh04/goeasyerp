@@ -59,6 +59,12 @@ func main() {
 		log.Fatalf("Refusing to start: %s", refusal)
 	}
 
+	// A production copy loaded into a development container: the safety step, then exit
+	// (devcopy.go) — in the base program, before any app bundle or server starts
+	if len(os.Args) > 1 && os.Args[1] == commandPrepareDevCopy {
+		os.Exit(runPrepareDevCopy(os.Args[2:], os.Stdout))
+	}
+
 	// The installation's own builds of its extension apps: the bundle of this version runs
 	// instead of this program (or the server waits in maintenance until it is built)
 	// A switch to a newer build: the program that started this one handed its socket over —
@@ -216,6 +222,7 @@ func main() {
 			}
 		}
 	}()
+	logDevelopmentCopy(db.GetConnection(), secretsDBType)
 	if err := blapps.SyncObjects(db.GetConnection(), secretsDBType); err != nil {
 		log.Printf("WARNING: objects: %v", err)
 	}

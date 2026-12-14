@@ -460,6 +460,11 @@ export const CODE_COVERAGE = {
 	UNAVAILABLE: 'CODE_COVERAGE_UNAVAILABLE'
 } as const;
 
+export const DEV_COPY = {
+	NOTE: 'DEV_COPY_NOTE', // %1 base version, %2 date loaded
+	DELETE: 'DEV_COPY_DELETE' // %1 days since loaded
+} as const;
+
 export const ZOOM = {
 	TITLE: 'ZOOM_TITLE',
 	SEARCH: 'ZOOM_SEARCH',

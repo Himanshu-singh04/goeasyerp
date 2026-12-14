@@ -52,9 +52,14 @@ func envTrue(name string) bool {
 
 // DevelopmentAllowed: the database may take development publishes — it does not look like a
 // production database: every company with customers is a demo company, and it has at most
-// devMaxUsers users. reason says why not.
+// devMaxUsers users; or it is a production copy the safety step has prepared (devcopy.go),
+// while its rules still hold. reason says why not.
 func DevelopmentAllowed(db database.Executor, dbType database.DBType) (bool, string) {
 	src := ftables.DBSource(db, "", dbType)
+	copyOf := DevelopmentCopy(db, dbType)
+	if copyOf != nil {
+		return devCopyStillSafe(src)
+	}
 	user := gtables.NewUser(src)
 	users := user.Count()
 	if users > devMaxUsers {

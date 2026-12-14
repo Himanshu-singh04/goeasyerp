@@ -25,6 +25,7 @@
 	import QuestionDialog from '#lib/components/QuestionDialog.svelte';
 	import MaintenanceNotice from '#lib/components/MaintenanceNotice.svelte';
 	import ZoomPanel from '#lib/components/ZoomPanel.svelte';
+	import DevelopmentCopyStrip from '#lib/components/DevelopmentCopyStrip.svelte';
 	import { installMaintenanceWatch } from '#lib/utils/maintenance.js';
 	import { installTabCompany } from '#lib/utils/tabCompany.js';
 	import { installAppUpdateReload, reloadForUpdate, reloadsAtOnce } from '#lib/utils/appUpdate.js';
@@ -109,6 +110,7 @@
 <div class="min-h-screen flex flex-col app-root">
 	{#if !detached}
 		<MenuBar />
+		<DevelopmentCopyStrip />
 		<Breadcrumb />
 	{/if}
 	<main class="flex-1" class:overflow-hidden={!detached}>

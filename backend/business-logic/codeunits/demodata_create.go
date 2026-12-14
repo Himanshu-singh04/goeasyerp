@@ -160,6 +160,12 @@ func demoDataOptions(size demodata.Size, vat bool, progress func(int, demodata.P
 // test or trial installation starts from known data. A company with customers is left as it
 // is (false). Nothing is changed when it fails.
 func CreateDemoDataIfEmpty(db database.Executor, company string, dbType database.DBType, parameter string) (bool, demodata.Counts, error) {
+	// a production copy loaded for development (Development Copy) never gets demo data, also
+	// in a company of it without customers
+	devCopy := gtables.NewDevelopmentCopy(ftables.DBSource(db, "", dbType))
+	if devCopy.Get(types.NewCode("")) {
+		return false, demodata.Counts{}, nil
+	}
 	cust := gtables.NewCustomer(ftables.DBSource(db, company, dbType))
 	if !cust.IsEmpty() {
 		return false, demodata.Counts{}, nil

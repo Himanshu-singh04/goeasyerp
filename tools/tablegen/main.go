@@ -499,6 +499,9 @@ func main() {
 		os.Exit(1)
 	}
 
+	if siftNotesHidden > 0 {
+		fmt.Printf("%d FlowField note(s) on SIFT keys not shown (%s=false)\n", siftNotesHidden, envSIFTWarnings)
+	}
 	fmt.Printf("✓ Generated %d table(s) in %s\n", len(all), *outDir)
 }
 
@@ -1174,11 +1177,29 @@ func validateSIFTKeys(def *TableDef) error {
 	return nil
 }
 
+// envSIFTWarnings: "false" counts the SIFT notes of resolveFlowFieldSIFT instead of printing
+// them (set by docker-compose.dev.yml for the app builder)
+const envSIFTWarnings = "TABLEGEN_SIFT_WARNINGS"
+
+// siftNotesHidden: the SIFT notes not printed
+var siftNotesHidden int
+
+// siftNote prints a SIFT note, or counts it when the notes are switched off
+func siftNote(format string, args ...any) {
+	if strings.EqualFold(strings.TrimSpace(os.Getenv(envSIFTWarnings)), "false") {
+		siftNotesHidden++
+		return
+	}
+	fmt.Printf(format, args...)
+}
+
 // resolveFlowFieldSIFT picks, for each Sum/Count FlowField, a SIFT key on its source table
 // whose fields contain every flow filter field and (Sum) whose sum index fields contain
 // the summed field — the key with the fewest fields. Without one the FlowField sums the
 // entries; when the source table has SIFT keys that is reported, as it is likely a
-// removed sum index field.
+// removed sum index field — one line per FlowField, or only counted (siftNotes) when
+// TABLEGEN_SIFT_WARNINGS is "false" (the development container's builder: the lines are
+// about the base and fill an app developer's build log).
 func resolveFlowFieldSIFT(def *TableDef, byStruct map[string]*TableDef) {
 	for i := range def.Table.Fields {
 		f := &def.Table.Fields[i]
@@ -1206,12 +1227,12 @@ func resolveFlowFieldSIFT(def *TableDef, byStruct map[string]*TableDef) {
 		var hasSIFT bool
 		f.SIFTKey, hasSIFT = pickSIFTKey(source, f, fixed)
 		if f.SIFTKey == "" && hasSIFT {
-			fmt.Printf("⚠ %s.%s: no SIFT key of %s covers it, sums the entries\n", def.Table.Name, f.Name, source.Table.Name)
+			siftNote("⚠ %s.%s: no SIFT key of %s covers it, sums the entries\n", def.Table.Name, f.Name, source.Table.Name)
 		}
 		if len(f.FilterRefs) > 0 {
 			f.SIFTKeyFiltered, _ = pickSIFTKey(source, f, all)
 			if f.SIFTKeyFiltered == "" && hasSIFT {
-				fmt.Printf("⚠ %s.%s: no SIFT key of %s covers it with its FlowFilters, sums the entries when one is set\n", def.Table.Name, f.Name, source.Table.Name)
+				siftNote("⚠ %s.%s: no SIFT key of %s covers it with its FlowFilters, sums the entries when one is set\n", def.Table.Name, f.Name, source.Table.Name)
 			}
 		}
 	}

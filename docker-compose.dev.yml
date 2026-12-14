@@ -45,3 +45,6 @@ services:
       # debugging: a publish that asks for it gets a debug build — the base's own code and the
       # apps' built without optimizations, the debugger and the build's own source in the bundle
       APP_BUILD_DEBUG: ${GOEASYERP_DEBUG:-true}
+      # the table code generator's notes on FlowFields without a SIFT key concern the base, not
+      # the app: one count line in the build log instead of a hundred (true: list them)
+      TABLEGEN_SIFT_WARNINGS: ${TABLEGEN_SIFT_WARNINGS:-false}

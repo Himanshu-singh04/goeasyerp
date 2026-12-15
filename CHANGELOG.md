@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.1.229](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.228...v0.1.229) (2026-12-15)
+
+
+### Features
+
+* an app template new extension apps start from ([1c369ba](https://github.com/hansjlachmann/goeasyerp/commit/1c369baadbd57c8982b3f32c21ccae72aaa36b8d))
+* check that an extension app has every text in every language ([46589cf](https://github.com/hansjlachmann/goeasyerp/commit/46589cf811120901306719c5fa209963fbac38b3))
+
+
+### Bug Fixes
+
+* room for large percentages in Balance Comp. - Prev. Year ([4a58b9e](https://github.com/hansjlachmann/goeasyerp/commit/4a58b9e7d5a455af6ef1280635e61fe51ae51360))
+
 ## [0.1.228](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.227...v0.1.228) (2026-12-14)
 
 

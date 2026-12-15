@@ -300,10 +300,20 @@ and nothing of it is saved.
 
 | Event | Passes | When |
 |-------|--------|------|
-| `salesposting.OnBeforePost` | `*salesposting.BeforePost` (the sales header) | a sales document is about to be posted — an error refuses it |
-| `salesposting.OnAfterPost` | `*salesposting.AfterPost` (the header, ShipmentNo, InvoiceNo, CrMemoNo) | a sales document was posted |
-| `purchposting.OnBeforePost` | `*purchposting.BeforePost` (the purchase header) | a purchase document is about to be posted — an error refuses it |
-| `purchposting.OnAfterPost` | `*purchposting.AfterPost` (the header, ReceiptNo, InvoiceNo, CrMemoNo) | a purchase document was posted |
+| `salesposting.OnBeforePost` | `*salesposting.BeforePost` (the sales header, DropShipment) | a sales document is about to be posted — an error refuses it |
+| `salesposting.OnAfterPost` | `*salesposting.AfterPost` (the header, ShipmentNo, InvoiceNo, CrMemoNo, DropShipment) | a sales document was posted |
+| `purchposting.OnBeforePost` | `*purchposting.BeforePost` (the purchase header, DropShipment) | a purchase document is about to be posted — an error refuses it |
+| `purchposting.OnAfterPost` | `*purchposting.AfterPost` (the header, ReceiptNo, InvoiceNo, CrMemoNo, DropShipment) | a purchase document was posted |
+
+After a posting the numbers say what was posted: an order that stays open has its Ship, Receive
+and Invoice off again.
+
+A **drop shipment** posts two orders at once: shipping the sales order receives the purchase
+order linked to it, and receiving the purchase order ships the sales order. The linked order runs
+its own events too (since 0.1.231), with `DropShipment` true: before the posting it has Ship or
+Receive on, Invoice off and the dates it is posted on; the quantities are those of the order the
+user posts. An error from either order's event stops the whole posting. The user may never have
+opened the linked order, so name it in the message.
 
 More events are added to the base where an app needs one: ask for it with the point in the code
 and what the app needs to see or change there.

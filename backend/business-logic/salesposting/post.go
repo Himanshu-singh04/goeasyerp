@@ -6,6 +6,7 @@ import (
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/genjnl"
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/itemjnl"
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/noseries"
+	"github.com/hansjlachmann/goeasyerp/backend/business-logic/postingevents"
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/projectjnl"
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/reservmgt"
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/resjnl"
@@ -54,7 +55,9 @@ type SalesPost struct {
 	// drop shipments: what the lines received on purchase order lines, and the purchase entry the
 	// line shipping now is applied to
 	dropShipPostBuffer []*dropShipPostBuffer
-	applToItemEntry    int
+	// the linked orders received, with the receipt written for each
+	dropShipments   []postingevents.DropShipment
+	applToItemEntry int
 
 	// What was posted: the posted documents' numbers, and whether the document is gone
 	ShipmentNo types.Code
@@ -138,6 +141,10 @@ func (p *SalesPost) Run(salesHeader *gtables.SalesHeader) error {
 		}
 	}
 	err = p.finalize()
+	if err != nil {
+		return err
+	}
+	err = p.publishAfterDropShipments()
 	if err != nil {
 		return err
 	}

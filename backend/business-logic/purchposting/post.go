@@ -6,6 +6,7 @@ import (
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/genjnl"
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/itemjnl"
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/noseries"
+	"github.com/hansjlachmann/goeasyerp/backend/business-logic/postingevents"
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/projectjnl"
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/purchpost"
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/reservmgt"
@@ -52,7 +53,9 @@ type PurchPost struct {
 
 	// drop shipments: what the lines shipped on sales order lines
 	dropShipPostBuffer []*dropShipPostBuffer
-	faLineNo           int
+	// the linked orders shipped, with the shipment written for each
+	dropShipments []postingevents.DropShipment
+	faLineNo      int
 
 	// What was posted: the posted documents' numbers, and whether the document is gone
 	ReceiptNo types.Code
@@ -149,6 +152,10 @@ func (p *PurchPost) Run(purchHeader *gtables.PurchaseHeader) error {
 		}
 	}
 	err = p.finalize()
+	if err != nil {
+		return err
+	}
+	err = p.publishAfterDropShipments()
 	if err != nil {
 		return err
 	}

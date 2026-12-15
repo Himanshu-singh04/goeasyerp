@@ -20,12 +20,13 @@ import (
 // objectRuleExempt: the platform packages of business-logic, which implement no object (the
 // ABSOLUTE RULE "Object identity" names them); every other package declares its objects
 var objectRuleExempt = map[string]string{
-	"apps":       "installed apps and the Object table itself",
-	"migrations": "schema migrations",
-	"scheduler":  "the Job Queue poller (runs the jobs' objects)",
-	"themerepo":  "theme installation",
-	"demodata":   "the demo data loader (codeunit 901 Create Demo Data runs it)",
-	"pages":      "triggers of pages, which are objects by their YAML",
+	"apps":          "installed apps and the Object table itself",
+	"migrations":    "schema migrations",
+	"scheduler":     "the Job Queue poller (runs the jobs' objects)",
+	"themerepo":     "theme installation",
+	"demodata":      "the demo data loader (codeunit 901 Create Demo Data runs it)",
+	"postingevents": "the events of codeunits 80 and 90, which declare themselves",
+	"pages":         "triggers of pages, which are objects by their YAML",
 }
 
 // declaration is an object a package's source declares: objects.Codeunit/Page/Report/Table

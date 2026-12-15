@@ -1,7 +1,10 @@
 package purchposting
 
 import (
+	"slices"
+
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/noseries"
+	"github.com/hansjlachmann/goeasyerp/backend/business-logic/postingevents"
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/tables"
 	apperrors "github.com/hansjlachmann/goeasyerp/backend/foundation/errors"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/system"
@@ -28,7 +31,8 @@ type dropShipPostBuffer struct {
 // invoiced at once, and leaves at least what the sale still has to invoice; receiving — each
 // sales order gets a shipping no. Only orders: an invoice line got from a drop shipment's receipt
 // carries the link of its order line as it was, and is checked through that order line
-// (checkDropShipmentReceiptInvoice).
+// (checkDropShipmentReceiptInvoice). The sales orders shipped now get their OnBeforePost, so an
+// app can refuse them.
 func (p *PurchPost) checkDropShipments() error {
 	purchHeader := p.purchHeader
 	if purchHeader.Document_type != gtables.PurchaseHeader_Document_type.Order {
@@ -64,8 +68,13 @@ func (p *PurchPost) checkDropShipments() error {
 	if !purchHeader.Receive {
 		return nil
 	}
+	var shippedOrderNos []types.Code
 	salesOrderHeader := gtables.NewSalesHeader(purchHeader)
 	for found := purchLine.FindSetBuffered(); found; found = purchLine.Next() {
+		qtyToReceive, _, _, _ := p.qtysToPost(purchLine)
+		if purchLine.Type == gtables.PurchaseLine_Type.Item && !qtyToReceive.IsZero() && !slices.Contains(shippedOrderNos, purchLine.Sales_order_no) {
+			shippedOrderNos = append(shippedOrderNos, purchLine.Sales_order_no)
+		}
 		if salesOrderHeader.No == purchLine.Sales_order_no {
 			continue
 		}
@@ -89,6 +98,29 @@ func (p *PurchPost) checkDropShipments() error {
 			if err != nil {
 				return err
 			}
+		}
+	}
+	for _, orderNo := range shippedOrderNos {
+		err := postingevents.BeforeDropShipmentSales(purchHeader, p.dropShipment(orderNo, ""))
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// dropShipment: a sales order shipped on the purchase document's dates
+func (p *PurchPost) dropShipment(orderNo, shipmentNo types.Code) postingevents.DropShipment {
+	return postingevents.DropShipment{OrderNo: orderNo, DocumentNo: shipmentNo,
+		PostingDate: p.purchHeader.Posting_date, DocumentDate: p.purchHeader.Document_date}
+}
+
+// publishAfterDropShipments: OnAfterPost of the sales orders shipped
+func (p *PurchPost) publishAfterDropShipments() error {
+	for _, linked := range p.dropShipments {
+		err := postingevents.AfterDropShipmentSales(p.purchHeader, linked)
+		if err != nil {
+			return err
 		}
 	}
 	return nil
@@ -199,6 +231,7 @@ func (p *PurchPost) insertDropShipShipments() error {
 		if err != nil {
 			return err
 		}
+		p.dropShipments = append(p.dropShipments, p.dropShipment(orderNo, salesShptHeader.No))
 		for _, buffer := range byOrder[orderNo] {
 			salesOrderLine := gtables.NewSalesLine(purchHeader)
 			err = salesOrderLine.GetOrError(map[string]interface{}{"document_type": int(gtables.SalesLine_Document_type.Order),

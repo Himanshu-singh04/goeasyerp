@@ -1,33 +1,21 @@
 package purchposting
 
-import (
-	"github.com/hansjlachmann/goeasyerp/backend/foundation/events"
-	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
-	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
-)
+import "github.com/hansjlachmann/goeasyerp/backend/business-logic/postingevents"
 
 // Events of the purchase posting (codeunit 90) that extension apps subscribe to (see
 // foundation/events). Both run inside the posting's transaction: a subscriber's error stops
-// the posting and nothing of it is saved.
+// the posting and nothing of it is saved. They also run for an order a drop shipment posts
+// along with the order linked to it (DropShipment); package postingevents defines them.
 
-// BeforePost is what OnBeforePost passes: the document about to be posted (its Receive and
-// Invoice say what) — a subscriber may refuse it with an error
-type BeforePost struct {
-	PurchHeader *gtables.PurchaseHeader
-}
+// BeforePost is what OnBeforePost passes
+type BeforePost = postingevents.BeforePurchPost
 
-// AfterPost is what OnAfterPost passes: the document posted and the numbers of the documents
-// the posting wrote (blank when it wrote none); the document itself may be deleted already
-type AfterPost struct {
-	PurchHeader *gtables.PurchaseHeader
-	ReceiptNo   types.Code
-	InvoiceNo   types.Code
-	CrMemoNo    types.Code
-}
+// AfterPost is what OnAfterPost passes
+type AfterPost = postingevents.AfterPurchPost
 
 var (
 	// OnBeforePost: a purchase document is about to be posted
-	OnBeforePost = events.New[*BeforePost]("Purch.-Post.OnBeforePost")
+	OnBeforePost = postingevents.OnBeforePurchPost
 	// OnAfterPost: a purchase document was posted
-	OnAfterPost = events.New[*AfterPost]("Purch.-Post.OnAfterPost")
+	OnAfterPost = postingevents.OnAfterPurchPost
 )

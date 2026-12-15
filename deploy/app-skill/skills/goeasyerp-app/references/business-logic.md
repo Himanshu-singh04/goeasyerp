@@ -120,9 +120,15 @@ func addInvoicePoints(e *salesposting.AfterPost) error {
 `CrMemoNo` (purchases), blank when the posting made none. `BeforePost` has the header only; a
 document's totals come from `salespost.SumSalesLines(header, salespost.General)` and
 `purchpost.SumPurchLines(header, purchpost.General)` (in `backend/business-logic/`), in the
-document's currency and in local currency. With a drop shipment, posting
-one order also receives or ships the other, whose events do not run. These four events are all there are in
-0.1.229. When an app needs another, say so: it has to be added to the base.
+document's currency and in local currency. After a posting use the numbers, not the header's
+`Ship`, `Receive` or `Invoice`: an order that stays open has them off again.
+
+A drop shipment posts two orders at once, a sales order and the purchase order linked to it. From
+0.1.231 the linked order runs its events too, with `e.DropShipment` true; a refusal stops both, so
+name the order in the message — the user may not have opened it. The quantities posted are those
+of the other order. Before that the linked order's events do not run.
+
+These four events are all there are. When an app needs another, say so: it has to be added to the base.
 
 ## Page functions
 

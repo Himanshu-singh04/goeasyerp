@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.231](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.230...v0.1.231) (2026-12-15)
+
+
+### Bug Fixes
+
+* a drop shipment's linked order runs its posting events too ([0fdf9f5](https://github.com/hansjlachmann/goeasyerp/commit/0fdf9f52bc767532237725ef654e1f2f4a08f3ed))
+* an app's tests see the base's messages and print its reports ([fecab96](https://github.com/hansjlachmann/goeasyerp/commit/fecab961ca817ae31f035f4a8a9e19efa7e4ae0b))
+
 ## [0.1.230](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.229...v0.1.230) (2026-12-15)
 
 

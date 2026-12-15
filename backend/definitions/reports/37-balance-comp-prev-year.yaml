@@ -53,7 +53,7 @@ report:
             - {text: THIS_YEAR, x: 175, y: 5, width: 26, align: right, bold: true}
             - {text: LAST_YEAR, x: 202, y: 5, width: 26, align: right, bold: true}
             - {text: DIFFERENCE, x: 229, y: 5, width: 26, align: right, bold: true}
-            - {text: PCT, x: 256, y: 5, width: 14, align: right, bold: true}
+            - {text: PCT, x: 256, y: 5, width: 17, align: right, bold: true}
             - {line: true, x: 0, y: 11}
         - type: body
           print_if: is_total
@@ -68,7 +68,7 @@ report:
             - {value: amount_4, x: 175, y: 0, width: 26, align: right, blank_zero: true, bold: true}
             - {value: amount_5, x: 202, y: 0, width: 26, align: right, blank_zero: true, bold: true}
             - {value: amount_6, x: 229, y: 0, width: 26, align: right, blank_zero: true, bold: true}
-            - {value: amount_7, x: 256, y: 0, width: 14, align: right, blank_zero: true, decimal_places: "1:1", bold: true}
+            - {value: amount_7, x: 256, y: 0, width: 17, align: right, blank_zero: true, decimal_places: "1:1", bold: true}
         - type: body
           print_unless: is_total
           height: 4.2
@@ -82,4 +82,4 @@ report:
             - {value: amount_4, x: 175, y: 0, width: 26, align: right, blank_zero: true}
             - {value: amount_5, x: 202, y: 0, width: 26, align: right, blank_zero: true}
             - {value: amount_6, x: 229, y: 0, width: 26, align: right, blank_zero: true}
-            - {value: amount_7, x: 256, y: 0, width: 14, align: right, blank_zero: true, decimal_places: "1:1"}
+            - {value: amount_7, x: 256, y: 0, width: 17, align: right, blank_zero: true, decimal_places: "1:1"}

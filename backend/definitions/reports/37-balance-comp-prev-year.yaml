@@ -43,13 +43,13 @@ report:
           height: 13
           elements:
             - {text: NO, x: 0, y: 5, width: 16, bold: true}
-            - {text: NAME, x: 17, y: 5, width: 60, bold: true}
-            - {text: NET_CHANGE, x: 78, y: 1, width: 95, align: center, bold: true}
-            - {text: BALANCE_AT_DATE, x: 175, y: 1, width: 95, align: center, bold: true}
-            - {text: THIS_YEAR, x: 78, y: 5, width: 26, align: right, bold: true}
-            - {text: LAST_YEAR, x: 105, y: 5, width: 26, align: right, bold: true}
-            - {text: DIFFERENCE, x: 132, y: 5, width: 26, align: right, bold: true}
-            - {text: PCT, x: 159, y: 5, width: 14, align: right, bold: true}
+            - {text: NAME, x: 17, y: 5, width: 57, bold: true}
+            - {text: NET_CHANGE, x: 75, y: 1, width: 98, align: center, bold: true}
+            - {text: BALANCE_AT_DATE, x: 175, y: 1, width: 98, align: center, bold: true}
+            - {text: THIS_YEAR, x: 75, y: 5, width: 26, align: right, bold: true}
+            - {text: LAST_YEAR, x: 102, y: 5, width: 26, align: right, bold: true}
+            - {text: DIFFERENCE, x: 129, y: 5, width: 26, align: right, bold: true}
+            - {text: PCT, x: 156, y: 5, width: 17, align: right, bold: true}
             - {text: THIS_YEAR, x: 175, y: 5, width: 26, align: right, bold: true}
             - {text: LAST_YEAR, x: 202, y: 5, width: 26, align: right, bold: true}
             - {text: DIFFERENCE, x: 229, y: 5, width: 26, align: right, bold: true}
@@ -60,11 +60,11 @@ report:
           height: 4.2
           elements:
             - {field: "no", x: 0, y: 0, width: 16, bold: true}
-            - {value: name, x: 17, y: 0, width: 60, bold: true}
-            - {value: amount_0, x: 78, y: 0, width: 26, align: right, blank_zero: true, bold: true}
-            - {value: amount_1, x: 105, y: 0, width: 26, align: right, blank_zero: true, bold: true}
-            - {value: amount_2, x: 132, y: 0, width: 26, align: right, blank_zero: true, bold: true}
-            - {value: amount_3, x: 159, y: 0, width: 14, align: right, blank_zero: true, decimal_places: "1:1", bold: true}
+            - {value: name, x: 17, y: 0, width: 57, bold: true}
+            - {value: amount_0, x: 75, y: 0, width: 26, align: right, blank_zero: true, bold: true}
+            - {value: amount_1, x: 102, y: 0, width: 26, align: right, blank_zero: true, bold: true}
+            - {value: amount_2, x: 129, y: 0, width: 26, align: right, blank_zero: true, bold: true}
+            - {value: amount_3, x: 156, y: 0, width: 17, align: right, blank_zero: true, decimal_places: "1:1", bold: true}
             - {value: amount_4, x: 175, y: 0, width: 26, align: right, blank_zero: true, bold: true}
             - {value: amount_5, x: 202, y: 0, width: 26, align: right, blank_zero: true, bold: true}
             - {value: amount_6, x: 229, y: 0, width: 26, align: right, blank_zero: true, bold: true}
@@ -74,11 +74,11 @@ report:
           height: 4.2
           elements:
             - {field: "no", x: 0, y: 0, width: 16}
-            - {value: name, x: 17, y: 0, width: 60}
-            - {value: amount_0, x: 78, y: 0, width: 26, align: right, blank_zero: true}
-            - {value: amount_1, x: 105, y: 0, width: 26, align: right, blank_zero: true}
-            - {value: amount_2, x: 132, y: 0, width: 26, align: right, blank_zero: true}
-            - {value: amount_3, x: 159, y: 0, width: 14, align: right, blank_zero: true, decimal_places: "1:1"}
+            - {value: name, x: 17, y: 0, width: 57}
+            - {value: amount_0, x: 75, y: 0, width: 26, align: right, blank_zero: true}
+            - {value: amount_1, x: 102, y: 0, width: 26, align: right, blank_zero: true}
+            - {value: amount_2, x: 129, y: 0, width: 26, align: right, blank_zero: true}
+            - {value: amount_3, x: 156, y: 0, width: 17, align: right, blank_zero: true, decimal_places: "1:1"}
             - {value: amount_4, x: 175, y: 0, width: 26, align: right, blank_zero: true}
             - {value: amount_5, x: 202, y: 0, width: 26, align: right, blank_zero: true}
             - {value: amount_6, x: 229, y: 0, width: 26, align: right, blank_zero: true}

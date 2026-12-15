@@ -130,6 +130,22 @@ var brokenAllowed = map[string]bool{
 	"5634 text:G_L_ENTRY_NO":        true,
 }
 
+// layoutFitRuns: the languages and work dates the reports are printed with. The work date is
+// always set — many reports print up to it when no date is given, and with the real date a
+// layout would fail on some later day without a change. The demo's own day in every language;
+// later days (other periods, other amounts) in one: 15 December gave report 37 a change of
+// -36,257.8 %, wider than its column was.
+var layoutFitRuns = []struct {
+	language string
+	workDate time.Time
+}{
+	{"en-US", time.Date(2026, 10, 6, 0, 0, 0, 0, time.Local)},
+	{"nb-NO", time.Date(2026, 10, 6, 0, 0, 0, 0, time.Local)},
+	{"da-DK", time.Date(2026, 10, 6, 0, 0, 0, 0, time.Local)},
+	{"nb-NO", time.Date(2026, 12, 15, 0, 0, 0, 0, time.Local)},
+	{"nb-NO", time.Date(2026, 12, 31, 0, 0, 0, 0, time.Local)},
+}
+
 // Every printed report prints the demo data in every language without cutting a text that
 // must be read whole (wider than its element: pdf.PlacedText.Full) and without breaking a
 // word of a wrapped text (Result.Broken)
@@ -151,8 +167,10 @@ func TestPrintedLayoutsFit(t *testing.T) {
 	}
 	var problems []problem
 	printed := 0
-	for _, language := range []string{"en-US", "nb-NO", "da-DK"} {
+	for _, run := range layoutFitRuns {
+		language := run.language
 		fcodeunits.SetCurrentContext("", "", "demo", language)
+		fcodeunits.SetCurrentWorkDate(types.NewDateFromTime(run.workDate))
 		for _, id := range ids {
 			if layoutFitSkipped[id] != "" {
 				continue
@@ -162,7 +180,7 @@ func TestPrintedLayoutsFit(t *testing.T) {
 			result, err := reports.Execute(id, tx, "demo", database.DBTypeSQLite, reports.RunOptions{Output: reports.OutputPDF, Options: layoutFitOptions[id], Filters: layoutFitFilters[id]})
 			_ = ftables.Rollback(tx)
 			if err != nil {
-				t.Errorf("report %d (%s) does not print the demo data: %v", id, language, err)
+				t.Errorf("report %d (%s, work date %s) does not print the demo data: %v", id, language, run.workDate.Format("2006-01-02"), err)
 				continue
 			}
 			printed++

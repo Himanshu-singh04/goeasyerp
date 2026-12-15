@@ -45,6 +45,6 @@ echo "Checking the page and menu definitions, their captions and the installed a
 go test ./backend/api/handlers ./backend/business-logic/apps ./backend/foundation/apps ./cmd/api-server -count=1
 
 echo "Running the app's own tests (its Go code against the merged base)..."
-(cd "$app" && go test ./... -count=1)
+(cd "$app" && CGO_ENABLED=0 go test ./... -count=1)  # no C compiler: as on a developer's machine with managed Go
 
 echo "✓ The base application builds with $app"

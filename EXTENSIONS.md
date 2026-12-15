@@ -288,6 +288,44 @@ routines and reports register with numbers from its series, as the base applicat
 English text shown to users), and no posting that would leave the general ledger out of balance
 (the base refuses it).
 
+### Testing the app (`backend/apptest`)
+
+An app's tests are ordinary Go tests (`*_test.go` next to its code). `apptest.New` gives each
+test a company of its own — every table of the application with the app's fields, the company
+record, the app's logic installed — in a database file that is removed when the test ends. It
+needs no container, no network and no C compiler (pure-Go SQLite), so the tests run the same way
+in VS Code, on the command line and in the app's CI:
+
+```go
+func TestTierFollowsPoints(t *testing.T) {
+	c := apptest.New(t, apptest.App(appID, Register)) // appID: the id in application.yaml
+	cust := gtables.NewCustomer(c)                    // the company is a record source
+	cust.No = "C1"
+	if !cust.Insert(true) {
+		t.Fatal(cust.TriggerError())
+	}
+	…
+}
+```
+
+- `apptest.Demo("SMALL")` fills the company with the demo data (routine 901; also `SMALL VAT`,
+  `LARGE`). It is made once per test run, with the app installed — its triggers and event
+  subscribers run on the demo's postings too — and copied for each test: the first test waits a
+  few seconds, the others milliseconds. A test changes only its own copy.
+- `apptest.Today(date)` sets the date the demo is made around and the work date; set it in a
+  test that checks dates, so it does not depend on the day it runs.
+- The test runs as the user `TEST` in the company `test` (routines, `system.UserId`,
+  `system.WorkDate`). `c.DB()` is the database for code that takes one (a transaction:
+  `ftables.BeginTransaction(c.DB())`).
+- An app is installed once per test run; a test that does not name it runs with the app
+  disabled. Tests with different apps or options must not run in parallel (`t.Parallel`).
+- The database is SQLite, not PostgreSQL: SQL the base writes for both behaves the same, and
+  the app's own code reaches the database only through the generated records.
+- `apptest` is for tests only: the app audit refuses it in the app's other code.
+
+The test app `testdata/apps/loyalty-points` has two examples: a customer's tier following its
+points, and the demo's posted invoices giving points through the app's event.
+
 ### What an app's Go code may use (the app audit)
 
 Every app is audited before an installation builds it into the server — by the installation's

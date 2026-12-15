@@ -47,6 +47,7 @@ func TestRulesRefuse(t *testing.T) {
 		{"database", goFile(`import "github.com/hansjlachmann/goeasyerp/backend/foundation/database"; var _ database.DBType`), RuleImport, BaseModule + "/backend/foundation/database"},
 		{"base tables", goFile(`import ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"; var _ = ftables.Commit`), RuleImport, BaseModule + "/backend/foundation/tables"},
 		{"apps", goFile(`import "github.com/hansjlachmann/goeasyerp/backend/business-logic/apps"; var _ = apps.InstallApp`), RuleImport, BaseModule + "/backend/business-logic/apps"},
+		{"apptest outside tests", goFile(`import "github.com/hansjlachmann/goeasyerp/backend/apptest"; var _ = apptest.New`), RuleImport, BaseModule + "/backend/apptest"},
 		{"GetDB", goFile("func f(c interface{ GetDB() any }) { _ = c.GetDB() }"), RuleForbidden, "GetDB"},
 		{"Exec", goFile("func f(c interface{ Exec(string) }) { c.Exec(\"DROP TABLE x\") }"), RuleForbidden, "Exec"},
 		{"ChangeCompany", goFile("func f(c interface{ ChangeCompany(string) }) { c.ChangeCompany(\"other\") }"), RuleForbidden, "ChangeCompany"},

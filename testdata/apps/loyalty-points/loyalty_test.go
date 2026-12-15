@@ -1,15 +1,10 @@
 package loyaltypoints
 
 import (
-	"database/sql"
 	"testing"
 
-	_ "github.com/mattn/go-sqlite3"
-
-	"github.com/hansjlachmann/goeasyerp/backend/business-logic/tables"
-	"github.com/hansjlachmann/goeasyerp/backend/foundation/database"
+	"github.com/hansjlachmann/goeasyerp/backend/apptest"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/extensions"
-	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
 )
@@ -20,28 +15,10 @@ const appID = "0f72f6dc-d125-44df-90c1-e61420d854fe"
 // The app's OnModify runs after the base application's: the tier follows the points, and the
 // base's Last Date Modified is still set
 func TestTierFollowsPoints(t *testing.T) {
-	db, err := sql.Open("sqlite3", ":memory:")
-	if err != nil {
-		t.Fatal(err)
-	}
-	db.SetMaxOpenConns(1)
-	t.Cleanup(func() { _ = db.Close() })
-	if err := tables.CreateCompanyTables(db, "test", database.DBTypeSQLite); err != nil {
-		t.Fatal(err)
-	}
-	src := ftables.DBSource(db, "test", database.DBTypeSQLite)
-	extensions.Install(appID, Register)
-	t.Cleanup(func() { extensions.SetDisabled() })
-
-	for code, min := range map[string]int{"SILVER": 100, "GOLD": 500} {
-		tier := gtables.NewLPLoyaltyTier(src)
-		tier.Code = types.Code(code)
-		tier.Min_points = min
-		if !tier.Insert(true) {
-			t.Fatalf("insert tier %s: %v", code, tier.TriggerError())
-		}
-	}
-	cust := gtables.NewCustomer(src)
+	// a company of its own with the app installed (backend/apptest)
+	c := apptest.New(t, apptest.App(appID, Register))
+	insertTiers(t, c)
+	cust := gtables.NewCustomer(c)
 	cust.No = "C1"
 	if !cust.Insert(false) {
 		t.Fatal("insert customer")
@@ -86,5 +63,41 @@ func TestTierFollowsPoints(t *testing.T) {
 	extensions.SetDisabled()
 	if err := cust.Validate("lp_tier_code", types.Code("NOSUCH")); err == nil {
 		t.Error("a tier that does not exist accepted with the app enabled")
+	}
+}
+
+// insertTiers adds the tiers SILVER (100 points) and GOLD (500)
+func insertTiers(t *testing.T, c *apptest.Company) {
+	t.Helper()
+	for code, min := range map[string]int{"SILVER": 100, "GOLD": 500} {
+		tier := gtables.NewLPLoyaltyTier(c)
+		tier.Code = types.Code(code)
+		tier.Min_points = min
+		if !tier.Insert(true) {
+			t.Fatalf("insert tier %s: %v", code, tier.TriggerError())
+		}
+	}
+}
+
+// On the demo company (routine 901's SMALL demo, made with the app installed, once, and copied
+// for each test): the demo's posted invoices gave their customers points through the app's
+// event, and a customer gets its tier with the next change
+func TestDemoInvoicesGivePoints(t *testing.T) {
+	c := apptest.New(t, apptest.App(appID, Register), apptest.Demo("SMALL"))
+	cust := gtables.NewCustomer(c)
+	cust.SetFilter("lp_loyalty_points", ">0")
+	if !cust.FindFirst() {
+		t.Fatal("no demo customer got points from the demo's posted invoices")
+	}
+	if cust.Lp_loyalty_points%pointsPerInvoice != 0 {
+		t.Errorf("customer %s has %d points: not %d per invoice", cust.No, cust.Lp_loyalty_points, pointsPerInvoice)
+	}
+	insertTiers(t, c)
+	cust.Lp_loyalty_points = 600
+	if !cust.Modify(true) {
+		t.Fatalf("modify: %v", cust.TriggerError())
+	}
+	if cust.Lp_tier_code != "GOLD" {
+		t.Errorf("600 points: tier %q, want GOLD", cust.Lp_tier_code)
 	}
 }

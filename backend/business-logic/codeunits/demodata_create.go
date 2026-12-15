@@ -8,6 +8,7 @@ import (
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/reminderissue"
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/reports"
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/salesposting"
+	"time"
 
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/bomjnl"
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/demodata"
@@ -153,6 +154,19 @@ func (c *DemoDataCreate) create(jobQueue *gtables.JobQueue, ts *i18n.Translation
 func demoDataOptions(size demodata.Size, vat bool, progress func(int, demodata.Phase)) demodata.Options {
 	return demodata.Options{Size: size, VAT: vat, Progress: progress, ItemJnlPostLine: openItemJnlPostLine, BOMJnlPostLine: openBOMJnlPostLine, SalesPost: openSalesPost, PurchPost: openPurchPost, GenJnlPostLine: openGenJnlPostLine, ProjectJnlPostLine: openProjectJnlPostLine, Journals: true,
 		ReminderIssue: openReminderIssue, FinChrgMemoIssue: openFinChrgMemoIssue, AdjustExchRates: adjustExchRates}
+}
+
+// CreateDemoData fills an empty company with the demo data of codeunit 901 (parameter as its
+// job parameter: SMALL, LARGE VAT …), its dates around today (zero: the current date) — for
+// tests that need a whole company (backend/apptest)
+func CreateDemoData(db database.Executor, company string, dbType database.DBType, parameter string, today time.Time) (demodata.Counts, error) {
+	size, vat, err := demodata.ParseParameter(parameter)
+	if err != nil {
+		return demodata.Counts{}, err
+	}
+	opts := demoDataOptions(size, vat, nil)
+	opts.Today = today
+	return demodata.Create(db, company, dbType, opts)
 }
 
 // CreateDemoDataIfEmpty fills a company that has no customers with the demo data of codeunit

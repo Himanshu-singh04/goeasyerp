@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.228](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.227...v0.1.228) (2026-12-14)
+
+
+### Features
+
+* stop the debugger where an error is raised (breakOnError) ([fcc67cc](https://github.com/hansjlachmann/goeasyerp/commit/fcc67cc6c033f44ae1d6883f26b8c329898029e1))
+
 ## [0.1.227](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.226...v0.1.227) (2026-12-14)
 
 

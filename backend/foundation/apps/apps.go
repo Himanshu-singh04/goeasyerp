@@ -10,6 +10,7 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/projectroot"
 	"gopkg.in/yaml.v3"
 )
 
@@ -358,21 +359,11 @@ func LoadInstalled() ([]*App, error) {
 // BasePath is the base application's application.yaml, relative to the project root
 const BasePath = "backend/definitions/application.yaml"
 
-// LoadBase reads the base application's application.yaml (the project root is the directory
-// with go.mod, searched upwards from the working directory)
+// LoadBase reads the base application's application.yaml (see projectroot)
 func LoadBase() (*App, error) {
-	dir, err := os.Getwd()
+	root, err := projectroot.Find()
 	if err != nil {
 		return nil, err
 	}
-	for {
-		if _, err := os.Stat(filepath.Join(dir, "go.mod")); err == nil {
-			return Load(filepath.Join(dir, BasePath))
-		}
-		parent := filepath.Dir(dir)
-		if parent == dir {
-			return nil, fmt.Errorf("project root not found (no go.mod)")
-		}
-		dir = parent
-	}
+	return Load(filepath.Join(root, BasePath))
 }

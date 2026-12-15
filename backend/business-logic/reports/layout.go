@@ -12,6 +12,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/projectroot"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
 	"gopkg.in/yaml.v3"
 )
@@ -238,7 +239,7 @@ func loadLayouts() (map[int]*Layout, error) {
 	layoutsOnce.Do(func() {
 		dir := LayoutsDir
 		if dir == "" {
-			root, err := projectRoot()
+			root, err := projectroot.Find()
 			if err != nil {
 				layoutsErr = err
 				return
@@ -467,24 +468,4 @@ func (l *Layout) TextKeys() []string {
 	}
 	sort.Strings(keys)
 	return keys
-}
-
-// projectRoot is the directory with go.mod, from the working directory up (the release image
-// has go.mod as the marker too)
-func projectRoot() (string, error) {
-	dir, err := os.Getwd()
-	if err != nil {
-		return "", err
-	}
-	for {
-		_, err := os.Stat(filepath.Join(dir, "go.mod"))
-		if err == nil {
-			return dir, nil
-		}
-		parent := filepath.Dir(dir)
-		if parent == dir {
-			return "", fmt.Errorf("project root not found (no go.mod)")
-		}
-		dir = parent
-	}
 }

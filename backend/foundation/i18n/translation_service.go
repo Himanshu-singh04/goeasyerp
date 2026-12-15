@@ -8,6 +8,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/projectroot"
 	"gopkg.in/yaml.v3"
 )
 
@@ -43,14 +44,24 @@ func (s *TranslationService) LoadTranslations() error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	// Get project root (assuming we're in src/foundation/i18n)
-	rootPath, err := findProjectRoot()
+	rootPath, err := projectroot.Find()
 	if err != nil {
 		return fmt.Errorf("failed to find project root: %w", err)
 	}
 
-	translationsPath := filepath.Join(rootPath, "translations")
+	return s.loadDir(filepath.Join(rootPath, "translations"))
+}
 
+// LoadDir loads the translation files of another folder (<language>/*.yaml) over those loaded:
+// an extension app's own texts in its tests
+func (s *TranslationService) LoadDir(translationsPath string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.loadDir(translationsPath)
+}
+
+// loadDir loads every language's files of a translations folder
+func (s *TranslationService) loadDir(translationsPath string) error {
 	// Check if translations directory exists
 	if _, err := os.Stat(translationsPath); os.IsNotExist(err) {
 		return fmt.Errorf("translations directory not found: %s", translationsPath)
@@ -383,29 +394,6 @@ func (s *TranslationService) GetAllMessages(language string) map[string]string {
 	}
 
 	return result
-}
-
-// findProjectRoot finds the project root directory
-func findProjectRoot() (string, error) {
-	// Start from current working directory
-	dir, err := os.Getwd()
-	if err != nil {
-		return "", err
-	}
-
-	// Walk up until we find go.mod
-	for {
-		if _, err := os.Stat(filepath.Join(dir, "go.mod")); err == nil {
-			return dir, nil
-		}
-
-		parent := filepath.Dir(dir)
-		if parent == dir {
-			// Reached root without finding go.mod
-			return "", fmt.Errorf("project root not found (no go.mod)")
-		}
-		dir = parent
-	}
 }
 
 // normalizeTableName converts table names to snake_case for translation lookup

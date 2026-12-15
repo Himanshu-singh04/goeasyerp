@@ -7,6 +7,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/projectroot"
 	"gopkg.in/yaml.v3"
 )
 
@@ -44,7 +45,7 @@ func (r *Registry) LoadPages() error {
 	defer r.mu.Unlock()
 
 	// Get project root
-	rootPath, err := findProjectRoot()
+	rootPath, err := projectroot.Find()
 	if err != nil {
 		return fmt.Errorf("failed to find project root: %w", err)
 	}
@@ -110,7 +111,7 @@ func (r *Registry) LoadMenu() error {
 	defer r.mu.Unlock()
 
 	// Get project root
-	rootPath, err := findProjectRoot()
+	rootPath, err := projectroot.Find()
 	if err != nil {
 		return fmt.Errorf("failed to find project root: %w", err)
 	}
@@ -168,7 +169,7 @@ func (r *Registry) GetMenuByName(menuName string) *MenuDefinition {
 	}
 
 	// Get project root
-	rootPath, err := findProjectRoot()
+	rootPath, err := projectroot.Find()
 	if err != nil {
 		fmt.Printf("Warning: Failed to find project root for menu: %v\n", err)
 		return r.GetMenu()
@@ -213,29 +214,6 @@ func (r *Registry) GetAllPages() map[int]*PageDefinition {
 	}
 
 	return pages
-}
-
-// findProjectRoot finds the project root directory
-func findProjectRoot() (string, error) {
-	// Start from current working directory
-	dir, err := os.Getwd()
-	if err != nil {
-		return "", err
-	}
-
-	// Walk up until we find go.mod
-	for {
-		if _, err := os.Stat(filepath.Join(dir, "go.mod")); err == nil {
-			return dir, nil
-		}
-
-		parent := filepath.Dir(dir)
-		if parent == dir {
-			// Reached root without finding go.mod
-			return "", fmt.Errorf("project root not found (no go.mod)")
-		}
-		dir = parent
-	}
 }
 
 // LookupPage returns the list page that shows a table's records — the page a lookup's "New"

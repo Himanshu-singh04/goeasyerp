@@ -7,6 +7,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/projectroot"
 	"gopkg.in/yaml.v3"
 )
 
@@ -104,7 +105,7 @@ func (tm *TableMetadata) Load() error {
 	tm.mu.Lock()
 	defer tm.mu.Unlock()
 
-	rootPath, err := findProjectRoot()
+	rootPath, err := projectroot.Find()
 	if err != nil {
 		return fmt.Errorf("failed to find project root: %w", err)
 	}

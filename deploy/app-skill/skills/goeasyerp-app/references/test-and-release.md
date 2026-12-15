@@ -29,8 +29,9 @@ SQLite file: no server, container or C compiler.
   test's one database connection.
 - Nobody answers dialogs in a test: `RequestInput` returns nil and `Confirm` false. Put the work
   into a function of its own and test that.
-- In 0.1.229 the app's own texts are there in tests, but the base's messages appear as their
-  keys (`errors.ERR_FIELD_ERROR`). Test that an error came, not its wording.
+- From 0.1.231 the base's messages are there in tests as the user sees them (English), and its
+  printed reports print. Before that the base's messages appear as their keys
+  (`errors.ERR_FIELD_ERROR`): with a lower `min_version`, test that an error came, not its wording.
 - No `t.Parallel()`.
 
 ```go example/loyalty_test.go

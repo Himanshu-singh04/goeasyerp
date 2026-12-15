@@ -1,9 +1,11 @@
 package loyaltypoints
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/hansjlachmann/goeasyerp/backend/apptest"
+	"github.com/hansjlachmann/goeasyerp/backend/business-logic/reports"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/extensions"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
@@ -99,5 +101,32 @@ func TestDemoInvoicesGivePoints(t *testing.T) {
 	}
 	if cust.Lp_tier_code != "GOLD" {
 		t.Errorf("600 points: tier %q, want GOLD", cust.Lp_tier_code)
+	}
+}
+
+// In an app's tests the base application's messages are there as the user sees them, with the
+// captions of the app's fields, and its printed reports find their layouts — though the tests
+// run in the app's folder
+func TestBaseMessagesAndPrintouts(t *testing.T) {
+	c := apptest.New(t, apptest.App(appID, Register), apptest.Demo("SMALL"))
+	cust := gtables.NewCustomer(c)
+	if !cust.FindFirst() {
+		t.Fatal("no demo customer")
+	}
+	err := cust.Validate("lp_tier_code", types.Code("NOSUCH"))
+	if err == nil {
+		t.Fatal("a tier that does not exist was accepted")
+	}
+	want := "Loyalty Tier 'NOSUCH' does not exist"
+	if err.Error() != want {
+		t.Errorf("the base's message is %q, want %q", err.Error(), want)
+	}
+
+	result, err := reports.Execute(101, c.GetDB(), c.GetCompany(), c.GetDBType(), reports.RunOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(result.PDF), "%PDF-") {
+		t.Errorf("Customer - List printed %d bytes, no PDF (%s)", len(result.PDF), result.Message)
 	}
 }

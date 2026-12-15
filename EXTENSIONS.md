@@ -358,6 +358,9 @@ func TestTierFollowsPoints(t *testing.T) {
 - The test runs as the user `TEST` in the company `test` (routines, `system.UserId`,
   `system.WorkDate`). `c.DB()` is the database for code that takes one (a transaction:
   `ftables.BeginTransaction(c.DB())`).
+- Messages, captions and report layouts are the merged application's, with the app's own
+  `translations/` over them (since 0.1.231; before, the base's messages appeared as their keys):
+  a test can check a message's text, and post and print.
 - An app is installed once per test run; a test that does not name it runs with the app
   disabled. Tests with different apps or options must not run in parallel (`t.Parallel`).
 - The database is SQLite, not PostgreSQL: SQL the base writes for both behaves the same, and

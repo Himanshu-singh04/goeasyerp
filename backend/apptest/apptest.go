@@ -23,6 +23,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"sync"
@@ -37,6 +38,8 @@ import (
 	fcodeunits "github.com/hansjlachmann/goeasyerp/backend/foundation/codeunits"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/database"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/extensions"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/i18n"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/projectroot"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
 )
@@ -49,6 +52,33 @@ const (
 	// Language: the language of the test user's texts and messages
 	Language = "en-US"
 )
+
+// useBaseFiles: the definitions, report layouts and translations are read from the base
+// application this package belongs to — the merged one the app is tested with —, not from the
+// app's folder, where its tests run. The app's own translations are read over them, so a text
+// changed in the app counts without merging again.
+var useBaseFiles = sync.OnceValue(func() error {
+	_, file, _, ok := runtime.Caller(0)
+	base := filepath.Dir(filepath.Dir(filepath.Dir(file)))
+	if ok {
+		_, err := os.Stat(filepath.Join(base, "backend", "definitions"))
+		ok = err == nil
+	}
+	if !ok {
+		return nil // built without source paths (-trimpath): the files are searched for as usual
+	}
+	projectroot.Set(base)
+	own, err := projectroot.Nearest()
+	if err != nil || own == base {
+		return nil
+	}
+	translations := filepath.Join(own, "translations")
+	_, err = os.Stat(translations)
+	if err != nil {
+		return nil // an app without texts
+	}
+	return i18n.GetInstance().LoadDir(translations)
+})
 
 // Option sets up a test company (App, Demo, Today)
 type Option func(*config)
@@ -128,6 +158,10 @@ func New(t testing.TB, opts ...Option) *Company {
 	}
 	if cfg.today.IsZero() {
 		Today(time.Now())(&cfg)
+	}
+	err := useBaseFiles()
+	if err != nil {
+		t.Fatalf("apptest: reading the app's translations: %v", err)
 	}
 	enableApps(cfg.apps)
 

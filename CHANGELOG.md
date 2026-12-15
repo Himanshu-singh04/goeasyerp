@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.230](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.229...v0.1.230) (2026-12-15)
+
+
+### Features
+
+* an agent skill for writing extension apps ([b0715eb](https://github.com/hansjlachmann/goeasyerp/commit/b0715eb79c50c4bac1b7338d1c50c3df6e8a543d))
+
 ## [0.1.229](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.228...v0.1.229) (2026-12-15)
 
 

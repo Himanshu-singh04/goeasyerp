@@ -20,6 +20,9 @@ git ls-files -co --exclude-standard -z -- ':!frontend' | while IFS= read -r -d '
 done | tar --null -T - -cf - | tar -C "$work" -xf -
 
 cd "$work"
+echo "Checking the app's texts (every caption in every language of the base)..."
+go run ./tools/extmerge --check-texts --core backend/definitions --translations translations --extensions "$app"
+
 echo "Merging $app into the base definitions..."
 go run ./tools/extmerge --core backend/definitions --extensions "$app" --output merged \
   --translations translations --translations-output merged-translations --go-root .

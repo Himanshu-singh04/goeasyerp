@@ -1,7 +1,8 @@
 # Builds and tests the app against the GoEasyERP base release it targets, as an installation's
-# build does: the app's definitions merged into the base, the table code generated again, the
-# program built, the base's page, menu, caption and installed-app checks, the app's own tests,
-# go vet, gofmt and the app audit that runs before every installation builds the app.
+# build does: the app audit that runs before every installation builds the app, the app's texts
+# (every caption in every language), its definitions merged into the base, the table code
+# generated again, the program built, the base's page, menu, caption and installed-app checks,
+# the app's own tests, go vet and gofmt.
 name: CI
 
 on:
@@ -67,6 +68,10 @@ jobs:
       - name: Audit the app's code
         working-directory: base
         run: go run ./cmd/app-audit ../app
+
+      - name: Texts in every language
+        working-directory: base
+        run: go run ./tools/extmerge --check-texts --core backend/definitions --translations translations --extensions ../app
 
       - name: Merge the app into the base
         working-directory: base

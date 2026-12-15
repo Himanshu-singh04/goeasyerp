@@ -232,6 +232,22 @@ as files of their own (`<prefix>-<file>.yaml`). An app only adds texts: a key th
 application or another app already has is refused, as is a language the base application does
 not have.
 
+**Checking the texts.** The merge tool lists what is missing:
+
+```bash
+go run ./tools/extmerge --check-texts --core backend/definitions --translations translations \
+  --extensions ../my-app            # in the base repository; --json for tools
+```
+
+It merges the app as a build does (writing nothing) and lists, per language and file, every text
+the app's definitions need and the base (or an app it depends on) does not have — its tables'
+captions, the fields and option values it adds, its pages' captions and calculated fields, the
+actions, sections and menu entries it adds — and every message the app has in one language but
+not in another, each with what needs it and YAML to paste (the app's text in another language as
+the suggestion, to translate). Keys of its caption files that nothing needs are warnings (a
+misspelt key). It fails while a text is missing; an installation's build only warns, and the
+pages show the names instead. The template's CI runs it.
+
 ## 8. Business logic — the app's Go module
 
 The app's Go code is a Go module in its directory (`go.mod` next to `application.yaml`). Its

@@ -34,6 +34,7 @@ type options struct {
 	translationsOutput string
 	goRoot             string // the base repository: go.work and the apps' Go code installation are written there
 	verbose            bool
+	quietTexts         bool // no warning about missing texts (--check-texts reports them itself)
 }
 
 func main() {
@@ -47,6 +48,8 @@ func main() {
 	flag.StringVar(&opts.translationsOutput, "translations-output", "", "Path to output merged translations directory")
 	flag.StringVar(&opts.goRoot, "go-root", "", "The base repository being built: link the apps' Go code (go.work, backend/installedapps/apps_gen.go)")
 	flag.BoolVar(&opts.verbose, "verbose", false, "Enable verbose output")
+	checkOnly := flag.Bool("check-texts", false, "Only check the apps' texts: every caption their definitions need, in every language of the base (needs --core, --translations and the apps; writes nothing)")
+	asJSON := flag.Bool("json", false, "With --check-texts: the report as JSON")
 	flag.Parse()
 
 	opts.apps = extensions
@@ -57,6 +60,18 @@ func main() {
 			os.Exit(1)
 		}
 		opts.apps = append(opts.apps, found...)
+	}
+	if *checkOnly {
+		if opts.core == "" || len(opts.apps) == 0 {
+			fmt.Fprintln(os.Stderr, "Usage: extmerge --check-texts --core <path> --translations <path> (--extensions <app dir> ... | --apps <dir of apps>) [--json]")
+			os.Exit(1)
+		}
+		err := checkTexts(opts, *asJSON, os.Stdout)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
+		return
 	}
 	if opts.core == "" || len(opts.apps) == 0 || opts.output == "" {
 		fmt.Fprintln(os.Stderr, "Usage: extmerge --core <path> (--extensions <app dir> ... | --apps <dir of apps>) --output <path> [--translations <path> --translations-output <path>]")
@@ -156,6 +171,10 @@ func merge(opts options) error {
 		}
 	}
 	err = mergeAppTranslations(ordered[1:], dirOf, opts)
+	if err != nil {
+		return err
+	}
+	err = warnMissingTexts(opts, os.Stderr)
 	if err != nil {
 		return err
 	}

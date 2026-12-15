@@ -8,3 +8,4 @@ common:
   menu:
     loyalty_tiers: "Lojalitetsnivåer"
     update_loyalty_tiers: "Oppdater lojalitetsnivåer"
+    start_loyalty_year: "Start nytt lojalitetsår"

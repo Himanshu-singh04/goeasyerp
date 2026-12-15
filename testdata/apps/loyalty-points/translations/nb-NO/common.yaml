@@ -3,7 +3,9 @@ common:
   actions:
     reset_points: "Nullstill poeng"
     loyalty_tiers: "Fordelsnivåer"
+    expire_points: "La poeng utløpe"
   sections:
     loyalty: "Fordelsprogram"
   menu:
     loyalty_tiers: "Fordelsnivåer"
+    expire_points: "La poeng utløpe"

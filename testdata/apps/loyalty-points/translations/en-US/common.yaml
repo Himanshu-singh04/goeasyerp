@@ -3,7 +3,9 @@ common:
   actions:
     reset_points: "Reset Points"
     loyalty_tiers: "Loyalty Tiers"
+    expire_points: "Expire Points"
   sections:
     loyalty: "Loyalty"
   menu:
     loyalty_tiers: "Loyalty Tiers"
+    expire_points: "Expire Points"

@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 
 	"gopkg.in/yaml.v3"
@@ -332,7 +333,46 @@ func appTextNeeds(dir, mergedDefs string) ([]textNeed, map[string]string, error)
 		walk(def["items"])
 		return nil
 	})
-	return needs, suggestions, err
+	if err != nil {
+		return nil, nil, err
+	}
+
+	// the routines its pages and menu entries run (the base's have their captions)
+	for _, d := range []struct {
+		dir        string
+		extensions bool
+	}{{filepath.Join("custom", "pages"), false}, {"pages", true}, {"menus", true}} {
+		err = eachAppYAML(filepath.Join(dir, d.dir), d.extensions, func(file string, def map[string]interface{}) error {
+			walkRoutines(def, func(id, name string) {
+				add("codeunits."+id+".caption", fmt.Sprintf("routine %s (%s)", id, file), name)
+			})
+			return nil
+		})
+		if err != nil {
+			return nil, nil, err
+		}
+	}
+	return needs, suggestions, nil
+}
+
+// walkRoutines calls fn for every routine a definition runs (run_object: "codeunit:50210") with
+// the name of the action or menu entry that runs it
+func walkRoutines(v interface{}, fn func(id, name string)) {
+	switch t := v.(type) {
+	case map[string]interface{}:
+		id, isRoutine := strings.CutPrefix(fieldString(t, "run_object"), "codeunit:")
+		_, err := strconv.Atoi(id)
+		if isRoutine && err == nil { // not a function of one ("codeunit:229.PrintSalesHeader")
+			fn(id, fieldString(t, "name"))
+		}
+		for _, sub := range t {
+			walkRoutines(sub, fn)
+		}
+	case []interface{}:
+		for _, item := range t {
+			walkRoutines(item, fn)
+		}
+	}
 }
 
 // registryName: a table's name in the registry and the translations — its api_name, else its name

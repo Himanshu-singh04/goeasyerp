@@ -3,6 +3,7 @@
 package loyalty
 
 import (
+	"github.com/hansjlachmann/goeasyerp/backend/business-logic/codeunits"
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/reports"
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/salesposting"
 	fcodeunits "github.com/hansjlachmann/goeasyerp/backend/foundation/codeunits"
@@ -20,6 +21,7 @@ func Register() {
 		functions.For(addPoints), functions.WithDialog())
 	reports.Register(updateTiersID, "lx-update-loyalty-tiers",
 		func() reports.Report { return &updateTiers{} })
+	codeunits.RegisterRoutine(codeunits.Routine{ID: newYearID, Name: "Start Loyalty Year", Run: startLoyaltyYear})
 }
 
 type customerLogic struct{}

@@ -3,6 +3,7 @@
 package loyaltypoints
 
 import (
+	"github.com/hansjlachmann/goeasyerp/backend/business-logic/codeunits"
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/salesposting"
 	fcodeunits "github.com/hansjlachmann/goeasyerp/backend/foundation/codeunits"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/functions"
@@ -18,6 +19,8 @@ func Register() {
 	gtables.RegisterCustomerLogic(customerLogic{})
 	salesposting.OnAfterPost.Subscribe(addInvoicePoints)
 	functions.Register("table", gtables.CustomerTableName, "LpResetPoints", functions.For(resetPoints))
+	codeunits.RegisterRoutine(codeunits.Routine{ID: expirePointsID, Name: "Expire Points",
+		Table: gtables.CustomerTableName, Run: expirePoints})
 }
 
 // resetPoints: the Customer Card's Reset Points — the customer starts again from 0 points

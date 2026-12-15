@@ -1,0 +1,8 @@
+# The test app's routine: its caption and texts
+codeunits:
+  "50010":
+    caption: "Expire Points"
+    texts:
+      CONFIRM: "Remove the points of customers with fewer than %1 points?"
+      EXPIRED: "The points of %1 customers expired."
+      NOT_A_NUMBER: "The parameter %1 is not a number."

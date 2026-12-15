@@ -78,21 +78,26 @@ func Objects() map[objectKey]objectRow {
 			return reports.Caption(reportID, language)
 		}}
 	}
-	codeunitCaption := func(id int) func(string) string {
+	codeunitCaption := func(id int, name string) func(string) string {
 		return func(language string) string {
-			return ts.Translate(fmt.Sprintf("codeunits.%d.caption", id), language)
+			key := fmt.Sprintf("codeunits.%d.caption", id)
+			caption := ts.Translate(key, language)
+			if caption == key {
+				return name // an app's routine without a caption
+			}
+			return caption
 		}
 	}
 	for _, d := range fobjects.Declared() {
 		if d.Type == fobjects.TypeCodeunit {
-			objects[objectKey{gtables.Object_Type.Codeunit, d.ID}] = objectRow{name: d.Name, caption: codeunitCaption(d.ID)}
+			objects[objectKey{gtables.Object_Type.Codeunit, d.ID}] = objectRow{name: d.Name, caption: codeunitCaption(d.ID, d.Name)}
 		}
 	}
 	for id, name := range codeunits.List() {
 		if declared := fobjects.DeclaredName(fobjects.TypeCodeunit, id); declared != "" {
 			name = declared
 		}
-		objects[objectKey{gtables.Object_Type.Codeunit, id}] = objectRow{name: name, runnable: true, caption: codeunitCaption(id)}
+		objects[objectKey{gtables.Object_Type.Codeunit, id}] = objectRow{name: name, runnable: true, caption: codeunitCaption(id, name)}
 	}
 	return objects
 }

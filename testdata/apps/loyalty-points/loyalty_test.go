@@ -130,3 +130,70 @@ func TestBaseMessagesAndPrintouts(t *testing.T) {
 		t.Errorf("Customer - List printed %d bytes, no PDF (%s)", len(result.PDF), result.Message)
 	}
 }
+
+// The app's routine: on a card's customer, as a job with its parameter and log entry, with a
+// parameter it refuses, and not while the app is disabled
+func TestExpirePoints(t *testing.T) {
+	c := apptest.New(t, apptest.App(appID, Register))
+	points := map[string]int{"C1": 10, "C2": 60, "C3": 20}
+	for no, n := range points {
+		cust := gtables.NewCustomer(c)
+		cust.No = types.Code(no)
+		cust.Lp_loyalty_points = n
+		err := cust.InsertOrError(true)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	check := func(want map[string]int) {
+		t.Helper()
+		for no, n := range want {
+			cust := gtables.NewCustomer(c)
+			err := cust.GetOrError(no)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if cust.Lp_loyalty_points != n {
+				t.Errorf("%s: %d points, want %d", no, cust.Lp_loyalty_points, n)
+			}
+		}
+	}
+
+	card := gtables.NewCustomer(c)
+	err := card.GetOrError("C1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := c.RunRoutine(expirePointsID, card)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.Dialog.Message != "The points of 1 customers expired." || !result.Refresh {
+		t.Errorf("from the card: %q", result.Dialog.Message)
+	}
+	check(map[string]int{"C1": 0, "C2": 60, "C3": 20})
+
+	_, err = c.RunJob(expirePointsID, "many")
+	if err == nil || err.Error() != "The parameter many is not a number." {
+		t.Errorf("a parameter that is no number: %v", err)
+	}
+	_, err = c.RunJob(expirePointsID, "100")
+	if err != nil {
+		t.Fatal(err)
+	}
+	check(map[string]int{"C1": 0, "C2": 0, "C3": 0})
+	entry := gtables.NewJobQueueEntry(c)
+	if entry.Count() != 2 || !entry.FindLast() || entry.Status != gtables.JobQueueEntry_Status.Success {
+		t.Errorf("%d log entries, the last %v", entry.Count(), entry.Status)
+	}
+
+	off := apptest.New(t) // without the app: disabled
+	_, err = off.RunRoutine(expirePointsID, nil)
+	if err == nil {
+		t.Error("the routine of a disabled app ran")
+	}
+	_, err = off.RunJob(expirePointsID, "")
+	if err == nil {
+		t.Error("the job of a disabled app ran")
+	}
+}

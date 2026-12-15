@@ -5,9 +5,9 @@
 #
 #   scripts/publish-app-skill.sh v0.1.230 [--dry-run]
 #
-# --dry-run prepares the commit in a temporary clone and shows it without pushing. The skill
-# names the base release it is written for (base-version in SKILL.md); it can be older than the
-# release that carries it.
+# The skill's base-version (SKILL.md) and the example's min_version become that release: its
+# example is built and tested with the release's code. --dry-run prepares the commit in a
+# temporary clone and shows it without pushing.
 set -euo pipefail
 
 repo=hansjlachmann/goeasyerp-skills
@@ -33,6 +33,15 @@ git -C "$work/repo" config user.email "$(git config user.email)"
 find "$work/repo" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
 git archive "$tag" deploy/app-skill | tar -x -C "$work"
 cp -a "$work/deploy/app-skill/." "$work/repo/"
+
+version=${tag#v}
+skill="$work/repo/skills/goeasyerp-app"
+sed -i -e "s/^\(  base-version: \)\"[0-9.]*\"/\1\"$version\"/" \
+  -e "s/\(written for base release \)\*\*[0-9.]*\*\*/\1**$version**/" "$skill/SKILL.md"
+sed -i "s/^\(      min_version: \)[0-9.]*/\1$version/" "$skill/example/application.yaml"
+grep -q "base-version: \"$version\"" "$skill/SKILL.md"
+grep -qF "written for base release **$version**" "$skill/SKILL.md"
+grep -q "min_version: $version" "$skill/example/application.yaml"
 
 cd "$work/repo"
 git add -A

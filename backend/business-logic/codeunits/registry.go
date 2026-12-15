@@ -17,6 +17,7 @@ import (
 var (
 	registry       = make(map[int]fcodeunits.Factory)
 	registryByName = make(map[string]int)
+	routineNames   = make(map[int]string)
 	routineApps    = make(map[int]string) // the extension app that registered it ("" the base application)
 	registryMu     sync.RWMutex
 )
@@ -24,17 +25,27 @@ var (
 // Register adds a codeunit factory to the registry; a number or name registered twice is a
 // programming error (the second would replace the first)
 func Register(id int, name string, factory fcodeunits.Factory) {
-	objects.NoteSource(objects.TypeCodeunit, id, "", 1) // the routine's file (Code Coverage)
+	registryMu.Lock()
+	other, taken := registryByName[name]
+	registryByName[name] = id
+	registryMu.Unlock()
+	if taken {
+		panic(fmt.Sprintf("codeunit name %q registered twice (%d and %d)", name, other, id))
+	}
+	register(id, name, factory, 1)
+}
+
+// register adds a routine under its number; skip: the functions between the one that registers
+// and this one (its file is the routine's, for Code Coverage)
+func register(id int, name string, factory fcodeunits.Factory, skip int) {
+	objects.NoteSource(objects.TypeCodeunit, id, "", skip+1)
 	registryMu.Lock()
 	defer registryMu.Unlock()
 	if _, ok := registry[id]; ok {
 		panic(fmt.Sprintf("codeunit %d registered twice (%s)", id, name))
 	}
-	if _, ok := registryByName[name]; ok {
-		panic(fmt.Sprintf("codeunit name %q registered twice (%d)", name, id))
-	}
 	registry[id] = factory
-	registryByName[name] = id
+	routineNames[id] = name
 	routineApps[id] = extensions.Current()
 }
 
@@ -70,7 +81,7 @@ func List() map[int]string {
 	registryMu.RLock()
 	defer registryMu.RUnlock()
 	result := make(map[int]string)
-	for name, id := range registryByName {
+	for id, name := range routineNames {
 		result[id] = name
 	}
 	return result

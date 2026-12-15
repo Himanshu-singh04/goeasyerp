@@ -117,7 +117,7 @@ func TestTextNeeds(t *testing.T) {
 	writeFile(t, filepath.Join(dir, "app", "custom", "pages", "50000-lp-x.yaml"),
 		"page:\n  id: 50000\n  type: Card\n  name: LP X\n  source_table: LP_X\n  layout:\n    sections:\n      - name: Details\n        fields:\n          - source: total\n            calculated: true\n  actions:\n    - name: Tools\n      items:\n        - name: Recalculate\n")
 	writeFile(t, filepath.Join(dir, "app", "menus", "admin.extend.yaml"),
-		"extends: admin.yaml\nitems:\n  - name: Loyalty\n    items:\n      - name: X Cards\n        page_id: 50000\n")
+		"extends: admin.yaml\nitems:\n  - name: Loyalty\n    items:\n      - name: X Cards\n        page_id: 50000\n      - name: Expire Points\n        run_object: \"codeunit:50010\"\n      - name: Print\n        run_object: \"codeunit:229.PrintSalesHeader\"\n")
 	writeFile(t, filepath.Join(dir, "defs", "tables", "x.yaml"), "table:\n  id: 1\n  name: Other\n")
 	writeFile(t, filepath.Join(dir, "defs", "pages", "1-other.yaml"), "page:\n  id: 1\n  name: Other\n")
 
@@ -135,6 +135,7 @@ func TestTextNeeds(t *testing.T) {
 		"pages.lp_x.caption", "pages.lp_x.fields.total", "common.sections.details",
 		"common.actions.tools", "common.actions.recalculate",
 		"common.menu.loyalty", "common.menu.x_cards",
+		"codeunits.50010.caption",
 	} {
 		if !has(keys, want) {
 			t.Errorf("not needed: %s (got %v)", want, keys)
@@ -142,6 +143,9 @@ func TestTextNeeds(t *testing.T) {
 	}
 	if has(keys, "tables.lp_x.options.kind.") {
 		t.Error("the blank option needs no text")
+	}
+	if has(keys, "codeunits.229.PrintSalesHeader.caption") || suggestions["codeunits.50010.caption"] != "Expire Points" {
+		t.Errorf("routines: suggestion %q, keys %v", suggestions["codeunits.50010.caption"], keys)
 	}
 	if suggestions["tables.lp_x.caption"] != "X" || suggestions["pages.lp_x.caption"] != "X" {
 		t.Errorf("suggestions %q, %q", suggestions["tables.lp_x.caption"], suggestions["pages.lp_x.caption"])

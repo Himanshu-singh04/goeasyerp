@@ -90,6 +90,32 @@ func TestUpdateTiers(t *testing.T) {
 	}
 }
 
+// The routine, run by the Job Queue: every customer starts again from 0 points, keeping the tier
+func TestStartLoyaltyYear(t *testing.T) {
+	c := apptest.New(t, apptest.App(appID, Register))
+	insertTier(t, c, "SILVER", 100)
+	cust := insertCustomer(t, c, "C1", 120)
+	cust.Lx_tier_code = "SILVER"
+	err := cust.ModifyOrError(true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := c.RunJob(newYearID, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.Dialog.Message != "1 customers start again from 0 points." {
+		t.Errorf("message %q", result.Dialog.Message)
+	}
+	err = cust.GetOrError(cust.No)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cust.Lx_points != 0 || cust.Lx_tier_code != "SILVER" {
+		t.Errorf("%d points, tier %q", cust.Lx_points, cust.Lx_tier_code)
+	}
+}
+
 // postSales posts a stored sales document as the Post action does: in a transaction, rolled
 // back when the posting is refused
 func postSales(t *testing.T, c *apptest.Company, documentType int, no types.Code) error {

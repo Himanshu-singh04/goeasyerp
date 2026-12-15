@@ -26,3 +26,8 @@ actions:
     in: Customer
     after: Loyalty Tiers
     run_object: "table:Customer.LpResetPoints"
+  - name: Expire Points
+    caption: Expire Points
+    in: Customer
+    after: Reset Points
+    run_object: "codeunit:50010"

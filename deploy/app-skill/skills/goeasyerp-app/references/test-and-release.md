@@ -25,6 +25,8 @@ SQLite file: no server, container or C compiler.
 - Run a report with
   `reports.Execute(id, c.GetDB(), c.GetCompany(), c.GetDBType(), reports.RunOptions{Options: …})`
   and check `result.Message` and the records. Test files are not audited.
+- Run a routine with `c.RunRoutine(id, record)` as a page does (`nil`: from the menu), or with
+  `c.RunJob(id, "parameter")` as the Job Queue does; the message is `result.Dialog.Message`.
 - **Posting needs a transaction** (below): called on the company itself it waits forever for the
   test's one database connection.
 - Nobody answers dialogs in a test: `RequestInput` returns nil and `Confirm` false. Put the work

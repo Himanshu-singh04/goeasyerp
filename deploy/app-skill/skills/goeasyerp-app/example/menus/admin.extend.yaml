@@ -1,4 +1,4 @@
-# The main menu: the tiers under Sales → Setup, the update under Sales → Activities
+# The main menu: the tiers under Sales → Setup, the batch jobs under Sales → Activities
 extends: admin.yaml
 items:
   - in: [Sales, Setup]
@@ -7,3 +7,6 @@ items:
   - in: [Sales, Activities]
     name: Update Loyalty Tiers
     run_object: "report:50200"
+  - in: [Sales, Activities]
+    name: Start Loyalty Year
+    run_object: "codeunit:50200"

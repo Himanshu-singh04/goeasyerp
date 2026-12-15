@@ -12,6 +12,7 @@ func Register() {
 		functions.For(addPoints), functions.WithDialog())
 	reports.Register(updateTiersID, "lx-update-loyalty-tiers",
 		func() reports.Report { return &updateTiers{} })
+	codeunits.RegisterRoutine(codeunits.Routine{ID: newYearID, Name: "Start Loyalty Year", Run: startLoyaltyYear})
 }
 ```
 
@@ -24,7 +25,8 @@ func Register() {
 | React to or check a whole record | `OnInsert`, `OnModify`, `OnDelete`, `OnRename` |
 | Act when a sales or purchase document is posted | `salesposting` / `purchposting` `OnBeforePost`, `OnAfterPost` |
 | A button on a page that works on its record | a page function |
-| A batch job, also scheduled | a processing-only report |
+| A batch job over a table's records, with filters and options, also scheduled | a processing-only report |
+| Any other job of its own, also scheduled | a routine |
 
 ## Triggers
 
@@ -183,8 +185,37 @@ In a trigger, `reports.Skip()` goes to the next record, `reports.Break()` ends t
 scheduled run has nobody to ask: use `system.GuiAllowed()` before a question.
 
 An app cannot schedule its own job. For "every night", tell the user (and write in the README)
-what to set up in each company, on the Job Queue page: Object Type to Run = Report, Object ID to
-Run = the report's number, the recurrence, and Status = Ready.
+what to set up in each company, on the Job Queue page: Object Type to Run = Report (a routine:
+Codeunit), Object ID to Run = its number, the recurrence, and Status = Ready.
+
+## Routines
+
+A routine is a function with a number of the app's `objects` series, run from the main menu, a
+button (`run_object: "codeunit:50200"`) or the Job Queue. It has no request page: choose a report
+when the user should set filters or options. `codeunits` here is
+`backend/business-logic/codeunits`, not the package of the same name in `foundation`.
+
+```go example/newyear.go
+func startLoyaltyYear(run *codeunits.RoutineRun) error {
+	if run.Interactive() && !system.Confirm(run.Text("CONFIRM")) {
+		return nil
+	}
+	return run.Transaction(func() error {
+		changed := 0
+		cust := gtables.NewCustomer(run)
+```
+
+- Open records from `run`. Write only inside `run.Transaction`, with records opened inside it: an
+  error undoes everything. Ask before it, never inside.
+- `run.Interactive()` is false when the Job Queue runs it: nobody answers questions.
+- `run.Parameter()` is the job's Parameter. The job's log entry is written for you.
+- `Table: gtables.CustomerTableName` in the registration makes it work on a page's record:
+  `cust, ok := run.Record().(*gtables.Customer)`. It is blank from the main menu and nil from the
+  Job Queue (`ok` is false).
+- `run.Text("KEY", values…)` reads the routine's texts in `codeunits.yaml`. Give the values here: a
+  `%1` without one is removed. `run.Message(text)`, `run.Refresh()` and `run.OpenPage(link)` say
+  what happens when it is done.
+- A user needs Execute permission on the routine, as on a report: name it in the README.
 
 ## Messages
 
@@ -220,16 +251,15 @@ the message, so write the text to follow it ("must not be …"). Any other refus
   `log`, `unsafe`.
 - **Calls** such as `GetDB`, `Exec`, `Query`, `Begin`, `ChangeCompany`, `InitTemporary`,
   `Consistent`, `SetCurrentContext`. The name alone is refused, so do not name your own functions
-  like that either.
+  like that either. Nor may a type of the app have a method `GetCompany`, `GetDB` or `GetDBType`.
 - **Assigning to another package's variables.**
-- **Other modules** in `go.mod`, `replace`, build constraints, `//go:generate`.
+- **Other modules** in `go.mod`, `replace`, build constraints, `//go:generate`, dot imports
+  (`import . "…"`).
 
 Never work around the audit. When the task needs one of these, stop and tell the user.
 
-**Not possible for an app in 0.1.229**, although the base does it. Say so instead of trying:
+**Not possible for an app**, although the base does it. Say so instead of trying:
 
-- **Its own routines** (`codeunits.Register`): the factory needs a package the audit refuses. Use
-  a processing-only report or a page function.
 - **Page triggers** (`OnAfterGetRecord`, `OnNewRecord`, `OnOpenPage`): their package is not open
   to apps. Use a stored field, a FlowField or a table trigger.
 - **Printed reports**: an app's layout files are not merged. Only processing-only reports work.

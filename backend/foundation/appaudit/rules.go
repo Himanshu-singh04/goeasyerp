@@ -145,6 +145,22 @@ var forbiddenNames = map[string]string{
 	"Environ":             "reads the server's environment (secrets)",
 }
 
+// forbiddenFunctions: functions of one base package an app may not use, by import path (below the
+// base module) and name
+var forbiddenFunctions = map[string]map[string]string{
+	"backend/business-logic/codeunits": {
+		"Register": "the base's own registration, which hands over the database connection: use codeunits.RegisterRoutine",
+	},
+}
+
+// forbiddenMethods: methods an app may not declare — what makes a type a source of records: a
+// type of the app's own with them opens tables in a company (or database) the app chooses
+var forbiddenMethods = map[string]string{
+	"GetCompany": "a record source of the app's own: it would open records in a company the app chooses",
+	"GetDB":      "a record source of the app's own: it would open records on a database the app chooses",
+	"GetDBType":  "a record source of the app's own: it would open records on a database the app chooses",
+}
+
 // auditGoMod checks the app's go.mod: it requires only the base (and modules App Build Setup
 // allows), with no replace or exclude directives
 func auditGoMod(r *Report, files map[string][]byte, allowed []string) {

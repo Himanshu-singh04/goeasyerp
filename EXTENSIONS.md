@@ -320,8 +320,43 @@ and what the app needs to see or change there.
 
 **Page functions, routines and reports.** A button's `run_object: "table:<Table>.<Function>"`
 calls a function the app registers with `functions.Register("table", "<Table>", "<Function>",
-functions.For(fn))` (with `functions.WithDialog()` when it asks or shows progress); its own
-routines and reports register with numbers from its series, as the base application's do.
+functions.For(fn))` (with `functions.WithDialog()` when it asks or shows progress). Its own
+reports register with `reports.Register` as the base application's do, with numbers from its
+series.
+
+**Routines** (after 0.1.231) register with `codeunits.RegisterRoutine`
+(`backend/business-logic/codeunits`), with a number from the app's object series. The main menu and
+buttons run one with `run_object: "codeunit:<number>"`, the Job Queue by its number; users need
+Execute permission on it.
+
+```go
+codeunits.RegisterRoutine(codeunits.Routine{ID: 50010, Name: "Expire Points", Run: expirePoints})
+
+func expirePoints(run *codeunits.RoutineRun) error {
+	if run.Interactive() && !system.Confirm(run.Text("CONFIRM")) {
+		return nil
+	}
+	return run.Transaction(func() error {
+		cust := gtables.NewCustomer(run) // in the run's company and transaction
+		…
+		run.Message(run.Text("EXPIRED", expired))
+		return nil
+	})
+}
+```
+
+- `Transaction` saves what the function wrote when it returns nil, and undoes it on an error. Open
+  the records inside it, and ask the user before it.
+- `Interactive` is false in a scheduled run, where nobody answers. `Parameter` is the job's
+  Parameter; the job's log entry is written for the app.
+- With `Table` in the registration the routine works on the page's record: `run.Record()`, as it is
+  stored — a blank record from the main menu, nil from the Job Queue.
+- `Message`, `Refresh` (the page reads its data again) and `OpenPage` say what happens afterwards.
+- Its caption and texts are in `translations/<language>/codeunits.yaml`:
+  `codeunits."<number>".caption` and `.texts.<KEY>` (`run.Text`).
+
+While an app is disabled its routines and reports do not run; a job of the Job Queue that runs one
+goes to Error.
 
 **Base conventions apply.** Write logic the way the base application's is written
 (`backend/business-logic/` is the example): the generated record methods (`Get`, `FindSet`/`Next`,
@@ -361,6 +396,8 @@ func TestTierFollowsPoints(t *testing.T) {
 - Messages, captions and report layouts are the merged application's, with the app's own
   `translations/` over them (since 0.1.231; before, the base's messages appeared as their keys):
   a test can check a message's text, and post and print.
+- `c.RunRoutine(number, record)` runs a routine as a page does (a nil record: as the main menu
+  does), `c.RunJob(number, parameter)` as a job of the Job Queue.
 - An app is installed once per test run; a test that does not name it runs with the app
   disabled. Tests with different apps or options must not run in parallel (`t.Parallel`).
 - The database is SQLite, not PostgreSQL: SQL the base writes for both behaves the same, and
@@ -404,6 +441,11 @@ It refuses:
   companies (`ChangeCompany`), other users' rights (`SetCurrentAccess`, `SetCurrentContext`),
   tables on a database of the app's choosing (`InitWithDBType`, `InitTemporary`, `DBSource`), the
   balance check (`Consistent`), the environment (`Getenv`).
+- **Dot imports** (`import . "…"`), and `codeunits.Register`: an app's routines register with
+  `codeunits.RegisterRoutine`.
+- **Record sources of its own:** a type of the app with a method `GetCompany`, `GetDB` or
+  `GetDBType`. Records are opened from what the app was given: a record, an event's record, or the
+  report's or routine's run.
 - **Changing another package's variables** (`pkg.X = …`, `&pkg.X`): an app does not take over
   the base's behaviour.
 - **Modules:** `go.mod` requires only the base (and the modules App Build Setup's *Allowed Go

@@ -130,8 +130,8 @@ actions:
 - `in:` puts an action into a menu button of the page.
 - `promoted: true` gives an action a button of its own; without it the action is in the page's
   Actions menu. `image:` names its icon, as on the base's pages.
-- An action does one thing: `run_page: <no>` or `run_object:` with `"table:<Table>.<Function>"`
-  or `"report:<no>"`.
+- An action does one thing: `run_page: <no>` or `run_object:` with `"table:<Table>.<Function>"`,
+  `"report:<no>"` or `"codeunit:<no>"` (a routine).
 
 **Shortcuts.** Every action that is not inside a menu button needs a `shortcut:`, written
 `Ctrl+Alt+Shift+Key` in that order. An action name has the same key on every page. Browser keys
@@ -150,6 +150,9 @@ items:
   - in: [Sales, Activities]
     name: Update Loyalty Tiers
     run_object: "report:50200"
+  - in: [Sales, Activities]
+    name: Start Loyalty Year
+    run_object: "codeunit:50200"
 ```
 
 ## Texts
@@ -164,6 +167,7 @@ Tiers" → `lx_loyalty_tiers`.
 | `common.yaml` | `common.actions.<action>`, `common.sections.<section>`, `common.menu.<entry>` |
 | `messages.yaml` | `messages.<KEY>`, read by the Go code |
 | `reports.yaml` | `reports."<no>".caption`, `.options.<option>`, `.texts.<KEY>` |
+| `codeunits.yaml` | `codeunits."<no>".caption`, `.texts.<KEY>` of a routine |
 
 A key the base already has is refused: leave out the caption of an action or section name the
 base uses already. The text check (test-and-release.md) lists what is missing, with YAML to

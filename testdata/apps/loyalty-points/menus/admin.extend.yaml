@@ -5,3 +5,7 @@ items:
     after: Customers
     name: Loyalty Tiers
     page_id: 50000
+  - in: Sales
+    after: Loyalty Tiers
+    name: Expire Points
+    run_object: "codeunit:50010"

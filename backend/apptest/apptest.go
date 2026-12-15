@@ -37,6 +37,7 @@ import (
 	_ "github.com/hansjlachmann/goeasyerp/backend/business-logic/tables" // the base application's table logic
 	fcodeunits "github.com/hansjlachmann/goeasyerp/backend/foundation/codeunits"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/database"
+	apperrors "github.com/hansjlachmann/goeasyerp/backend/foundation/errors"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/extensions"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/i18n"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/projectroot"
@@ -138,6 +139,45 @@ func (c *Company) GetDBType() database.DBType { return database.DBTypeSQLite }
 
 // DB is the company's database, for code that takes one (transactions, reports)
 func (c *Company) DB() *sql.DB { return c.db }
+
+// RunRoutine runs a routine as a page does, on the page's record (nil: none, as from the main
+// menu). Nobody answers its questions: RoutineRun.Interactive is false. The message it ends with
+// is result.Dialog.Message.
+func (c *Company) RunRoutine(id int, record any) (fcodeunits.Result, error) {
+	factory, ok := codeunits.Get(id)
+	if !ok {
+		return fcodeunits.Result{}, fmt.Errorf("routine %d is not registered", id)
+	}
+	if !codeunits.Enabled(id) {
+		return fcodeunits.Result{}, apperrors.AppDisabled()
+	}
+	return factory(c.db, c.GetCompany(), c.GetDBType()).Run(record)
+}
+
+// RunJob runs a routine as a job of the Job Queue with this Parameter; the job (No. APPTEST) and
+// its log entries are in the company's Job Queue
+func (c *Company) RunJob(id int, parameter string) (fcodeunits.Result, error) {
+	job := gtables.NewJobQueue(c)
+	found := job.Get(types.Code(jobNo))
+	job.No = jobNo
+	job.Description = jobNo
+	job.Object_type_to_run = gtables.JobQueue_Object_type_to_run.Codeunit
+	job.Object_id_to_run = id
+	job.Parameter = types.Text(parameter)
+	var err error
+	if found {
+		err = job.ModifyOrError(true)
+	} else {
+		err = job.InsertOrError(true)
+	}
+	if err != nil {
+		return fcodeunits.Result{}, err
+	}
+	return codeunits.RunJobQueue(job)
+}
+
+// jobNo is the No. of the job RunJob runs
+const jobNo = "APPTEST"
 
 var (
 	installMu sync.Mutex

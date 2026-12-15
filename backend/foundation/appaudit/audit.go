@@ -231,6 +231,7 @@ func auditGoFile(r *Report, name string, src []byte) {
 	}
 	// the names the file gives its imports (an assignment to pkg.X changes another package)
 	imported := map[string]bool{}
+	forbiddenIn := map[string]map[string]string{} // the import's name → its forbiddenFunctions
 	for _, spec := range file.Imports {
 		importPath, err := strconv.Unquote(spec.Path.Value)
 		if err != nil {
@@ -240,9 +241,21 @@ func auditGoFile(r *Report, name string, src []byte) {
 		if spec.Name != nil {
 			local = spec.Name.Name
 		}
+		if local == "." {
+			r.add(Finding{Rule: RuleImport, File: name, Line: fset.Position(spec.Pos()).Line, Key: importPath,
+				Detail: "dot imports are not allowed: they hide which package a name is from"})
+		}
 		imported[local] = true
+		if functions, ok := forbiddenFunctions[strings.TrimPrefix(importPath, BaseModule+"/")]; ok {
+			forbiddenIn[local] = functions
+		}
 	}
 	ast.Inspect(file, func(n ast.Node) bool {
+		if fn, ok := n.(*ast.FuncDecl); ok && fn.Recv != nil {
+			if reason, forbidden := forbiddenMethods[fn.Name.Name]; forbidden {
+				r.add(Finding{Rule: RuleForbidden, File: name, Line: fset.Position(fn.Name.Pos()).Line, Key: fn.Name.Name, Detail: reason})
+			}
+		}
 		if assign, ok := n.(*ast.AssignStmt); ok {
 			for _, lhs := range assign.Lhs {
 				target, ok := lhs.(*ast.SelectorExpr)
@@ -278,6 +291,11 @@ func auditGoFile(r *Report, name string, src []byte) {
 		}
 		if reason, forbidden := forbiddenNames[sel.Sel.Name]; forbidden {
 			r.add(Finding{Rule: RuleForbidden, File: name, Line: fset.Position(sel.Sel.Pos()).Line, Key: sel.Sel.Name, Detail: reason})
+		}
+		if pkg, ok := sel.X.(*ast.Ident); ok {
+			if reason, forbidden := forbiddenIn[pkg.Name][sel.Sel.Name]; forbidden {
+				r.add(Finding{Rule: RuleForbidden, File: name, Line: fset.Position(sel.Sel.Pos()).Line, Key: pkg.Name + "." + sel.Sel.Name, Detail: reason})
+			}
 		}
 		return true
 	})

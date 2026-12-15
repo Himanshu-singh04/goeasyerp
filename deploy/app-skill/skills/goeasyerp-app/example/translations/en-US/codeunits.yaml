@@ -1,0 +1,7 @@
+# The app's routines: caption and texts
+codeunits:
+  "50200":
+    caption: "Start Loyalty Year"
+    texts:
+      CONFIRM: "Set the points of every customer to 0?"
+      DONE: "%1 customers start again from 0 points."

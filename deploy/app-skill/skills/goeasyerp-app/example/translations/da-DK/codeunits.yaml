@@ -1,0 +1,7 @@
+# The app's routines: caption and texts
+codeunits:
+  "50200":
+    caption: "Start nyt loyalitetsår"
+    texts:
+      CONFIRM: "Sætte point til 0 for alle kunder?"
+      DONE: "%1 kunder starter forfra med 0 point."

@@ -1,0 +1,8 @@
+# The test app's routine: its caption and texts
+codeunits:
+  "50010":
+    caption: "Lad point udløbe"
+    texts:
+      CONFIRM: "Fjerne point fra kunder med færre end %1 point?"
+      EXPIRED: "Point for %1 kunder er udløbet."
+      NOT_A_NUMBER: "Parameteren %1 er ikke et tal."

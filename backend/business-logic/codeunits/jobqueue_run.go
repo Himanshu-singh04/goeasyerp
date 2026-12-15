@@ -6,6 +6,7 @@ import (
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/reports"
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/tables"
 	fcodeunits "github.com/hansjlachmann/goeasyerp/backend/foundation/codeunits"
+	apperrors "github.com/hansjlachmann/goeasyerp/backend/foundation/errors"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/functions"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
 )
@@ -23,6 +24,9 @@ func RunJobQueue(job *gtables.JobQueue) (fcodeunits.Result, error) {
 	err := tables.JobQueueCanRun(job, fcodeunits.CurrentUserID(), fcodeunits.CanExecute)
 	if err != nil {
 		return fcodeunits.Result{}, err
+	}
+	if !JobObjectEnabled(job) {
+		return fcodeunits.Result{}, apperrors.AppDisabled()
 	}
 	if job.Object_type_to_run == gtables.JobQueue_Object_type_to_run.Report {
 		if _, ok := reports.Get(job.Object_id_to_run); !ok {
@@ -44,4 +48,13 @@ func RunJobQueue(job *gtables.JobQueue) (fcodeunits.Result, error) {
 		return fcodeunits.Result{}, fmt.Errorf("routine %d not found", job.Object_id_to_run)
 	}
 	return factory(job.GetDB(), job.GetCompany(), job.GetDBType()).Run(job)
+}
+
+// JobObjectEnabled reports whether the routine or report a job runs may run: not one of an
+// extension app that is disabled
+func JobObjectEnabled(job *gtables.JobQueue) bool {
+	if job.Object_type_to_run == gtables.JobQueue_Object_type_to_run.Report {
+		return reports.Enabled(job.Object_id_to_run)
+	}
+	return Enabled(job.Object_id_to_run)
 }

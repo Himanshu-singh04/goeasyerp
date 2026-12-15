@@ -208,7 +208,7 @@ func TestOptionBoolAndLookup(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	run := &Run{DB: db, Company: "c1", DBType: database.DBTypeSQLite, options: map[string]string{"a": "true", "b": "false", "c": "Yes"}}
+	run := &Run{db: db, company: "c1", dbType: database.DBTypeSQLite, options: map[string]string{"a": "true", "b": "false", "c": "Yes"}}
 	if !run.OptionBool("a") || run.OptionBool("b") || !run.OptionBool("c") || run.OptionBool("missing") {
 		t.Errorf("OptionBool: a %v b %v c %v", run.OptionBool("a"), run.OptionBool("b"), run.OptionBool("c"))
 	}

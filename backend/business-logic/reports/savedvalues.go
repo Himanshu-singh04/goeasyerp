@@ -37,13 +37,13 @@ func savedValuesRecord(run *Run, pref *gtables.UserPreferences) bool {
 	if user == "" {
 		return false
 	}
-	return pref.GetByPK(types.NewCode(user), run.ID, types.NewCode(RequestPreferenceType), types.NewCode(run.Company))
+	return pref.GetByPK(types.NewCode(user), run.ID, types.NewCode(RequestPreferenceType), types.NewCode(run.company))
 }
 
 // loadSavedValues returns the values the user last ran the report with (empty when none)
 func loadSavedValues(run *Run) savedValues {
 	saved := savedValues{}
-	pref := gtables.NewUserPreferences(ftables.DBSource(run.DB, "", run.DBType))
+	pref := gtables.NewUserPreferences(ftables.DBSource(run.db, "", run.dbType))
 	found := savedValuesRecord(run, pref)
 	if !found {
 		return saved
@@ -125,7 +125,7 @@ func saveValues(run *Run, def *Definition, callerOptions map[string]string, call
 		return
 	}
 	now := types.NewDateTimeFromTime(time.Now())
-	pref := gtables.NewUserPreferences(ftables.DBSource(run.DB, "", run.DBType))
+	pref := gtables.NewUserPreferences(ftables.DBSource(run.db, "", run.dbType))
 	found := savedValuesRecord(run, pref)
 	if found {
 		pref.Preference_data = types.NewText(string(data))
@@ -137,7 +137,7 @@ func saveValues(run *Run, def *Definition, callerOptions map[string]string, call
 	pref.User_id = types.NewCode(user)
 	pref.Page_id = run.ID
 	pref.Preference_type = types.NewCode(RequestPreferenceType)
-	pref.Preference_name = types.NewCode(run.Company)
+	pref.Preference_name = types.NewCode(run.company)
 	pref.Preference_data = types.NewText(string(data))
 	pref.Created_at = now
 	pref.Updated_at = now

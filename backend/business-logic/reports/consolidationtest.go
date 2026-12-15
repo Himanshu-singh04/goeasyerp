@@ -92,7 +92,7 @@ func (r *consolidationTest) missingLoop(name string, list func(*consolidation.Ch
 
 func (r *consolidationTest) onPreReport(run *Run) error {
 	setReportHeadValues(run)
-	run.SetValue("this_company", run.Company)
+	run.SetValue("this_company", run.company)
 	if r.fromFile {
 		header, lines, busUnit, err := readConsolidationFile(run)
 		if err != nil {
@@ -138,9 +138,9 @@ func (r *consolidationTest) busUnitOnAfterGetRecord(busUnit *gtables.BusinessUni
 	if len(r.check.Accounts()) == 0 && len(r.check.Dimension1Values()) == 0 && len(r.check.Dimension2Values()) == 0 {
 		return Skip()
 	}
-	run.SetValue("accounts_heading", run.Text("ACCOUNTS_NOT_HERE", run.Company, busUnit.Code))
-	run.SetValue("dimension_1_heading", run.Text("DIMENSION_1_NOT_HERE", run.Company, busUnit.Code))
-	run.SetValue("dimension_2_heading", run.Text("DIMENSION_2_NOT_HERE", run.Company, busUnit.Code))
+	run.SetValue("accounts_heading", run.Text("ACCOUNTS_NOT_HERE", run.company, busUnit.Code))
+	run.SetValue("dimension_1_heading", run.Text("DIMENSION_1_NOT_HERE", run.company, busUnit.Code))
+	run.SetValue("dimension_2_heading", run.Text("DIMENSION_2_NOT_HERE", run.company, busUnit.Code))
 	run.SetValue("period_start", r.startDate)
 	run.SetValue("period_end", r.endDate)
 	if !r.fromFile && (!busUnit.Starting_date.IsZero() || !busUnit.Ending_date.IsZero()) {
@@ -163,7 +163,7 @@ func (r *consolidationTest) checkDatabase(run *Run, busUnit *gtables.BusinessUni
 		return system.Error(run.Text("NO_COMPANY", subsidiary, busUnit.Code))
 	}
 	for _, table := range []string{gtables.GLAccountTableName, gtables.GLEntryTableName, gtables.Dimension1TableName, gtables.Dimension2TableName} {
-		if !fcodeunits.CanReadInCompany(run.DB, run.DBType, subsidiary, table) {
+		if !fcodeunits.CanReadInCompany(run.db, run.dbType, subsidiary, table) {
 			return system.Error(run.Text("NO_READ", table, subsidiary))
 		}
 	}

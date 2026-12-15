@@ -22,10 +22,12 @@ import (
 
 // Run is a running report (CurrReport): its database, options and result
 type Run struct {
-	ID      int
-	DB      database.Executor
-	Company string
-	DBType  database.DBType
+	ID int
+	// the database and company it works in: private, so that a report (an extension app's too)
+	// cannot turn its run to another company
+	db      database.Executor
+	company string
+	dbType  database.DBType
 
 	options map[string]string
 	filters map[string][]ftables.FieldFilter // data item name → the user's filters
@@ -282,7 +284,7 @@ func Execute(id int, db database.Executor, company string, dbType database.DBTyp
 	if err != nil {
 		return Result{}, err
 	}
-	run := &Run{ID: id, DB: db, Company: company, DBType: dbType, options: map[string]string{}, filters: map[string][]ftables.FieldFilter{}, context: opts.Context, values: map[string]interface{}{}, output: opts.Output}
+	run := &Run{ID: id, db: db, company: company, dbType: dbType, options: map[string]string{}, filters: map[string][]ftables.FieldFilter{}, context: opts.Context, values: map[string]interface{}{}, output: opts.Output}
 	if layout != nil && run.output == "" {
 		run.output = OutputPDF
 	}
@@ -346,14 +348,22 @@ func Execute(id int, db database.Executor, company string, dbType database.DBTyp
 	// A report that writes as one unit (posting) runs in a transaction: committed at the end,
 	// rolled back on an error (a caller's transaction is used as it is)
 	var tx *sql.Tx
+	finished := false
 	if def.Transaction {
-		if _, ok := run.DB.(*sql.DB); ok {
+		if _, ok := run.db.(*sql.DB); ok {
 			var err error
-			tx, err = ftables.BeginTransaction(run.DB)
+			tx, err = ftables.BeginTransaction(run.db)
 			if err != nil {
 				return Result{}, err
 			}
-			run.DB = tx
+			run.db = tx
+			// a report that panics ends its transaction too: an open one would keep its locks
+			// and its connection
+			defer func() {
+				if !finished {
+					_ = ftables.Rollback(tx)
+				}
+			}()
 			// the record the report runs on works in the transaction too (it writes through it:
 			// Make Orders empties the worksheet it came from)
 			if rec, ok := run.context.(interface {
@@ -388,6 +398,7 @@ func Execute(id int, db database.Executor, company string, dbType database.DBTyp
 	if errors.Is(err, errQuit) {
 		err = nil
 	}
+	finished = true
 	if tx != nil {
 		if err != nil {
 			_ = ftables.Rollback(tx)
@@ -562,7 +573,7 @@ func newRecord(run *Run, item *DataItem) (reportRecord, bool) {
 	if !ok {
 		return nil, false
 	}
-	rec.InitWithDBType(run.DB, run.Company, run.DBType)
+	rec.InitWithDBType(run.db, run.company, run.dbType)
 	return rec, true
 }
 
@@ -623,7 +634,7 @@ func runDataItem(run *Run, item *DataItem, parent ftables.Table) error {
 	frame := run.beginItem(item, rec)
 	// SQLite reads all at once: its connection cannot read and write the table at once
 	var found bool
-	if run.DBType == database.DBTypeSQLite {
+	if run.dbType == database.DBTypeSQLite {
 		found = rec.FindSetBuffered()
 	} else {
 		found = rec.FindSet()
@@ -775,9 +786,9 @@ func translate(id int, key string, language string) string {
 
 // GetDB, GetCompany and GetDBType: records a report opens are in its database and company
 // (gtables.NewAccountingPeriod(run))
-func (r *Run) GetDB() database.Executor   { return r.DB }
-func (r *Run) GetCompany() string         { return r.Company }
-func (r *Run) GetDBType() database.DBType { return r.DBType }
+func (r *Run) GetDB() database.Executor   { return r.db }
+func (r *Run) GetCompany() string         { return r.company }
+func (r *Run) GetDBType() database.DBType { return r.dbType }
 
 // flowFilterFieldType: the field type a FlowFilter's kind is shown as on the request page
 var flowFilterFieldType = map[string]ftables.FieldType{
@@ -812,7 +823,7 @@ func optionLookup(run *Run, relation *OptionRelation, language string) *fcodeuni
 		return nil
 	}
 	rec := factory()
-	rec.InitWithDBType(run.DB, run.Company, run.DBType)
+	rec.InitWithDBType(run.db, run.company, run.dbType)
 	lookup := &fcodeunits.InputLookup{Rows: []map[string]interface{}{}, Captions: map[string]string{}}
 	for i, col := range relation.Columns {
 		width := 250

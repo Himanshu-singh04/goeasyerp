@@ -76,7 +76,7 @@ func (r *importConsolidationDB) onAfterGetRecord(busUnit *gtables.BusinessUnit, 
 		return system.Error(run.Text("NO_COMPANY", subsidiary, busUnit.Code))
 	}
 	for _, table := range []string{gtables.GLAccountTableName, gtables.GLEntryTableName, gtables.Dimension1TableName, gtables.Dimension2TableName} {
-		if !fcodeunits.CanReadInCompany(run.DB, run.DBType, subsidiary, table) {
+		if !fcodeunits.CanReadInCompany(run.db, run.dbType, subsidiary, table) {
 			return system.Error(run.Text("NO_READ", table, subsidiary))
 		}
 	}

@@ -100,7 +100,7 @@ func (r *consolidationEliminations) onPreReport(run *Run) error {
 	} else {
 		run.SetValue("amount_type", run.Text("NET_CHANGE"))
 	}
-	run.SetValue("this_company", run.Company)
+	run.SetValue("this_company", run.company)
 	run.SetValue("journal_text", run.Text("JOURNAL", r.template, r.batch))
 	return nil
 }

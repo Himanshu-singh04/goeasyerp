@@ -86,7 +86,7 @@ func (r *exportConsolidation) onPreReport(run *Run) error {
 	if r.useAcy && r.addCurrency == "" {
 		return system.Error(run.Text("NO_ADD_CURRENCY"))
 	}
-	r.file.WriteHeader(consolidation.FileHeader{CompanyName: run.Company, StartDate: r.startDate, EndDate: r.endDate,
+	r.file.WriteHeader(consolidation.FileHeader{CompanyName: run.company, StartDate: r.startDate, EndDate: r.endDate,
 		PerDay: r.perDay, PerDept: r.perDept, PerProj: r.perProj, AddCurrency: r.useAcy, CurrencyCode: r.addCurrency})
 	r.window = system.OpenWindow(run.Text("WINDOW"))
 	return nil
@@ -145,6 +145,6 @@ func (r *exportConsolidation) onAfterGetRecord(glAcc *gtables.GLAccount, run *Ru
 
 func (r *exportConsolidation) onPostReport(run *Run) error {
 	r.window.Close()
-	run.WriteFile(run.Text("FILE_NAME", run.Company), r.file.Bytes())
+	run.WriteFile(run.Text("FILE_NAME", run.company), r.file.Bytes())
 	return nil
 }

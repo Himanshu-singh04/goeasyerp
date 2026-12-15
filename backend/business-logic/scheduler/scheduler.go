@@ -13,6 +13,7 @@ import (
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/codecoverage"
 	"log"
 	"os"
+	"runtime/debug"
 	"strconv"
 	"strings"
 	"time"
@@ -220,8 +221,12 @@ func (s *Scheduler) runJob(company string, job *gtables.JobQueue) {
 	defer fcodeunits.ClearCurrentContext()
 
 	var printout *jobqueue.Printout
+	if runErr == nil && !codeunits.JobObjectEnabled(job) {
+		runErr = errors.New(apperrors.AppDisabled().Message("en-US"))
+		s.logFailure(company, job, runErr, start)
+	}
 	if runErr == nil {
-		printout, runErr = s.execute(company, job)
+		printout, runErr = s.executeSafely(company, job, start)
 	}
 	end := time.Now()
 	// Rescheduling is the scheduler's own work: saving the job must not check the job user's
@@ -237,6 +242,31 @@ func (s *Scheduler) runJob(company string, job *gtables.JobQueue) {
 		after = *job
 	}
 	s.notify(company, &after, jobqueue.Run{Start: start, End: end, Err: runErr, Printout: printout})
+}
+
+// executeSafely runs the job; one that panics has failed like any other: it goes to Error, where
+// it would otherwise stay Ready, start again at every pass and keep the jobs after it from running
+func (s *Scheduler) executeSafely(company string, job *gtables.JobQueue, start time.Time) (printout *jobqueue.Printout, err error) {
+	defer func() {
+		r := recover()
+		if r != nil {
+			log.Printf("Job Queue scheduler: %s/%s panicked: %v\n%s", company, job.No.String(), r, debug.Stack())
+			printout = nil
+			err = fmt.Errorf("the job crashed: %v", r)
+			s.logFailure(company, job, err, start)
+		}
+	}()
+	return s.execute(company, job)
+}
+
+// logFailure writes the Job Queue Entry of a run that could not write its own: the user sees
+// there why the job is in Error
+func (s *Scheduler) logFailure(company string, job *gtables.JobQueue, runErr error, start time.Time) {
+	err := codeunits.CreateJobQueueEntry(s.db, company, s.dbType, job, gtables.JobQueueEntry_Status.Error,
+		system.CopyStr(runErr.Error(), 1, 250), types.NewDateTimeFromTime(start))
+	if err != nil {
+		log.Printf("Job Queue scheduler: log entry of %s/%s: %v", company, job.No.String(), err)
+	}
 }
 
 // execute runs the job's object: its codeunit, or its report (executeReport)

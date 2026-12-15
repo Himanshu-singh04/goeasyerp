@@ -2,11 +2,12 @@ package codeunits
 
 import (
 	"fmt"
-	"github.com/hansjlachmann/goeasyerp/backend/foundation/objects"
 	"sync"
 
 	fcodeunits "github.com/hansjlachmann/goeasyerp/backend/foundation/codeunits"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/database"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/extensions"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/objects"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
 
 	// The table triggers (business logic) run for the records written here
@@ -16,6 +17,7 @@ import (
 var (
 	registry       = make(map[int]fcodeunits.Factory)
 	registryByName = make(map[string]int)
+	routineApps    = make(map[int]string) // the extension app that registered it ("" the base application)
 	registryMu     sync.RWMutex
 )
 
@@ -33,6 +35,15 @@ func Register(id int, name string, factory fcodeunits.Factory) {
 	}
 	registry[id] = factory
 	registryByName[name] = id
+	routineApps[id] = extensions.Current()
+}
+
+// Enabled reports whether a routine may run: the base application's always, an extension app's
+// while the app is enabled
+func Enabled(id int) bool {
+	registryMu.RLock()
+	defer registryMu.RUnlock()
+	return extensions.Enabled(routineApps[id])
 }
 
 // Get retrieves a codeunit factory by ID

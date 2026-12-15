@@ -86,7 +86,7 @@ func (r *getProjectUsage) onPreReport(run *Run) error {
 		return err
 	}
 	salesLine := gtables.NewSalesLine(run)
-	ftables.LockTable(run.DB, run.DBType, run.Company, gtables.SalesLineTableName)
+	ftables.LockTable(run.db, run.dbType, run.company, gtables.SalesLineTableName)
 	salesLine.SetRange("document_type", r.salesHeader.Document_type)
 	salesLine.SetRange("document_no", r.salesHeader.No)
 	if salesLine.FindLast() {

@@ -76,7 +76,7 @@ func (r *setupChecklistReport) lineOnAfterGetRecord(rec *gtables.SetupChecklistL
 	run.SetValue("first_line", areaName != r.lastAreaName)
 	run.SetValue("area_heading", areaName != r.lastAreaName && r.lastAreaName != "") // space before the next area
 	r.lastAreaName = areaName
-	run.SetValue("no_of_records", setupchecklist.NoOfRecords(run, run.Company, rec.Table_id))
+	run.SetValue("no_of_records", setupchecklist.NoOfRecords(run, run.company, rec.Table_id))
 	commentNo := 0
 	if rec.Comments {
 		r.lastCommentNo++

@@ -1,0 +1,23 @@
+# Delivery Zones: the list of zones, edited in the list
+page:
+  id: 50000
+  type: List
+  name: MYAPP Delivery Zones
+  source_table: MYAPP_Delivery_Zone
+  caption: Delivery Zones
+  editable: true
+
+  layout:
+    repeater:
+      fields:
+        - source: code
+          width: 100
+        - source: description
+          width: 250
+        - source: delivery_days
+          width: 100
+        - source: blocked
+          width: 80
+        - source: no_of_customers
+          width: 120
+          drilldown: 22            # the customers of the zone (the FlowField's own filters)

@@ -1,0 +1,13 @@
+# Customer List: the zone as a column after the name, the zones as a button
+extends: Customer List
+layout:
+  repeater:
+    fields:
+      - source: myapp_delivery_zone_code
+        after: name
+        width: 100
+actions:
+  - name: Delivery Zones
+    shortcut: Alt+Shift+Z
+    promoted: true
+    run_page: 50000

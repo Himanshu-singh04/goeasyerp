@@ -1,0 +1,7 @@
+# The main menu: the zones under Sales → Setup, after Shipping Agents
+extends: admin.yaml
+items:
+  - in: [Sales, Setup]
+    after: Shipping Agents
+    name: Delivery Zones
+    page_id: 50000

@@ -1,0 +1,48 @@
+# Delivery Zone: an area the company delivers to, with the days a delivery takes
+table:
+  id: 50000
+  name: "MYAPP_Delivery_Zone"
+  description: "Delivery Zone: an area the company delivers to"
+  fields:
+    - name: code
+      no: 50000
+      type: types.Code
+      db_name: code
+      length: 10
+      primary_key: true
+      required: true
+
+    - name: description
+      no: 50001
+      type: types.Text
+      db_name: description
+      length: 50
+
+    - name: delivery_days
+      no: 50002
+      type: int
+      db_name: delivery_days
+      validation: {min: 0, max: 365}
+
+    - name: blocked
+      no: 50003
+      type: bool
+      db_name: blocked
+
+    # the customers in the zone (a FlowField: counted, not stored)
+    - name: no_of_customers
+      no: 50004
+      type: int
+      flow_field: true
+      calc_formula: Count
+      source_table: Customer
+      source_field: no
+      flow_filters:
+        - field: myapp_delivery_zone_code
+          type: field
+          value: code
+
+  keys:
+    - name: Primary
+      fields: [code]
+      clustered: true

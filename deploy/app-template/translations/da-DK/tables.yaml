@@ -1,0 +1,13 @@
+# The app's table and field captions
+tables:
+  myapp_delivery_zone:
+    caption: "Leveringszone"
+    fields:
+      code: "Kode"
+      description: "Beskrivelse"
+      delivery_days: "Leveringsdage"
+      blocked: "Spærret"
+      no_of_customers: "Antal debitorer"
+  customer:
+    fields:
+      myapp_delivery_zone_code: "Leveringszonekode"

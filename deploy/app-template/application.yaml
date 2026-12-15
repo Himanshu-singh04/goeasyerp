@@ -1,0 +1,16 @@
+# The app's identity, number series and dependencies (EXTENSIONS.md §2 in the base repository).
+# `go run ./.setup` gives a new app its own id, name, prefix and numbers.
+application:
+  id: 3f9d6c2a-8b4e-4c1f-9a7d-2e5b8c0f4a61   # the app's GUID: never changed once released
+  name: My App
+  publisher: My Company
+  contact: https://example.com/contact
+  version: 1.0.0                             # release tags are v<version>
+  prefix: myapp                              # the start of the app's own names
+  number_series:
+    objects: [{from: 50000, to: 50099}]      # its tables, pages, reports, routines
+    fields: [{from: 50000, to: 50099}]       # the fields it adds, also to base tables
+  dependencies:
+    - id: 760e20ec-7a66-4e3f-b6e5-83c94db5a4bd
+      name: GoEasyERP Base Application
+      min_version: 0.1.227                   # the lowest base release the app works with

@@ -1,0 +1,29 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Local container",
+      "type": "goeasyerp",
+      "request": "launch",
+      "server": "http://localhost:8080",
+      "company": "main",
+      "user": "ADMIN",
+      "startupPageId": 50000,
+      "schemaUpdateMode": "synchronize",
+      "openBrowser": true
+    },
+    {
+      "name": "Local container (DEBUG)",
+      "type": "goeasyerp",
+      "request": "launch",
+      "server": "http://localhost:8080",
+      "company": "main",
+      "user": "ADMIN",
+      "startupPageId": 50000,
+      "schemaUpdateMode": "synchronize",
+      "openBrowser": true,
+      "debug": true,
+      "breakOnError": true
+    }
+  ]
+}

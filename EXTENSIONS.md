@@ -17,11 +17,20 @@ author of an app.
 - Existing modules are never split out of the base application; new functionality an
   installation needs beyond the base comes as apps.
 
+**Start a new app from the app template**, `https://github.com/hansjlachmann/goeasyerp-app-template`
+(Use this template on GitHub, then `go run ./.setup` once: a new id, your name, prefix, number
+series and module path). It is a working app — a table and page of its own, a field on Customer
+shown on the Customer Card and List, a menu entry, texts in every language, business logic with
+tests on the demo data — with its CI and VS Code settings; its README says what to do next. The
+template's source is `deploy/app-template` in this repository: CI builds it, and an app its setup
+makes, with every change of the base (`scripts/check-app-template.sh`), and
+`scripts/publish-app-template.sh <release tag>` publishes it for a release.
+
 The test app `testdata/apps/loyalty-points` of this repository has every part described here;
 `scripts/check-extension-fixture.sh` builds the base application with it the way an
 installation's build does (CI runs it on every change of the base). An app in a repository of
 its own, released and installed as described here, is the Test Extension App,
-`https://github.com/hansjlachmann/goeasyerp-test-extension-app` — copy its layout, CI and README.
+`https://github.com/hansjlachmann/goeasyerp-test-extension-app`.
 
 ## 1. An app at a glance
 
@@ -409,7 +418,8 @@ app's `Register`, in dependency order). Both are build outputs, never committed.
 
 **An app's CI** checks out the base release it targets, merges the app into it as above, builds,
 and runs the base's page, menu, caption and installed-app tests and the app's own Go tests — the
-steps of `scripts/check-extension-fixture.sh` in the base repository.
+steps of `scripts/check-extension-fixture.sh` in the base repository. The app template's
+`.github/workflows/ci.yml` does all of it, with the app audit, `go vet` and `gofmt`.
 
 ## 10. Installing, updating and uninstalling
 

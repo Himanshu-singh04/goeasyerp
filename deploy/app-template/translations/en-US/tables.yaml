@@ -1,0 +1,13 @@
+# The app's table and field captions
+tables:
+  myapp_delivery_zone:
+    caption: "Delivery Zone"
+    fields:
+      code: "Code"
+      description: "Description"
+      delivery_days: "Delivery Days"
+      blocked: "Blocked"
+      no_of_customers: "No. of Customers"
+  customer:
+    fields:
+      myapp_delivery_zone_code: "Delivery Zone Code"

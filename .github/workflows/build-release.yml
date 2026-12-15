@@ -158,6 +158,28 @@ jobs:
       - name: Build with the test extension app
         run: scripts/check-extension-fixture.sh
 
+  # The app template new extension apps start from (deploy/app-template): the template and an
+  # app its setup program makes build with this base and pass their tests — in a job of its own,
+  # next to the tests, so it adds no time
+  app-template:
+    name: App template
+    runs-on: ubuntu-24.04
+    needs: changes
+    if: needs.changes.outputs.release_only != 'true' && needs.changes.outputs.go == 'true'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: The app template and an app made from it
+        run: scripts/check-app-template.sh
+
   # The Go tests in three parallel jobs of about the same time (measured 2026-11-20 without the
   # race detector: the reports package alone 4.5 min; the posting packages 6 min of test time;
   # the rest). A new slow package: put it into a group, else it runs with the rest.
@@ -486,13 +508,14 @@ jobs:
       contents: write
       pull-requests: write
       issues: write # release-please labels its release PRs through the Issues API
-    needs: [changes, backend, backend-tests, frontend]
+    needs: [changes, backend, backend-tests, app-template, frontend]
     # after the tests, or without them for a release's own commit (skipped, see Changes)
     if: >-
       always() && github.event_name == 'push' && github.ref == 'refs/heads/main' &&
       needs.changes.result == 'success' &&
       (needs.backend.result == 'success' || needs.backend.result == 'skipped') &&
       (needs.backend-tests.result == 'success' || needs.backend-tests.result == 'skipped') &&
+      (needs.app-template.result == 'success' || needs.app-template.result == 'skipped') &&
       (needs.frontend.result == 'success' || needs.frontend.result == 'skipped')
 
     outputs:

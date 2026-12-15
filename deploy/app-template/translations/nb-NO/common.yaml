@@ -1,0 +1,6 @@
+# The app's action and menu captions
+common:
+  actions:
+    delivery_zones: "Leveringssoner"
+  menu:
+    delivery_zones: "Leveringssoner"

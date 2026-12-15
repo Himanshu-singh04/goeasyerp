@@ -1,0 +1,4 @@
+# written by the build and the VS Code extension, never committed
+go.work
+go.work.sum
+.goeasyerp/

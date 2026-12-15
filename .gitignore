@@ -27,6 +27,8 @@ ENV/
 
 # IDEs
 .vscode/
+# the app template's launch settings are part of the template
+!deploy/app-template/.vscode/
 .idea/
 *.swp
 *.swo

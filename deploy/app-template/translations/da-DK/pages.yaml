@@ -1,0 +1,4 @@
+# The app's page captions
+pages:
+  myapp_delivery_zones:
+    caption: "Leveringszoner"

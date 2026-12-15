@@ -1,0 +1,11 @@
+# Customer: the zone the customer's deliveries go to
+extends_table: Customer
+fields:
+  - name: myapp_delivery_zone_code
+    no: 50000
+    type: types.Code
+    db_name: myapp_delivery_zone_code
+    length: 10
+    table_relation:
+      table: MYAPP_Delivery_Zone
+      field: code

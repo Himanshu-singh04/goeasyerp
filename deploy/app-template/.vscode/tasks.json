@@ -1,0 +1,12 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "type": "goeasyerp",
+      "task": "compile",
+      "label": "GoEasyERP: Compile",
+      "group": {"kind": "build", "isDefault": true},
+      "problemMatcher": ["$go"]
+    }
+  ]
+}

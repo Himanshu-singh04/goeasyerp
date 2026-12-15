@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Builds the base application with the test extension app (testdata/apps/loyalty-points) the
+# Builds the base application with an extension app (default the test app
+# testdata/apps/loyalty-points; the app template: deploy/app-template) the
 # way an installation's build does — extmerge merges the app's definitions into the base,
 # tablegen generates the table code again — and checks the result: it builds, every page
 # definition loads with its captions in every language, and the server's installed apps (the
@@ -30,12 +31,14 @@ echo "Generating the table code from the merged definitions..."
 go generate ./backend/generated/tables > generate.log 2>&1 || { cat generate.log; exit 1; }
 
 echo "Checking that the app's parts are in the merged definitions..."
-grep -q 'lp_loyalty_points' backend/definitions/tables/customer.yaml
-grep -q 'lp_loyalty_points' backend/definitions/pages/21-customer-card.yaml
-grep -q 'lp_loyalty_points' backend/definitions/pages/22-customer-list.yaml
-grep -q 'Loyalty Tiers' backend/definitions/menus/admin.yaml
+if [ "$app" = testdata/apps/loyalty-points ]; then
+  grep -q 'lp_loyalty_points' backend/definitions/tables/customer.yaml
+  grep -q 'lp_loyalty_points' backend/definitions/pages/21-customer-card.yaml
+  grep -q 'lp_loyalty_points' backend/definitions/pages/22-customer-list.yaml
+  grep -q 'Loyalty Tiers' backend/definitions/menus/admin.yaml
+  ls translations/en-US/lp-tables.yaml > /dev/null
+fi
 ls backend/definitions/apps/*.yaml > /dev/null
-ls translations/en-US/lp-tables.yaml > /dev/null
 grep -q 'extensions.Install' backend/installedapps/apps_gen.go
 
 echo "Building..."
@@ -45,6 +48,8 @@ echo "Checking the page and menu definitions, their captions and the installed a
 go test ./backend/api/handlers ./backend/business-logic/apps ./backend/foundation/apps ./cmd/api-server -count=1
 
 echo "Running the app's own tests (its Go code against the merged base)..."
-(cd "$app" && CGO_ENABLED=0 go test ./... -count=1)  # no C compiler: as on a developer's machine with managed Go
+# no C compiler: as on a developer's machine with managed Go; the workspace the merge wrote (the
+# app may be a folder outside the copy)
+(cd "$app" && GOWORK="$work/go.work" CGO_ENABLED=0 go test ./... -count=1)
 
 echo "✓ The base application builds with $app"

@@ -1,0 +1,13 @@
+# Customer Card: the zone in the Shipping section, the zones in the Customer menu
+extends: Customer Card
+layout:
+  sections:
+    - name: Shipping
+      fields:
+        - source: myapp_delivery_zone_code
+          after: shipping_agent_code
+actions:
+  - name: Delivery Zones
+    shortcut: Alt+Shift+Z
+    in: Customer
+    run_page: 50000

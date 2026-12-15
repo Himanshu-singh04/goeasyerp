@@ -103,6 +103,7 @@ jobs:
           fi
           for f in $files; do
             case "$f" in
+              deploy/app-skill/*) go=true ;; # its instructions are checked (tools/appskill)
               *.md|docs/*) ;;
               frontend/src/app.css) go=true; frontend=true ;;
               frontend/*) frontend=true ;;
@@ -179,6 +180,9 @@ jobs:
 
       - name: The app template and an app made from it
         run: scripts/check-app-template.sh
+
+      - name: The app skill and its example app
+        run: scripts/check-app-skill.sh
 
   # The Go tests in three parallel jobs of about the same time (measured 2026-11-20 without the
   # race detector: the reports package alone 4.5 min; the posting packages 6 min of test time;

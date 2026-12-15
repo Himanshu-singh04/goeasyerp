@@ -1,0 +1,8 @@
+# Customer List: the tier as a column after the name
+extends: Customer List
+layout:
+  repeater:
+    fields:
+      - source: lx_tier_code
+        after: name
+        width: 100

@@ -1,0 +1,10 @@
+# The app's action, section and menu captions
+common:
+  actions:
+    add_loyalty_points: "Add Loyalty Points"
+    update_loyalty_tiers: "Update Loyalty Tiers"
+  sections:
+    loyalty: "Loyalty"
+  menu:
+    loyalty_tiers: "Loyalty Tiers"
+    update_loyalty_tiers: "Update Loyalty Tiers"

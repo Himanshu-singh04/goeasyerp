@@ -1,0 +1,9 @@
+# The main menu: the tiers under Sales → Setup, the update under Sales → Activities
+extends: admin.yaml
+items:
+  - in: [Sales, Setup]
+    name: Loyalty Tiers
+    page_id: 50200
+  - in: [Sales, Activities]
+    name: Update Loyalty Tiers
+    run_object: "report:50200"

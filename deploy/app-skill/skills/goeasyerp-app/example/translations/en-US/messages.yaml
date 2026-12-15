@@ -1,0 +1,7 @@
+# The app's messages (%1 … are filled in by the code)
+messages:
+  LX_TIER_CLOSED: "must not be a closed loyalty tier (%1)."
+  LX_ADD_POINTS: "Add Loyalty Points"
+  LX_POINTS: "Points"
+  LX_POINTS_POSITIVE: "The points must be a whole number above 0."
+  LX_POINTS_ADDED: "%1 points added to %2."

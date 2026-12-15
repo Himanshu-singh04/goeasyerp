@@ -1,0 +1,18 @@
+# The app's table, field and option captions
+tables:
+  lx_loyalty_tier:
+    caption: "Loyalty Tier"
+    fields:
+      code: "Code"
+      description: "Description"
+      min_points: "Minimum Points"
+      status: "Status"
+      no_of_customers: "No. of Customers"
+    options:
+      status:
+        active: "Active"
+        closed: "Closed"
+  customer:
+    fields:
+      lx_points: "Loyalty Points"
+      lx_tier_code: "Loyalty Tier Code"

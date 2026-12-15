@@ -1,0 +1,4 @@
+# The app's page captions
+pages:
+  lx_loyalty_tiers:
+    caption: "Loyalty Tiers"

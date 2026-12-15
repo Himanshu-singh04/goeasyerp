@@ -1,0 +1,29 @@
+# Loyalty Tiers: the list of tiers, edited in the list
+page:
+  id: 50200
+  type: List
+  name: LX Loyalty Tiers
+  source_table: LX_Loyalty_Tier
+  caption: Loyalty Tiers
+  editable: true
+
+  layout:
+    repeater:
+      fields:
+        - source: code
+          width: 100
+        - source: description
+          width: 250
+        - source: min_points
+          width: 120
+        - source: status
+          width: 100
+        - source: no_of_customers
+          width: 120
+          drilldown: 22            # the customers in the tier (the FlowField's own filters)
+
+  actions:
+    - name: Update Loyalty Tiers
+      shortcut: Alt+Shift+U
+      promoted: true
+      run_object: "report:50200"

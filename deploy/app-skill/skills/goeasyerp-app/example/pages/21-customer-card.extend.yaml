@@ -1,0 +1,15 @@
+# Customer Card: a Loyalty section, and Add Loyalty Points in the Customer menu
+extends: Customer Card
+layout:
+  sections:
+    - name: Loyalty
+      caption: Loyalty
+      after: Payments
+      fields:
+        - source: lx_points
+          editable: false
+        - source: lx_tier_code
+actions:
+  - name: Add Loyalty Points
+    in: Customer
+    run_object: "table:Customer.LxAddPoints"

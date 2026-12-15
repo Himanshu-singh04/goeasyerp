@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Publishes the agent skill for extension apps (deploy/app-skill) to its GitHub repository: the
+# files of a base release replace the repository's, the change is committed, tagged with the
+# release and pushed.
+#
+#   scripts/publish-app-skill.sh v0.1.230 [--dry-run]
+#
+# --dry-run prepares the commit in a temporary clone and shows it without pushing. The skill
+# names the base release it is written for (base-version in SKILL.md); it can be older than the
+# release that carries it.
+set -euo pipefail
+
+repo=hansjlachmann/goeasyerp-skills
+tag=${1:?usage: publish-app-skill.sh <base release tag, e.g. v0.1.230> [--dry-run]}
+dry_run=${2:-}
+case "$tag" in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "not a release tag: $tag" >&2; exit 1 ;; esac
+case "$dry_run" in ''|--dry-run) ;; *) echo "unknown option: $dry_run" >&2; exit 1 ;; esac
+
+cd "$(git rev-parse --show-toplevel)"
+git rev-parse -q --verify "refs/tags/$tag" > /dev/null || { echo "no tag $tag here (git fetch --tags)" >&2; exit 1; }
+if ! git cat-file -e "$tag:deploy/app-skill/README.md" 2>/dev/null; then
+  echo "the release $tag has no app skill" >&2
+  exit 1
+fi
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+gh repo clone "$repo" "$work/repo" -- --quiet
+git -C "$work/repo" config user.name "$(git config user.name)"
+git -C "$work/repo" config user.email "$(git config user.email)"
+
+# the repository's files become the release's (its .git stays)
+find "$work/repo" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+git archive "$tag" deploy/app-skill | tar -x -C "$work"
+cp -a "$work/deploy/app-skill/." "$work/repo/"
+
+cd "$work/repo"
+git add -A
+if git diff --cached --quiet; then
+  echo "The skill repository already has the skill of $tag."
+  exit 0
+fi
+git commit -q -m "chore: the app skill of GoEasyERP $tag"
+git tag -a "$tag" -m "The app skill of GoEasyERP $tag"
+git show --stat --format=medium HEAD
+if [ "$dry_run" = --dry-run ]; then
+  echo "(dry run: not pushed)"
+  exit 0
+fi
+git push -q --atomic origin HEAD:main "$tag"
+echo "✓ Published the app skill of $tag to https://github.com/$repo"

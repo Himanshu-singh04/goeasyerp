@@ -26,6 +26,12 @@ template's source is `deploy/app-template` in this repository: CI builds it, and
 makes, with every change of the base (`scripts/check-app-template.sh`), and
 `scripts/publish-app-template.sh <release tag>` publishes it for a release.
 
+**Writing an app with a coding agent?** `deploy/app-skill` is an agent skill (the open `SKILL.md`
+format): the rules of this guide as instructions for the agent, with a small example app its code
+is taken from. CI builds the example with the base (`scripts/check-app-skill.sh`). To use it, copy
+`deploy/app-skill/skills/goeasyerp-app` to where the agent looks for skills in your app's
+repository.
+
 The test app `testdata/apps/loyalty-points` of this repository has every part described here;
 `scripts/check-extension-fixture.sh` builds the base application with it the way an
 installation's build does (CI runs it on every change of the base). An app in a repository of

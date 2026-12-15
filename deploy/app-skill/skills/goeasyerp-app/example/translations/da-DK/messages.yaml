@@ -1,0 +1,7 @@
+# The app's messages (%1 … are filled in by the code)
+messages:
+  LX_TIER_CLOSED: "må ikke være et lukket loyalitetsniveau (%1)."
+  LX_ADD_POINTS: "Tilføj loyalitetspoint"
+  LX_POINTS: "Point"
+  LX_POINTS_POSITIVE: "Pointene skal være et helt tal over 0."
+  LX_POINTS_ADDED: "%1 point tilføjet til %2."

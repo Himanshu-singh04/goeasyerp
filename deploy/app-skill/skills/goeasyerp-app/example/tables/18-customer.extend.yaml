@@ -1,0 +1,15 @@
+# Customer: the points collected and the tier they give
+extends_table: Customer
+fields:
+  - name: lx_points
+    no: 50200
+    type: int
+    db_name: lx_points
+    editable: false
+    validation: {min: 0}
+  - name: lx_tier_code
+    no: 50201
+    type: types.Code
+    db_name: lx_tier_code
+    length: 10
+    table_relation: {table: LX_Loyalty_Tier, field: code}

@@ -17,14 +17,14 @@ const root = "../.."
 
 // The files of the repository, the test app and the app template, by the schema they follow
 var definitionFiles = map[string][]string{
-	"application.schema.json":     {"backend/definitions/application.yaml", "testdata/apps/*/application.yaml", "deploy/app-template/application.yaml"},
-	"table.schema.json":           {"backend/definitions/tables/*.yaml", "testdata/apps/*/custom/tables/*.yaml", "deploy/app-template/custom/tables/*.yaml"},
-	"page.schema.json":            {"backend/definitions/pages/*.yaml", "testdata/apps/*/custom/pages/*.yaml", "deploy/app-template/custom/pages/*.yaml"},
+	"application.schema.json":     {"backend/definitions/application.yaml", "testdata/apps/*/application.yaml", "deploy/app-template/application.yaml", "deploy/app-skill/skills/*/example/application.yaml"},
+	"table.schema.json":           {"backend/definitions/tables/*.yaml", "testdata/apps/*/custom/tables/*.yaml", "deploy/app-template/custom/tables/*.yaml", "deploy/app-skill/skills/*/example/custom/tables/*.yaml"},
+	"page.schema.json":            {"backend/definitions/pages/*.yaml", "testdata/apps/*/custom/pages/*.yaml", "deploy/app-template/custom/pages/*.yaml", "deploy/app-skill/skills/*/example/custom/pages/*.yaml"},
 	"menu.schema.json":            {"backend/definitions/menus/*.yaml"},
-	"table-extension.schema.json": {"testdata/apps/*/tables/*.extend.yaml", "deploy/app-template/tables/*.extend.yaml"},
-	"page-extension.schema.json":  {"testdata/apps/*/pages/*.extend.yaml", "deploy/app-template/pages/*.extend.yaml"},
-	"menu-extension.schema.json":  {"testdata/apps/*/menus/*.extend.yaml", "deploy/app-template/menus/*.extend.yaml"},
-	"translations.schema.json":    {"translations/*/*.yaml", "testdata/apps/*/translations/*/*.yaml", "deploy/app-template/translations/*/*.yaml"},
+	"table-extension.schema.json": {"testdata/apps/*/tables/*.extend.yaml", "deploy/app-template/tables/*.extend.yaml", "deploy/app-skill/skills/*/example/tables/*.extend.yaml"},
+	"page-extension.schema.json":  {"testdata/apps/*/pages/*.extend.yaml", "deploy/app-template/pages/*.extend.yaml", "deploy/app-skill/skills/*/example/pages/*.extend.yaml"},
+	"menu-extension.schema.json":  {"testdata/apps/*/menus/*.extend.yaml", "deploy/app-template/menus/*.extend.yaml", "deploy/app-skill/skills/*/example/menus/*.extend.yaml"},
+	"translations.schema.json":    {"translations/*/*.yaml", "testdata/apps/*/translations/*/*.yaml", "deploy/app-template/translations/*/*.yaml", "deploy/app-skill/skills/*/example/translations/*/*.yaml"},
 }
 
 // Every definition in the repository is valid against its schema: the schemas know every key
@@ -83,7 +83,8 @@ func TestQuotedTextsOnOneLine(t *testing.T) {
 	var files []string
 	for _, pattern := range []string{"translations/*/*.yaml", "backend/definitions/*/*.yaml", "backend/definitions/*.yaml",
 		"testdata/apps/*/*.yaml", "testdata/apps/*/*/*.yaml", "testdata/apps/*/*/*/*.yaml",
-		"deploy/app-template/*.yaml", "deploy/app-template/*/*.yaml", "deploy/app-template/*/*/*.yaml"} {
+		"deploy/app-template/*.yaml", "deploy/app-template/*/*.yaml", "deploy/app-template/*/*/*.yaml",
+		"deploy/app-skill/skills/*/example/*.yaml", "deploy/app-skill/skills/*/example/*/*.yaml", "deploy/app-skill/skills/*/example/*/*/*.yaml"} {
 		matches, err := filepath.Glob(filepath.Join(root, pattern))
 		if err != nil {
 			t.Fatal(err)

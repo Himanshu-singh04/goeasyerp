@@ -1,0 +1,14 @@
+application:
+  id: c93fd3bb-1ffa-4233-9058-ab8222b1e431   # a new GUID (lower case), never changed
+  name: Loyalty Example
+  publisher: My Company
+  contact: https://example.com/contact
+  version: 1.0.0
+  prefix: lx                                 # the start of the app's own names
+  number_series:
+    objects: [{from: 50200, to: 50299}]
+    fields: [{from: 50200, to: 50299}]
+  dependencies:
+    - id: 760e20ec-7a66-4e3f-b6e5-83c94db5a4bd
+      name: GoEasyERP Base Application
+      min_version: 0.1.229

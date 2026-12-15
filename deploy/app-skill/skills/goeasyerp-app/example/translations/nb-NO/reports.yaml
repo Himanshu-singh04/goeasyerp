@@ -1,0 +1,8 @@
+# The app's reports: caption, request page options, texts
+reports:
+  "50200":
+    caption: "Oppdater lojalitetsnivåer"
+    options:
+      reset_points: "Nullstill poeng"
+    texts:
+      CHANGED: "%1 kunder endret."

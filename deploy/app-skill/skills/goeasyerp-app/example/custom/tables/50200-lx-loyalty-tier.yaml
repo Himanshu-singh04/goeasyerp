@@ -1,0 +1,51 @@
+# Loyalty Tier: the tier a customer reaches with its points
+table:
+  id: 50200
+  name: "LX_Loyalty_Tier"
+  description: "Loyalty Tier: the tier a customer reaches with its points"
+  fields:
+    - name: code
+      no: 50200
+      type: types.Code
+      db_name: code
+      length: 10
+      primary_key: true
+      required: true
+
+    - name: description
+      no: 50201
+      type: types.Text
+      db_name: description
+      length: 50
+
+    - name: min_points
+      no: 50202
+      type: int
+      db_name: min_points
+      validation: {min: 0}
+
+    - name: status
+      no: 50203
+      type: Option
+      db_name: status
+      options: [Active, Closed]
+
+    # the customers in the tier (a FlowField: counted, not stored)
+    - name: no_of_customers
+      no: 50204
+      type: int
+      flow_field: true
+      calc_formula: Count
+      source_table: Customer
+      source_field: no
+      flow_filters:
+        - field: lx_tier_code
+          type: field
+          value: code
+
+  keys:
+    - name: Primary
+      fields: [code]
+      clustered: true
+    - name: min_points
+      fields: [min_points]

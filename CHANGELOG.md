@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.232](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.231...v0.1.232) (2026-12-15)
+
+
+### Features
+
+* extension apps can have routines of their own ([576d47f](https://github.com/hansjlachmann/goeasyerp/commit/576d47ff9b9e568e14fa097a860cd57845935781))
+
+
+### Bug Fixes
+
+* a job that crashes goes to Error, and a disabled app's jobs do not run ([933f331](https://github.com/hansjlachmann/goeasyerp/commit/933f3313523c507c1cda02dcad9055ce92469458))
+
 ## [0.1.231](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.230...v0.1.231) (2026-12-15)
 
 

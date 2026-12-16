@@ -465,6 +465,7 @@ func menuEntries(items []pages.MenuItem, ts *i18n.TranslationService, language s
 			continue
 		}
 		out[i].Name = ts.MenuItemCaption(item.Name, language)
+		out[i].Key = i18n.Key(item.Name)
 		out[i].Items = menuEntries(item.Items, ts, language, sess)
 		// an entry a disabled app added, or that opens a disabled app's object: greyed out
 		if !menuEntryEnabled(item) {

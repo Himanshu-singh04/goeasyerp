@@ -453,6 +453,9 @@ type MenuItem struct {
 	// Denied: the entry's object exists but the user may not run it (no Execute on the report
 	// or codeunit, no Read on the page's table) — greyed out like an entry not built yet
 	Denied bool `yaml:"-" json:"denied,omitempty"`
+	// Key: the entry's name as a key (i18n.Key), the same in every language — a user's favorites
+	// tell entries that open the same page apart by it
+	Key string `yaml:"-" json:"key,omitempty"`
 }
 
 // Windows are the tools a menu entry can open in a window of their own (MenuItem.Window), with

@@ -253,6 +253,7 @@ export interface MenuItem {
 	separator?: boolean;
 	enabled?: boolean; // false: its object is not built yet, or denied (shown greyed out)
 	denied?: boolean; // the user may not run it
+	key?: string; // the name as a key, the same in every language
 }
 
 export interface PageResponse {

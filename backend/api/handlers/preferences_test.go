@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"database/sql"
+	"fmt"
 	"io"
 	"net/http/httptest"
 	"strings"
@@ -59,6 +60,14 @@ func TestPreferencesSaveAndRead(t *testing.T) {
 	var data string
 	if err := db.QueryRow(`SELECT COUNT(*), MAX(preference_data) FROM "User_Preferences"`).Scan(&rows, &data); err != nil || rows != 1 || !strings.Contains(data, "phone") {
 		t.Errorf("%d rows, data %q, %v", rows, data, err)
+	}
+
+	// The main menu's favorites belong to no page (page 0), the same in every company
+	if r := postJSON(t, appIn("main"), "/api/preferences/0/FAVORITES", `{"preference_name":"DEFAULT","preference_data":{"items":["page:22/customers"]}}`); r["success"] != true {
+		t.Fatalf("favorites: %v", r)
+	}
+	if _, r := getJSON(t, appIn("demo01"), "/api/preferences/0/FAVORITES"); !strings.Contains(fmt.Sprint(r["data"]), "page:22/customers") {
+		t.Errorf("favorites in another company: %v", r)
 	}
 
 	// A preference larger than a layout or preset is refused

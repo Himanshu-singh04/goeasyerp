@@ -111,6 +111,8 @@ func TestGetMenuMarksAvailableEntries(t *testing.T) {
 	items := gl["items"].([]interface{})
 	if chart := find(items, "Kontoplan"); chart["enabled"] != true {
 		t.Errorf("Chart of Accounts not enabled: %v", chart)
+	} else if chart["key"] != "chart_of_accounts" { // the same in every language (favorites)
+		t.Errorf("Chart of Accounts' key %v", chart["key"])
 	}
 	setup := find(items, "Oppsett")
 	if checklist := find(setup["items"].([]interface{}), "Sjekkliste for oppsett"); checklist["enabled"] != true {

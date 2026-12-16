@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.234](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.233...v0.1.234) (2026-12-16)
+
+
+### Features
+
+* new extension apps come with the skill for coding agents ([cc23cc3](https://github.com/hansjlachmann/goeasyerp/commit/cc23cc3ab6e5205042c5915626d94e03b18e5c71))
+
 ## [0.1.233](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.232...v0.1.233) (2026-12-16)
 
 

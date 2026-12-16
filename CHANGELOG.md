@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.1.235](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.234...v0.1.235) (2026-12-16)
+
+
+### Features
+
+* favorites in the main menu ([7e0c947](https://github.com/hansjlachmann/goeasyerp/commit/7e0c94772a67d6c098ed7831ebf75a25e3132af6))
+
+
+### Bug Fixes
+
+* buttons in About, New Company and the file picker look like the others ([ae5612e](https://github.com/hansjlachmann/goeasyerp/commit/ae5612e8c4d86764de4a0fe64d6a52b8b6810a66))
+* the Change Password dialog is readable in dark mode ([4f7e620](https://github.com/hansjlachmann/goeasyerp/commit/4f7e62017b70475eef32b1129480805e15491ad1))
+
 ## [0.1.234](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.233...v0.1.234) (2026-12-16)
 
 

@@ -14,6 +14,7 @@ import (
 
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/apps"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/i18n"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/reportlayout"
 )
 
 // The texts an app needs (the translation helper): every caption its definitions need — its
@@ -115,6 +116,9 @@ func checkAppTexts(ext *apps.App, dir, mergedDefs, mergedTranslations string) (*
 			if _, ok := merged[lang][key]; ok {
 				continue
 			}
+			if _, ok := merged[lang][sharedReportText(key)]; ok {
+				continue // a text all reports share (reports.shared.texts)
+			}
 			n := needed[key]
 			report.Missing = append(report.Missing, missingText{
 				Language: lang, Key: key, File: "translations/" + lang + "/" + n.File, Why: n.Why,
@@ -134,6 +138,15 @@ func checkAppTexts(ext *apps.App, dir, mergedDefs, mergedTranslations string) (*
 		}
 	}
 	return report, nil
+}
+
+// sharedReportText: the key a report's text falls back to ("" when the key is not one)
+func sharedReportText(key string) string {
+	parts := strings.SplitN(key, ".", 3)
+	if len(parts) != 3 || parts[0] != "reports" || !strings.HasPrefix(parts[2], "texts.") {
+		return ""
+	}
+	return "reports.shared." + parts[2]
 }
 
 // codeText: a text the app's code reads (messages, errors, its routines' and reports' texts),
@@ -335,6 +348,19 @@ func appTextNeeds(dir, mergedDefs string) ([]textNeed, map[string]string, error)
 	})
 	if err != nil {
 		return nil, nil, err
+	}
+
+	// the printed reports: their captions and the texts their layouts print
+	layouts, err := reportlayout.ReadDir(filepath.Join(dir, "custom", "reports"))
+	if err != nil {
+		return nil, nil, fmt.Errorf("custom/reports: %w", err)
+	}
+	for id, layout := range layouts {
+		report := fmt.Sprintf("reports.%d.", id)
+		add(report+"caption", fmt.Sprintf("printed report %d (%s)", id, layout.File), layout.Name)
+		for _, key := range layout.TextKeys() {
+			add(report+"texts."+key, fmt.Sprintf("text %s of the layout %s", key, layout.File), key)
+		}
 	}
 
 	// the routines its pages and menu entries run (the base's have their captions)

@@ -21,6 +21,14 @@ func setReportHeadValues(run *Run) {
 	run.SetValue("user_id", system.UserId())
 }
 
+// SetHead puts what a report's head prints into the values company_name, today and user_id —
+// call it in OnPreReport
+func (r *Run) SetHead() { setReportHeadValues(r) }
+
+// SetFilterText puts the data item's filters, with the fields' captions, into the value
+// filter_text (blank without filters) — call it with the data item's record in OnPreDataItem
+func (r *Run) SetFilterText(rec filteredRecord) { setFilterText(r, rec) }
+
 // filteredRecord: a data item's record with its filters (GETFILTERS) and captions
 type filteredRecord interface {
 	GetFilters() string

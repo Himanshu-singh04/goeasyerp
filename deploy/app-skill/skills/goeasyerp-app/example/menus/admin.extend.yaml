@@ -7,6 +7,9 @@ items:
   - in: [Sales, Activities]
     name: Update Loyalty Tiers
     run_object: "report:50200"
+  - in: [Sales, Reports]
+    name: Loyalty List
+    run_object: "report:50201"
   - in: [Sales, Activities]
     name: Start Loyalty Year
     run_object: "codeunit:50200"

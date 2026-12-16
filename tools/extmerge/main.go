@@ -10,6 +10,7 @@ import (
 	"gopkg.in/yaml.v3"
 
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/apps"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/reportlayout"
 )
 
 // TableExtension represents a table extension definition
@@ -423,8 +424,51 @@ func copyNewObjects(extensionsPath, outputPath string, ext *apps.App, verbose bo
 		}
 	}
 
+	err := copyReportLayouts(extensionsPath, outputPath, ext, verbose)
+	if err != nil {
+		return err
+	}
+
 	// Go code of an extension (table logic, codeunits) is not copied: it is a Go module of
 	// its own that registers its business logic (EXTENSIONS.md, "Extension apps")
+	return nil
+}
+
+// copyReportLayouts copies the layouts of the app's printed reports (custom/reports). Each is
+// read as the server reads it, so a mistake stops the merge and not every report of the server,
+// and belongs to a report number of the app: the base's layouts are not replaced.
+func copyReportLayouts(extensionsPath, outputPath string, ext *apps.App, verbose bool) error {
+	misplaced, err := filepath.Glob(filepath.Join(extensionsPath, "reports", "*.yaml"))
+	if err != nil {
+		return err
+	}
+	if len(misplaced) > 0 {
+		return fmt.Errorf("reports/%s: an app's report layouts belong in custom/reports (the layouts of other apps' reports cannot be changed)", filepath.Base(misplaced[0]))
+	}
+	dir := filepath.Join(extensionsPath, "custom", "reports")
+	layouts, err := reportlayout.ReadDir(dir)
+	if err != nil {
+		return fmt.Errorf("custom/reports: %w", err)
+	}
+	if len(layouts) == 0 {
+		return nil
+	}
+	err = os.MkdirAll(filepath.Join(outputPath, "reports"), 0755)
+	if err != nil {
+		return err
+	}
+	for id, layout := range layouts {
+		if !ext.ObjectAllowed(apps.Report, id) {
+			return fmt.Errorf("custom/reports/%s: report number %d is outside the object series of %s", layout.File, id, ext.Name)
+		}
+		if verbose {
+			fmt.Printf("Copying new report layout: %s\n", layout.File)
+		}
+		err = copyFile(filepath.Join(dir, layout.File), filepath.Join(outputPath, "reports", layout.File))
+		if err != nil {
+			return err
+		}
+	}
 	return nil
 }
 

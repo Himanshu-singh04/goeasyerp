@@ -128,6 +128,9 @@ table:
       clustered: true
 ```
 
+The layouts of the app's printed reports are in `custom/reports/<id>-<name>.yaml` (section 8,
+"Printed reports").
+
 ## 4. Fields on base tables — tables/<id>-<name>.extend.yaml
 
 ```yaml
@@ -390,6 +393,22 @@ goes to Error.
 English text shown to users), and no posting that would leave the general ledger out of balance
 (the base refuses it).
 
+**Printed reports (after 0.1.232).** A report of the app prints when it has a layout,
+`custom/reports/<id>-<name>.yaml` — the form of the base's own layouts
+(`backend/definitions/reports/`; every key is described in `backend/foundation/reportlayout` and
+the schema `report-layout.schema.json`). The request page then offers Preview, Print and PDF, the
+Job Queue keeps the PDF with the job's log entry and attaches it to its e-mail, and the report
+can be chosen in Report Selections and Printer Selections.
+
+- The merge reads each layout as the server does and refuses a mistake in it, and a number
+  outside the app's `objects` series: a layout of the base or another app is not replaced.
+- A data item or field the report does not have is refused when the report runs, and by the
+  build's checks (`go test ./backend/api/handlers`).
+- The text check asks for the report's caption and every `text` of the layout in each language,
+  except those all reports share (`reports.shared.texts`: `PAGE`, `TOTAL` …).
+- `run.SetHead()` sets the values `company_name`, `today` and `user_id`, `run.SetFilterText(rec)`
+  the value `filter_text` (the user's filters with their captions).
+
 ### Testing the app (`backend/apptest`)
 
 An app's tests are ordinary Go tests (`*_test.go` next to its code). `apptest.New` gives each
@@ -420,10 +439,12 @@ func TestTierFollowsPoints(t *testing.T) {
   `system.WorkDate`). `c.DB()` is the database for code that takes one (a transaction:
   `ftables.BeginTransaction(c.DB())`).
 - Messages, captions and report layouts are the merged application's, with the app's own
-  `translations/` over them (since 0.1.231; before, the base's messages appeared as their keys):
+  `translations/` and (after 0.1.232) `custom/reports/` over them (since 0.1.231; before, the base's messages appeared as their keys):
   a test can check a message's text, and post and print.
 - `c.RunRoutine(number, record)` runs a routine as a page does (a nil record: as the main menu
   does), `c.RunJob(number, parameter)` as a job of the Job Queue.
+- `c.PrintReport(number, options)` checks a printed report's layout and prints it;
+  `Printed(text)` tells whether a text is on the paper, `Cut()` lists the texts that did not fit.
 - `c.OnAfterGetRecord(page, record)`, `c.OnNewRecord(page, record, above)` and
   `c.OnOpenPage(page, parameters)` run a page's triggers, the base application's and the app's,
   and return what they set.
@@ -664,7 +685,7 @@ App (section 10).
 
 **JSON schemas of the YAML files.** `backend/schemas/` has a JSON schema for each kind of file an
 app has — `application.schema.json`, `table.schema.json` (also an app's `custom/tables`),
-`page.schema.json` (`custom/pages`), `menu.schema.json`, `table-extension.schema.json`,
+`page.schema.json` (`custom/pages`), `report-layout.schema.json` (`custom/reports`), `menu.schema.json`, `table-extension.schema.json`,
 `page-extension.schema.json`, `menu-extension.schema.json`, `translations.schema.json` — made
 from the Go types that read the files (`go run ./tools/schemagen`), so they know every key,
 describe it with the base's own comments and mark a key nobody reads (a typo) as an error. The

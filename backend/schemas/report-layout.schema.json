@@ -1,0 +1,258 @@
+{
+  "$defs": {
+    "ReportDataItem": {
+      "additionalProperties": false,
+      "description": "DataItem is what a data item of the report prints",
+      "properties": {
+        "name": {
+          "description": "the data item's name in the report's Definition",
+          "type": "string"
+        },
+        "new_page_per_group": {
+          "description": "NewPagePerGroup: each group of the outermost group field (after the first) starts on a new page",
+          "type": "boolean"
+        },
+        "new_page_per_record": {
+          "description": "NewPagePerRecord: each record (after the first) starts on a new page",
+          "type": "boolean"
+        },
+        "sections": {
+          "items": {
+            "$ref": "#/$defs/ReportSection"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "ReportElement": {
+      "additionalProperties": false,
+      "description": "Element is a thing printed in a section",
+      "properties": {
+        "align": {
+          "description": "left (default), right, center",
+          "enum": [
+            "left",
+            "right",
+            "center"
+          ],
+          "type": "string"
+        },
+        "blank_zero": {
+          "description": "a zero prints nothing",
+          "type": "boolean"
+        },
+        "bold": {
+          "type": "boolean"
+        },
+        "box": {
+          "description": "a frame; needs width and height",
+          "type": "boolean"
+        },
+        "caption": {
+          "description": "A field's caption: <field> of the section's data item, or <DataItem>.<field>",
+          "type": "string"
+        },
+        "decimal_places": {
+          "description": "DecimalPlaces of a decimal (\"2:2\": at least 2, at most 2 digits after the separator); default: the field's, else 2:2 for values and totals",
+          "type": "string"
+        },
+        "decimal_places_value": {
+          "description": "DecimalPlacesValue: a report value holding the decimal places when the report decides them at run time (amounts rounded to whole numbers or thousands: \"0:0\"); when it is set it takes the place of decimal_places",
+          "type": "string"
+        },
+        "field": {
+          "description": "A field's value: <field> of the section's data item, or <DataItem>.<field>",
+          "type": "string"
+        },
+        "height": {
+          "description": "millimetres",
+          "type": "number"
+        },
+        "image": {
+          "description": "A report value holding a picture; needs width and height",
+          "type": "string"
+        },
+        "line": {
+          "description": "a line of the width; with a height and no width a vertical one",
+          "type": "boolean"
+        },
+        "lines": {
+          "description": "A report value holding lines (an address), printed one under the other",
+          "type": "string"
+        },
+        "page_no": {
+          "description": "the page number",
+          "type": "boolean"
+        },
+        "print_if": {
+          "description": "printed only when this report value is set (not blank, not 0, true)",
+          "type": "string"
+        },
+        "print_unless": {
+          "description": "not printed when this report value is set",
+          "type": "string"
+        },
+        "size": {
+          "description": "points (default: the layout's font size)",
+          "type": "number"
+        },
+        "text": {
+          "description": "A text of the report: reports.<id>.texts.<key>, else reports.shared.texts.<key>",
+          "type": "string"
+        },
+        "total": {
+          "description": "The sum of a field over the records printed so far (in a group footer: the group's)",
+          "type": "string"
+        },
+        "total_value": {
+          "description": "TotalValue: the sum of a report value over the data item's records printed so far (the value each record's trigger set)",
+          "type": "string"
+        },
+        "value": {
+          "description": "A report value the triggers set with Run.SetValue",
+          "type": "string"
+        },
+        "width": {
+          "description": "millimetres; 0: to the right margin",
+          "type": "number"
+        },
+        "wrap": {
+          "description": "a long text goes on in lines below (the section grows)",
+          "type": "boolean"
+        },
+        "x": {
+          "description": "millimetres from the left margin",
+          "type": "number"
+        },
+        "y": {
+          "description": "millimetres from the section's top",
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "ReportLayout": {
+      "additionalProperties": false,
+      "description": "Layout is a printed report's layout",
+      "properties": {
+        "data_items": {
+          "items": {
+            "$ref": "#/$defs/ReportDataItem"
+          },
+          "type": "array"
+        },
+        "font_size": {
+          "description": "points (default 9)",
+          "type": "number"
+        },
+        "id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "page": {
+          "$ref": "#/$defs/ReportPageSetup"
+        }
+      },
+      "type": "object"
+    },
+    "ReportMargins": {
+      "additionalProperties": false,
+      "description": "Margins of the page in millimetres",
+      "properties": {
+        "bottom": {
+          "type": "number"
+        },
+        "left": {
+          "type": "number"
+        },
+        "right": {
+          "type": "number"
+        },
+        "top": {
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "ReportPageSetup": {
+      "additionalProperties": false,
+      "description": "PageSetup is the paper of a layout",
+      "properties": {
+        "margins": {
+          "$ref": "#/$defs/ReportMargins"
+        },
+        "orientation": {
+          "description": "portrait (default) or landscape",
+          "type": "string"
+        },
+        "size": {
+          "description": "A4 (default) or Letter",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ReportSection": {
+      "additionalProperties": false,
+      "description": "Section is a part of the printout of a data item",
+      "properties": {
+        "elements": {
+          "items": {
+            "$ref": "#/$defs/ReportElement"
+          },
+          "type": "array"
+        },
+        "group": {
+          "description": "group_header, group_footer: the group field (of the data item's GroupFields)",
+          "type": "string"
+        },
+        "height": {
+          "description": "millimetres; 0: as high as its elements",
+          "type": "number"
+        },
+        "print_if": {
+          "description": "printed only when this value is set (not blank, not 0, true)",
+          "type": "string"
+        },
+        "print_on_every_page": {
+          "description": "header, group_header: at the top of every page",
+          "type": "boolean"
+        },
+        "print_unless": {
+          "description": "not printed when this value is set",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "header",
+            "group_header",
+            "body",
+            "group_footer",
+            "footer",
+            "trans_header",
+            "trans_footer"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "$id": "https://github.com/hansjlachmann/goeasyerp/backend/schemas/report-layout.schema.json",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "description": "The layout of a printed report (backend/definitions/reports, an app's custom/reports): positions and sizes in millimetres.",
+  "properties": {
+    "report": {
+      "$ref": "#/$defs/ReportLayout"
+    }
+  },
+  "required": [
+    "report"
+  ],
+  "title": "GoEasyERP report layout",
+  "type": "object"
+}

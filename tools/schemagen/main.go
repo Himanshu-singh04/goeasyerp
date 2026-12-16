@@ -62,6 +62,8 @@ var (
 	pagesPkg = source{"backend/foundation/pages", "Page"}
 	appsPkg  = source{"backend/foundation/apps", "App"}
 	tablePkg = source{"tools/tablegen", "Table"}
+
+	layoutPkg = source{"backend/foundation/reportlayout", "Report"}
 )
 
 // skipped: keys the merge sets, never written by hand (an app's parts are marked with app)
@@ -75,6 +77,8 @@ var enums = map[string][]interface{}{
 	"TableFlowFilter.type":                        {"const", "field", "filter", "field_filter", "language"},
 	"TableTableDef_table.refuse_delete_when_used": {"all", "current"},
 	"PagePageMetadata.type":                       {"Card", "List"},
+	"ReportSection.type":                          {"header", "group_header", "body", "group_footer", "footer", "trans_header", "trans_footer"},
+	"ReportElement.align":                         {"left", "right", "center"},
 }
 
 // overrides: a property's schema replaced (definition name . property) — a value YAML reads
@@ -155,6 +159,17 @@ func Generate(root string) (map[string][]byte, error) {
 	}
 	err = add("page.schema.json", "GoEasyERP page definition",
 		"A list or card page (backend/definitions/pages, an app's custom/pages).", g.deref(page))
+	if err != nil {
+		return nil, err
+	}
+
+	layout, err := g.ref(layoutPkg, "Layout")
+	if err != nil {
+		return nil, err
+	}
+	err = add("report-layout.schema.json", "GoEasyERP report layout",
+		"The layout of a printed report (backend/definitions/reports, an app's custom/reports): positions and sizes in millimetres.",
+		object(map[string]schema{"report": layout}, "report"))
 	if err != nil {
 		return nil, err
 	}

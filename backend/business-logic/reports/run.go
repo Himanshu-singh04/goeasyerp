@@ -284,6 +284,10 @@ func Execute(id int, db database.Executor, company string, dbType database.DBTyp
 	if err != nil {
 		return Result{}, err
 	}
+	err = checkAppLayout(layout)
+	if err != nil {
+		return Result{}, err
+	}
 	run := &Run{ID: id, db: db, company: company, dbType: dbType, options: map[string]string{}, filters: map[string][]ftables.FieldFilter{}, context: opts.Context, values: map[string]interface{}{}, output: opts.Output}
 	if layout != nil && run.output == "" {
 		run.output = OutputPDF

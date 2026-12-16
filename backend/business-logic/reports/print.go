@@ -10,6 +10,7 @@ import (
 
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/i18n"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/pdf"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/reportlayout"
 	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 )
@@ -34,7 +35,7 @@ type printer struct {
 	nextPageNo int  // > 0: the next page gets this number (SetPageNo before it starts)
 	frames     []*frame
 	// pageHeaders: the header sections the current page started with (not printed again)
-	pageHeaders map[*Section]bool
+	pageHeaders map[*reportlayout.Section]bool
 	// footer: the totals of the group whose footer prints (Run.GroupTotal)
 	footer *sums
 }
@@ -60,7 +61,7 @@ type group struct {
 
 // frame is a data item being printed
 type frame struct {
-	item     *LayoutDataItem
+	item     *reportlayout.DataItem
 	dataItem *DataItem
 	rec      interface{}
 	records  int // records got (not skipped)
@@ -88,7 +89,7 @@ func newPrinter(run *Run, layout *Layout) (*printer, error) {
 
 // beginItem: a data item starts its loop (nil when its layout prints nothing)
 func (p *printer) beginItem(dataItem *DataItem, rec interface{}) *frame {
-	item := p.layout.item(dataItem.Name)
+	item := p.layout.Item(dataItem.Name)
 	if item == nil {
 		return nil
 	}
@@ -130,7 +131,7 @@ func (p *printer) record(f *frame) error {
 		}
 	}
 	if f.records == 1 {
-		for _, s := range f.item.sections(SectionHeader) {
+		for _, s := range f.item.SectionsOf(reportlayout.SectionHeader) {
 			err := p.output(f, s)
 			if err != nil {
 				return err
@@ -155,14 +156,14 @@ func (p *printer) record(f *frame) error {
 		g.key = p.groupKey(f, g.field)
 		g.sums = newSums()
 		g.open = true
-		for _, s := range f.item.groupSections(SectionGroupHeader, g.field) {
+		for _, s := range f.item.GroupSectionsOf(reportlayout.SectionGroupHeader, g.field) {
 			err := p.output(f, s)
 			if err != nil {
 				return err
 			}
 		}
 	}
-	for _, s := range f.item.sections(SectionBody) {
+	for _, s := range f.item.SectionsOf(reportlayout.SectionBody) {
 		err := p.output(f, s)
 		if err != nil {
 			return err
@@ -173,19 +174,19 @@ func (p *printer) record(f *frame) error {
 	for _, g := range f.groups {
 		all = append(all, g.sums)
 	}
-	for _, field := range f.item.totals {
+	for _, field := range f.item.Totals {
 		value, _ := fieldValue(f.rec, field)
 		for _, t := range all {
 			t.fields[field] = addTo(t.fields[field], value)
 		}
 	}
-	for _, name := range f.item.totalValues {
+	for _, name := range f.item.TotalValues {
 		for _, t := range all {
 			t.values[name] = addTo(t.values[name], p.run.values[name])
 		}
 	}
 	for _, name := range f.dataItem.TotalValues {
-		if slices.Contains(f.item.totalValues, name) {
+		if slices.Contains(f.item.TotalValues, name) {
 			continue
 		}
 		for _, t := range all {
@@ -245,7 +246,7 @@ func (p *printer) groupFooters(f *frame, from int) error {
 				return err
 			}
 		}
-		for _, s := range f.item.groupSections(SectionGroupFooter, g.field) {
+		for _, s := range f.item.GroupSectionsOf(reportlayout.SectionGroupFooter, g.field) {
 			err := p.output(f, s)
 			if err != nil {
 				return err
@@ -276,7 +277,7 @@ func (p *printer) endItem(f *frame) error {
 	if f.records > 0 {
 		err = p.groupFooters(f, 0)
 		if err == nil {
-			for _, s := range f.item.sections(SectionFooter) {
+			for _, s := range f.item.SectionsOf(reportlayout.SectionFooter) {
 				err = p.output(f, s)
 				if err != nil {
 					break
@@ -290,7 +291,7 @@ func (p *printer) endItem(f *frame) error {
 
 // output prints a section where the page goes on, on a new page when it does not fit (or a
 // new page was asked for)
-func (p *printer) output(f *frame, s *Section) error {
+func (p *printer) output(f *frame, s *reportlayout.Section) error {
 	if !p.shown(s.PrintIf, s.PrintUnless) {
 		return nil
 	}
@@ -301,7 +302,7 @@ func (p *printer) output(f *frame, s *Section) error {
 			return err
 		}
 	}
-	if (s.Type == SectionHeader || s.Type == SectionGroupHeader) && p.pageHeaders[s] {
+	if (s.Type == reportlayout.SectionHeader || s.Type == reportlayout.SectionGroupHeader) && p.pageHeaders[s] {
 		return nil // the page started with it
 	}
 	err := draw(p.y)
@@ -311,7 +312,7 @@ func (p *printer) output(f *frame, s *Section) error {
 
 // place prints a section at the current position without checking the room left (the parts of
 // a page break)
-func (p *printer) place(f *frame, s *Section) error {
+func (p *printer) place(f *frame, s *reportlayout.Section) error {
 	if !p.shown(s.PrintIf, s.PrintUnless) {
 		return nil
 	}
@@ -329,7 +330,7 @@ func (p *printer) limit() float64 {
 		if f.bodies == 0 {
 			continue
 		}
-		for _, s := range f.item.sections(SectionTransFooter) {
+		for _, s := range f.item.SectionsOf(reportlayout.SectionTransFooter) {
 			if p.shown(s.PrintIf, s.PrintUnless) {
 				height, _ := p.prepare(f, s)
 				limit -= height
@@ -347,7 +348,7 @@ func (p *printer) breakPage() error {
 			if f.bodies == 0 {
 				continue
 			}
-			for _, s := range f.item.sections(SectionTransFooter) {
+			for _, s := range f.item.SectionsOf(reportlayout.SectionTransFooter) {
 				err := p.place(f, s)
 				if err != nil {
 					return err
@@ -372,13 +373,13 @@ func (p *printer) startPage() error {
 		p.pageNo++
 	}
 	p.y = p.doc.Margins().Top
-	p.pageHeaders = map[*Section]bool{}
+	p.pageHeaders = map[*reportlayout.Section]bool{}
 	for _, f := range p.frames {
 		if f.records == 0 {
 			continue
 		}
 		// the headers on every page; on the data item's first page all its headers, in order
-		for _, s := range f.item.sections(SectionHeader) {
+		for _, s := range f.item.SectionsOf(reportlayout.SectionHeader) {
 			if s.PrintOnEveryPage || !f.headersDone {
 				err := p.place(f, s)
 				if err != nil {
@@ -392,7 +393,7 @@ func (p *printer) startPage() error {
 			if !g.open {
 				continue
 			}
-			for _, s := range f.item.groupSections(SectionGroupHeader, g.field) {
+			for _, s := range f.item.GroupSectionsOf(reportlayout.SectionGroupHeader, g.field) {
 				if s.PrintOnEveryPage {
 					err := p.place(f, s)
 					if err != nil {
@@ -407,7 +408,7 @@ func (p *printer) startPage() error {
 		if f.bodies == 0 {
 			continue
 		}
-		for _, s := range f.item.sections(SectionTransHeader) {
+		for _, s := range f.item.SectionsOf(reportlayout.SectionTransHeader) {
 			err := p.place(f, s)
 			if err != nil {
 				return err
@@ -454,7 +455,7 @@ type drawFn func(y float64) error
 
 // prepare lays a section out: its height and how to draw it (the values are read now, the
 // page number when it is drawn)
-func (p *printer) prepare(f *frame, s *Section) (float64, drawFn) {
+func (p *printer) prepare(f *frame, s *reportlayout.Section) (float64, drawFn) {
 	height := s.Height
 	totals := f.sumsOf(s)
 	var draws []drawFn
@@ -468,7 +469,7 @@ func (p *printer) prepare(f *frame, s *Section) (float64, drawFn) {
 		if size == 0 {
 			size = p.layout.FontSize
 		}
-		style := pdf.Style{Size: size, Bold: e.Bold, Align: e.Align, Mono: p.isAmount(f, e), Tag: e.tag()}
+		style := pdf.Style{Size: size, Bold: e.Bold, Align: e.Align, Mono: p.isAmount(f, e), Tag: e.Tag()}
 		lineHeight := style.LineHeight()
 		x := left + e.X
 		width := e.Width
@@ -476,7 +477,7 @@ func (p *printer) prepare(f *frame, s *Section) (float64, drawFn) {
 			width = p.doc.ContentWidth() - e.X
 		}
 		var bottom float64 // where the element ends, from the section's top
-		switch e.kind() {
+		switch e.Kind() {
 		case "line":
 			bottom = e.Y + e.Height
 			draws = append(draws, func(y float64) error {
@@ -577,8 +578,8 @@ func (p *printer) fitWords(text string, width float64, style pdf.Style) pdf.Styl
 	return style
 }
 
-func (p *printer) isAmount(f *frame, e *Element) bool {
-	switch e.kind() {
+func (p *printer) isAmount(f *frame, e *reportlayout.Element) bool {
+	switch e.Kind() {
 	case "total", "total_value":
 		return true
 	case "field":
@@ -594,7 +595,7 @@ func (p *printer) isAmount(f *frame, e *Element) bool {
 }
 
 // sumsOf: the totals a section prints — of its group in a group section, else the data item's
-func (f *frame) sumsOf(s *Section) *sums {
+func (f *frame) sumsOf(s *reportlayout.Section) *sums {
 	for _, g := range f.groups {
 		if s.Group != "" && g.field == s.Group {
 			return g.sums
@@ -604,8 +605,8 @@ func (f *frame) sumsOf(s *Section) *sums {
 }
 
 // text is what a text, caption, field, value or total element prints (totals: of the section)
-func (p *printer) text(f *frame, totals *sums, e *Element) string {
-	switch e.kind() {
+func (p *printer) text(f *frame, totals *sums, e *reportlayout.Element) string {
+	switch e.Kind() {
 	case "text":
 		return p.run.Text(e.Text)
 	case "caption":
@@ -663,7 +664,7 @@ func (p *printer) text(f *frame, totals *sums, e *Element) string {
 
 // decimalPlaces: an element's decimal places — the report value its decimal_places_value names
 // when it is set, else its decimal_places
-func (p *printer) decimalPlaces(e *Element) string {
+func (p *printer) decimalPlaces(e *reportlayout.Element) string {
 	if e.DecimalPlacesValue != "" {
 		places, ok := p.run.values[e.DecimalPlacesValue].(string)
 		if ok && places != "" {

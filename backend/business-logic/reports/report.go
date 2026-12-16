@@ -207,6 +207,13 @@ func Enabled(id int) bool {
 	return extensions.Enabled(reportApps[id])
 }
 
+// fromApp reports whether an extension app registered the report
+func fromApp(id int) bool {
+	registryMu.RLock()
+	defer registryMu.RUnlock()
+	return reportApps[id] != ""
+}
+
 // Get returns a report's factory
 func Get(id int) (Factory, bool) {
 	registryMu.RLock()

@@ -9,6 +9,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 
 	_ "github.com/hansjlachmann/goeasyerp/backend/business-logic/apps" // Installed Apps: Enable/Disable App
+	"github.com/hansjlachmann/goeasyerp/backend/business-logic/reports"
 	_ "github.com/hansjlachmann/goeasyerp/backend/business-logic/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/database"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/functions"
@@ -18,6 +19,24 @@ import (
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
 	_ "github.com/hansjlachmann/goeasyerp/backend/installedapps" // the extension apps' functions (a build with apps)
 )
+
+// Every layout — an installed app's too — fits its report: the data items and fields it prints
+// exist. An app's layout that does not is refused when the report runs; here it stops the build.
+func TestReportLayoutsFitTheirReports(t *testing.T) {
+	layouts, err := reports.Layouts()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(layouts) == 0 {
+		t.Fatal("no layouts")
+	}
+	for _, layout := range layouts {
+		err = reports.CheckLayout(layout)
+		if err != nil {
+			t.Error(err)
+		}
+	}
+}
 
 // Every function a page action or menu item calls (run_object "<type>:<object>.<function>")
 // is registered and takes the record of the page's table

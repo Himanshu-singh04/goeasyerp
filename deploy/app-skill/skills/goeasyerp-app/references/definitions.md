@@ -9,6 +9,7 @@ series.
 | `application.yaml` | id, prefix, number series, the base version needed |
 | `custom/tables/<no>-<name>.yaml` | the app's own tables |
 | `custom/pages/<no>-<name>.yaml` | the app's own pages |
+| `custom/reports/<no>-<name>.yaml` | the layouts of its printed reports ([business-logic.md](business-logic.md#printed-reports)) |
 | `tables/<no>-<name>.extend.yaml` | fields added to another table |
 | `pages/<no>-<name>.extend.yaml` | fields, sections, columns, buttons added to another page |
 | `menus/admin.extend.yaml` | main menu entries |
@@ -182,6 +183,9 @@ items:
   - in: [Sales, Activities]
     name: Update Loyalty Tiers
     run_object: "report:50200"
+  - in: [Sales, Reports]
+    name: Loyalty List
+    run_object: "report:50201"
   - in: [Sales, Activities]
     name: Start Loyalty Year
     run_object: "codeunit:50200"

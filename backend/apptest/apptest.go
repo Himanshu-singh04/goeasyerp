@@ -43,6 +43,7 @@ import (
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/i18n"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/pages"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/projectroot"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/reportlayout"
 	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
@@ -59,8 +60,8 @@ const (
 
 // useBaseFiles: the definitions, report layouts and translations are read from the base
 // application this package belongs to — the merged one the app is tested with —, not from the
-// app's folder, where its tests run. The app's own translations are read over them, so a text
-// changed in the app counts without merging again.
+// app's folder, where its tests run. The app's own translations and report layouts are read
+// over them, so one changed in the app counts without merging again.
 var useBaseFiles = sync.OnceValue(func() error {
 	_, file, _, ok := runtime.Caller(0)
 	base := filepath.Dir(filepath.Dir(filepath.Dir(file)))
@@ -76,6 +77,7 @@ var useBaseFiles = sync.OnceValue(func() error {
 	if err != nil || own == base {
 		return nil
 	}
+	reportlayout.SetOverlay(filepath.Join(own, "custom", "reports"))
 	translations := filepath.Join(own, "translations")
 	_, err = os.Stat(translations)
 	if err != nil {

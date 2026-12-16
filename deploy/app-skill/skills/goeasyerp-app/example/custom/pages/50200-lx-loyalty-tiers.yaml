@@ -39,3 +39,8 @@ page:
       shortcut: Alt+Shift+U
       promoted: true
       run_object: "report:50200"
+    - name: Print
+      image: Print
+      shortcut: Ctrl+P
+      promoted: true
+      run_object: "report:50201"

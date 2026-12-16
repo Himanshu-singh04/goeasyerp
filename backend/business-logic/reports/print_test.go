@@ -9,6 +9,7 @@ import (
 
 	fcodeunits "github.com/hansjlachmann/goeasyerp/backend/foundation/codeunits"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/pdf"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/reportlayout"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 )
 
@@ -99,7 +100,7 @@ func setPrintTestLayout(t *testing.T, layoutYAML string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	layout, err := readLayout(file)
+	layout, err := reportlayout.Read(file)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -257,7 +258,7 @@ func TestReadLayoutRefusesMistakes(t *testing.T) {
 	for name, text := range cases {
 		file := filepath.Join(t.TempDir(), "99950-x.yaml")
 		_ = os.WriteFile(file, []byte(text), 0o600)
-		_, err := readLayout(file)
+		_, err := reportlayout.Read(file)
 		if err == nil {
 			t.Errorf("%s: taken", name)
 		}

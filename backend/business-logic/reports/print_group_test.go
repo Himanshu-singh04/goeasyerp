@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/reportlayout"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 )
 
@@ -194,7 +195,7 @@ func setTestLayout(t *testing.T, id int, name, layoutYAML string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	layout, err := readLayout(file)
+	layout, err := reportlayout.Read(file)
 	if err != nil {
 		t.Fatal(err)
 	}

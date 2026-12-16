@@ -54,6 +54,7 @@ The example the template starts with, **delivery zones**:
 |------|-------|
 | `application.yaml` | the app's identity, prefix, number series and the base version it needs |
 | `custom/tables/`, `custom/pages/` | the app's own tables and pages |
+| `custom/reports/` | the layouts of the app's printed reports (base releases after 0.1.232) |
 | `tables/*.extend.yaml` | fields added to base tables |
 | `pages/*.extend.yaml` | fields, columns, sections and buttons added to base pages |
 | `menus/*.extend.yaml` | entries added to the main menu |

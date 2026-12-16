@@ -7,6 +7,7 @@ common:
   sections:
     loyalty: "Loyalty"
   menu:
+    loyalty_list: "Loyalty List"
     loyalty_tiers: "Loyalty Tiers"
     update_loyalty_tiers: "Update Loyalty Tiers"
     start_loyalty_year: "Start Loyalty Year"

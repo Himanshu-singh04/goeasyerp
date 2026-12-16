@@ -25,6 +25,10 @@ SQLite file: no server, container or C compiler.
 - Run a report with
   `reports.Execute(id, c.GetDB(), c.GetCompany(), c.GetDBType(), reports.RunOptions{Options: …})`
   and check `result.Message` and the records. Test files are not audited.
+- Print a report with `c.PrintReport(id, reports.RunOptions{…})`: it checks the layout and gives the
+  paper. `paper.Printed("1,440")` tells whether a text is on it, `paper.Cut()` lists what did not
+  fit. Check that list: nobody sees a cut amount in a passing build. Look at the PDF too when you
+  can (`paper.PDF`).
 - Run a routine with `c.RunRoutine(id, record)` as a page does (`nil`: from the menu), or with
   `c.RunJob(id, "parameter")` as the Job Queue does; the message is `result.Dialog.Message`.
 - Run a page's triggers with `c.OnAfterGetRecord(pageID, rec)` (then `Values()`, `States()`),

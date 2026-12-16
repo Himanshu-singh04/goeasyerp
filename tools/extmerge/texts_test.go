@@ -118,6 +118,8 @@ func TestTextNeeds(t *testing.T) {
 		"page:\n  id: 50000\n  type: Card\n  name: LP X\n  source_table: LP_X\n  layout:\n    sections:\n      - name: Details\n        fields:\n          - source: total\n            calculated: true\n  actions:\n    - name: Tools\n      items:\n        - name: Recalculate\n")
 	writeFile(t, filepath.Join(dir, "app", "menus", "admin.extend.yaml"),
 		"extends: admin.yaml\nitems:\n  - name: Loyalty\n    items:\n      - name: X Cards\n        page_id: 50000\n      - name: Expire Points\n        run_object: \"codeunit:50010\"\n      - name: Print\n        run_object: \"codeunit:229.PrintSalesHeader\"\n")
+	writeFile(t, filepath.Join(dir, "app", "custom", "reports", "50020-list.yaml"),
+		"report:\n  id: 50020\n  name: X List\n  data_items:\n    - name: X\n      sections:\n        - type: header\n          elements:\n            - {text: TITLE}\n")
 	writeFile(t, filepath.Join(dir, "defs", "tables", "x.yaml"), "table:\n  id: 1\n  name: Other\n")
 	writeFile(t, filepath.Join(dir, "defs", "pages", "1-other.yaml"), "page:\n  id: 1\n  name: Other\n")
 
@@ -136,6 +138,7 @@ func TestTextNeeds(t *testing.T) {
 		"common.actions.tools", "common.actions.recalculate",
 		"common.menu.loyalty", "common.menu.x_cards",
 		"codeunits.50010.caption",
+		"reports.50020.caption", "reports.50020.texts.TITLE",
 	} {
 		if !has(keys, want) {
 			t.Errorf("not needed: %s (got %v)", want, keys)

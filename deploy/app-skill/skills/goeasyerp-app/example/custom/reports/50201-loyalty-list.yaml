@@ -1,0 +1,61 @@
+# Loyalty List: the paper of the report 50201 (loyaltylist.go). Positions and widths are
+# millimetres from the section's top left corner; A4 portrait less the margins is 180 wide
+report:
+  id: 50201
+  name: Loyalty List
+  page:
+    size: A4
+    orientation: portrait
+    margins: {top: 12, bottom: 12, left: 15, right: 15}
+  font_size: 9
+  data_items:
+    - name: Customer
+      sections:
+        - type: header
+          print_on_every_page: true
+          height: 14
+          elements:
+            - {text: TITLE, x: 0, y: 0, width: 110, bold: true, size: 12}
+            - {value: company_name, x: 0, y: 6, width: 110}
+            - {value: today, x: 130, y: 0, width: 50, align: right}
+            - {text: PAGE, x: 130, y: 4.5, width: 40, align: right}
+            - {page_no: true, x: 170, y: 4.5, width: 10, align: right}
+        - type: header
+          print_if: filter_text
+          height: 6
+          elements:
+            - {value: filter_text, x: 0, y: 0, width: 180, wrap: true}
+        - type: header
+          print_on_every_page: true
+          height: 7
+          elements:
+            - {caption: "no", x: 0, y: 0, width: 25, bold: true}
+            - {caption: name, x: 26, y: 0, width: 80, bold: true}
+            - {caption: lx_points, x: 107, y: 0, width: 35, align: right, bold: true}
+            - {caption: balance_lcy, x: 143, y: 0, width: 37, align: right, bold: true}
+            - {line: true, x: 0, y: 5}
+        - type: group_header
+          group: lx_tier_code
+          height: 7
+          elements:
+            - {value: tier_name, x: 0, y: 1.5, width: 106, bold: true}
+        - type: body
+          height: 4.5
+          elements:
+            - {field: "no", x: 0, y: 0, width: 25}
+            - {field: name, x: 26, y: 0, width: 80}
+            - {field: lx_points, x: 107, y: 0, width: 35, align: right}
+            - {field: balance_lcy, x: 143, y: 0, width: 37, align: right, decimal_places: "2:2"}
+        - type: group_footer
+          group: lx_tier_code
+          height: 7
+          elements:
+            - {line: true, x: 107, y: 0.5}
+            - {total: lx_points, x: 107, y: 1.5, width: 35, align: right, decimal_places: "0:0"}
+            - {total: balance_lcy, x: 143, y: 1.5, width: 37, align: right}
+        - type: footer
+          height: 8
+          elements:
+            - {text: TOTAL, x: 0, y: 2, width: 106, bold: true}
+            - {total: lx_points, x: 107, y: 2, width: 35, align: right, bold: true, decimal_places: "0:0"}
+            - {total: balance_lcy, x: 143, y: 2, width: 37, align: right, bold: true}

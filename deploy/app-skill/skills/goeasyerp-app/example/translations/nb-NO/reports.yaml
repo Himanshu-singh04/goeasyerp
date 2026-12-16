@@ -6,3 +6,8 @@ reports:
       reset_points: "Nullstill poeng"
     texts:
       CHANGED: "%1 kunder endret."
+  "50201":
+    caption: "Lojalitetsliste"
+    texts:
+      TITLE: "Lojalitetsliste"
+      NO_TIER: "Uten nivå"

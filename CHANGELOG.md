@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.233](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.232...v0.1.233) (2026-12-16)
+
+
+### Features
+
+* extension apps can have page triggers ([ac0d268](https://github.com/hansjlachmann/goeasyerp/commit/ac0d26821abbc2315a5111c794aee201fafd8a40))
+
+
+### Bug Fixes
+
+* a read-only relation field on a card cannot be changed through its lookup ([b528ab0](https://github.com/hansjlachmann/goeasyerp/commit/b528ab0c5130efcd94a83010cc944de417d9803e))
+
 ## [0.1.232](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.231...v0.1.232) (2026-12-15)
 
 

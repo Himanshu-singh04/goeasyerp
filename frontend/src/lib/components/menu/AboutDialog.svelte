@@ -67,7 +67,7 @@
 		{/if}
 
 		<div class="buttons">
-			<button type="button" class="btn-primary" onclick={onclose}>{t(BTN.CLOSE)}</button>
+			<button type="button" class="btn btn-primary" onclick={onclose}>{t(BTN.CLOSE)}</button>
 		</div>
 	</div>
 </Modal>

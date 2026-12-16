@@ -45,7 +45,7 @@
 		onclick={browse}
 		aria-hidden="true"
 	/>
-	<button {id} type="button" class="btn-secondary browse-button" onclick={browse}>{t(DLG.BROWSE)}</button>
+	<button {id} type="button" class="btn btn-secondary browse-button" onclick={browse}>{t(DLG.BROWSE)}</button>
 	<input
 		bind:this={fileInput}
 		id="{id}-file"

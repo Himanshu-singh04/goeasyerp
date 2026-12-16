@@ -230,8 +230,8 @@
 					<p class="text-red-600" role="alert">{createError}</p>
 				{/if}
 				<div class="flex justify-end gap-2">
-					<button type="button" class="btn-secondary" onclick={closeCreate} disabled={saving}>{t(BTN.CANCEL)}</button>
-					<button type="button" class="btn-primary" onclick={createCompany} disabled={saving}>
+					<button type="button" class="btn btn-secondary" onclick={closeCreate} disabled={saving}>{t(BTN.CANCEL)}</button>
+					<button type="button" class="btn btn-primary" onclick={createCompany} disabled={saving}>
 						{saving ? t(LOGIN.CREATING) : t(LOGIN.CREATE_COMPANY)}
 					</button>
 				</div>

@@ -6,6 +6,7 @@
 ### Features
 
 * extension apps can have page triggers ([ac0d268](https://github.com/hansjlachmann/goeasyerp/commit/ac0d26821abbc2315a5111c794aee201fafd8a40))
+* extension apps can have printed reports ([b7b68f3](https://github.com/hansjlachmann/goeasyerp/commit/b7b68f32a98f3c1e5382a185eefdd150845341ff))
 
 
 ### Bug Fixes

@@ -63,8 +63,28 @@ The example the template starts with, **delivery zones**:
 | `*_test.go` | the app's tests (`backend/apptest`: a company of their own, with demo data if asked) |
 | `.github/workflows/ci.yml` | builds and tests the app against the base release in `BASE_VERSION` |
 | `.vscode/` | publishing to the development container (F5, Ctrl+F5) and Compile |
+| `AGENTS.md`, `.claude/skills/goeasyerp-app/` | instructions for coding agents (below), not part of the app |
 
 `EXTENSIONS.md` §1–8 describes every file.
+
+## Working with a coding agent
+
+The repository has the GoEasyERP skill for coding agents: the rules of the platform, with a small
+example app. Claude Code finds it in `.claude/skills/`; `AGENTS.md` points other agents to it. A
+skill is instructions your agent follows, so read it as you would read code you take in.
+
+It belongs to the base release the app started with. When you raise `min_version`, take the
+skill of that release from
+[goeasyerp-skills](https://github.com/hansjlachmann/goeasyerp-skills), which has a tag for each:
+
+```bash
+tag=v0.1.0   # the base release in min_version
+git clone --depth 1 --branch "$tag" https://github.com/hansjlachmann/goeasyerp-skills /tmp/goeasyerp-skills
+rm -r .claude/skills/goeasyerp-app
+cp -r /tmp/goeasyerp-skills/skills/goeasyerp-app .claude/skills/
+```
+
+Without an agent, delete `.claude/` and `AGENTS.md`.
 
 ## Testing
 

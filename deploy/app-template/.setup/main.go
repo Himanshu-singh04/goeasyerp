@@ -217,7 +217,8 @@ func Apply(dir string, o Options) error {
 			return err
 		}
 		if d.IsDir() {
-			if p != dir && (d.Name() == ".git" || d.Name() == ".setup") {
+			// .claude: the agent skill, with an example app of its own
+			if p != dir && (d.Name() == ".git" || d.Name() == ".setup" || d.Name() == ".claude") {
 				return filepath.SkipDir
 			}
 			return nil

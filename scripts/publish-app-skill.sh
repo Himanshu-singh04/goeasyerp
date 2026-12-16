@@ -34,14 +34,8 @@ find "$work/repo" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
 git archive "$tag" deploy/app-skill | tar -x -C "$work"
 cp -a "$work/deploy/app-skill/." "$work/repo/"
 
-version=${tag#v}
-skill="$work/repo/skills/goeasyerp-app"
-sed -i -e "s/^\(  base-version: \)\"[0-9.]*\"/\1\"$version\"/" \
-  -e "s/\(written for base release \)\*\*[0-9.]*\*\*/\1**$version**/" "$skill/SKILL.md"
-sed -i "s/^\(      min_version: \)[0-9.]*/\1$version/" "$skill/example/application.yaml"
-grep -q "base-version: \"$version\"" "$skill/SKILL.md"
-grep -qF "written for base release **$version**" "$skill/SKILL.md"
-grep -q "min_version: $version" "$skill/example/application.yaml"
+rm -rf "$work/repo/skills/goeasyerp-app"
+scripts/app-skill-files.sh "$tag" "$work/repo/skills/goeasyerp-app"
 
 cd "$work/repo"
 git add -A

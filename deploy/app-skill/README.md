@@ -12,6 +12,10 @@ tested with the base application, and the code in the instructions is taken from
 
 ## Installing
 
+An app made from the
+[app template](https://github.com/hansjlachmann/goeasyerp-app-template) for a base release after
+0.1.233 has the skill already.
+
 Copy the folder `skills/goeasyerp-app` to where your coding agent looks for skills, in your app's
 repository or in your home folder. For Claude Code that is `.claude/skills/goeasyerp-app`:
 

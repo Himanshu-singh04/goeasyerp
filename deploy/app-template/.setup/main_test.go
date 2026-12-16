@@ -19,7 +19,7 @@ func copyTemplate(t *testing.T) string {
 		}
 		rel, _ := filepath.Rel(src, p)
 		if d.IsDir() {
-			if d.Name() == ".setup" || d.Name() == ".git" {
+			if d.Name() == ".setup" || d.Name() == ".git" || d.Name() == ".claude" {
 				return filepath.SkipDir
 			}
 			return os.MkdirAll(filepath.Join(dst, rel), 0o755)
@@ -104,6 +104,30 @@ func TestApplyMakesANewApp(t *testing.T) {
 	}
 	if !strings.Contains(string(mod), "module github.com/example/goeasyerp-delivery-planning\n") {
 		t.Errorf("go.mod:\n%s", mod)
+	}
+}
+
+// The agent skill has an example app with an id, names and numbers of its own: the setup leaves it
+func TestApplyLeavesTheAgentSkill(t *testing.T) {
+	dir := copyTemplate(t)
+	skill := filepath.Join(dir, ".claude", "skills", "goeasyerp-app")
+	err := os.MkdirAll(skill, 0o755)
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := "publisher: My Company, prefix myapp, number 50010\n"
+	file := filepath.Join(skill, "50010-myapp.yaml")
+	err = os.WriteFile(file, []byte(text), 0o644)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = Apply(dir, Options{Name: "X", Publisher: "Y", Prefix: "dp", Series: 60200, Module: "example.org/x", ID: "1"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(file)
+	if err != nil || string(got) != text {
+		t.Errorf("the skill's file: %q, %v", got, err)
 	}
 }
 

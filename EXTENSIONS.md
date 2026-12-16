@@ -28,7 +28,8 @@ makes, with every change of the base (`scripts/check-app-template.sh`), and
 
 **Writing an app with a coding agent?** `deploy/app-skill` is an agent skill (the open `SKILL.md`
 format): the rules of this guide as instructions for the agent, with a small example app its code
-is taken from. CI builds the example with the base (`scripts/check-app-skill.sh`). To use it, copy
+is taken from. CI builds the example with the base (`scripts/check-app-skill.sh`). An app made from
+the app template has it already (after 0.1.233). To use it in another app, copy
 `deploy/app-skill/skills/goeasyerp-app` to where the agent looks for skills in your app's
 repository.
 

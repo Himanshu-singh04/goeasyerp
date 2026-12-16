@@ -2,7 +2,8 @@
 # Publishes the app template (deploy/app-template) to its GitHub template repository for a base
 # release: the template's files replace the repository's, the base version it targets
 # (application.yaml min_version, the CI workflow's BASE_VERSION) becomes that release, and the
-# change is committed and pushed. Run it after a release whose changes the template uses:
+# change is committed and pushed. The agent skill of the same release (deploy/app-skill) comes
+# with it, in .claude/skills. Run it after a release whose changes the template uses:
 #
 #   scripts/publish-app-template.sh v0.1.229 [--dry-run]
 #
@@ -39,6 +40,14 @@ sed -i "s/^\(      min_version: \)[0-9.]*/\1$version/" "$work/repo/application.y
 sed -i "s/^\(  BASE_VERSION: \)v[0-9.]*/\1$tag/" "$work/repo/.github/workflows/ci.yml"
 grep -q "min_version: $version" "$work/repo/application.yaml"
 grep -q "BASE_VERSION: $tag" "$work/repo/.github/workflows/ci.yml"
+
+# the agent skill of the same release, where Claude Code finds it and AGENTS.md points to; a
+# release whose setup program does not know the folder goes without it
+if git cat-file -e "$tag:deploy/app-template/AGENTS.md" 2>/dev/null; then
+  skill="$work/repo/.claude/skills/goeasyerp-app"
+  scripts/app-skill-files.sh "$tag" "$skill"
+  git show "$tag:deploy/app-skill/LICENSE" > "$skill/LICENSE"
+fi
 
 cd "$work/repo"
 git add -A

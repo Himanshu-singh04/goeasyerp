@@ -21,3 +21,17 @@ page:
         - source: no_of_customers
           width: 120
           drilldown: 22            # the customers of the zone (the FlowField's own filters)
+
+  actions:
+    - name: New
+      image: New
+      shortcut: Alt+N
+      promoted: true
+    - name: Edit
+      image: Edit
+      shortcut: Ctrl+E
+      promoted: true
+    - name: Delete
+      image: Delete
+      shortcut: Ctrl+D
+      promoted: true

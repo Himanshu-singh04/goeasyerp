@@ -88,7 +88,7 @@ func TestPageFieldStates(t *testing.T) {
 		}
 	}
 
-	if !pages.HasRecordTriggers(151) || pages.HasRecordTriggers(22) {
+	if !pages.HasRecordTriggers(151) || pages.HasRecordTriggers(4) {
 		t.Error("HasRecordTriggers")
 	}
 
@@ -152,9 +152,22 @@ func TestListRowFieldStates(t *testing.T) {
 	}
 	pages.OnAfterGetRecord(21, func(rec *gtables.Customer, page *pages.Control) {
 		page.SetEditable("name", !rec.Blocked)
+		rec.City = "changed by the trigger" // not saved with the row
 	})
+	// a company: an extension app's triggers on the page may read its tables
+	db, err := sql.Open("sqlite3", ":memory:")
+	if err != nil {
+		t.Fatal(err)
+	}
+	db.SetMaxOpenConns(1)
+	t.Cleanup(func() { _ = db.Close() })
+	err = tables.CreateCompanyTables(db, "TEST", database.DBTypeSQLite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	src := ftables.DBSource(db, "TEST", database.DBTypeSQLite)
 	rows := []map[string]interface{}{{"no": "C1", "blocked": false}, {"no": "C2", "blocked": true}}
-	err := calculatedValues(21, "Customer", rows, func() ftables.Table { return &gtables.Customer{} })
+	err = calculatedValues(21, "Customer", rows, func() ftables.Table { return gtables.NewCustomer(src) })
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -170,15 +183,17 @@ func TestListRowFieldStates(t *testing.T) {
 		t.Errorf("another table: %v %v", other[0], err)
 	}
 
-	blocked := &gtables.Customer{No: "C2", Blocked: true}
+	blocked := gtables.NewCustomer(src)
+	blocked.No, blocked.Blocked = "C2", true
 	data := map[string]interface{}{"name": "New", "city": "Oslo"}
 	if err := dropRowReadOnlyFields(21, "Customer", blocked, data); err != nil {
 		t.Fatal(err)
 	}
-	if _, ok := data["name"]; ok || data["city"] != "Oslo" {
+	if _, ok := data["name"]; ok || data["city"] != "Oslo" || blocked.City != "" {
 		t.Errorf("blocked customer's changes: %v", data)
 	}
-	open := &gtables.Customer{No: "C1"}
+	open := gtables.NewCustomer(src)
+	open.No = "C1"
 	data = map[string]interface{}{"name": "New"}
 	if err := dropRowReadOnlyFields(21, "Customer", open, data); err != nil || data["name"] != "New" {
 		t.Errorf("open customer's changes: %v %v", data, err)

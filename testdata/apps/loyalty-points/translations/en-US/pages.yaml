@@ -2,3 +2,9 @@
 pages:
   lp_loyalty_tiers:
     caption: "Loyalty Tiers"
+  customer_card:
+    fields:
+      lp_points_to_next_tier: "Points to Next Tier"
+  customer_list:
+    fields:
+      lp_points_to_next_tier: "Points to Next Tier"

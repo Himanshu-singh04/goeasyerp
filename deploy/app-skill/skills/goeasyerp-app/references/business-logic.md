@@ -13,6 +13,7 @@ func Register() {
 	reports.Register(updateTiersID, "lx-update-loyalty-tiers",
 		func() reports.Report { return &updateTiers{} })
 	codeunits.RegisterRoutine(codeunits.Routine{ID: newYearID, Name: "Start Loyalty Year", Run: startLoyaltyYear})
+	registerPageTriggers()
 }
 ```
 
@@ -25,6 +26,7 @@ func Register() {
 | React to or check a whole record | `OnInsert`, `OnModify`, `OnDelete`, `OnRename` |
 | Act when a sales or purchase document is posted | `salesposting` / `purchposting` `OnBeforePost`, `OnAfterPost` |
 | A button on a page that works on its record | a page function |
+| A calculated column, a field read-only for some records, values of a new record on one page, filters when a page opens | a page trigger |
 | A batch job over a table's records, with filters and options, also scheduled | a processing-only report |
 | Any other job of its own, also scheduled | a routine |
 
@@ -153,6 +155,43 @@ func addPoints(cust *gtables.Customer) (fcodeunits.Result, error) {
   page's data changed. Return an error to refuse.
 - Ask before you change anything, never in the middle of the changes.
 
+## Page triggers
+
+For what a page shows: the package is `backend/business-logic/pages`, the page one of the base's
+or the app's own.
+
+```go example/pagetriggers.go
+func registerPageTriggers() {
+	pages.OnAfterGetRecord(customerCardID, showLoyalty)
+	pages.OnNewRecord(tiersPageID, newTier)
+	pages.OnOpenPage(tiersPageID, openTiers)
+}
+```
+
+```go example/pagetriggers.go
+func showLoyalty(rec *gtables.Customer, page *pages.Control) {
+	if rec.Blocked {
+		page.SetEditable("lx_tier_code", false)
+	}
+	tier := gtables.NewLXLoyaltyTier(rec)
+```
+
+- `OnAfterGetRecord` runs for each record shown, on a list **for every row**: read as little as
+  possible, and prefer a FlowField for a total. It never writes to the database.
+- `page.SetValue` fills a calculated field: a page field with `calculated: true` and `type:`
+  (definitions.md). A field of the table is not filled this way.
+- `page.SetEditable` and `page.SetVisible` switch a field for the record. They are no rule: an
+  outside program can still change the field. Put the rule into a table trigger too.
+- `OnNewRecord(rec, xRec, belowXRec)` gives a new record values on that page only. Values it
+  should have wherever it is made belong in `OnInsert` or the field's `default:`. In an empty
+  list `xRec` is a blank record: check its key.
+- `OnOpenPage` reads the page's parameters (an action's `run_page_params`) and sets filters the
+  user cannot remove. They hide nothing from a user who may read the table. An error stops the
+  page from opening.
+- The base's triggers run first. An app cannot make editable or visible what the base locked or
+  hid, nor replace its values, filters or parameters: that is an error on the page.
+- Register the same function for the card and the list when both show the field.
+
 ## Batch jobs: a processing-only report
 
 A report loops over the records of its data items, has a request page with options and filters,
@@ -260,8 +299,7 @@ Never work around the audit. When the task needs one of these, stop and tell the
 
 **Not possible for an app**, although the base does it. Say so instead of trying:
 
-- **Page triggers** (`OnAfterGetRecord`, `OnNewRecord`, `OnOpenPage`): their package is not open
-  to apps. Use a stored field, a FlowField or a table trigger.
+- **Temporary pages and matrix pages** (pages whose rows or columns the code makes).
 - **Printed reports**: an app's layout files are not merged. Only processing-only reports work.
 - **Calling outside services or reading files on the server.** An outside program uses the
   base's API instead (`docs/api.md` in the base).

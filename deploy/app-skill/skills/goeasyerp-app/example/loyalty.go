@@ -22,6 +22,7 @@ func Register() {
 	reports.Register(updateTiersID, "lx-update-loyalty-tiers",
 		func() reports.Report { return &updateTiers{} })
 	codeunits.RegisterRoutine(codeunits.Routine{ID: newYearID, Name: "Start Loyalty Year", Run: startLoyaltyYear})
+	registerPageTriggers()
 }
 
 type customerLogic struct{}

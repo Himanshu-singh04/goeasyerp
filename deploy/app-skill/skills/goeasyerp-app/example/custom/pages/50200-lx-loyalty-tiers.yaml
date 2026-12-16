@@ -23,6 +23,18 @@ page:
           drilldown: 22            # the customers in the tier (the FlowField's own filters)
 
   actions:
+    - name: New
+      image: New
+      shortcut: Alt+N
+      promoted: true
+    - name: Edit
+      image: Edit
+      shortcut: Ctrl+E
+      promoted: true
+    - name: Delete
+      image: Delete
+      shortcut: Ctrl+D
+      promoted: true
     - name: Update Loyalty Tiers
       shortcut: Alt+Shift+U
       promoted: true

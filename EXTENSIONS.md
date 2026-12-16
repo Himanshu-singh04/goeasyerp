@@ -324,7 +324,7 @@ functions.For(fn))` (with `functions.WithDialog()` when it asks or shows progres
 reports register with `reports.Register` as the base application's do, with numbers from its
 series.
 
-**Routines** (after 0.1.231) register with `codeunits.RegisterRoutine`
+**Routines** (since 0.1.232) register with `codeunits.RegisterRoutine`
 (`backend/business-logic/codeunits`), with a number from the app's object series. The main menu and
 buttons run one with `run_object: "codeunit:<number>"`, the Job Queue by its number; users need
 Execute permission on it.
@@ -355,7 +355,33 @@ func expirePoints(run *codeunits.RoutineRun) error {
 - Its caption and texts are in `translations/<language>/codeunits.yaml`:
   `codeunits."<number>".caption` and `.texts.<KEY>` (`run.Text`).
 
-While an app is disabled its routines and reports do not run; a job of the Job Queue that runs one
+**Page triggers** (after 0.1.232) register with the package `backend/business-logic/pages`, for a
+page of the base application or of the app:
+
+```go
+pages.OnAfterGetRecord(21, func(rec *gtables.Customer, page *pages.Control) {
+	page.SetValue("lp_points_to_next_tier", pointsToNextTier(rec)) // a calculated field
+	page.SetEditable("lp_tier_code", !rec.Blocked)
+})
+```
+
+- `OnAfterGetRecord` runs for each record the page shows — on a list for every row, so it should
+  read little. It fills the page's calculated fields (`calculated: true` and `type:` in the page
+  YAML, the caption in `pages.yaml` under `pages.<page>.fields.<field>`) and switches fields for
+  the record (`SetEditable`, `SetVisible`).
+- `OnNewRecord(page, func(rec, xRec, belowXRec))` gives a record started on the page its first
+  values, e.g. from the record it is entered below (a blank record in an empty list).
+- `OnOpenPage(page, func(rec, page) error)` reads the page's parameters (an action's
+  `run_page_params`) and sets filters the user cannot remove, or asks for a record first
+  (`SelectRecord`). An error stops the page from opening.
+- The base application's triggers run first, and an app adds to them: a field they made read-only
+  or hid stays so, and replacing one of their values, filters or parameters is an error.
+- Page triggers decide what a page shows, not what is allowed: programs that use the API do not
+  open pages. A rule belongs in a table trigger.
+- Pages on temporary tables and matrix pages (their rows or columns made by code) are not open to
+  apps yet.
+
+While an app is disabled its page triggers, routines and reports do not run; a job of the Job Queue that runs one
 goes to Error.
 
 **Base conventions apply.** Write logic the way the base application's is written
@@ -398,6 +424,9 @@ func TestTierFollowsPoints(t *testing.T) {
   a test can check a message's text, and post and print.
 - `c.RunRoutine(number, record)` runs a routine as a page does (a nil record: as the main menu
   does), `c.RunJob(number, parameter)` as a job of the Job Queue.
+- `c.OnAfterGetRecord(page, record)`, `c.OnNewRecord(page, record, above)` and
+  `c.OnOpenPage(page, parameters)` run a page's triggers, the base application's and the app's,
+  and return what they set.
 - An app is installed once per test run; a test that does not name it runs with the app
   disabled. Tests with different apps or options must not run in parallel (`t.Parallel`).
 - The database is SQLite, not PostgreSQL: SQL the base writes for both behaves the same, and

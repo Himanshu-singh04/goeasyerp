@@ -2,3 +2,9 @@
 pages:
   lp_loyalty_tiers:
     caption: "Fordelsnivåer"
+  customer_card:
+    fields:
+      lp_points_to_next_tier: "Poeng til neste nivå"
+  customer_list:
+    fields:
+      lp_points_to_next_tier: "Poeng til neste nivå"

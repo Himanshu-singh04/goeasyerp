@@ -34,13 +34,16 @@ import (
 	_ "modernc.org/sqlite" // the pure-Go SQLite driver ("sqlite")
 
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/codeunits"
+	_ "github.com/hansjlachmann/goeasyerp/backend/business-logic/pages"  // the base application's page triggers
 	_ "github.com/hansjlachmann/goeasyerp/backend/business-logic/tables" // the base application's table logic
 	fcodeunits "github.com/hansjlachmann/goeasyerp/backend/foundation/codeunits"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/database"
 	apperrors "github.com/hansjlachmann/goeasyerp/backend/foundation/errors"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/extensions"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/i18n"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/pages"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/projectroot"
+	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
 )
@@ -174,6 +177,52 @@ func (c *Company) RunJob(id int, parameter string) (fcodeunits.Result, error) {
 		return fcodeunits.Result{}, err
 	}
 	return codeunits.RunJobQueue(job)
+}
+
+// OnAfterGetRecord runs the page's OnAfterGetRecord triggers for a record, as a page that shows
+// it does, and returns the page: the calculated fields (Values) and the fields switched (States)
+func (c *Company) OnAfterGetRecord(pageID int, rec ftables.Table) (*pages.Control, error) {
+	return pages.RunAfterGetRecordControl(pageID, rec)
+}
+
+// OnNewRecord starts a new record on the page: rec gets its table's initial values, then the
+// page's OnNewRecord triggers run. xRec is the record above it (nil: none).
+func (c *Company) OnNewRecord(pageID int, rec, xRec ftables.Table) error {
+	rec.InitRecord()
+	below := xRec != nil
+	if !below {
+		var err error
+		xRec, err = c.pageRecord(pageID)
+		if err != nil {
+			return err
+		}
+	}
+	return pages.RunNewRecord(pageID, rec, xRec, below)
+}
+
+// OnOpenPage opens the page with these parameters (nil: none): its OnOpenPage triggers run, and
+// the page has the parameters (Params), the filters (Filters) and the pick (Selection) they set
+func (c *Company) OnOpenPage(pageID int, params map[string]string) (*pages.Open, error) {
+	rec, err := c.pageRecord(pageID)
+	if err != nil {
+		return nil, err
+	}
+	return pages.RunOpenPage(pageID, rec, params)
+}
+
+// pageRecord is an empty record of the page's table
+func (c *Company) pageRecord(pageID int) (ftables.Table, error) {
+	page, err := pages.GetRegistry().GetPage(pageID)
+	if err != nil {
+		return nil, err
+	}
+	factory, ok := gtables.GetTableFactory(page.Page.SourceTable)
+	if !ok {
+		return nil, fmt.Errorf("page %d: no table %s", pageID, page.Page.SourceTable)
+	}
+	rec := factory()
+	rec.InitWithDBType(c.db, c.GetCompany(), c.GetDBType())
+	return rec, nil
 }
 
 // jobNo is the No. of the job RunJob runs

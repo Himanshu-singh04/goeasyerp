@@ -14,6 +14,9 @@ layout:
       fields:
         - source: lp_tier_code
           editable: true
+        - source: lp_points_to_next_tier
+          calculated: true
+          type: int
 actions:
   - name: Loyalty Tiers
     caption: Loyalty Tiers
@@ -21,6 +24,7 @@ actions:
     in: Customer
     after: Statistics
     run_page: 50000
+    run_page_params: {points: lp_loyalty_points}
   - name: Reset Points
     caption: Reset Points
     in: Customer

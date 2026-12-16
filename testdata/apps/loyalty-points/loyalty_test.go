@@ -197,3 +197,67 @@ func TestExpirePoints(t *testing.T) {
 		t.Error("the job of a disabled app ran")
 	}
 }
+
+// The app's page triggers: a calculated field and a field locked for a record of the Customer
+// Card and List, a new tier's points, the tiers opened for a customer; none while the app is
+// disabled
+func TestPageTriggers(t *testing.T) {
+	c := apptest.New(t, apptest.App(appID, Register))
+	var last *gtables.LPLoyaltyTier
+	for _, code := range []string{"BRONZE", "SILVER"} {
+		tier := gtables.NewLPLoyaltyTier(c)
+		var err error
+		if last == nil {
+			err = c.OnNewRecord(tiersPageID, tier, nil)
+		} else {
+			err = c.OnNewRecord(tiersPageID, tier, last)
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		tier.Code = types.Code(code)
+		err = tier.InsertOrError(true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		last = tier
+	}
+	if last.Min_points != 100 {
+		t.Errorf("the second tier starts at %d points, want 100", last.Min_points)
+	}
+
+	cust := gtables.NewCustomer(c)
+	cust.No = "C1"
+	cust.Lp_loyalty_points = 30
+	for _, pageID := range []int{21, 22} {
+		page, err := c.OnAfterGetRecord(pageID, cust)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if page.Values()["lp_points_to_next_tier"] != 70 || !*page.States()["lp_tier_code"].Editable {
+			t.Errorf("page %d: %v, %v", pageID, page.Values(), page.States())
+		}
+	}
+	cust.Blocked = true
+	page, err := c.OnAfterGetRecord(21, cust)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if *page.States()["lp_tier_code"].Editable {
+		t.Error("a blocked customer's tier can be changed")
+	}
+
+	open, err := c.OnOpenPage(tiersPageID, map[string]string{"points": "30"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(open.Filters()) != 1 || open.Filters()[0].Value != ">30" {
+		t.Errorf("filters %v", open.Filters())
+	}
+
+	off := apptest.New(t) // without the app: disabled
+	page, err = off.OnAfterGetRecord(21, cust)
+	if err != nil || len(page.Values()) != 0 {
+		t.Errorf("a disabled app's trigger ran: %v, %v", page.Values(), err)
+	}
+}

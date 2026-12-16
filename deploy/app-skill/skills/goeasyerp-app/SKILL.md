@@ -1,9 +1,9 @@
 ---
 name: goeasyerp-app
-description: Write, change, review or test a GoEasyERP extension app — its application.yaml, tables, fields, pages, menus, translations, Go business logic (triggers, events, page functions, routines, reports) and tests. Use when a repository has an application.yaml with number_series and a dependency on the GoEasyERP Base Application, has *.extend.yaml files, or when the user asks for a GoEasyERP app, field, page or trigger.
+description: Write, change, review or test a GoEasyERP extension app — its application.yaml, tables, fields, pages, menus, translations, Go business logic (triggers, events, page functions, page triggers, routines, reports) and tests. Use when a repository has an application.yaml with number_series and a dependency on the GoEasyERP Base Application, has *.extend.yaml files, or when the user asks for a GoEasyERP app, field, page or trigger.
 license: MIT
 metadata:
-  base-version: "0.1.231"
+  base-version: "0.1.232"
 ---
 
 # GoEasyERP extension apps
@@ -13,11 +13,10 @@ it: YAML definitions (tables, fields, pages, menus, texts) and a Go module with 
 logic. A build merges the app with the base application, generates typed Go records from the
 merged tables and compiles one program.
 
-This skill is written for base release **0.1.231**. The app's own target is `min_version` in
+This skill is written for base release **0.1.232**. The app's own target is `min_version` in
 `application.yaml`: when it is lower, a function or check named here may be missing there (the
-tests with `apptest` and the text check came with 0.1.229, `codeunits.RegisterRoutine` after
-0.1.231). Tell the user rather than raising it
-yourself. The base's guide for that release, `EXTENSIONS.md`, and the base's source
+tests with `apptest` and the text check came with 0.1.229, routines with 0.1.232, page triggers
+after 0.1.232). Tell the user rather than raising it yourself. The base's guide for that release, `EXTENSIONS.md`, and the base's source
 decide when they differ from this skill.
 
 ## Before you write anything

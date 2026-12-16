@@ -9,7 +9,14 @@ layout:
         - source: lx_points
           editable: false
         - source: lx_tier_code
+        - source: lx_points_to_next_tier
+          calculated: true
+          type: int
 actions:
   - name: Add Loyalty Points
     in: Customer
     run_object: "table:Customer.LxAddPoints"
+  - name: Next Loyalty Tiers
+    in: Customer
+    run_page: 50200
+    run_page_params: {points: lx_points}

@@ -6,6 +6,11 @@ layout:
       - source: lp_loyalty_points
         after: name
         width: 100
+      - source: lp_points_to_next_tier
+        after: lp_loyalty_points
+        width: 120
+        calculated: true
+        type: int
 actions:
   - name: Loyalty Tiers
     caption: Loyalty Tiers

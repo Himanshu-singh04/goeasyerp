@@ -2,10 +2,11 @@ package pages
 
 import (
 	"fmt"
-	"github.com/hansjlachmann/goeasyerp/backend/foundation/objects"
-	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	"strings"
 	"sync"
+
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/objects"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 )
 
 // Page triggers: a page's business logic (business-logic/pages) switches fields per record —
@@ -94,18 +95,24 @@ func (c *Control) States() map[string]FieldState {
 
 var (
 	triggersMu     sync.RWMutex
-	afterGetRecord = map[int][]func(rec any, page *Control) error{}
-	newRecord      = map[int][]func(rec, xRec any, belowXRec bool) error{}
+	afterGetRecord = map[int][]trigger[func(rec any, page *Control) error]{}
+	newRecord      = map[int][]trigger[func(rec, xRec any, belowXRec bool) error]{}
 )
 
 // OnAfterGetRecord registers a trigger of a page that runs for each record the page shows
 // (OnAfterGetRecord); rec is the page's source table record (*gtables.<Table>). Several
 // triggers of a page run in registration order.
 func OnAfterGetRecord[T any](pageID int, fn func(rec T, page *Control)) {
-	objects.NoteSource(objects.TypePage, pageID, "", 1) // the trigger's file (Code Coverage)
+	AddAfterGetRecord(pageID, fn, 1)
+}
+
+// AddAfterGetRecord is OnAfterGetRecord for a function that registers for its caller; skip: the
+// functions between the trigger's file and this one
+func AddAfterGetRecord[T any](pageID int, fn func(rec T, page *Control), skip int) {
+	objects.NoteSource(objects.TypePage, pageID, "", skip+1) // the trigger's file (Code Coverage)
 	triggersMu.Lock()
 	defer triggersMu.Unlock()
-	afterGetRecord[pageID] = append(afterGetRecord[pageID], func(rec any, page *Control) error {
+	afterGetRecord[pageID] = add(afterGetRecord[pageID], func(rec any, page *Control) error {
 		r, ok := rec.(T)
 		if !ok {
 			var want T
@@ -120,7 +127,7 @@ func OnAfterGetRecord[T any](pageID int, fn func(rec T, page *Control)) {
 func HasRecordTriggers(pageID int) bool {
 	triggersMu.RLock()
 	defer triggersMu.RUnlock()
-	return len(afterGetRecord[pageID]) > 0
+	return len(enabled(afterGetRecord[pageID])) > 0
 }
 
 // RunAfterGetRecord runs a page's OnAfterGetRecord triggers for a record and returns the
@@ -137,11 +144,12 @@ func RunAfterGetRecord(pageID int, rec any) (map[string]FieldState, error) {
 // the page as they left it (field states and calculated values)
 func RunAfterGetRecordControl(pageID int, rec any) (*Control, error) {
 	triggersMu.RLock()
-	triggers := afterGetRecord[pageID]
+	triggers := enabled(afterGetRecord[pageID])
 	triggersMu.RUnlock()
 	page := &Control{}
-	for _, trigger := range triggers {
-		if err := trigger(rec, page); err != nil {
+	for _, t := range triggers {
+		err := t.runAfterGetRecord(pageID, rec, page)
+		if err != nil {
 			return nil, err
 		}
 	}
@@ -153,10 +161,15 @@ func RunAfterGetRecordControl(pageID int, rec any) (*Control, error) {
 // new one is inserted next to — below it when belowXRec, above it otherwise; an empty record
 // when the page has none. Used for values taken from the neighbour (SetupNewGLAcc).
 func OnNewRecord[T any](pageID int, fn func(rec, xRec T, belowXRec bool)) {
-	objects.NoteSource(objects.TypePage, pageID, "", 1) // the trigger's file (Code Coverage)
+	AddNewRecord(pageID, fn, 1)
+}
+
+// AddNewRecord is OnNewRecord for a function that registers for its caller (AddAfterGetRecord)
+func AddNewRecord[T any](pageID int, fn func(rec, xRec T, belowXRec bool), skip int) {
+	objects.NoteSource(objects.TypePage, pageID, "", skip+1) // the trigger's file (Code Coverage)
 	triggersMu.Lock()
 	defer triggersMu.Unlock()
-	newRecord[pageID] = append(newRecord[pageID], func(rec, xRec any, below bool) error {
+	newRecord[pageID] = add(newRecord[pageID], func(rec, xRec any, below bool) error {
 		r, ok1 := rec.(T)
 		x, ok2 := xRec.(T)
 		if !ok1 || !ok2 {
@@ -172,16 +185,17 @@ func OnNewRecord[T any](pageID int, fn func(rec, xRec T, belowXRec bool)) {
 func HasNewRecordTriggers(pageID int) bool {
 	triggersMu.RLock()
 	defer triggersMu.RUnlock()
-	return len(newRecord[pageID]) > 0
+	return len(enabled(newRecord[pageID])) > 0
 }
 
 // RunNewRecord runs a page's OnNewRecord triggers on a new record
 func RunNewRecord(pageID int, rec, xRec any, belowXRec bool) error {
 	triggersMu.RLock()
-	triggers := newRecord[pageID]
+	triggers := enabled(newRecord[pageID])
 	triggersMu.RUnlock()
-	for _, trigger := range triggers {
-		if err := trigger(rec, xRec, belowXRec); err != nil {
+	for _, t := range triggers {
+		err := t.run(pageID, "OnNewRecord", func() error { return t.fn(rec, xRec, belowXRec) })
+		if err != nil {
 			return err
 		}
 	}
@@ -300,16 +314,21 @@ func (o *Open) Selection() *SelectRequest {
 	return o.selection
 }
 
-var openPage = map[int][]func(rec any, page *Open) error{}
+var openPage = map[int][]trigger[func(rec any, page *Open) error]{}
 
 // OnOpenPage registers a trigger that runs when a page opens (classic OnOpenForm): it reads the
 // page's parameters and sets the filters of the records the page shows, or asks the user to
 // pick a record first (SelectRecord); an error stops the page from opening and is shown.
 func OnOpenPage[T any](pageID int, fn func(rec T, page *Open) error) {
-	objects.NoteSource(objects.TypePage, pageID, "", 1) // the trigger's file (Code Coverage)
+	AddOpenPage(pageID, fn, 1)
+}
+
+// AddOpenPage is OnOpenPage for a function that registers for its caller (AddAfterGetRecord)
+func AddOpenPage[T any](pageID int, fn func(rec T, page *Open) error, skip int) {
+	objects.NoteSource(objects.TypePage, pageID, "", skip+1) // the trigger's file (Code Coverage)
 	triggersMu.Lock()
 	defer triggersMu.Unlock()
-	openPage[pageID] = append(openPage[pageID], func(rec any, page *Open) error {
+	openPage[pageID] = add(openPage[pageID], func(rec any, page *Open) error {
 		r, ok := rec.(T)
 		if !ok {
 			var want T
@@ -323,7 +342,7 @@ func OnOpenPage[T any](pageID int, fn func(rec T, page *Open) error) {
 func HasOpenTrigger(pageID int) bool {
 	triggersMu.RLock()
 	defer triggersMu.RUnlock()
-	return len(openPage[pageID]) > 0
+	return len(enabled(openPage[pageID])) > 0
 }
 
 // RunOpenPage runs a page's OnOpenPage triggers with its parameters; it stops after a trigger
@@ -336,12 +355,13 @@ func RunOpenPage(pageID int, rec any, params map[string]string) (*Open, error) {
 // the browser reaches the server by (Open.Origin)
 func RunOpenPageFrom(pageID int, rec any, params map[string]string, origin string) (*Open, error) {
 	triggersMu.RLock()
-	triggers := openPage[pageID]
+	triggers := enabled(openPage[pageID])
 	triggersMu.RUnlock()
 	page := NewOpen(params)
 	page.origin = origin
-	for _, trigger := range triggers {
-		if err := trigger(rec, page); err != nil {
+	for i, t := range triggers {
+		err := t.runOpenPage(pageID, rec, page, i > 0)
+		if err != nil {
 			return nil, err
 		}
 		if page.selection != nil {

@@ -104,6 +104,25 @@ page:
   editable: true
 ```
 
+Give a list the user enters records in the actions New, Edit and Delete, with the base's names and
+keys; without them the buttons are missing:
+
+```yaml example/custom/pages/50200-lx-loyalty-tiers.yaml
+  actions:
+    - name: New
+      image: New
+      shortcut: Alt+N
+      promoted: true
+    - name: Edit
+      image: Edit
+      shortcut: Ctrl+E
+      promoted: true
+    - name: Delete
+      image: Delete
+      shortcut: Ctrl+D
+      promoted: true
+```
+
 Adding to a page of the base:
 
 ```yaml example/pages/21-customer-card.extend.yaml
@@ -117,11 +136,24 @@ layout:
         - source: lx_points
           editable: false
         - source: lx_tier_code
+        - source: lx_points_to_next_tier
+          calculated: true
+          type: int
 actions:
   - name: Add Loyalty Points
     in: Customer
     run_object: "table:Customer.LxAddPoints"
+  - name: Next Loyalty Tiers
+    in: Customer
+    run_page: 50200
+    run_page_params: {points: lx_points}
 ```
+
+- A field with `calculated: true` and a `type:` is not in the table: the page's
+  `OnAfterGetRecord` trigger fills it (business-logic.md, Page triggers). Its caption is in
+  `pages.yaml`, per page it is on.
+- `run_page_params` gives the opened page parameters from the record's fields, read by its
+  `OnOpenPage` trigger.
 
 - `extends` takes the page's name or number. Sales Orders and Purchase Orders are names of two
   pages each: use the number.
@@ -163,7 +195,7 @@ Tiers" → `lx_loyalty_tiers`.
 | File | Keys |
 |------|------|
 | `tables.yaml` | `tables.<table>.caption`, `.fields.<field>`, `.options.<field>.<value>` |
-| `pages.yaml` | `pages.<page name>.caption` |
+| `pages.yaml` | `pages.<page name>.caption`, `.fields.<calculated field>` |
 | `common.yaml` | `common.actions.<action>`, `common.sections.<section>`, `common.menu.<entry>` |
 | `messages.yaml` | `messages.<KEY>`, read by the Go code |
 | `reports.yaml` | `reports."<no>".caption`, `.options.<option>`, `.texts.<KEY>` |

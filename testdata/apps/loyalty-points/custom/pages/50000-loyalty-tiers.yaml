@@ -15,3 +15,17 @@ page:
           width: 250
         - source: min_points
           width: 100
+
+  actions:
+    - name: New
+      image: New
+      shortcut: Alt+N
+      promoted: true
+    - name: Edit
+      image: Edit
+      shortcut: Ctrl+E
+      promoted: true
+    - name: Delete
+      image: Delete
+      shortcut: Ctrl+D
+      promoted: true

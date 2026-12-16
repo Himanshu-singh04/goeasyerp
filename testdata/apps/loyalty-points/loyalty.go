@@ -21,6 +21,7 @@ func Register() {
 	functions.Register("table", gtables.CustomerTableName, "LpResetPoints", functions.For(resetPoints))
 	codeunits.RegisterRoutine(codeunits.Routine{ID: expirePointsID, Name: "Expire Points",
 		Table: gtables.CustomerTableName, Run: expirePoints})
+	registerPageTriggers()
 }
 
 // resetPoints: the Customer Card's Reset Points — the customer starts again from 0 points

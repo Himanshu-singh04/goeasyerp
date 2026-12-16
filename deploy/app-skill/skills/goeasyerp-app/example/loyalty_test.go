@@ -116,6 +116,47 @@ func TestStartLoyaltyYear(t *testing.T) {
 	}
 }
 
+// The page triggers: what the Customer Card shows, and the tiers opened from it
+func TestPageTriggers(t *testing.T) {
+	c := apptest.New(t, apptest.App(appID, Register))
+	insertTier(t, c, "SILVER", 100)
+	insertTier(t, c, "GOLD", 500)
+	cust := insertCustomer(t, c, "C1", 120)
+	cust.Blocked = true
+	page, err := c.OnAfterGetRecord(customerCardID, cust)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if page.Values()["lx_points_to_next_tier"] != 380 {
+		t.Errorf("calculated fields %v", page.Values())
+	}
+	if *page.States()["lx_tier_code"].Editable {
+		t.Error("a blocked customer's tier can be changed")
+	}
+
+	open, err := c.OnOpenPage(tiersPageID, map[string]string{"points": "120"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(open.Filters()) != 1 || open.Filters()[0].Value != ">120" {
+		t.Errorf("filters %v", open.Filters())
+	}
+
+	above := gtables.NewLXLoyaltyTier(c)
+	err = above.GetOrError("GOLD")
+	if err != nil {
+		t.Fatal(err)
+	}
+	tier := gtables.NewLXLoyaltyTier(c)
+	err = c.OnNewRecord(tiersPageID, tier, above)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if tier.Min_points != 600 {
+		t.Errorf("a tier below GOLD starts at %d points", tier.Min_points)
+	}
+}
+
 // postSales posts a stored sales document as the Post action does: in a transaction, rolled
 // back when the posting is refused
 func postSales(t *testing.T, c *apptest.Company, documentType int, no types.Code) error {

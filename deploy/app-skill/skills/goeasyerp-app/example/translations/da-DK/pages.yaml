@@ -2,3 +2,6 @@
 pages:
   lx_loyalty_tiers:
     caption: "Loyalitetsniveauer"
+  customer_card:
+    fields:
+      lx_points_to_next_tier: "Point til næste niveau"

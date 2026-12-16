@@ -171,7 +171,16 @@ func dropRowReadOnlyFields(pageID int, table string, rec ftables.Table, data map
 	if err != nil || !strings.EqualFold(strings.ReplaceAll(page.Page.SourceTable, " ", "_"), strings.ReplaceAll(table, " ", "_")) {
 		return nil
 	}
-	control, err := pages.RunAfterGetRecordControl(pageID, rec)
+	// on a copy, as the page's rows are: what a trigger changes on its record is not saved
+	factory, ok := gtables.GetTableFactory(page.Page.SourceTable)
+	src, isSource := rec.(ftables.Source)
+	if !ok || !isSource {
+		return nil
+	}
+	shown := factory()
+	shown.InitWithDBType(src.GetDB(), src.GetCompany(), src.GetDBType())
+	shown.FromMap(rec.ToMap())
+	control, err := pages.RunAfterGetRecordControl(pageID, shown)
 	if err != nil {
 		return err
 	}

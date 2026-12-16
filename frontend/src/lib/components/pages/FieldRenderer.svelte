@@ -16,6 +16,9 @@
 		value: any;
 		caption?: string;
 		editable?: boolean;
+		// never to be changed (the page definition or a page trigger made it read-only): a relation
+		// field shows its value without the lookup it otherwise keeps while the card is read-only
+		locked?: boolean;
 		required?: boolean;
 		error?: string;
 		fieldType?: string; // Field type from backend metadata (e.g., "bool", "code", "text")
@@ -36,6 +39,7 @@
 		value = $bindable(),
 		caption,
 		editable = false,
+		locked = false,
 		required = false,
 		error,
 		fieldType,
@@ -309,7 +313,7 @@
 					disabled
 				/>
 			</div>
-		{:else if isAdvancedLookup && lookups?.columns}
+		{:else if !locked && isAdvancedLookup && lookups?.columns}
 			<!-- Advanced lookup - show dropdown even in non-edit mode -->
 			<div class="input-wrapper">
 				<LookupDropdown
@@ -331,7 +335,7 @@
 					onblur={() => onblur?.()}
 				/>
 			</div>
-		{:else if isSimpleLookup && lookups?.simple}
+		{:else if !locked && isSimpleLookup && lookups?.simple}
 			<!-- Simple lookup - show dropdown even in non-edit mode -->
 			<div class="input-wrapper">
 				<select

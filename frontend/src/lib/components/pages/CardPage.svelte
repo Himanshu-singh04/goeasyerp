@@ -1116,7 +1116,8 @@
 					{:else}
 					<div class="section-fields">
 						{#each section.fields as field (field.source)}
-							{@const fieldEditable = field.editable !== false && fieldStates[field.source]?.editable !== false && editMode && !saveBlocked}
+							{@const fieldLocked = field.editable === false || fieldStates[field.source]?.editable === false}
+							{@const fieldEditable = !fieldLocked && editMode && !saveBlocked}
 							{#if field.calculated}
 								<!-- A calculated field: the page trigger's value, read-only -->
 								<FieldRenderer
@@ -1148,6 +1149,7 @@
 								bind:value={record[field.source]}
 								caption={getFieldCaption(field.source, captions, field.caption)}
 								editable={fieldEditable}
+								locked={fieldLocked}
 								fieldType={fieldTypes[field.source]}
 								options={options[field.source]}
 								lookups={lookupFor(lookups, field.source, record)}

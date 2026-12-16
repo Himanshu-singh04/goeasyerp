@@ -70,8 +70,8 @@
 		{/if}
 
 		<div class="buttons">
-			<button type="button" class="btn-secondary" onclick={onclose} disabled={busy}>{t(BTN.CANCEL)}</button>
-			<button type="submit" class="btn-primary" disabled={busy || !current || !next || !confirmNext}>{t(PWD.CHANGE)}</button>
+			<button type="button" class="btn btn-secondary" onclick={onclose} disabled={busy}>{t(BTN.CANCEL)}</button>
+			<button type="submit" class="btn btn-primary" disabled={busy || !current || !next || !confirmNext}>{t(PWD.CHANGE)}</button>
 		</div>
 	</form>
 </Modal>
@@ -105,8 +105,9 @@
 	input {
 		@apply w-full py-1.5 px-2 bg-surface border border-gray-300 rounded-md text-fg;
 	}
+	/* the surface colour is the light mode's */
 	:global(.dark) input {
-		@apply border-gray-600;
+		@apply border-gray-600 bg-gray-900;
 	}
 	.hint {
 		@apply text-xs text-gray-500 mt-1;

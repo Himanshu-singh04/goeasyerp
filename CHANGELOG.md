@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.1.236](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.235...v0.1.236) (2026-12-17)
+
+
+### Bug Fixes
+
+* stricter checks of extension apps' definitions and modules ([f46d4e0](https://github.com/hansjlachmann/goeasyerp/commit/f46d4e0212ead64d572cddf8c36102d3101d21d4))
+* stricter permission checks for security and system tables ([28c15da](https://github.com/hansjlachmann/goeasyerp/commit/28c15dab7444d3872681af2e9a299585becee1bc))
+* stricter rules for extension apps, printing, lookups and uploads ([8184e94](https://github.com/hansjlachmann/goeasyerp/commit/8184e94cf6b129a5c7e48ddb7c8545b88e061bc3))
+* update Go to 1.26.12 and the telemetry libraries ([915f916](https://github.com/hansjlachmann/goeasyerp/commit/915f916be0d51f29d38db9c969829dd7fd8a7787))
+
 ## [0.1.235](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.234...v0.1.235) (2026-12-16)
 
 

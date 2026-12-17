@@ -58,6 +58,7 @@ errors:
   ERR_CHANGE_LOG_FIELD_UNKNOWN: "Tabell %2 har ikke felt %1."
   ERR_SMTP_SETUP_SUPER_ONLY: "Bare en bruker med rollen SUPER kan endre SMTP-oppsettet."
   ERR_APP_AUDIT_SUPER_ONLY: "Bare en bruker med rollen SUPER i alle selskaper kan godkjenne et funn fra app-revisjonen."
+  ERR_APP_AUDIT_CANNOT_EXCEPT: "Et funn av regelen %1 kan ikke godkjennes: revisjonen kunne ikke lese filen, så ingen vet hva den inneholder."
   ERR_API_TOKEN_SUPER_ONLY: "Bare en bruker med rollen SUPER kan opprette eller tilbakekalle API-tokener."
   ERR_API_TOKEN_INVALID: "API-tokenet er ikke gyldig."
   ERR_API_TOKEN_SUPER_USER: "Bruker %1 har rollen SUPER. API-tokener er for integrasjonsbrukere; gi tokenet til en bruker med bare de tillatelsene integrasjonen trenger."

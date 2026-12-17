@@ -117,11 +117,25 @@ func packagePath(name string) (string, error) {
 	return clean, nil
 }
 
-func packageFileAllowed(name string) bool {
+// NotPartOfApp: the file or folder (its path in the app's folder, slash-separated) is never part
+// of the app: hidden ones (.git, .github, .vscode …) and a developer's Go workspace (go.work,
+// which the editor needs). The build leaves them out, the app audit does not read them, a package
+// may not have them — one rule for all three, so that nothing is built that was not audited.
+func NotPartOfApp(name string) bool {
+	if base := path.Base(name); base == "go.work" || base == "go.work.sum" {
+		return true
+	}
 	for _, part := range strings.Split(name, "/") {
-		if strings.HasPrefix(part, ".") {
-			return false
+		if strings.HasPrefix(part, ".") && part != "." {
+			return true
 		}
+	}
+	return false
+}
+
+func packageFileAllowed(name string) bool {
+	if NotPartOfApp(name) {
+		return false
 	}
 	base := path.Base(name)
 	return packageExtensions[strings.ToLower(path.Ext(base))] || packageNames[base]

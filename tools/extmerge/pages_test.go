@@ -236,7 +236,7 @@ func TestPageExtensionRefusals(t *testing.T) {
 		"unknown menu":        {"21", "extends: 21\nactions:\n  - name: X\n    in: Nothing\n", `no menu button "Nothing"`},
 		"in a button":         {"21", "extends: 21\nactions:\n  - name: X\n    in: Print\n", "not a menu button"},
 		"changing a section":  {"21", "extends: 21\nlayout:\n  sections:\n    - name: General\n      caption: Mine\n", `unknown key "caption"`},
-		"unknown key":         {"21", "extends: 21\nlayot: {}\n", `unknown key "layot"`},
+		"unknown key":         {"21", "extends: 21\nlayot: {}\n", "layot: unknown key"},
 		"columns on a card":   {"21", "extends: 21\nlayout:\n  repeater:\n    fields:\n      - source: lp_x\n", "has no list"},
 		"sections on a list":  {"22", "extends: 22\nlayout:\n  sections:\n    - name: General\n      fields:\n        - source: lp_x\n", "is a list"},
 	}

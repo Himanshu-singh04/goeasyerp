@@ -166,10 +166,10 @@ func TestExtensionApplication(t *testing.T) {
 		t.Errorf("overlapping series: %v", err)
 	}
 	newTable := "table:\n  id: 50000\n  name: LP_Loyalty_Tier\n  fields:\n    - name: code\n      no: 50000\n      type: types.Code\n"
-	if _, err := mergeWith(t, extApp, map[string]string{"custom/tables/loyalty_tier.yaml": newTable}); err != nil {
+	if _, err := mergeWith(t, extApp, map[string]string{"custom/tables/50000-loyalty-tier.yaml": newTable}); err != nil {
 		t.Errorf("new table in the series: %v", err)
 	}
-	if _, err := mergeWith(t, extApp, map[string]string{"custom/tables/loyalty_tier.yaml": strings.Replace(newTable, "id: 50000", "id: 51000", 1)}); err == nil {
+	if _, err := mergeWith(t, extApp, map[string]string{"custom/tables/50000-loyalty-tier.yaml": strings.Replace(newTable, "id: 50000", "id: 51000", 1)}); err == nil {
 		t.Error("new table outside the series accepted")
 	}
 	if _, err := mergeWith(t, extApp, map[string]string{"custom/pages/50000-tiers.yaml": "page:\n  id: 18\n  name: LP Tiers\n"}); err == nil {
@@ -179,7 +179,7 @@ func TestExtensionApplication(t *testing.T) {
 		!strings.Contains(err.Error(), "prefix") {
 		t.Errorf("new page without the prefix: %v", err)
 	}
-	if _, err := mergeWith(t, extApp, map[string]string{"custom/tables/t.yaml": strings.Replace(newTable, "LP_Loyalty_Tier", "Loyalty_Tier", 1)}); err == nil ||
+	if _, err := mergeWith(t, extApp, map[string]string{"custom/tables/50000-t.yaml": strings.Replace(newTable, "LP_Loyalty_Tier", "Loyalty_Tier", 1)}); err == nil ||
 		!strings.Contains(err.Error(), "prefix") {
 		t.Errorf("new table without the prefix: %v", err)
 	}

@@ -328,3 +328,35 @@ func TestBuildChecksVulnerabilities(t *testing.T) {
 		t.Errorf("with the exception: %v", err)
 	}
 }
+
+// Only what the audit reads is copied from an app's repository: no hidden files or folders, and
+// no links
+func TestCopyApp(t *testing.T) {
+	from, dest := t.TempDir(), filepath.Join(t.TempDir(), "app")
+	for _, name := range []string{"application.yaml", "app.go", "sub/x.go", ".git/config", ".hidden/h.go", "sub/.deep/d.go", ".dot.go", "go.work", "go.work.sum"} {
+		p := filepath.Join(from, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte("x"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := copyApp(from, dest); err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	err := filepath.WalkDir(dest, func(p string, d os.DirEntry, err error) error {
+		if err == nil && !d.IsDir() {
+			rel, _ := filepath.Rel(dest, p)
+			got = append(got, filepath.ToSlash(rel))
+		}
+		return err
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Join(got, " ") != "app.go application.yaml sub/x.go" {
+		t.Errorf("copied %v", got)
+	}
+}

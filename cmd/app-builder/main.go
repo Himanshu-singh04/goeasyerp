@@ -365,7 +365,13 @@ func (f *sourceFetcher) fetchGit(ctx context.Context, app fapps.BuildApp, dest s
 	if filepath.IsAbs(folder) || folder == ".." || strings.HasPrefix(folder, ".."+string(filepath.Separator)) {
 		return fmt.Errorf("%q is not a folder of the repository", app.Path)
 	}
-	return copyTree(filepath.Join(clone, folder), dest, func(rel string, d os.DirEntry) bool { return d.Name() == ".git" })
+	return copyApp(filepath.Join(clone, folder), dest)
+}
+
+// copyApp copies an app's folder as it is built: without what is not part of an app (hidden files
+// and folders …), which the app audit does not read either
+func copyApp(from, dest string) error {
+	return copyTree(from, dest, func(rel string, _ os.DirEntry) bool { return fapps.NotPartOfApp(rel) })
 }
 
 // commitRe: a full commit id

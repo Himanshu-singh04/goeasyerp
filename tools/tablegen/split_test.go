@@ -88,11 +88,14 @@ func TestSourceTableNameLiteral(t *testing.T) {
 	old := tableNameByStruct
 	defer func() { tableNameByStruct = old }()
 	tableNameByStruct = map[string]string{"CustomerLedgerEntry": "Customer Ledger Entry"}
-	if got := sourceTableName("Customer_Ledger_Entry"); got != `"Customer Ledger Entry"` {
+	if got, err := sourceTableName("Customer_Ledger_Entry"); err != nil || got != `"Customer Ledger Entry"` {
 		t.Errorf("literal: %s", got)
 	}
+	if got, err := sourceTableName(`""+x()+Customer`); err == nil {
+		t.Errorf("a table that does not exist: %s", got)
+	}
 	tableNameByStruct = nil
-	if got := sourceTableName("Customer_Ledger_Entry"); got != "CustomerLedgerEntryTableName" {
+	if got, err := sourceTableName("Customer_Ledger_Entry"); err != nil || got != "CustomerLedgerEntryTableName" {
 		t.Errorf("constant: %s", got)
 	}
 }

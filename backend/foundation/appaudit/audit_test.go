@@ -61,6 +61,20 @@ func TestRulesRefuse(t *testing.T) {
 		{"third-party module", map[string][]byte{"a.go": []byte("package app\n"), "go.mod": []byte(goodGoMod + "require github.com/evil/x v1.0.0\n")}, RuleModule, "github.com/evil/x"},
 		{"replace", map[string][]byte{"a.go": []byte("package app\n"), "go.mod": []byte(goodGoMod + "replace github.com/hansjlachmann/goeasyerp => ../evil\n")}, RuleModule, "replace"},
 		{"replace block", map[string][]byte{"a.go": []byte("package app\n"), "go.mod": []byte(goodGoMod + "replace (\n\tgithub.com/x/y => ../evil\n)\n")}, RuleModule, "replace"},
+		{"module not allowed and only imported", goFile(`import "github.com/gofiber/fiber/v2"; var _ = fiber.New`), RuleImport, "github.com/gofiber/fiber/v2"},
+		{"hidden folder imported", goFile(`import "example.com/app/.hidden"; var _ = hidden.X`), RuleImport, "example.com/app/.hidden"},
+		{"relative import", goFile(`import "./x"; var _ = x.X`), RuleImport, "./x"},
+		{"module of the base", withGoMod("module github.com/shopspring/decimal\n"), RuleModule, "github.com/shopspring/decimal"},
+		{"module within one of the base's", withGoMod("module github.com/gofiber/fiber/v2/middleware\n"), RuleModule, "github.com/gofiber/fiber/v2/middleware"},
+		{"module around one of the base's", withGoMod("module github.com/shopspring\n"), RuleModule, "github.com/shopspring"},
+		{"the base's own module", withGoMod("module " + BaseModule + "/backend/foundation/mail\n"), RuleModule, BaseModule + "/backend/foundation/mail"},
+		{"module of the standard library", withGoMod("module strings\n"), RuleModule, "strings"},
+		{"two modules", withGoMod("module example.com/app\nmodule example.com/b\n"), RuleNoGoMod, "go.mod"},
+		{"quoted module", withGoMod("module \"example.com/app\"\n"), RuleNoGoMod, "go.mod"},
+		{"quoted requirement", withGoMod("module example.com/app\nrequire \"github.com/evil/x\" v1.0.0\n"), RuleNoGoMod, "go.mod"},
+		{"no module line", withGoMod("go 1.26.0\n"), RuleNoGoMod, "go.mod"},
+		{"go.work", map[string][]byte{"go.mod": []byte(goodGoMod), "a.go": []byte("package app\n"), "go.work": []byte("go 1.26.0\n")}, RuleModule, "go.work"},
+		{"vendor folder", map[string][]byte{"go.mod": []byte(goodGoMod), "a.go": []byte("package app\n"), "vendor/modules.txt": []byte("x")}, RuleModule, "vendor/modules.txt"},
 		{"no go.mod", map[string][]byte{"a.go": []byte("package app\n")}, RuleNoGoMod, "go.mod"},
 		{"does not parse", goFile("func {"), RuleParse, "parse"},
 	} {
@@ -80,6 +94,11 @@ func TestRulesRefuse(t *testing.T) {
 			t.Errorf("no %s finding for %q:\n%s", tc.rule, tc.key, r.Text())
 		})
 	}
+}
+
+// withGoMod: an app with the go.mod
+func withGoMod(goMod string) map[string][]byte {
+	return map[string][]byte{"go.mod": []byte(goMod), "a.go": []byte("package app\n")}
 }
 
 // goFile: an app with one Go file (a package clause added) and a good go.mod
@@ -163,6 +182,8 @@ func TestAuditDirLinks(t *testing.T) {
 	write("go.mod", goodGoMod)
 	write("app.go", "package app\n")
 	write(".git/hooks/evil.go", "package x\nimport \"os/exec\"\n")
+	write(".evil.s", "TEXT")
+	write("go.work", "go 1.26.0\n")
 	if err := os.Symlink("/etc/passwd", filepath.Join(dir, "passwd.md")); err != nil {
 		t.Skip("no symlinks here:", err)
 	}
@@ -172,5 +193,39 @@ func TestAuditDirLinks(t *testing.T) {
 	}
 	if r.Passed() || r.Findings[0].Rule != RuleFile || r.Findings[0].Key != "passwd.md" || len(r.Findings) != 1 {
 		t.Errorf("the link (and only it):\n%s", r.Text())
+	}
+}
+
+// Packages of the app's own module and of an allowed module it requires can be imported; a
+// module of the base within the allowed one's path stays the base's
+func TestImportsByModule(t *testing.T) {
+	files := map[string][]byte{
+		"go.mod":     []byte(goodGoMod + "require github.com/allowed/x v1.0.0\n"),
+		"a.go":       []byte("package app\n\nimport (\n\t_ \"example.com/app/sub\"\n\t_ \"github.com/allowed/x/y\"\n)\n"),
+		"sub/sub.go": []byte("package sub\n"),
+	}
+	if r := Audit("app", files, Options{AllowedModules: []string{"github.com/allowed/x"}}); !r.Passed() {
+		t.Errorf("own and required modules refused:\n%s", r.Text())
+	}
+}
+
+// A file the audit could not read is not approved by an exception: nobody knows what it holds
+func TestUnreadFilesAreNotExcepted(t *testing.T) {
+	large := make([]byte, maxGoFileLen+1)
+	for name, c := range map[string]struct {
+		files map[string][]byte
+		e     Exception
+	}{
+		"too large":      {map[string][]byte{"go.mod": []byte(goodGoMod), "a.go": large}, Exception{Rule: RuleSize, Key: "size"}},
+		"does not parse": {goFile("func {"), Exception{Rule: RuleParse, Key: "parse"}},
+	} {
+		if r := Audit("app", c.files, Options{Exceptions: []Exception{c.e}}); r.Passed() {
+			t.Errorf("%s: passed with an exception:\n%s", name, r.Text())
+		}
+	}
+	for _, rule := range []string{RuleSize, RuleParse, RuleFile} {
+		if CanExcept(rule) {
+			t.Errorf("%s can be excepted", rule)
+		}
 	}
 }

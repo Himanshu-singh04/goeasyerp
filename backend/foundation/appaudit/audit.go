@@ -146,9 +146,17 @@ func Audit(app string, files map[string][]byte, opts Options) *Report {
 
 	goFiles := 0
 	hasGo := false
+	mod := readGoMod(string(files["go.mod"]))
 	for _, name := range names {
 		base := path.Base(name)
 		ext := strings.ToLower(path.Ext(base))
+		if reason, ok := forbiddenGoFiles[base]; ok || strings.HasPrefix(name, "vendor/") {
+			if reason == "" {
+				reason = "an app has no vendor folder: the build decides where modules come from"
+			}
+			r.add(Finding{Rule: RuleModule, File: name, Key: name, Detail: reason})
+			continue
+		}
 		if reason, ok := forbiddenSourceExt[ext]; ok {
 			r.add(Finding{Rule: RuleSourceFile, File: name, Key: ext, Detail: reason})
 			continue
@@ -165,7 +173,7 @@ func Audit(app string, files map[string][]byte, opts Options) *Report {
 			r.add(Finding{Rule: RuleSize, File: name, Key: "size", Detail: "the app has too much Go code (at most 500 files of 1 MB)"})
 			continue
 		}
-		auditGoFile(r, name, files[name])
+		auditGoFile(r, name, files[name], mod)
 	}
 	if hasGo {
 		auditGoMod(r, files, opts.AllowedModules)
@@ -178,14 +186,26 @@ func (r *Report) add(f Finding) {
 	r.Findings = append(r.Findings, f)
 }
 
+// CanExcept: a finding of the rule can be approved. Those of a file the audit could not read
+// cannot: nobody would know what is approved.
+func CanExcept(rule string) bool {
+	return rule != RuleSize && rule != RuleParse && rule != RuleFile
+}
+
 func (r *Report) applyExceptions(exceptions []Exception) {
 	for i := range r.Findings {
 		for _, e := range exceptions {
-			if e.Rule == r.Findings[i].Rule && e.Key == r.Findings[i].Key {
+			if CanExcept(e.Rule) && e.Rule == r.Findings[i].Rule && e.Key == r.Findings[i].Key {
 				r.Findings[i].Excepted = true
 			}
 		}
 	}
+}
+
+// forbiddenGoFiles: files with which the Go tool would take the app's modules from elsewhere
+var forbiddenGoFiles = map[string]string{
+	"go.work":     "an app has no Go workspace: the build joins the base and the apps",
+	"go.work.sum": "an app has no Go workspace: the build joins the base and the apps",
 }
 
 // forbiddenSourceExt: files the Go tool would compile or link besides Go code
@@ -200,7 +220,7 @@ var forbiddenSourceExt = map[string]string{
 }
 
 // auditGoFile checks one Go file's directives, imports and the names it uses
-func auditGoFile(r *Report, name string, src []byte) {
+func auditGoFile(r *Report, name string, src []byte, mod goMod) {
 	auditDirectives(r, name, src)
 	fset := token.NewFileSet()
 	file, err := parser.ParseFile(fset, name, src, parser.ParseComments|parser.SkipObjectResolution)
@@ -224,7 +244,7 @@ func auditGoFile(r *Report, name string, src []byte) {
 		case importPath == "C":
 			r.add(Finding{Rule: RuleCgo, File: name, Line: line, Key: "C", Detail: "cgo runs C code outside Go's rules"})
 		default:
-			if reason := importRefused(importPath); reason != "" {
+			if reason := importRefused(importPath, mod); reason != "" {
 				r.add(Finding{Rule: RuleImport, File: name, Line: line, Key: importPath, Detail: reason})
 			}
 		}
@@ -346,7 +366,7 @@ func auditDirectives(r *Report, name string, src []byte) {
 var allowedDirectives = map[string]bool{"//go:build": true, "//go:embed": true, "//go:noinline": true}
 
 // importRefused: why an app may not import the package ("" allowed)
-func importRefused(importPath string) string {
+func importRefused(importPath string, mod goMod) string {
 	if strings.HasPrefix(importPath, BaseModule+"/") {
 		inBase := strings.TrimPrefix(importPath, BaseModule+"/")
 		for _, prefix := range baseDenied {
@@ -378,7 +398,7 @@ func importRefused(importPath string) string {
 		}
 		return "this standard library package is not on the app allowlist"
 	}
-	return "" // another module: allowed only when go.mod may require it (checked there)
+	return mod.importRefused(importPath)
 }
 
 // isStandardLibrary: a standard library path has no dot in its first element

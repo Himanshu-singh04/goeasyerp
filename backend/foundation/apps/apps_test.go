@@ -156,3 +156,39 @@ func TestCheckExtension(t *testing.T) {
 		}
 	}
 }
+
+// The texts of application.yaml are one line each, versions are versions, ids are ids (S64)
+func TestManifestTexts(t *testing.T) {
+	const good = `application:
+  id: 11111111-1111-4111-8111-111111111111
+  name: "Loyalty & Co. – Ærø"
+  publisher: Example
+  version: 1.2.3-rc.1
+  prefix: lp
+  number_series: {objects: [{from: 50000, to: 50999}], fields: [{from: 50000, to: 50999}]}
+  dependencies:
+    - {id: 22222222-2222-4222-8222-222222222222, name: Base, min_version: 0.1.200}
+`
+	if _, err := Parse([]byte(good)); err != nil {
+		t.Fatal(err)
+	}
+	for name, c := range map[string][2]string{
+		"line break in the name":      {`"Loyalty & Co. – Ærø"`, `"Loyalty\nfunc init() {}"`},
+		"line separator in the name":  {`"Loyalty & Co. – Ærø"`, `"Loyalty\u2028x"`},
+		"line break in the publisher": {"publisher: Example", `publisher: "a\rb"`},
+		"long name":                   {`"Loyalty & Co. – Ærø"`, strings.Repeat("x", 251)},
+		"version":                     {"1.2.3-rc.1", `"1.2.3\nx"`},
+		"version with words":          {"1.2.3-rc.1", "latest"},
+		"dependency id":               {"22222222-2222-4222-8222-222222222222", "base"},
+		"dependency name":             {"name: Base", `name: "a\nb"`},
+		"min_version":                 {"min_version: 0.1.200", `min_version: "0.1 => ../x"`},
+	} {
+		text := strings.Replace(good, c[0], c[1], 1)
+		if text == good {
+			t.Fatalf("%s: nothing replaced", name)
+		}
+		if _, err := Parse([]byte(text)); err == nil {
+			t.Errorf("%s accepted", name)
+		}
+	}
+}

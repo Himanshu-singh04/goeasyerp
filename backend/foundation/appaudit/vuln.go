@@ -7,7 +7,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"sort"
 	"strings"
 )
@@ -34,12 +36,17 @@ func Govulncheck(ctx context.Context, dir string) ([]byte, error) {
 	if _, err := exec.LookPath("govulncheck"); err != nil {
 		return nil, fmt.Errorf("govulncheck is not installed (go install golang.org/x/vuln/cmd/govulncheck@v1.10.0): %w", err)
 	}
+	work, err := mergedWorkspace(dir)
+	if err != nil {
+		return nil, err
+	}
 	cmd := exec.CommandContext(ctx, "govulncheck", "-format", "json", "./...")
 	cmd.Dir = dir
+	cmd.Env = append(os.Environ(), "GOWORK="+work)
 	var out, stderr bytes.Buffer
 	cmd.Stdout = &out
 	cmd.Stderr = &stderr
-	err := cmd.Run()
+	err = cmd.Run()
 	if err != nil {
 		msg := strings.TrimSpace(stderr.String())
 		if len(msg) > 2000 {
@@ -50,11 +57,28 @@ func Govulncheck(ctx context.Context, dir string) ([]byte, error) {
 	return out.Bytes(), nil
 }
 
+// mergedWorkspace is the go.work of the build tree the app is merged into: the nearest one above
+// the app's folder, never one in the folder itself (the app would choose the code that is checked)
+func mergedWorkspace(dir string) (string, error) {
+	abs, err := filepath.Abs(dir)
+	if err != nil {
+		return "", err
+	}
+	for parent := filepath.Dir(abs); ; parent = filepath.Dir(parent) {
+		work := filepath.Join(parent, "go.work")
+		if info, err := os.Stat(work); err == nil && info.Mode().IsRegular() {
+			return work, nil
+		}
+		if parent == filepath.Dir(parent) {
+			return "", fmt.Errorf("%s is not merged into a base (no go.work above it): run the merge with --go-root first", dir)
+		}
+	}
+}
+
 // ExtraModules: the modules an app's go.mod requires besides the base (sorted)
 func ExtraModules(goMod []byte) []string {
-	requires, _ := parseGoMod(string(goMod))
 	var out []string
-	for _, r := range requires {
+	for _, r := range readGoMod(string(goMod)).requires {
 		if r.path != BaseModule {
 			out = append(out, r.path)
 		}
@@ -104,8 +128,7 @@ type vulnMessage struct {
 // standard library left out
 func VulnReport(app string, out, baseGoMod []byte) (*Report, error) {
 	baseVersions := map[string]string{}
-	requires, _ := parseGoMod(string(baseGoMod))
-	for _, req := range requires {
+	for _, req := range readGoMod(string(baseGoMod)).requires {
 		baseVersions[req.path] = req.version
 	}
 	r := &Report{App: app + " (known vulnerabilities)"}

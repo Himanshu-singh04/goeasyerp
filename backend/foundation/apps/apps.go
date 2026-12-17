@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"unicode"
 
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/projectroot"
 	"gopkg.in/yaml.v3"
@@ -112,6 +113,9 @@ func (a *App) check() error {
 	if strings.TrimSpace(a.Name) == "" {
 		return fmt.Errorf("name is missing")
 	}
+	if err := a.checkTexts(); err != nil {
+		return err
+	}
 	if len(a.NumberSeries.Objects) == 0 || len(a.NumberSeries.Fields) == 0 {
 		return fmt.Errorf("number_series needs objects and fields")
 	}
@@ -126,6 +130,51 @@ func (a *App) check() error {
 					return fmt.Errorf("%s: ranges %s and %s overlap", name, o, r)
 				}
 			}
+		}
+	}
+	return nil
+}
+
+// versionPattern: major.minor.patch (minor and patch may be left out), with an optional
+// pre-release or build part
+var versionPattern = regexp.MustCompile(`^[0-9]{1,9}(\.[0-9]{1,9}){0,2}([-+][0-9A-Za-z][0-9A-Za-z.+-]*)?$`)
+
+// maxTextLength: the longest name, publisher or contact
+const maxTextLength = 250
+
+// checkTexts checks the file's free texts: one line each — they are shown to people and written
+// into logs and files — and versions that are versions
+func (a *App) checkTexts() error {
+	if a.Version != "" && !versionPattern.MatchString(a.Version) {
+		return fmt.Errorf("version %q is not a version (1.2.3)", a.Version)
+	}
+	for what, text := range map[string]string{"name": a.Name, "publisher": a.Publisher, "contact": a.Contact} {
+		if err := checkLine(what, text); err != nil {
+			return err
+		}
+	}
+	for _, d := range a.Dependencies {
+		if !guidPattern.MatchString(d.ID) {
+			return fmt.Errorf("dependency id %q is not a GUID (lower case)", d.ID)
+		}
+		if err := checkLine("the name of dependency "+d.ID, d.Name); err != nil {
+			return err
+		}
+		if d.MinVersion != "" && !versionPattern.MatchString(d.MinVersion) {
+			return fmt.Errorf("dependency %s: min_version %q is not a version (1.2.3)", d.ID, d.MinVersion)
+		}
+	}
+	return nil
+}
+
+// checkLine refuses a text that is not one line of visible characters
+func checkLine(what, text string) error {
+	if len(text) > maxTextLength {
+		return fmt.Errorf("%s is longer than %d characters", what, maxTextLength)
+	}
+	for _, r := range text {
+		if unicode.IsControl(r) || unicode.In(r, unicode.Cf, unicode.Zl, unicode.Zp) {
+			return fmt.Errorf("%s: the character %q is not allowed (one line of text)", what, r)
 		}
 	}
 	return nil

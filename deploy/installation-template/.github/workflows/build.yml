@@ -74,6 +74,9 @@ jobs:
             git -C "app-$i" fetch --quiet --depth 1 -- "$url" "$commit"
             git -C "app-$i" -c advice.detachedHead=false checkout --quiet FETCH_HEAD
             cp -r "app-$i/${folder:-.}" "base/apps/$id"
+            # hidden files and folders (.git, .github …) and a Go workspace are not part of an
+            # app: the audit does not read them, so they are not built either
+            find "base/apps/$id" -mindepth 1 \( -name '.*' -o -name go.work -o -name go.work.sum \) -prune -exec rm -rf {} +
             echo "✓ $(yq ".apps[$i].name" installation/apps.yaml) $(yq ".apps[$i].version" installation/apps.yaml)"
           done
 

@@ -1,16 +1,20 @@
 package main
 
 import (
+	"errors"
 	"flag"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 
 	"gopkg.in/yaml.v3"
 
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/apps"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/reportlayout"
+	"github.com/hansjlachmann/goeasyerp/backend/schemas"
 )
 
 // TableExtension represents a table extension definition
@@ -188,7 +192,11 @@ func merge(opts options) error {
 // mergeApp merges one app: its new tables and pages, then what it adds to existing tables,
 // pages and menus; its application.yaml goes to apps/<id>.yaml
 func mergeApp(ext *apps.App, dir, outputPath string, verbose bool) error {
-	err := copyNewObjects(dir, outputPath, ext, verbose)
+	err := checkDefinitionFiles(dir)
+	if err != nil {
+		return err
+	}
+	err = copyNewObjects(dir, outputPath, ext, verbose)
 	if err != nil {
 		return fmt.Errorf("failed to copy new objects: %w", err)
 	}
@@ -350,6 +358,7 @@ func mergeTableExtension(extPath, outputPath string, ext *apps.App, verbose bool
 func copyNewObjects(extensionsPath, outputPath string, ext *apps.App, verbose bool) error {
 	// New tables: numbers in the extension's series; the table and its fields are marked with
 	// the app (tablegen checks only the base application's tables against its series)
+	seenTables, seenPages := map[int]string{}, map[int]string{}
 	newTablesPath := filepath.Join(extensionsPath, "custom", "tables")
 	if _, err := os.Stat(newTablesPath); err == nil {
 		err := eachNewYAML(newTablesPath, func(name string, data []byte) error {
@@ -364,6 +373,13 @@ func copyNewObjects(extensionsPath, outputPath string, ext *apps.App, verbose bo
 			}
 			if tableName := fieldString(table, "name"); !ext.HasPrefix(tableName) {
 				return fmt.Errorf("%s: table %q must start with the app's prefix (%s_…)", name, tableName, strings.ToUpper(ext.Prefix))
+			}
+			if apiName := fieldString(table, "api_name"); apiName != "" && !ext.HasPrefix(apiName) {
+				return fmt.Errorf("%s: api_name %q must start with the app's prefix (%s_…)", name, apiName, strings.ToUpper(ext.Prefix))
+			}
+			err := checkFileNumber(name, id, "table", seenTables)
+			if err != nil {
+				return err
 			}
 			table["app"] = ext.ID
 			fields, _ := table["fields"].([]interface{})
@@ -388,7 +404,7 @@ func copyNewObjects(extensionsPath, outputPath string, ext *apps.App, verbose bo
 			if verbose {
 				fmt.Printf("Copying new table: %s\n", name)
 			}
-			return os.WriteFile(filepath.Join(outputPath, "tables", name), out, 0644)
+			return writeNewFile(filepath.Join(outputPath, "tables", name), out)
 		})
 		if err != nil {
 			return err
@@ -414,10 +430,14 @@ func copyNewObjects(extensionsPath, outputPath string, ext *apps.App, verbose bo
 			if !ext.HasPrefix(def.Page.Name) {
 				return fmt.Errorf("%s: page %q must start with the app's prefix (%s …)", name, def.Page.Name, strings.ToUpper(ext.Prefix))
 			}
+			err := checkFileNumber(name, def.Page.ID, "page", seenPages)
+			if err != nil {
+				return err
+			}
 			if verbose {
 				fmt.Printf("Copying new page: %s\n", name)
 			}
-			return os.WriteFile(filepath.Join(outputPath, "pages", name), data, 0644)
+			return writeNewFile(filepath.Join(outputPath, "pages", name), data)
 		})
 		if err != nil {
 			return err
@@ -467,6 +487,73 @@ func copyReportLayouts(extensionsPath, outputPath string, ext *apps.App, verbose
 		err = copyFile(filepath.Join(dir, layout.File), filepath.Join(outputPath, "reports", layout.File))
 		if err != nil {
 			return err
+		}
+	}
+	return nil
+}
+
+// checkFileNumber: a new object's file starts with its number (50000-loyalty-tier.yaml), and no
+// other file of the app holds the same number (seen collects them)
+func checkFileNumber(name string, id int, what string, seen map[int]string) error {
+	number := strconv.Itoa(id)
+	if name != number+".yaml" && !strings.HasPrefix(name, number+"-") {
+		return fmt.Errorf("%s: the file of %s %d must be named %d-<name>.yaml", name, what, id, id)
+	}
+	if other, used := seen[id]; used {
+		return fmt.Errorf("%s: %s %d is in %s already", name, what, id, other)
+	}
+	seen[id] = name
+	return nil
+}
+
+// writeNewFile writes a file of an app's own object; one that is there — the base's or another
+// app's — is never replaced
+func writeNewFile(path string, data []byte) error {
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0644)
+	if errors.Is(err, fs.ErrExist) {
+		return fmt.Errorf("%s: there is a definition with this file name already: an app adds objects, it does not replace them", filepath.Base(path))
+	}
+	if err != nil {
+		return err
+	}
+	_, err = f.Write(data)
+	return errors.Join(err, f.Close())
+}
+
+// definitionSchemas: an app's definition files by the schema they follow
+var definitionSchemas = []struct{ dir, suffix, schema string }{
+	{"custom/tables", ".yaml", "table.schema.json"},
+	{"custom/pages", ".yaml", "page.schema.json"},
+	{"tables", ".extend.yaml", "table-extension.schema.json"},
+	{"pages", ".extend.yaml", "page-extension.schema.json"},
+	{"menus", ".extend.yaml", "menu-extension.schema.json"},
+	{"translations", ".yaml", "translations.schema.json"},
+}
+
+// checkDefinitionFiles checks the app's definitions against their schemas: a key nobody reads
+// (a misspelled one) or a value of another type is an error, not silently ignored
+func checkDefinitionFiles(dir string) error {
+	for _, d := range definitionSchemas {
+		files, err := findExtensions(dir, filepath.FromSlash(d.dir), d.suffix)
+		if err != nil {
+			return err
+		}
+		for _, file := range files {
+			data, err := os.ReadFile(file)
+			if err != nil {
+				return err
+			}
+			rel, err := filepath.Rel(dir, file)
+			if err != nil {
+				rel = file
+			}
+			problems, err := schemas.Check(d.schema, data)
+			if err != nil {
+				return fmt.Errorf("%s: %w", rel, err)
+			}
+			if len(problems) > 0 {
+				return fmt.Errorf("%s: %s", rel, strings.Join(problems, "; "))
+			}
 		}
 	}
 	return nil

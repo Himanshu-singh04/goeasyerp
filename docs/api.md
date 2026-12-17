@@ -134,6 +134,8 @@ message is in the user's language.
 | 403 | The user's roles do not allow it, or the table is a posted one |
 | 404 | No such record or table |
 | 409 | The record exists already; the token's company is not the one in `X-Company`; or a question (below) |
+| 413 | The request is larger than 8 MB |
+| 415 | The body is compressed (`Content-Encoding`): send it as it is |
 | 429 | Too many requests: 300 a minute per address; ten failed tokens from one address lock it for 15 minutes |
 
 **Questions.** A rule that would ask the user a question (for example whether to change the lines

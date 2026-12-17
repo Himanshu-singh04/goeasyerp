@@ -472,7 +472,8 @@ The compose files run every container with only the rights it needs:
 **Logs:** Docker keeps at most 5 files of 10 MB per container (`json-file`, rotated). Older lines
 are gone, so copy what you need with `docker compose logs <service> > file` in time.
 
-**Requests:** nginx and the backend refuse a request body over 8 MB (answer 413). The backend
+**Requests:** nginx and the backend refuse a request body over 8 MB (answer 413), and the backend
+a compressed one (415). The backend
 gives a client 2 minutes to send a request, and closes an idle connection after 2 minutes. Answers
 have no time limit, so long jobs and their progress streams are not cut off. nginx waits up to an
 hour for `/api` answers.

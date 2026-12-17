@@ -97,14 +97,15 @@ registers on base tables with it too (`LpRecalculatePoints`).
 (and then extend their tables and pages and use their objects and events). A dependency names
 the app's `id`, its `name` and the lowest version it needs (`min_version`). The apps of a build
 are checked together and merged in dependency order — the base first, an app after the apps it
-depends on, so its logic also runs after theirs. Refused, when the app is chosen to install, at
+depends on, so its logic also runs after theirs. Name, publisher and contact are one line of text
+each, versions are `major.minor.patch` (with an optional `-rc.1`). Refused, when the app is chosen to install, at
 build time and when the server starts: a dependency that is not part of the build, a version
 below `min_version`, an id whose app has another name, and apps that depend on each other in a
 circle.
 
 ## 3. The app's own tables and pages — custom/
 
-New tables (`custom/tables/*.yaml`) and pages (`custom/pages/<id>-<name>.yaml`) are written
+New tables (`custom/tables/<id>-<name>.yaml`) and pages (`custom/pages/<id>-<name>.yaml`) are written
 exactly like the base application's — its `backend/definitions/tables/*.yaml` and
 `backend/definitions/pages/*.yaml` are the examples to follow — with numbers from the app's
 series and names with its prefix:
@@ -257,6 +258,26 @@ not in another, each with what needs it and YAML to paste (the app's text in ano
 the suggestion, to translate). Keys of its caption files that nothing needs are warnings (a
 misspelt key). It fails while a text is missing; an installation's build only warns, and the
 pages show the names instead. The template's CI runs it.
+
+### What the definitions may hold
+
+The build checks every value of an app's definitions and stops at the first mistake, naming the
+file:
+
+- **Keys:** a key the definition does not have (a misspelt one) is an error; the JSON schemas
+  (`backend/schemas`) know them all.
+- **File names:** a new table's or page's file starts with its number
+  (`50000-loyalty-tier.yaml`), each number in one file. A file never replaces one of the base's
+  or of another app's.
+- **Names** of fields, columns and keys: lower case letters, digits and `_` (tables and keys also
+  upper case), at most 63 characters. A table's `api_name` has the app's prefix, as its name.
+- **Values** fit the field: a `default:`, a bound under `validation:` and the constant of a
+  FlowField's filter are numbers for number fields, `true`/`false` for `bool`, the option's
+  number for options. No text has a line break, a double quote, a backslash or a backquote.
+- **References** exist: a FlowField's `source_table`, its `source_field` and the fields it filters
+  on, and the fields of keys, are stored fields.
+- **Secrets stay secret:** a FlowField, a relation's filter or its dropdown may not read a
+  `sensitive` or `masked` field.
 
 ## 8. Business logic — the app's Go module
 
@@ -468,8 +489,9 @@ pipeline. An app that fails is not built. Run the same audit on your app before 
 go run github.com/hansjlachmann/goeasyerp/cmd/app-audit path/to/your-app
 ```
 
-The audit reads the source (`*_test.go` files are left out: they are not built into the server).
-It refuses:
+The audit reads the source that is built: `*_test.go` files are left out, and so are hidden
+files and folders (`.git`, `.github`, `.vscode` …) and a `go.work` you have for your editor:
+no build takes them either. It refuses:
 
 - **Getting around Go's rules:** `import "unsafe"`, cgo (`import "C"`, `#cgo`), `//go:linkname`,
   `//go:generate` and other compiler directives (`//go:build`, `//go:embed` and `//go:noinline` are
@@ -500,7 +522,10 @@ It refuses:
 - **Changing another package's variables** (`pkg.X = …`, `&pkg.X`): an app does not take over
   the base's behaviour.
 - **Modules:** `go.mod` requires only the base (and the modules App Build Setup's *Allowed Go
-  Modules* names), and has no `replace` or `exclude` directives.
+  Modules* names), and has no `replace` or `exclude` directives. Its own module path is the app's
+  alone (`example.com/my-app`): not the path of, or within or around, a module GoEasyERP is built
+  from or another app's. Every import is from the standard library, the base, the app's own module
+  or a module its `go.mod` requires. No `vendor` folder.
 - **Known vulnerabilities in the modules an app brings in:** an app that requires modules besides
   the base is checked with `govulncheck` once it is merged into the base being built (its code
   compiles only there): a function with a known vulnerability that the app's code calls in such a
@@ -514,7 +539,8 @@ It refuses:
 A finding that is right for an app (an import the allowlist does not have yet) can be approved
 by a SUPER user for **exactly one source** — the Git commit or the uploaded package's SHA-256
 the report names — in Installed Apps → App Audit Exceptions. A new version, or a tag that moved,
-is audited afresh. An approval is recorded in the change log and as a security event.
+is audited afresh. An approval is recorded in the change log and as a security event. A file the
+audit could not read (too large, does not parse, a link) cannot be approved.
 Installed Apps → Build → Audit Report gives an app's latest report: the one of the latest build
 that took its source, or for an uploaded package no build has taken yet, an audit made then.
 

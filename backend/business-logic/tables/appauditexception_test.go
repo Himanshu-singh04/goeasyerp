@@ -50,4 +50,16 @@ func TestAppAuditExceptionSuperOnly(t *testing.T) {
 	if exception.Approved_by != "ADMIN" || exception.Approved_at.IsZero() {
 		t.Errorf("approved by %q at %v", exception.Approved_by, exception.Approved_at)
 	}
+
+	// a finding of a file the audit could not read is never approved
+	unread := &gtables.AppAuditException{}
+	unread.InitWithDBType(db, "", database.DBTypeSQLite)
+	unread.App_id, unread.Version, unread.Source_id = "app", "1.0.0", "abc"
+	unread.Rule, unread.Finding_key, unread.Reason = "size", "size", "reviewed"
+	if unread.Insert(true) {
+		t.Error("a finding of an unread file approved")
+	}
+	if !errors.As(unread.TriggerError(), &appErr) || appErr.Code != apperrors.ErrAppAuditCannotExcept {
+		t.Errorf("error %v", unread.TriggerError())
+	}
 }

@@ -58,6 +58,7 @@ errors:
   ERR_CHANGE_LOG_FIELD_UNKNOWN: "Table %2 has no field %1."
   ERR_SMTP_SETUP_SUPER_ONLY: "Only a user with the role SUPER may change the SMTP Setup."
   ERR_APP_AUDIT_SUPER_ONLY: "Only a user with the role SUPER in all companies may approve a finding of the app audit."
+  ERR_APP_AUDIT_CANNOT_EXCEPT: "A finding of the rule %1 cannot be approved: the audit could not read the file, so nobody knows what it holds."
   ERR_API_TOKEN_SUPER_ONLY: "Only a user with the role SUPER may create or revoke API tokens."
   ERR_API_TOKEN_INVALID: "The API token is not valid."
   ERR_API_TOKEN_SUPER_USER: "User %1 has the role SUPER. API tokens are for integration users; give the token to a user with only the permissions the integration needs."

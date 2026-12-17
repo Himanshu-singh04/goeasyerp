@@ -5,7 +5,8 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"strings"
+
+	fapps "github.com/hansjlachmann/goeasyerp/backend/foundation/apps"
 )
 
 // maxDirFiles and maxDirSize: an app folder read for the audit (an app is source code and
@@ -16,7 +17,8 @@ const (
 )
 
 // AuditDir audits the app in a folder (the builder's fetched app, the CI pipeline's checkout).
-// Hidden folders (.git) are skipped; a link or other file that is not a regular file is a
+// Hidden files and folders (.git) are skipped — the build leaves them out too
+// (apps.NotPartOfApp); a link or other file that is not a regular file is a
 // finding, as it would be refused in a package.
 func AuditDir(app, dir string, opts Options) (*Report, error) {
 	files, odd, err := readDir(dir)
@@ -49,10 +51,13 @@ func readDir(dir string) (map[string][]byte, []string, error) {
 		if rel == "." {
 			return nil
 		}
-		if d.IsDir() {
-			if strings.HasPrefix(d.Name(), ".") {
+		if fapps.NotPartOfApp(rel) {
+			if d.IsDir() {
 				return filepath.SkipDir
 			}
+			return nil
+		}
+		if d.IsDir() {
 			return nil
 		}
 		if !d.Type().IsRegular() {

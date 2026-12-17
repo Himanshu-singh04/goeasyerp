@@ -161,3 +161,59 @@ func TestGoWiring(t *testing.T) {
 		t.Errorf("an app not requiring the base: %v", err)
 	}
 }
+
+// An app's Go module is its own: not one the base is built from, another app's or one another
+// app requires; nothing of application.yaml reaches the generated code as code
+func TestGoWiringRefusals(t *testing.T) {
+	const require = "\n\ngo 1.26.0\n\nrequire github.com/hansjlachmann/goeasyerp v0.1.160\n"
+	for name, c := range map[string]struct{ loyalty, rewards, want string }{
+		"a module of the base":        {"module github.com/shopspring/decimal" + require, "module example.com/rewards" + require, "would take the place of github.com/shopspring/decimal"},
+		"the same module twice":       {"module example.com/a" + require, "module example.com/a" + require, "every app needs a module path of its own"},
+		"a module within another's":   {"module example.com/a" + require, "module example.com/a/b" + require, "every app needs a module path of its own"},
+		"a module another app uses":   {"module example.com/a" + require, "module example.com/rewards" + require + "require example.com/a/b v1.0.0\n", "which Rewards requires"},
+		"a base version with a break": {"module example.com/a\n\nrequire github.com/hansjlachmann/goeasyerp v0.1.160=>../x\n", "module example.com/rewards" + require, "not a requirement"},
+	} {
+		dir, opts := twoApps(t, rewardsApp)
+		writeFile(t, filepath.Join(dir, "apps", "loyalty", "go.mod"), c.loyalty)
+		writeFile(t, filepath.Join(dir, "apps", "rewards", "go.mod"), c.rewards)
+		opts.goRoot = filepath.Join(dir, "repo")
+		if err := os.MkdirAll(filepath.Join(opts.goRoot, "backend", "installedapps"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := merge(opts); err == nil || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%s: err = %v, want %q", name, err, c.want)
+		}
+	}
+}
+
+// An app adds definitions: one with the file name of another, a file not named by its number, a
+// number in two files and a key nobody reads are refused
+func TestMergeNewObjectFiles(t *testing.T) {
+	const tier = "table:\n  id: 51000\n  name: RW_Tier\n  fields:\n    - name: code\n      no: 51000\n      type: types.Code\n"
+	for name, c := range map[string]struct {
+		files map[string]string
+		want  string
+	}{
+		"a base file's name":   {map[string]string{"custom/tables/customer.yaml": tier}, "must be named 51000-<name>.yaml"},
+		"another number":       {map[string]string{"custom/tables/5100-tier.yaml": tier}, "must be named 51000-<name>.yaml"},
+		"a number twice":       {map[string]string{"custom/tables/51000-a.yaml": tier, "custom/tables/51000-b.yaml": tier}, "is in 51000-a.yaml already"},
+		"api_name of the base": {map[string]string{"custom/tables/51000-a.yaml": strings.Replace(tier, "  name: RW_Tier\n", "  name: RW_Tier\n  api_name: Customer\n", 1)}, "must start with the app's prefix"},
+		"an unknown key":       {map[string]string{"custom/tables/51000-a.yaml": strings.Replace(tier, "      type:", "      lenght: 20\n      type:", 1)}, "lenght: unknown key"},
+		"page: a key unknown":  {map[string]string{"custom/pages/51000-a.yaml": "page:\n  id: 51000\n  type: List\n  name: RW Tiers\n  source: RW_Tier\n"}, "source: unknown key"},
+	} {
+		dir, opts := twoApps(t, rewardsApp)
+		for file, content := range c.files {
+			writeFile(t, filepath.Join(dir, "apps", "rewards", filepath.FromSlash(file)), content)
+		}
+		if err := merge(opts); err == nil || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%s: err = %v, want %q", name, err, c.want)
+		}
+	}
+	// a base file that has the same name is kept
+	dir, opts := twoApps(t, rewardsApp)
+	writeFile(t, filepath.Join(dir, "core", "tables", "51000-a.yaml"), "table:\n  id: 5\n  name: Five\n  fields: []\n")
+	writeFile(t, filepath.Join(dir, "apps", "rewards", "custom", "tables", "51000-a.yaml"), tier)
+	if err := merge(opts); err == nil || !strings.Contains(err.Error(), "it does not replace them") {
+		t.Errorf("a base file replaced: %v", err)
+	}
+}

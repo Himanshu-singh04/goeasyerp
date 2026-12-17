@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -108,5 +109,26 @@ func TestAuditVulnerabilities(t *testing.T) {
 	failing := func(ctx context.Context, dir string) ([]byte, error) { return nil, errors.New("no network") }
 	if _, err := AuditVulnerabilities(context.Background(), "App", "dir", []byte(appGoModWithText), []byte(baseGoMod), Options{}, failing); err == nil {
 		t.Error("a failed govulncheck run passed")
+	}
+}
+
+// The vulnerability check runs in the workspace of the build, also when the app has one
+func TestMergedWorkspace(t *testing.T) {
+	root := t.TempDir()
+	app := filepath.Join(root, "apps", "x")
+	if err := os.MkdirAll(app, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(app, "go.work"), []byte("go 1.26.0\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if work, err := mergedWorkspace(app); err == nil {
+		t.Errorf("an app that is not merged: %s", work)
+	}
+	if err := os.WriteFile(filepath.Join(root, "go.work"), []byte("go 1.26.0\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if work, err := mergedWorkspace(app); err != nil || work != filepath.Join(root, "go.work") {
+		t.Errorf("workspace %s %v", work, err)
 	}
 }

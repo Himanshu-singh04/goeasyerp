@@ -46,6 +46,7 @@ const (
 	ErrOwnUserRowsOnly          ErrorCode = "ERR_OWN_USER_ROWS_ONLY"
 	ErrNoCompanyAccess          ErrorCode = "ERR_NO_COMPANY_ACCESS"
 	ErrAppAuditSuperOnly        ErrorCode = "ERR_APP_AUDIT_SUPER_ONLY"
+	ErrAppAuditCannotExcept     ErrorCode = "ERR_APP_AUDIT_CANNOT_EXCEPT"
 	ErrAPITokenSuperOnly        ErrorCode = "ERR_API_TOKEN_SUPER_ONLY"
 	ErrAPITokenInvalid          ErrorCode = "ERR_API_TOKEN_INVALID"
 	ErrAPITokenSuperUser        ErrorCode = "ERR_API_TOKEN_SUPER_USER"
@@ -644,6 +645,12 @@ func DateComprGLFilter(filter string) *AppError {
 // AppAuditSuperOnly: only a SUPER user approves a finding of the app audit (S55)
 func AppAuditSuperOnly() *AppError {
 	return raised(&AppError{Code: ErrAppAuditSuperOnly})
+}
+
+// AppAuditCannotExcept: a finding of the rule cannot be approved — the audit could not read the
+// file
+func AppAuditCannotExcept(rule string) *AppError {
+	return raised(&AppError{Code: ErrAppAuditCannotExcept, Params: []string{rule}})
 }
 
 // APITokenSuperOnly: only a SUPER user makes, revokes or changes API tokens

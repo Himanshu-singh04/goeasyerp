@@ -10,6 +10,8 @@ import (
 	"go/token"
 	"os"
 	"path/filepath"
+	"reflect"
+	"regexp"
 	"runtime"
 	"slices"
 	"sort"
@@ -177,6 +179,12 @@ type FlowFilter struct {
 	// UpperLimit (type "filter"): only the upper end of the FlowFilter applies — up to the
 	// filter's last date, from the start ("Balance at Date": Posting Date = UpperLimit(Date Filter))
 	UpperLimit bool `yaml:"upper_limit"`
+
+	// Language (derived): the value is the current user's language (type "language")
+	Language bool `yaml:"-"`
+	// TextConst (derived, type "const"): the source field holds a text or code — the value is a
+	// text, else a number, true or false
+	TextConst bool `yaml:"-"`
 
 	// Derived for type "filter": the FlowFilter field's struct field and flowfilter kind
 	FilterField string `yaml:"-"`
@@ -355,69 +363,7 @@ func main() {
 
 	// Pass 1: read every definition. A FlowField reads the totals of a SIFT key on its
 	// source table, so FlowFields can only be resolved when all tables are known.
-	type parsed struct {
-		file string
-		def  *TableDef
-	}
-	var defs []parsed
-	byStruct := map[string]*TableDef{}
-	failed := false
-	for _, yamlFile := range yamlFiles {
-		tableDef, err := parseYAML(yamlFile)
-		if err != nil {
-			fmt.Printf("✗ Error parsing %s: %v\n", filepath.Base(yamlFile), err)
-			failed = true
-			continue
-		}
-		if err := validateNumberSeries(tableDef, app); err != nil {
-			fmt.Printf("✗ %s: %v\n", filepath.Base(yamlFile), err)
-			failed = true
-			continue
-		}
-		if err := validateFieldNumbers(tableDef); err != nil {
-			fmt.Printf("✗ %s: %v\n", filepath.Base(yamlFile), err)
-			failed = true
-			continue
-		}
-		if err := validateRelationConditions(tableDef); err != nil {
-			fmt.Printf("✗ %s: %v\n", filepath.Base(yamlFile), err)
-			failed = true
-			continue
-		}
-		if err := validateFieldProperties(tableDef); err != nil {
-			fmt.Printf("✗ %s: %v\n", filepath.Base(yamlFile), err)
-			failed = true
-			continue
-		}
-		if err := validateDateFormulaFields(tableDef); err != nil {
-			fmt.Printf("✗ %s: %v\n", filepath.Base(yamlFile), err)
-			failed = true
-			continue
-		}
-		splitFlowFilterFields(tableDef)
-		languageFlowFilters(tableDef)
-		defs = append(defs, parsed{yamlFile, tableDef})
-		byStruct[toPascalCase(tableDef.Table.Name)] = tableDef
-	}
-	for _, p := range defs {
-		markGlobalSources(p.def, byStruct)
-		if err := validateCaptionClasses(p.def); err != nil {
-			fmt.Printf("✗ %s: %v\n", filepath.Base(p.file), err)
-			failed = true
-		}
-		if err := validateSIFTKeys(p.def); err != nil {
-			fmt.Printf("✗ %s: %v\n", filepath.Base(p.file), err)
-			failed = true
-		}
-		if err := validateFlowFilters(p.def, byStruct); err != nil {
-			fmt.Printf("✗ %s: %v\n", filepath.Base(p.file), err)
-			failed = true
-		}
-		if err := validateSensitiveFields(p.def, byStruct); err != nil {
-			fmt.Printf("✗ %s: %v\n", filepath.Base(p.file), err)
-			failed = true
-		}
-	}
+	defs, byStruct, failed := readDefinitions(yamlFiles, app)
 	if failed {
 		os.Exit(1)
 	}
@@ -503,6 +449,90 @@ func main() {
 		fmt.Printf("%d FlowField note(s) on SIFT keys not shown (%s=false)\n", siftNotesHidden, envSIFTWarnings)
 	}
 	fmt.Printf("✓ Generated %d table(s) in %s\n", len(all), *outDir)
+}
+
+// parsed is a table definition and the file it comes from
+type parsed struct {
+	file string
+	def  *TableDef
+}
+
+// readDefinitions reads and checks the definitions — each on its own, then what they say about
+// each other; the mistakes are printed, failed when there are any
+func readDefinitions(yamlFiles []string, app *application) (defs []parsed, byStruct map[string]*TableDef, failed bool) {
+	byStruct = map[string]*TableDef{}
+	for _, yamlFile := range yamlFiles {
+		tableDef, err := parseYAML(yamlFile)
+		if err != nil {
+			fmt.Printf("✗ Error parsing %s: %v\n", filepath.Base(yamlFile), err)
+			failed = true
+			continue
+		}
+		if err := validateValues(tableDef); err != nil {
+			fmt.Printf("✗ %s: %v\n", filepath.Base(yamlFile), err)
+			failed = true
+			continue
+		}
+		if err := validateNumberSeries(tableDef, app); err != nil {
+			fmt.Printf("✗ %s: %v\n", filepath.Base(yamlFile), err)
+			failed = true
+			continue
+		}
+		if err := validateFieldNumbers(tableDef); err != nil {
+			fmt.Printf("✗ %s: %v\n", filepath.Base(yamlFile), err)
+			failed = true
+			continue
+		}
+		if err := validateRelationConditions(tableDef); err != nil {
+			fmt.Printf("✗ %s: %v\n", filepath.Base(yamlFile), err)
+			failed = true
+			continue
+		}
+		if err := validateFieldProperties(tableDef); err != nil {
+			fmt.Printf("✗ %s: %v\n", filepath.Base(yamlFile), err)
+			failed = true
+			continue
+		}
+		if err := validateDateFormulaFields(tableDef); err != nil {
+			fmt.Printf("✗ %s: %v\n", filepath.Base(yamlFile), err)
+			failed = true
+			continue
+		}
+		splitFlowFilterFields(tableDef)
+		languageFlowFilters(tableDef)
+		defs = append(defs, parsed{yamlFile, tableDef})
+		byStruct[toPascalCase(tableDef.Table.Name)] = tableDef
+	}
+	names := map[string]string{}
+	for _, p := range defs {
+		if err := validateTableNames(p.def, names); err != nil {
+			fmt.Printf("✗ %s: %v\n", filepath.Base(p.file), err)
+			failed = true
+		}
+		if err := validateFieldReferences(p.def, byStruct); err != nil {
+			fmt.Printf("✗ %s: %v\n", filepath.Base(p.file), err)
+			failed = true
+			continue
+		}
+		markGlobalSources(p.def, byStruct)
+		if err := validateCaptionClasses(p.def); err != nil {
+			fmt.Printf("✗ %s: %v\n", filepath.Base(p.file), err)
+			failed = true
+		}
+		if err := validateSIFTKeys(p.def); err != nil {
+			fmt.Printf("✗ %s: %v\n", filepath.Base(p.file), err)
+			failed = true
+		}
+		if err := validateFlowFilters(p.def, byStruct); err != nil {
+			fmt.Printf("✗ %s: %v\n", filepath.Base(p.file), err)
+			failed = true
+		}
+		if err := validateSensitiveFields(p.def, byStruct); err != nil {
+			fmt.Printf("✗ %s: %v\n", filepath.Base(p.file), err)
+			failed = true
+		}
+	}
+	return defs, byStruct, failed
 }
 
 // parseYAML reads and parses a YAML definition file
@@ -971,7 +1001,8 @@ func languageFlowFilters(def *TableDef) {
 			ff := &def.Table.Fields[i].FlowFilters[j]
 			if ff.Type == "language" {
 				ff.Type = "const"
-				ff.Value = "i18n.SessionLanguageID()"
+				ff.Value = ""
+				ff.Language = true
 			}
 		}
 	}
@@ -1097,7 +1128,8 @@ func maxEncryptedPlain(length int) int {
 
 // validateSensitiveFields checks that sensitive and masked fields are plain stored fields
 // (not a key, FlowField or FlowFilter; masked ones Text/Code) and that no table relation
-// shows one of another table in its dropdown — the dropdown rows would send it to the client.
+// or FlowField shows one of another table — the dropdown rows and the FlowField's value would
+// send it to the client.
 func validateSensitiveFields(def *TableDef, byStruct map[string]*TableDef) error {
 	for _, f := range def.Table.Fields {
 		if f.Sensitive && (f.PrimaryKey || f.FlowField || f.FlowFilter) {
@@ -1117,6 +1149,21 @@ func validateSensitiveFields(def *TableDef, byStruct map[string]*TableDef) error
 		}
 	}
 	for _, f := range def.Table.Fields {
+		source, ok := byStruct[toPascalCase(f.SourceTable)]
+		if !f.FlowField || !ok {
+			continue
+		}
+		read := []string{f.SourceField}
+		for _, ff := range f.FlowFilters {
+			read = append(read, ff.Field)
+		}
+		for _, sf := range source.Table.Fields {
+			if (sf.Sensitive || sf.Masked) && (slices.Contains(read, sf.Name) || slices.Contains(read, sf.DBName)) {
+				return fmt.Errorf("FlowField %s reads the secret (sensitive/masked) field %s.%s", f.Name, source.Table.Name, sf.Name)
+			}
+		}
+	}
+	for _, f := range def.Table.Fields {
 		if f.TableRelation == nil {
 			continue
 		}
@@ -1128,7 +1175,10 @@ func validateSensitiveFields(def *TableDef, byStruct map[string]*TableDef) error
 			}
 			shown := []string{rel.Field, rel.DisplayField}
 			for _, col := range rel.LookupColumns {
-				shown = append(shown, col.Source)
+				shown = append(shown, col.Source, col.Search)
+			}
+			for column := range rel.Filters {
+				shown = append(shown, column) // a filter on a secret reveals it piece by piece
 			}
 			for _, rf := range related.Table.Fields {
 				if !rf.Sensitive && !rf.Masked {
@@ -1266,34 +1316,311 @@ func pickSIFTKey(source *TableDef, f *Field, filterFields []string) (best string
 
 // rangeCheck is the Go call checking a field's range (validation: min/max): decimals compare
 // as decimals; one bound may be missing
-func rangeCheck(structName string, f Field) string {
-	bound := func(v interface{}) string {
+func rangeCheck(structName string, f Field) (string, error) {
+	bound := func(v interface{}) (string, error) {
 		if v == nil {
-			return ""
+			return "", nil
 		}
-		return defaultText(v)
+		return boundText(f, v)
 	}
-	min, max := bound(f.Validation.Min), bound(f.Validation.Max)
+	min, err := bound(f.Validation.Min)
+	if err != nil {
+		return "", err
+	}
+	max, err := bound(f.Validation.Max)
+	if err != nil {
+		return "", err
+	}
 	target := fmt.Sprintf("%sTableName, %q, t.%s", structName, f.Name, upperFirst(f.Name))
 	switch {
 	case f.Type == "types.Decimal":
-		return fmt.Sprintf("tables.CheckDecimalRange(%s, %q, %q)", target, min, max)
+		return fmt.Sprintf("tables.CheckDecimalRange(%s, %q, %q)", target, min, max), nil
 	case min != "" && max != "":
-		return fmt.Sprintf("tables.CheckRange(%s, %s, %s)", target, min, max)
+		return fmt.Sprintf("tables.CheckRange(%s, %s, %s)", target, min, max), nil
 	case min != "":
-		return fmt.Sprintf("tables.CheckMin(%s, %s)", target, min)
+		return fmt.Sprintf("tables.CheckMin(%s, %s)", target, min), nil
 	default:
-		return fmt.Sprintf("tables.CheckMax(%s, %s)", target, max)
+		return fmt.Sprintf("tables.CheckMax(%s, %s)", target, max), nil
 	}
+}
+
+// boundText is a bound of a field's range as text: a whole number for a whole-number field,
+// else a number
+func boundText(f Field, v interface{}) (string, error) {
+	text := defaultText(v)
+	_, err := literal(f.Type, v)
+	if err != nil || !numberPattern.MatchString(text) {
+		return "", fmt.Errorf("field %s: validation bound %q is not a number the field can hold", f.Name, text)
+	}
+	return text, nil
 }
 
 // sqlRangeCheck is the SQL CHECK of a whole-number field with both bounds (decimals are
 // checked in Go only: SQLite stores them as text, where "5" <= "100" is false)
-func sqlRangeCheck(f Field) string {
+func sqlRangeCheck(f Field) (string, error) {
 	if f.Validation == nil || f.Validation.Min == nil || f.Validation.Max == nil || f.Type == "types.Decimal" {
-		return ""
+		return "", nil
 	}
-	return fmt.Sprintf(" CHECK (%s >= %s AND %s <= %s)", f.DBName, defaultText(f.Validation.Min), f.DBName, defaultText(f.Validation.Max))
+	min, err := boundText(f, f.Validation.Min)
+	if err != nil {
+		return "", err
+	}
+	max, err := boundText(f, f.Validation.Max)
+	if err != nil {
+		return "", err
+	}
+	return fmt.Sprintf(" CHECK (%s >= %s AND %s <= %s)", f.DBName, min, f.DBName, max), nil
+}
+
+// The patterns the names of a definition follow. They are pasted into Go code and SQL, and the
+// definitions of an extension app are not read by the app audit: a name is a name, never code
+// (S64).
+var (
+	tableNamePattern = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9]*([ _][A-Za-z0-9]+)*$`)
+	fieldNamePattern = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
+	keyNamePattern   = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_]*$`)
+	appIDPattern     = regexp.MustCompile(`^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$`)
+)
+
+// maxNameLength: PostgreSQL's limit of a column name
+const maxNameLength = 63
+
+// fieldTypes are the types a field can have (a RecordID is a types.Text by now)
+var fieldTypes = []string{"bool", "int", "int64", "float64", "string", "time.Time", "Option", "[]byte", "BLOB",
+	"types.Code", "types.Text", "types.Date", "types.DateTime", "types.Decimal"}
+
+// flowFormulas and flowFilterTypes are what a FlowField can calculate and filter with
+var (
+	flowFormulas    = []string{"Sum", "Count", "Lookup", "Exist"}
+	flowFilterTypes = []string{"const", "field", "filter", "field_filter", "language"}
+)
+
+// validateValues checks every value of a definition on its own: names follow their pattern,
+// types and formulas are the ones there are, defaults are values of the field's type, and no
+// text has a character that ends a Go or SQL text
+func validateValues(def *TableDef) error {
+	if err := checkTexts(reflect.ValueOf(def.Table), "table"); err != nil {
+		return err
+	}
+	if !tableNamePattern.MatchString(def.Table.Name) || len(def.Table.Name) > maxNameLength {
+		return fmt.Errorf("table name %q: letters, digits, spaces and _ only, starting with a letter", def.Table.Name)
+	}
+	if def.Table.APIName != "" && (!tableNamePattern.MatchString(def.Table.APIName) || len(def.Table.APIName) > maxNameLength) {
+		return fmt.Errorf("api_name %q: letters, digits, spaces and _ only, starting with a letter", def.Table.APIName)
+	}
+	if def.Table.App != "" && !appIDPattern.MatchString(def.Table.App) {
+		return fmt.Errorf("app %q is not an app id", def.Table.App)
+	}
+	columns := map[string]string{}
+	for _, f := range def.Table.Fields {
+		if err := validateFieldValues(f); err != nil {
+			return err
+		}
+		for _, name := range slices.Compact([]string{f.Name, f.DBName}) {
+			if other, used := columns[name]; used {
+				return fmt.Errorf("fields %s and %s: the name %s is used twice", other, f.Name, name)
+			}
+			columns[name] = f.Name
+		}
+	}
+	keys := map[string]bool{}
+	for _, k := range def.Table.Keys {
+		if !keyNamePattern.MatchString(k.Name) || len(k.Name) > maxNameLength {
+			return fmt.Errorf("key name %q: letters, digits and _ only, starting with a letter", k.Name)
+		}
+		if keys[strings.ToLower(k.Name)] {
+			return fmt.Errorf("two keys are named %s", k.Name)
+		}
+		keys[strings.ToLower(k.Name)] = true
+		if len(k.Fields) == 0 {
+			return fmt.Errorf("key %s has no fields", k.Name)
+		}
+		for _, name := range k.Fields {
+			if !isStoredField(def, name) {
+				return fmt.Errorf("key %s: %q is not a stored field of %s", k.Name, name, def.Table.Name)
+			}
+		}
+	}
+	return nil
+}
+
+// validateFieldValues checks the values of one field (validateValues)
+func validateFieldValues(f Field) error {
+	for what, name := range map[string]string{"name": f.Name, "db_name": f.DBName} {
+		if !fieldNamePattern.MatchString(name) || len(name) > maxNameLength {
+			return fmt.Errorf("field %s %q: lower case letters, digits and _ only, starting with a letter", what, name)
+		}
+	}
+	if f.App != "" && !appIDPattern.MatchString(f.App) {
+		return fmt.Errorf("field %s: app %q is not an app id", f.Name, f.App)
+	}
+	if !slices.Contains(fieldTypes, f.Type) {
+		return fmt.Errorf("field %s: there is no field type %q", f.Name, f.Type)
+	}
+	if f.Length < 0 || f.Precision < 0 || f.Scale < 0 {
+		return fmt.Errorf("field %s: length, precision and scale are not below 0", f.Name)
+	}
+	if f.Default != nil {
+		if _, err := literal(f.Type, f.Default); err != nil {
+			return fmt.Errorf("field %s: default: %w", f.Name, err)
+		}
+	}
+	if f.FlowField {
+		if !slices.Contains(flowFormulas, f.CalcFormula) {
+			return fmt.Errorf("FlowField %s: calc_formula must be one of %s, not %q", f.Name, strings.Join(flowFormulas, ", "), f.CalcFormula)
+		}
+		for _, ff := range f.FlowFilters {
+			if !slices.Contains(flowFilterTypes, ff.Type) {
+				return fmt.Errorf("FlowField %s: a flow filter's type must be one of %s, not %q", f.Name, strings.Join(flowFilterTypes, ", "), ff.Type)
+			}
+		}
+	}
+	if f.TableRelation == nil {
+		return nil
+	}
+	for _, branch := range f.TableRelation.Branches() {
+		if err := validateRelationValues(f, branch.TableRelation); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// validateRelationValues checks the names a table relation gives
+func validateRelationValues(f Field, rel TableRelation) error {
+	if !tableNamePattern.MatchString(rel.Table) {
+		return fmt.Errorf("field %s: table_relation to %q, which is not a table name", f.Name, rel.Table)
+	}
+	names := []string{rel.Field, rel.DisplayField}
+	for _, col := range rel.LookupColumns {
+		if col.Source == "" {
+			return fmt.Errorf("field %s: a lookup column of its table_relation has no source", f.Name)
+		}
+		names = append(names, col.Source, col.Search)
+	}
+	for column, filter := range rel.Filters {
+		names = append(names, column, filter.Field)
+		switch filter.Const.(type) {
+		case nil, string, int, bool, float64:
+		default:
+			return fmt.Errorf("field %s: the table_relation's filter on %s needs a single value", f.Name, column)
+		}
+	}
+	for _, name := range names {
+		if name != "" && !fieldNamePattern.MatchString(name) {
+			return fmt.Errorf("field %s: %q in its table_relation is not a field name", f.Name, name)
+		}
+	}
+	return nil
+}
+
+// checkTexts refuses a text anywhere in a definition that holds a control character (a line
+// break), a double quote, a backslash or a backquote: none of them has a place in what the
+// generated code is made from, and each could end a text there
+func checkTexts(v reflect.Value, path string) error {
+	switch v.Kind() {
+	case reflect.String:
+		for _, r := range v.String() {
+			if r == '"' || r == '\\' || r == '`' || unicode.IsControl(r) || unicode.In(r, unicode.Cf, unicode.Zl, unicode.Zp) {
+				return fmt.Errorf("%s: the character %q is not allowed in %q", path, r, v.String())
+			}
+		}
+	case reflect.Interface, reflect.Pointer:
+		if !v.IsNil() {
+			return checkTexts(v.Elem(), path)
+		}
+	case reflect.Slice, reflect.Array:
+		for i := 0; i < v.Len(); i++ {
+			if err := checkTexts(v.Index(i), fmt.Sprintf("%s[%d]", path, i)); err != nil {
+				return err
+			}
+		}
+	case reflect.Map:
+		for _, key := range v.MapKeys() {
+			if err := checkTexts(key, path); err != nil {
+				return err
+			}
+			if err := checkTexts(v.MapIndex(key), fmt.Sprintf("%s.%v", path, key)); err != nil {
+				return err
+			}
+		}
+	case reflect.Struct:
+		for i := 0; i < v.NumField(); i++ {
+			name, _, _ := strings.Cut(v.Type().Field(i).Tag.Get("yaml"), ",")
+			if err := checkTexts(v.Field(i), strings.TrimSuffix(path+"."+name, ".")); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// isStoredField: name is a stored field (a column) of the table
+func isStoredField(def *TableDef, name string) bool {
+	_, ok := storedField(def, name)
+	return ok
+}
+
+func storedField(def *TableDef, name string) (Field, bool) {
+	for _, f := range def.Table.Fields {
+		if f.DBName == name && !f.FlowField && !f.FlowFilter {
+			return f, true
+		}
+	}
+	return Field{}, false
+}
+
+// validateTableNames: a table's name and api_name are no other table's (names collects them)
+func validateTableNames(def *TableDef, names map[string]string) error {
+	own := []string{normalizedTableName(def.Table.Name)}
+	if def.Table.APIName != "" && normalizedTableName(def.Table.APIName) != own[0] {
+		own = append(own, normalizedTableName(def.Table.APIName))
+	}
+	for _, name := range own {
+		if other, used := names[name]; used {
+			return fmt.Errorf("the table name %s is used by %s already", name, other)
+		}
+		names[name] = def.Table.Name
+	}
+	return nil
+}
+
+// validateFieldReferences checks what FlowFields read: the source table exists, the source field
+// and the fields filtered on are stored fields of it, and a constant is a value of its field
+func validateFieldReferences(def *TableDef, byStruct map[string]*TableDef) error {
+	for i := range def.Table.Fields {
+		f := &def.Table.Fields[i]
+		if !f.FlowField {
+			continue
+		}
+		source, ok := byStruct[toPascalCase(f.SourceTable)]
+		if !ok {
+			return fmt.Errorf("FlowField %s: there is no source table %q", f.Name, f.SourceTable)
+		}
+		needsField := f.CalcFormula == "Sum" || f.CalcFormula == "Lookup"
+		if (needsField || f.SourceField != "") && !isStoredField(source, f.SourceField) {
+			return fmt.Errorf("FlowField %s: the source field %q is not a stored field of %s", f.Name, f.SourceField, source.Table.Name)
+		}
+		for j := range f.FlowFilters {
+			ff := &f.FlowFilters[j]
+			sf, ok := storedField(source, ff.Field)
+			if !ok {
+				return fmt.Errorf("FlowField %s: the flow filter's field %q is not a stored field of %s", f.Name, ff.Field, source.Table.Name)
+			}
+			if ff.Type != "const" || ff.Language {
+				continue
+			}
+			switch sf.Type {
+			case "types.Code", "types.Text", "string":
+				ff.TextConst = true
+			default:
+				if _, err := literal(sf.Type, ff.Value); err != nil {
+					return fmt.Errorf("FlowField %s: flow filter on %s: %w", f.Name, ff.Field, err)
+				}
+			}
+		}
+	}
+	return nil
 }
 
 // validateFieldProperties checks the field properties of the classic table: validation
@@ -1311,6 +1638,14 @@ func validateFieldProperties(def *TableDef) error {
 			case "int", "int64", "float64", "types.Decimal":
 			default:
 				return fmt.Errorf("field %s: validation (min/max) is for numbers, not %s", f.Name, f.Type)
+			}
+			for _, bound := range []interface{}{v.Min, v.Max} {
+				if bound == nil {
+					continue
+				}
+				if _, err := boundText(f, bound); err != nil {
+					return err
+				}
 			}
 			if v.Min != nil && v.Max != nil {
 				lo, err1 := strconv.ParseFloat(defaultText(v.Min), 64)
@@ -1402,29 +1737,82 @@ func defaultText(v interface{}) string {
 	return fmt.Sprint(v)
 }
 
-// goDefault is the Go expression of a field's YAML default (the classic InitValue):
-// decimals, text and code values need their types' constructors
-func goDefault(f Field) string {
-	switch f.Type {
-	case "types.Decimal":
-		return fmt.Sprintf("types.MustDecimal(%q)", defaultText(f.Default))
-	case "types.Text":
-		return fmt.Sprintf("types.NewText(%q)", defaultText(f.Default))
-	case "types.Code":
-		return fmt.Sprintf("types.NewCode(%q)", defaultText(f.Default))
-	case "string":
-		return fmt.Sprintf("%q", defaultText(f.Default))
+// constText is a relation filter's constant as text ("" none)
+func constText(v interface{}) string {
+	if v == nil {
+		return ""
 	}
-	return defaultText(f.Default)
+	return defaultText(v)
 }
 
-// sqlDefault is the SQL DEFAULT value of a field's YAML default: text and codes quoted
-func sqlDefault(f Field) string {
+// numberPattern: a number as it is written into Go code and SQL
+var numberPattern = regexp.MustCompile(`^-?[0-9]+(\.[0-9]+)?$`)
+
+// literal is a definition's value for a field of the type as Go code, read by the type: a value
+// that is none is an error, so no text of a definition ever becomes code (S64). Dates, pictures
+// … take no value in a definition.
+func literal(fieldType string, v interface{}) (string, error) {
+	text := defaultText(v)
+	switch fieldType {
+	case "types.Decimal":
+		if numberPattern.MatchString(text) {
+			return fmt.Sprintf("types.MustDecimal(%q)", text), nil
+		}
+	case "types.Text":
+		return fmt.Sprintf("types.NewText(%q)", text), nil
+	case "types.Code":
+		return fmt.Sprintf("types.NewCode(%q)", text), nil
+	case "string":
+		return strconv.Quote(text), nil
+	case "int", "int64", "Option":
+		n, err := strconv.ParseInt(text, 10, 64)
+		if err == nil {
+			return strconv.FormatInt(n, 10), nil
+		}
+	case "float64":
+		if numberPattern.MatchString(text) {
+			return text, nil
+		}
+	case "bool":
+		if text == "true" || text == "false" {
+			return text, nil
+		}
+	}
+	return "", fmt.Errorf("%q is not a value for a field of type %s", text, fieldType)
+}
+
+// goDefault is the Go expression of a field's YAML default (the classic InitValue):
+// decimals, text and code values need their types' constructors
+func goDefault(f Field) (string, error) {
+	return literal(f.Type, f.Default)
+}
+
+// sqlDefault is the SQL DEFAULT value of a field's YAML default: text and codes quoted, the
+// others checked against their type
+func sqlDefault(f Field) (string, error) {
 	switch f.Type {
 	case "types.Text", "types.Code", "string":
-		return "'" + strings.ReplaceAll(defaultText(f.Default), "'", "''") + "'"
+		return "'" + strings.ReplaceAll(defaultText(f.Default), "'", "''") + "'", nil
 	}
-	return defaultText(f.Default)
+	if _, err := literal(f.Type, f.Default); err != nil {
+		return "", err
+	}
+	return defaultText(f.Default), nil
+}
+
+// constLiteral is a constant flow filter's value as Go code: a text for a text or code field,
+// else a whole number, true or false
+func constLiteral(ff FlowFilter) (string, error) {
+	if ff.TextConst {
+		return strconv.Quote(ff.Value), nil
+	}
+	if ff.Value == "true" || ff.Value == "false" {
+		return ff.Value, nil
+	}
+	if !numberPattern.MatchString(ff.Value) {
+		return "", fmt.Errorf("flow filter on %s: %q is not a number, true or false", ff.Field, ff.Value)
+	}
+	return ff.Value, nil
 }
 
 // fileExists checks if a file exists
@@ -1599,6 +1987,9 @@ func templateFuncs() template.FuncMap {
 		"sourceTableName": sourceTableName,
 		"sqlType":         getSQLType,
 		"goDefault":       goDefault,
+		"constLiteral":    constLiteral,
+		"quote":           strconv.Quote,
+		"constText":       constText,
 		"rangeCheck":      rangeCheck,
 		// appChecked: a field an extension app added that has field checks — they run only while
 		// the app is enabled
@@ -1860,45 +2251,6 @@ func getPostgresSQLType(f Field) string {
 	}
 }
 
-func getSQLConstraints(f Field) string {
-	var constraints []string
-
-	if f.PrimaryKey {
-		constraints = append(constraints, "PRIMARY KEY")
-	}
-
-	if f.Required && !f.PrimaryKey {
-		constraints = append(constraints, "NOT NULL")
-	}
-
-	if f.Validation != nil {
-		if f.Validation.Min != nil && f.Validation.Max != nil {
-			constraints = append(constraints, fmt.Sprintf("CHECK (%s >= %v AND %s <= %v)",
-				f.DBName, f.Validation.Min, f.DBName, f.Validation.Max))
-		}
-	}
-
-	// Option fields need CHECK constraint for valid range
-	if f.Type == "Option" && len(f.Options) > 0 {
-		maxValue := len(f.Options) - 1
-		constraints = append(constraints, fmt.Sprintf("CHECK (%s >= 0 AND %s <= %d)",
-			f.DBName, f.DBName, maxValue))
-	}
-
-	if f.Default != nil {
-		constraints = append(constraints, "DEFAULT "+sqlDefault(f))
-	}
-
-	if f.AutoTimestamp {
-		constraints = append(constraints, "DEFAULT CURRENT_TIMESTAMP")
-	}
-
-	if len(constraints) > 0 {
-		return " " + strings.Join(constraints, " ")
-	}
-	return ""
-}
-
 // Templates
 
 const boilerplateTemplate = `// Code generated by tablegen. DO NOT EDIT.
@@ -1952,7 +2304,7 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func Register{{ .StructName }}Logic(logic any) {
-	shared.CheckLogic({{ .StructName }}TableName, "{{ .StructName }}", logic, {{ lowerFirst .StructName }}Trigger)
+	shared.CheckLogic({{ .StructName }}TableName, {{ quote .StructName }}, logic, {{ lowerFirst .StructName }}Trigger)
 	{{ lowerFirst .StructName }}Logic = append({{ lowerFirst .StructName }}Logic, logic)
 	{{ lowerFirst .StructName }}LogicApp = append({{ lowerFirst .StructName }}LogicApp, extensions.Current())
 }
@@ -1988,7 +2340,7 @@ func {{ lowerFirst .StructName }}Trigger(name string, logic any) (known, ok bool
 // arguments runs no triggers at all.
 func (t *{{ .StructName }}) SetLogic(logic ...any) {
 	for _, l := range logic {
-		shared.CheckLogic({{ .StructName }}TableName, "{{ .StructName }}", l, {{ lowerFirst .StructName }}Trigger)
+		shared.CheckLogic({{ .StructName }}TableName, {{ quote .StructName }}, l, {{ lowerFirst .StructName }}Trigger)
 	}
 	if logic == nil {
 		logic = []any{}
@@ -2114,26 +2466,26 @@ func (t *{{ .StructName }}) CheckFields() error {
 {{- if not (or .FlowField .Encrypted) }}
 {{- if appChecked . }}
 	// {{ .Name }}: a field of an extension app — checked while the app is enabled
-	if extensions.Enabled("{{ .App }}") {
+	if extensions.Enabled({{ quote .App }}) {
 {{- end }}
 {{- if .Required }}
 	{{- if or (eq .Type "types.Code") (eq .Type "types.Text") }}
-	if err := tables.CheckRequired({{ $.StructName }}TableName, "{{ .Name }}", t.{{ upperFirst .Name }}.IsEmpty()); err != nil {
+	if err := tables.CheckRequired({{ $.StructName }}TableName, {{ quote .Name }}, t.{{ upperFirst .Name }}.IsEmpty()); err != nil {
 		return err
 	}
 	{{- else if eq .Type "string" }}
-	if err := tables.CheckRequired({{ $.StructName }}TableName, "{{ .Name }}", t.{{ upperFirst .Name }} == ""); err != nil {
+	if err := tables.CheckRequired({{ $.StructName }}TableName, {{ quote .Name }}, t.{{ upperFirst .Name }} == ""); err != nil {
 		return err
 	}
 	{{- end }}
 {{- end }}
 {{- if and .Length (or (eq .Type "types.Code") (eq .Type "types.Text") (eq .Type "string")) }}
-	if err := tables.CheckMaxLength({{ $.StructName }}TableName, "{{ .Name }}", string(t.{{ upperFirst .Name }}), {{ .Length }}); err != nil {
+	if err := tables.CheckMaxLength({{ $.StructName }}TableName, {{ quote .Name }}, string(t.{{ upperFirst .Name }}), {{ .Length }}); err != nil {
 		return err
 	}
 {{- end }}
 {{- if .DateFormula }}
-	if err := tables.CheckDateFormula({{ $.StructName }}TableName, "{{ .Name }}", string(t.{{ upperFirst .Name }})); err != nil {
+	if err := tables.CheckDateFormula({{ $.StructName }}TableName, {{ quote .Name }}, string(t.{{ upperFirst .Name }})); err != nil {
 		return err
 	}
 {{- end }}
@@ -2204,7 +2556,7 @@ type {{ $.StructName }}{{ upperFirst .Name }} int
 
 // String returns the text representation of {{ $.StructName }}{{ upperFirst .Name }}
 func (o {{ $.StructName }}{{ upperFirst .Name }}) String() string {
-	options := []string{ {{- range $i, $opt := .Options }}{{- if $i }}, {{ end }}"{{ $opt }}"{{- end }} }
+	options := []string{ {{- range $i, $opt := .Options }}{{- if $i }}, {{ end }}{{ quote $opt }}{{- end }} }
 	if o >= 0 && int(o) < len(options) {
 		return options[o]
 	}
@@ -2274,7 +2626,7 @@ type {{ .StructName }} struct {
 }
 
 const {{ .StructName }}TableID = {{ .Table.ID }}
-const {{ .StructName }}TableName = "{{ .Table.Name }}"
+const {{ .StructName }}TableName = {{ quote .Table.Name }}
 
 {{- if .HasOptionField }}
 
@@ -2369,7 +2721,7 @@ func (t *{{ .StructName }}) GetOrError(primaryKey interface{}) error {
 	}
 	key := fmt.Sprint(primaryKey)
 	if m, ok := primaryKey.(map[string]interface{}); ok {
-		key = strings.Join([]string{ {{- range $i, $f := .Table.Fields }}{{ if $f.PrimaryKey }}fmt.Sprint(m["{{ $f.DBName }}"]){{ if not (isLastPK $i $.Table.Fields) }}, {{ end }}{{ end }}{{ end -}} }, ",")
+		key = strings.Join([]string{ {{- range $i, $f := .Table.Fields }}{{ if $f.PrimaryKey }}fmt.Sprint(m[{{ quote $f.DBName }}]){{ if not (isLastPK $i $.Table.Fields) }}, {{ end }}{{ end }}{{ end -}} }, ",")
 	}
 	return apperrors.TableRecordNotFound({{ .StructName }}TableName, key)
 }
@@ -2480,13 +2832,13 @@ func Get{{ .StructName }}PostgresTableSchema() string {
 // GetCaption returns the table caption in the specified language
 func (t *{{ .StructName }}) GetCaption(language string) string {
 	ts := i18n.GetInstance()
-	return ts.TableCaption("{{ .Table.Name }}", language)
+	return ts.TableCaption({{ quote .Table.Name }}, language)
 }
 
 // GetFieldCaption returns the field caption in the specified language
 func (t *{{ .StructName }}) GetFieldCaption(fieldName, language string) string {
 	ts := i18n.GetInstance()
-	return ts.FieldCaption("{{ .Table.Name }}", fieldName, language)
+	return ts.FieldCaption({{ quote .Table.Name }}, fieldName, language)
 }
 {{- $captionClass := false }}{{ range .Table.Fields }}{{ if .CaptionClass }}{{ $captionClass = true }}{{ end }}{{ end }}{{ range .FlowFilterFields }}{{ if .CaptionClass }}{{ $captionClass = true }}{{ end }}{{ end }}
 {{- if $captionClass }}
@@ -2495,12 +2847,12 @@ func (t *{{ .StructName }}) GetFieldCaption(fieldName, language string) string {
 func init() {
 {{- range .Table.Fields }}
 {{- if .CaptionClass }}
-	i18n.SetCaptionClass(i18n.FieldKey("{{ $.Table.Name }}", "{{ .Name }}"), "{{ .CaptionClass }}")
+	i18n.SetCaptionClass(i18n.FieldKey({{ quote $.Table.Name }}, {{ quote .Name }}), {{ quote .CaptionClass }})
 {{- end }}
 {{- end }}
 {{- range .FlowFilterFields }}
 {{- if .CaptionClass }}
-	i18n.SetCaptionClass(i18n.FieldKey("{{ $.Table.Name }}", "{{ .Name }}"), "{{ .CaptionClass }}")
+	i18n.SetCaptionClass(i18n.FieldKey({{ quote $.Table.Name }}, {{ quote .Name }}), {{ quote .CaptionClass }})
 {{- end }}
 {{- end }}
 }
@@ -2510,7 +2862,7 @@ func init() {
 // GetOptionCaption returns the option field value caption in the specified language
 func (t *{{ .StructName }}) GetOptionCaption(fieldName, optionValue, language string) string {
 	ts := i18n.GetInstance()
-	return ts.OptionCaption("{{ .Table.Name }}", fieldName, optionValue, language)
+	return ts.OptionCaption({{ quote .Table.Name }}, fieldName, optionValue, language)
 }
 {{- end }}
 
@@ -2583,9 +2935,9 @@ func {{ lowerFirst .StructName }}SIFTSpecs() []sift.KeySpec {
 	return []sift.KeySpec{
 {{- range .SIFTKeys }}
 		{
-			Name: "{{ .Name }}",
-			Fields: []sift.Column{ {{- range .Fields }}{Name: "{{ .Name }}", Kind: sift.{{ .Kind }}}, {{ end -}} },
-			Sums: []sift.Column{ {{- range .Sums }}{Name: "{{ .Name }}", Kind: sift.{{ .Kind }}}, {{ end -}} },
+			Name: {{ quote .Name }},
+			Fields: []sift.Column{ {{- range .Fields }}{Name: {{ quote .Name }}, Kind: sift.{{ .Kind }}}, {{ end -}} },
+			Sums: []sift.Column{ {{- range .Sums }}{Name: {{ quote .Name }}, Kind: sift.{{ .Kind }}}, {{ end -}} },
 		},
 {{- end }}
 	}
@@ -2808,7 +3160,7 @@ func (t *{{ .StructName }}) encryptSecrets() error {
 	if v := t.{{ upperFirst .Name }}.String(); v != "" && !secrets.IsEncrypted(v) {
 		// Encrypted, the value must still fit the {{ .Length }}-character column
 		if len(v) > {{ maxEncryptedPlain .Length }} {
-			return apperrors.FieldTooLong({{ $.StructName }}TableName, "{{ .Name }}", {{ maxEncryptedPlain .Length }})
+			return apperrors.FieldTooLong({{ $.StructName }}TableName, {{ quote .Name }}, {{ maxEncryptedPlain .Length }})
 		}
 		stored, err := secrets.Encrypt(v)
 		if err != nil && !errors.Is(err, secrets.ErrNoKey) {
@@ -2876,7 +3228,7 @@ func (t *{{ .StructName }}) EncryptStoredSecrets() (int, error) {
 		}
 		for _, r := range plain {
 			if !secrets.IsEncrypted(r.value) && len(r.value) > {{ maxEncryptedPlain .Length }} {
-				return done, apperrors.FieldTooLong({{ $.StructName }}TableName, "{{ .Name }}", {{ maxEncryptedPlain .Length }})
+				return done, apperrors.FieldTooLong({{ $.StructName }}TableName, {{ quote .Name }}, {{ maxEncryptedPlain .Length }})
 			}
 			stored, changed, err := secrets.Rewrap(r.value)
 			if errors.Is(err, secrets.ErrDecrypt) {
@@ -2940,8 +3292,8 @@ func (t *{{ .StructName }}) Modify(runTrigger bool) bool {
 	if t.oldValues != nil {
 {{- range .Table.Fields }}
 {{- if and .PrimaryKey (index $.References .DBName) }}
-		if t.hasFieldChanged("{{ .DBName }}") {
-			renamed = append(renamed, renamedKey{"{{ .DBName }}", t.oldValues["{{ .DBName }}"], t.{{ upperFirst .Name }}})
+		if t.hasFieldChanged({{ quote .DBName }}) {
+			renamed = append(renamed, renamedKey{ {{ quote .DBName }}, t.oldValues[{{ quote .DBName }}], t.{{ upperFirst .Name }}})
 		}
 {{- end }}
 {{- end }}
@@ -3008,7 +3360,7 @@ func (t *{{ .StructName }}) renameReferences(field string, oldValue, newValue in
 	}
 	references := map[string][]reference{
 {{- range $field, $refs := .References }}
-		"{{ $field }}": { {{- range $refs }}{"{{ .Table }}", {{ .Global }}, "{{ .Column }}", "{{ .CondColumn }}", {{ .CondValue }}}, {{ end -}} },
+		{{ quote $field }}: { {{- range $refs }}{ {{ quote .Table }}, {{ .Global }}, {{ quote .Column }}, {{ quote .CondColumn }}, {{ .CondValue }}}, {{ end -}} },
 {{- end }}
 	}
 {{- if .Table.Global }}
@@ -3062,11 +3414,11 @@ func (t *{{ .StructName }}) refuseDeleteWhenUsed() error {
 {{- $key := . }}
 	return tables.RefuseDeleteWhenUsed(t.exec(), t.dbType, tables.DeletedRecord{
 		Table: {{ $.StructName }}TableName, Global: {{ $.Table.Global }}, Company: t.company,
-		KeyColumn: "{{ .DBName }}", Key: t.{{ upperFirst .Name }}, KeyText: fmt.Sprint(t.{{ upperFirst .Name }}),
+		KeyColumn: {{ quote .DBName }}, Key: t.{{ upperFirst .Name }}, KeyText: fmt.Sprint(t.{{ upperFirst .Name }}),
 	}, []tables.Reference{
 {{- range $refs := index $.References .DBName }}
 {{- if or (eq $.Table.RefuseDeleteWhenUsed "all") (not .History) }}
-		{Table: "{{ .Table }}",{{ if .Global }} Global: true,{{ end }} Column: "{{ .Column }}"{{ if .CondColumn }}, CondColumn: "{{ .CondColumn }}", CondValue: {{ .CondValue }}{{ end }}},
+		{Table: {{ quote .Table }},{{ if .Global }} Global: true,{{ end }} Column: {{ quote .Column }}{{ if .CondColumn }}, CondColumn: {{ quote .CondColumn }}, CondValue: {{ .CondValue }}{{ end }}},
 {{- end }}
 {{- end }}
 	})
@@ -3629,7 +3981,7 @@ func (t *{{ .StructName }}) GetRangeMax(fieldName string) interface{} {
 func (t *{{ .StructName }}) SetRecFilter() {
 {{- range .Table.Fields }}
 {{- if .PrimaryKey }}
-	t.SetRange("{{ .DBName }}", t.{{ upperFirst .Name }})
+	t.SetRange({{ quote .DBName }}, t.{{ upperFirst .Name }})
 {{- end }}
 {{- end }}
 }
@@ -3866,7 +4218,7 @@ func (t *{{ .StructName }}) UpdateFromMap(data map[string]interface{}) {
 // GetPrimaryKeyField returns the name of the primary key field
 func (t *{{ .StructName }}) GetPrimaryKeyField() string {
 {{- if .FirstPrimaryKey }}
-	return "{{ .FirstPrimaryKey.DBName }}"
+	return {{ quote .FirstPrimaryKey.DBName }}
 {{- else }}
 	return ""
 {{- end }}
@@ -3918,7 +4270,7 @@ var {{ lowerFirst .StructName }}Fields = &tables.TableFields{
 		{
 			Info: tables.FieldInfo{
 				No:         {{ .No }},
-				Name:       "{{ .DBName }}",
+				Name:       {{ quote .DBName }},
 				Type:       {{ fieldInfoType . }},
 				Length:     {{ .Length }},
 				Required:   {{ .Required }},
@@ -3929,7 +4281,7 @@ var {{ lowerFirst .StructName }}Fields = &tables.TableFields{
 				ReadOnly:   true,
 {{- end }}
 {{- if .DecimalPlaces }}
-				DecimalPlaces: "{{ .DecimalPlaces }}",
+				DecimalPlaces: {{ quote .DecimalPlaces }},
 {{- end }}
 {{- if .Sensitive }}
 				Sensitive:  true,
@@ -3947,7 +4299,7 @@ var {{ lowerFirst .StructName }}Fields = &tables.TableFields{
 			Kind:    {{ fieldKind . }},
 			Trigger: "OnValidate_{{ upperFirst .Name }}",
 {{- if .Options }}
-			Options: []string{ {{- range $i, $opt := .Options }}{{- if $i }}, {{ end }}"{{ $opt }}"{{- end }} },
+			Options: []string{ {{- range $i, $opt := .Options }}{{- if $i }}, {{ end }}{{ quote $opt }}{{- end }} },
 {{- end }}
 {{- if .DateFormula }}
 			DateFormula: true,
@@ -3956,7 +4308,7 @@ var {{ lowerFirst .StructName }}Fields = &tables.TableFields{
 			Relation: true,
 {{- end }}
 {{- if .App }}
-			App: "{{ .App }}",
+			App: {{ quote .App }},
 {{- end }}
 		},
 {{- end }}
@@ -3966,37 +4318,37 @@ var {{ lowerFirst .StructName }}Fields = &tables.TableFields{
 {{- range .Table.Fields }}
 {{- if .FlowField }}
 		{
-			Field:        "{{ .DBName }}",
-			Formula:      "{{ .CalcFormula }}",
+			Field:        {{ quote .DBName }},
+			Formula:      {{ quote .CalcFormula }},
 			Source:       {{ sourceTableName .SourceTable }},
 {{- if .SourceGlobal }}
 			SourceGlobal: true,
 {{- end }}
-			SourceField:  "{{ .SourceField }}",
+			SourceField:  {{ quote .SourceField }},
 {{- if .ReverseSign }}
 			ReverseSign:  true,
 {{- end }}
 {{- if .SIFTKey }}
-			SIFTKey:      "{{ .SIFTKey }}",
+			SIFTKey:      {{ quote .SIFTKey }},
 {{- end }}
 {{- if .SIFTKeyFiltered }}
-			SIFTKeyFiltered: "{{ .SIFTKeyFiltered }}",
+			SIFTKeyFiltered: {{ quote .SIFTKeyFiltered }},
 {{- end }}
 {{- if .BatchKeyField }}
-			BatchKeyField: "{{ .BatchKeyField }}",
-			BatchKeyValue: "{{ .BatchKeyValue }}",
+			BatchKeyField: {{ quote .BatchKeyField }},
+			BatchKeyValue: {{ quote .BatchKeyValue }},
 {{- end }}
 {{- if .HasFieldFilter }}
-			FieldFilterColumn: "{{ .FieldFilterColumn }}",
+			FieldFilterColumn: {{ quote .FieldFilterColumn }},
 {{- end }}
 			Filters: []tables.FlowFilterMeta{
 {{- range .FlowFilters }}
 {{- if eq .Type "const" }}
-				{Type: tables.FlowConst, Column: "{{ .Field }}", {{ if eq .Value "i18n.SessionLanguageID()" }}Language: true{{ else }}Const: {{ .Value }}{{ end }}},
+				{Type: tables.FlowConst, Column: {{ quote .Field }}, {{ if .Language }}Language: true{{ else }}Const: {{ constLiteral . }}{{ end }}},
 {{- else if eq .Type "field" }}
-				{Type: tables.FlowFieldValue, Column: "{{ .Field }}", Value: "{{ .Value }}", ValueColumn: "{{ .ValueColumn }}"{{ if .OverrideField }}, Override: "{{ lowerFirst .OverrideField }}", OverrideKind: flowfilter.{{ .OverrideKind }}{{ end }}},
+				{Type: tables.FlowFieldValue, Column: {{ quote .Field }}, Value: {{ quote .Value }}, ValueColumn: {{ quote .ValueColumn }}{{ if .OverrideField }}, Override: {{ quote (lowerFirst .OverrideField) }}, OverrideKind: flowfilter.{{ .OverrideKind }}{{ end }}},
 {{- else if eq .Type "filter" }}
-				{Type: tables.FlowFilterSet, Column: "{{ .Field }}", Value: "{{ .Value }}", Kind: flowfilter.{{ .Kind }}{{ if .UpperLimit }}, UpperLimit: true{{ end }}},
+				{Type: tables.FlowFilterSet, Column: {{ quote .Field }}, Value: {{ quote .Value }}, Kind: flowfilter.{{ .Kind }}{{ if .UpperLimit }}, UpperLimit: true{{ end }}},
 {{- end }}
 {{- end }}
 			},
@@ -4008,7 +4360,7 @@ var {{ lowerFirst .StructName }}Fields = &tables.TableFields{
 {{- if .FlowFilterFields }}
 	FlowFilters: []tables.FieldInfo{
 {{- range .FlowFilterFields }}
-		{No: {{ .No }}, Name: "{{ .DBName }}"},
+		{No: {{ .No }}, Name: {{ quote .DBName }}},
 {{- end }}
 	},
 {{- end }}
@@ -4019,7 +4371,7 @@ var {{ lowerFirst .StructName }}Fields = &tables.TableFields{
 func (t *{{ .StructName }}) SetFlowFilter(field, expr string) error {
 	switch field {
 {{- range .FlowFilterFields }}
-	case "{{ .DBName }}":
+	case {{ quote .DBName }}:
 		if err := flowfilter.Validate(flowfilter.{{ flowFilterKind . }}, expr); err != nil {
 			return err
 		}
@@ -4036,7 +4388,7 @@ func (t *{{ .StructName }}) FlowFilterExpressions() []tables.FieldFilter {
 	var result []tables.FieldFilter
 {{- range .FlowFilterFields }}
 	if t.{{ upperFirst .Name }} != "" {
-		result = append(result, tables.FieldFilter{Field: "{{ .DBName }}", Expression: t.{{ upperFirst .Name }}})
+		result = append(result, tables.FieldFilter{Field: {{ quote .DBName }}, Expression: t.{{ upperFirst .Name }}})
 	}
 {{- end }}
 	return result
@@ -4046,7 +4398,7 @@ func (t *{{ .StructName }}) FlowFilterExpressions() []tables.FieldFilter {
 func (t *{{ .StructName }}) GetFlowFilterFields() []tables.FlowFilterFieldInfo {
 	return []tables.FlowFilterFieldInfo{
 {{- range .FlowFilterFields }}
-		{Name: "{{ .DBName }}", Kind: string(flowfilter.{{ flowFilterKind . }})},
+		{Name: {{ quote .DBName }}, Kind: string(flowfilter.{{ flowFilterKind . }})},
 {{- end }}
 	}
 }
@@ -4056,7 +4408,7 @@ func (t *{{ .StructName }}) GetFlowFields() []string {
 	return []string{
 {{- range .Table.Fields }}
 {{- if .FlowField }}
-		"{{ .DBName }}",
+		{{ quote .DBName }},
 {{- end }}
 {{- end }}
 	}
@@ -4067,7 +4419,7 @@ func (t *{{ .StructName }}) GetOptionFields() map[string][]string {
 	return map[string][]string{
 {{- range .Table.Fields }}
 {{- if eq .Type "Option" }}
-		"{{ .DBName }}": { {{- range $i, $opt := .Options }}{{ if $i }}, {{ end }}"{{ $opt }}"{{- end }} },
+		{{ quote .DBName }}: { {{- range $i, $opt := .Options }}{{ if $i }}, {{ end }}{{ quote $opt }}{{- end }} },
 {{- end }}
 {{- end }}
 	}
@@ -4079,13 +4431,13 @@ func (t *{{ .StructName }}) GetTableRelationFields() map[string]tables.TableRela
 {{- range .Table.Fields }}
 {{- if .TableRelation }}
 {{- if .TableRelation.Conditions }}
-		"{{ .DBName }}": {
+		{{ quote .DBName }}: {
 			Conditions: []tables.ConditionalRelationInfo{
 {{- range .TableRelation.Conditions }}
-				{Field: "{{ dbFieldName $.Table.Fields .When.Field }}", Value: {{ .When.Equal }}, Relation: tables.TableRelationInfo{
-					Table: "{{ .Table }}", Field: "{{ .Field }}", DisplayField: "{{ .DisplayField }}",
+				{Field: {{ quote (dbFieldName $.Table.Fields .When.Field) }}, Value: {{ .When.Equal }}, Relation: tables.TableRelationInfo{
+					Table: {{ quote .Table }}, Field: {{ quote .Field }}, DisplayField: {{ quote .DisplayField }},
 {{- if .LookupColumns }}
-					LookupColumns: []tables.LookupColumnInfo{ {{- range .LookupColumns }}{Source: "{{ .Source }}", Width: {{ .Width }}{{ if .Search }}, Search: "{{ .Search }}"{{ end }}}, {{ end -}} },
+					LookupColumns: []tables.LookupColumnInfo{ {{- range .LookupColumns }}{Source: {{ quote .Source }}, Width: {{ .Width }}{{ if .Search }}, Search: {{ quote .Search }}{{ end }}}, {{ end -}} },
 {{- end }}
 					SearchTimeout: {{ .SearchTimeout }},
 {{- if not .ShouldValidate }}
@@ -4094,7 +4446,7 @@ func (t *{{ .StructName }}) GetTableRelationFields() map[string]tables.TableRela
 {{- if .Filters }}
 					Filters: []tables.RelationFilterInfo{
 {{- range .SortedFilters }}
-						{Column: "{{ .Column }}", Field: "{{ .Field }}", Const: "{{ if ne (printf "%v" .Const) "<nil>" }}{{ .Const }}{{ end }}"},
+						{Column: {{ quote .Column }}, Field: {{ quote .Field }}, Const: {{ quote (constText .Const) }}},
 {{- end }}
 					},
 {{- end }}
@@ -4103,14 +4455,14 @@ func (t *{{ .StructName }}) GetTableRelationFields() map[string]tables.TableRela
 			},
 		},
 {{- else }}
-		"{{ .DBName }}": {
-			Table:        "{{ .TableRelation.Table }}",
-			Field:        "{{ .TableRelation.Field }}",
-			DisplayField: "{{ .TableRelation.DisplayField }}",
+		{{ quote .DBName }}: {
+			Table:        {{ quote .TableRelation.Table }},
+			Field:        {{ quote .TableRelation.Field }},
+			DisplayField: {{ quote .TableRelation.DisplayField }},
 {{- if .TableRelation.LookupColumns }}
 			LookupColumns: []tables.LookupColumnInfo{
 {{- range .TableRelation.LookupColumns }}
-				{Source: "{{ .Source }}", Width: {{ .Width }}{{ if .Search }}, Search: "{{ .Search }}"{{ end }}},
+				{Source: {{ quote .Source }}, Width: {{ .Width }}{{ if .Search }}, Search: {{ quote .Search }}{{ end }}},
 {{- end }}
 			},
 {{- end }}
@@ -4121,7 +4473,7 @@ func (t *{{ .StructName }}) GetTableRelationFields() map[string]tables.TableRela
 {{- if .TableRelation.Filters }}
 			Filters: []tables.RelationFilterInfo{
 {{- range .TableRelation.SortedFilters }}
-				{Column: "{{ .Column }}", Field: "{{ .Field }}", Const: "{{ if ne (printf "%v" .Const) "<nil>" }}{{ .Const }}{{ end }}"},
+				{Column: {{ quote .Column }}, Field: {{ quote .Field }}, Const: {{ quote (constText .Const) }}},
 {{- end }}
 			},
 {{- end }}
@@ -4189,7 +4541,7 @@ import (
 // tableRegistry holds the factory of every table by name
 var tableRegistry = map[string]tables.TableFactory{
 {{- range . }}
-	"{{ or .Table.APIName .Table.Name }}": func() tables.Table { return &{{ .StructName }}{} },
+	{{ quote (or .Table.APIName .Table.Name) }}: func() tables.Table { return &{{ .StructName }}{} },
 {{- end }}
 }
 
@@ -4216,9 +4568,9 @@ func NewRecordByID(tableID int) (tables.Table, bool) {
 // tableIDs are the tables' numbers by name (the registry name, and the YAML name)
 var tableIDs = map[string]int{
 {{- range . }}
-	"{{ or .Table.APIName .Table.Name }}": {{ .StructName }}TableID,
+	{{ quote (or .Table.APIName .Table.Name) }}: {{ .StructName }}TableID,
 {{- if and .Table.APIName (ne .Table.APIName .Table.Name) }}
-	"{{ .Table.Name }}": {{ .StructName }}TableID,
+	{{ quote .Table.Name }}: {{ .StructName }}TableID,
 {{- end }}
 {{- end }}
 }
@@ -4232,7 +4584,7 @@ func TableIDByName(name string) (int, bool) {
 // registryNames are the tables' registry names (the table API's and the permissions') by number
 var registryNames = map[int]string{
 {{- range . }}
-	{{ .StructName }}TableID: "{{ or .Table.APIName .Table.Name }}",
+	{{ .StructName }}TableID: {{ quote (or .Table.APIName .Table.Name) }},
 {{- end }}
 }
 
@@ -4264,7 +4616,7 @@ func init() {
 {{- range $t := . }}
 {{- range $t.Table.Fields }}
 {{- if .RecordID }}
-	recordid.RegisterField(recordid.Field{Table: {{ $t.StructName }}TableName, Column: "{{ .DBName }}", Global: {{ $t.Table.Global }}{{ if eq .OnOwnerDelete "delete" }}, DeleteWithOwner: true{{ end }}})
+	recordid.RegisterField(recordid.Field{Table: {{ $t.StructName }}TableName, Column: {{ quote .DBName }}, Global: {{ $t.Table.Global }}{{ if eq .OnOwnerDelete "delete" }}, DeleteWithOwner: true{{ end }}})
 {{- end }}
 {{- end }}
 {{- end }}
@@ -4733,10 +5085,13 @@ var tableNameByStruct map[string]string
 // sourceTableName: the name of the table a FlowField sums or looks up, as a Go string
 // literal — the value of its <Table>TableName constant, which another table's package
 // cannot refer to; without the map (a test generating one table) the constant
-func sourceTableName(sourceTable string) string {
+func sourceTableName(sourceTable string) (string, error) {
 	structName := toPascalCase(sourceTable)
 	if name, ok := tableNameByStruct[structName]; ok {
-		return strconv.Quote(name)
+		return strconv.Quote(name), nil
 	}
-	return structName + "TableName"
+	if len(tableNameByStruct) > 0 || !tableNamePattern.MatchString(sourceTable) {
+		return "", fmt.Errorf("there is no table %q", sourceTable)
+	}
+	return structName + "TableName", nil
 }

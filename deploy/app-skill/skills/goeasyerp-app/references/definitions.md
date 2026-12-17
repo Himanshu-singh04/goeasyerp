@@ -1,8 +1,10 @@
 # Definitions: tables, fields, pages, menus, texts
 
 All YAML. The base's JSON schemas (`backend/schemas/*.schema.json`) know every key. The merge
-refuses unknown keys in an extension file, names that do not exist and numbers outside the app's
-series.
+refuses unknown keys, names that do not exist and numbers outside the app's series. A new table's
+or page's file starts with its number; defaults, bounds and filter constants must fit the field's
+type; no text has a double quote, backslash, backquote or line break; a FlowField or lookup never
+reads a `sensitive` or `masked` field.
 
 | File | Holds |
 |------|-------|

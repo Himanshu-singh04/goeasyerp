@@ -1,6 +1,7 @@
 package tables
 
 import (
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/appaudit"
 	fcodeunits "github.com/hansjlachmann/goeasyerp/backend/foundation/codeunits"
 	apperrors "github.com/hansjlachmann/goeasyerp/backend/foundation/errors"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/securitylog"
@@ -21,6 +22,9 @@ func (appAuditExceptionLogic) OnInsert(rec *gtables.AppAuditException) error {
 	err := appAuditSuperOnly(rec)
 	if err != nil {
 		return err
+	}
+	if !appaudit.CanExcept(rec.Rule.String()) {
+		return apperrors.AppAuditCannotExcept(rec.Rule.String())
 	}
 	rec.Approved_by = types.NewCode(fcodeunits.CurrentUserID())
 	rec.Approved_at = types.Now()
@@ -48,6 +52,9 @@ func (appAuditExceptionLogic) OnRename(rec *gtables.AppAuditException) error {
 	err := appAuditSuperOnly(rec)
 	if err != nil {
 		return err
+	}
+	if !appaudit.CanExcept(rec.Rule.String()) {
+		return apperrors.AppAuditCannotExcept(rec.Rule.String())
 	}
 	recordAppAuditException(rec, "changed")
 	return nil

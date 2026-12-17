@@ -358,7 +358,8 @@ the message, so write the text to follow it ("must not be …"). Any other refus
   `Consistent`, `SetCurrentContext`. The name alone is refused, so do not name your own functions
   like that either. Nor may a type of the app have a method `GetCompany`, `GetDB` or `GetDBType`.
 - **Assigning to another package's variables.**
-- **Other modules** in `go.mod`, `replace`, build constraints, `//go:generate`, dot imports
+- **Other modules** in `go.mod`, imports of a module it does not require, a module path that is
+  the base's or a library's, a `vendor` folder, `replace`, build constraints, `//go:generate`, dot imports
   (`import . "…"`).
 
 Never work around the audit. When the task needs one of these, stop and tell the user.

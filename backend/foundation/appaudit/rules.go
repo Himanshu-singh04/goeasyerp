@@ -2,7 +2,6 @@ package appaudit
 
 import (
 	"fmt"
-	"strings"
 )
 
 // The app API: what an app's Go code may use. The lists grow with the app API — a package or
@@ -159,102 +158,6 @@ var forbiddenMethods = map[string]string{
 	"GetCompany": "a record source of the app's own: it would open records in a company the app chooses",
 	"GetDB":      "a record source of the app's own: it would open records on a database the app chooses",
 	"GetDBType":  "a record source of the app's own: it would open records on a database the app chooses",
-}
-
-// auditGoMod checks the app's go.mod: it requires only the base (and modules App Build Setup
-// allows), with no replace or exclude directives
-func auditGoMod(r *Report, files map[string][]byte, allowed []string) {
-	data, ok := files["go.mod"]
-	if !ok {
-		r.add(Finding{Rule: RuleNoGoMod, File: "go.mod", Key: "go.mod", Detail: "an app with Go code needs a go.mod at its root"})
-		return
-	}
-	requires, directives := parseGoMod(string(data))
-	for _, d := range directives {
-		r.add(Finding{Rule: RuleModule, File: "go.mod", Line: d.line, Key: d.name,
-			Detail: d.name + " directives are not allowed: the build decides where the base comes from"})
-	}
-	for _, req := range requires {
-		if req.path == BaseModule || moduleAllowed(req.path, req.version, allowed) {
-			continue
-		}
-		r.add(Finding{Rule: RuleModule, File: "go.mod", Line: req.line, Key: req.path,
-			Detail: "the module is not allowed (App Build Setup: Allowed Go Modules): its code would be built into the server unaudited"})
-	}
-}
-
-// moduleAllowed: path (at version) is on the list ("path" any version, "path@version" that one)
-func moduleAllowed(path, version string, allowed []string) bool {
-	for _, a := range allowed {
-		a = strings.TrimSpace(a)
-		if a == path || a == path+"@"+version {
-			return true
-		}
-	}
-	return false
-}
-
-type goModRequire struct {
-	path, version string
-	line          int
-}
-
-type goModDirective struct {
-	name string
-	line int
-}
-
-// parseGoMod reads the require lines and the replace/exclude/retract/tool/godebug directives of
-// a go.mod (single lines and blocks; comments ignored)
-func parseGoMod(text string) ([]goModRequire, []goModDirective) {
-	var requires []goModRequire
-	var directives []goModDirective
-	block := ""
-	for i, raw := range strings.Split(text, "\n") {
-		line := strings.TrimSpace(raw)
-		if c := strings.Index(line, "//"); c >= 0 {
-			line = strings.TrimSpace(line[:c])
-		}
-		if line == "" {
-			continue
-		}
-		if block != "" {
-			if line == ")" {
-				block = ""
-				continue
-			}
-			handleGoModEntry(block, line, i+1, &requires, &directives)
-			continue
-		}
-		fields := strings.Fields(line)
-		verb := fields[0]
-		rest := strings.TrimSpace(strings.TrimPrefix(line, verb))
-		if rest == "(" {
-			block = verb
-			continue
-		}
-		handleGoModEntry(verb, rest, i+1, &requires, &directives)
-	}
-	return requires, directives
-}
-
-func handleGoModEntry(verb, entry string, line int, requires *[]goModRequire, directives *[]goModDirective) {
-	switch verb {
-	case "require":
-		fields := strings.Fields(entry)
-		if len(fields) >= 1 {
-			req := goModRequire{path: strings.Trim(fields[0], `"`), line: line}
-			if len(fields) >= 2 {
-				req.version = fields[1]
-			}
-			*requires = append(*requires, req)
-		}
-	case "replace", "exclude", "retract", "tool", "godebug", "ignore":
-		*directives = append(*directives, goModDirective{name: verb, line: line})
-	case "module", "go", "toolchain":
-	default:
-		*directives = append(*directives, goModDirective{name: verb, line: line})
-	}
 }
 
 // String is a finding as one line

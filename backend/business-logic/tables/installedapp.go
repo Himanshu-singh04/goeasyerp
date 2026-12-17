@@ -17,28 +17,13 @@ type installedAppLogic struct{}
 
 func init() { gtables.RegisterInstalledAppLogic(installedAppLogic{}) }
 
-// OnInsert: a user who is SUPER in all companies only (code without a user — the server's own sync — may)
-func (installedAppLogic) OnInsert(rec *gtables.InstalledApp) error {
+// CheckWrite: a user who is SUPER in all companies only
+func (installedAppLogic) CheckWrite(rec *gtables.InstalledApp, change ftables.ChangeType) error {
 	return appAdminSuperOnly(rec)
 }
 
-// OnModify: a user who is SUPER in all companies only
-func (installedAppLogic) OnModify(rec *gtables.InstalledApp) error {
-	return appAdminSuperOnly(rec)
-}
-
-// OnDelete: a user who is SUPER in all companies only
-func (installedAppLogic) OnDelete(rec *gtables.InstalledApp) error {
-	return appAdminSuperOnly(rec)
-}
-
-// OnRename: a user who is SUPER in all companies only
-func (installedAppLogic) OnRename(rec *gtables.InstalledApp) error {
-	return appAdminSuperOnly(rec)
-}
-
-// appAdminSuperOnly refuses a user who is not SUPER in all companies (internal code without a
-// user is allowed): apps are installed for the whole installation
+// appAdminSuperOnly refuses a user who is not SUPER in all companies (the
+// server itself works as internal, package trusted): apps are installed for the whole installation
 func appAdminSuperOnly(src ftables.Source) error {
 	if !SuperInAllCompanies(src) {
 		return errors.New(i18n.GetInstance().Message("ERR_APP_SUPER_ONLY", fcodeunits.CurrentLanguage()))

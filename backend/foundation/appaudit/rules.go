@@ -2,6 +2,7 @@ package appaudit
 
 import (
 	"fmt"
+	"slices"
 )
 
 // The app API: what an app's Go code may use. The lists grow with the app API — a package or
@@ -135,6 +136,7 @@ var forbiddenNames = map[string]string{
 	"SetCurrentAccess":    "takes another user's rights",
 	"SetCurrentContext":   "takes another user's identity",
 	"ClearCurrentContext": "drops the run's user",
+	"KeepContext":         "gives a run another user's identity",
 	"SetCurrentWorkDate":  "changes the run's work date behind the user",
 	"SetCurrentDialog":    "takes over the run's dialog",
 	"Consistent":          "marks a table consistent: gets around the G/L balance check",
@@ -150,6 +152,35 @@ var forbiddenFunctions = map[string]map[string]string{
 	"backend/business-logic/codeunits": {
 		"Register": "the base's own registration, which hands over the database connection: use codeunits.RegisterRoutine",
 	},
+}
+
+// closedRecords: the records of the security and system tables (protected: true in the table's
+// definition; a test compares the two) — users, roles, permissions, tokens, apps and their builds,
+// the Job Queue, mail and AI settings, change log, companies. An app has no business in them.
+var closedRecords = []string{
+	"AIAgent", "AIAgentSkill", "AIProvider", "AISkill", "APIToken", "AppAuditException", "AppBuild",
+	"AppBuildSetup", "AppPackage", "BulkDeleteLog", "ChangeLogEntry", "ChangeLogSetup",
+	"ChangeLogSetupField", "ChangeLogSetupTable", "Company", "DevelopmentCopy", "InstalledApp",
+	"JobQueue", "Permission", "SMTPSetup", "SecurityEvent", "User", "UserMember", "UserRole",
+}
+
+// ClosedRecords lists the records an app's code may not use
+func ClosedRecords() []string { return slices.Clone(closedRecords) }
+
+func init() {
+	const why = "a security or system table: closed to apps"
+	const anyTable = "opens any table, the security and system tables too"
+	names := map[string]string{
+		"GetTableFactory": anyTable, "NewRecords": anyTable, "NewRecordByID": anyTable,
+		"RegisterTableFactory": "replaces a table of the base",
+	}
+	for _, record := range closedRecords {
+		names[record] = why
+		names["New"+record] = why
+		names["Get"+record] = why
+		names["Register"+record+"Logic"] = why
+	}
+	forbiddenFunctions["backend/generated/tables"] = names
 }
 
 // forbiddenMethods: methods an app may not declare — what makes a type a source of records: a

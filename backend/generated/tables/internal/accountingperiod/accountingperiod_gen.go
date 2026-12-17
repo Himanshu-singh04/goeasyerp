@@ -485,19 +485,19 @@ func (t *AccountingPeriod) SyncKeys(db database.Executor, company string, dbType
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (starting_date)`,
-		fmt.Sprintf("%s$Accounting_Period$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Accounting_Period")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (new_fiscal_year, date_locked)`,
-		fmt.Sprintf("%s$Accounting_Period$new_fiscal_year_date_locked", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Accounting_Period")+"$new_fiscal_year_date_locked", tableName)); err != nil {
 		return fmt.Errorf("failed to create index new_fiscal_year_date_locked: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (closed)`,
-		fmt.Sprintf("%s$Accounting_Period$closed", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Accounting_Period")+"$closed", tableName)); err != nil {
 		return fmt.Errorf("failed to create index closed: %w", err)
 	}
 	var keys []sift.Key

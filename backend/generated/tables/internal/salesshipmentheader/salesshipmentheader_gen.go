@@ -1085,19 +1085,19 @@ func (t *SalesShipmentHeader) SyncKeys(db database.Executor, company string, dbT
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (no)`,
-		fmt.Sprintf("%s$Sales_Shipment_Header$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Sales_Shipment_Header")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (sell_to_customer_no)`,
-		fmt.Sprintf("%s$Sales_Shipment_Header$customer", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Sales_Shipment_Header")+"$customer", tableName)); err != nil {
 		return fmt.Errorf("failed to create index customer: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (order_no)`,
-		fmt.Sprintf("%s$Sales_Shipment_Header$order", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Sales_Shipment_Header")+"$order", tableName)); err != nil {
 		return fmt.Errorf("failed to create index order: %w", err)
 	}
 	var keys []sift.Key

@@ -1,6 +1,7 @@
 table:
   id: 2000000164
   name: "AI_Skill"
+  protected: true            # every write is checked, also without triggers (CheckWrite); closed to apps
   caption: AI Skill
   global: true               # shared by every company's agents
   refuse_delete_when_used: all

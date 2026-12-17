@@ -6,6 +6,7 @@ import (
 	fcodeunits "github.com/hansjlachmann/goeasyerp/backend/foundation/codeunits"
 	apperrors "github.com/hansjlachmann/goeasyerp/backend/foundation/errors"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/mail"
+	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
 )
 
@@ -16,23 +17,8 @@ type sMTPSetupLogic struct{}
 
 func init() { gtables.RegisterSMTPSetupLogic(sMTPSetupLogic{}) }
 
-// OnInsert runs before a new record is inserted
-func (sMTPSetupLogic) OnInsert(rec *gtables.SMTPSetup) error {
-	return smtpSetupSuperOnly()
-}
-
-// OnModify runs before a record is modified
-func (sMTPSetupLogic) OnModify(rec *gtables.SMTPSetup) error {
-	return smtpSetupSuperOnly()
-}
-
-// OnDelete runs before a record is deleted
-func (sMTPSetupLogic) OnDelete(rec *gtables.SMTPSetup) error {
-	return smtpSetupSuperOnly()
-}
-
-// OnRename runs before a primary key field is changed (rec.OldValue has the old value)
-func (sMTPSetupLogic) OnRename(rec *gtables.SMTPSetup) error {
+// CheckWrite: SUPER only
+func (sMTPSetupLogic) CheckWrite(rec *gtables.SMTPSetup, change ftables.ChangeType) error {
 	return smtpSetupSuperOnly()
 }
 
@@ -46,10 +32,9 @@ func (sMTPSetupLogic) OnValidate_Smtp_server(rec *gtables.SMTPSetup) error {
 	return nil
 }
 
-// smtpSetupSuperOnly refuses a user who is not SUPER (code without a user — setup, tests — may)
+// smtpSetupSuperOnly refuses a user who is not SUPER
 func smtpSetupSuperOnly() error {
-	access := fcodeunits.CurrentAccess()
-	if access != nil && !access.IsSuper {
+	if !fcodeunits.IsSuper() {
 		return apperrors.SMTPSetupSuperOnly()
 	}
 	return nil

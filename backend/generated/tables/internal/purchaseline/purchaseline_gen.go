@@ -1330,19 +1330,19 @@ func (t *PurchaseLine) SyncKeys(db database.Executor, company string, dbType dat
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (document_type, document_no, line_no)`,
-		fmt.Sprintf("%s$Purchase_Line$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Purchase_Line")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (type, no)`,
-		fmt.Sprintf("%s$Purchase_Line$type_no", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Purchase_Line")+"$type_no", tableName)); err != nil {
 		return fmt.Errorf("failed to create index type_no: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (document_type, blanket_order_no, blanket_order_line_no)`,
-		fmt.Sprintf("%s$Purchase_Line$blanket_order", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Purchase_Line")+"$blanket_order", tableName)); err != nil {
 		return fmt.Errorf("failed to create index blanket_order: %w", err)
 	}
 	var keys []sift.Key

@@ -357,6 +357,10 @@ the message, so write the text to follow it ("must not be …"). Any other refus
 - **Calls** such as `GetDB`, `Exec`, `Query`, `Begin`, `ChangeCompany`, `InitTemporary`,
   `Consistent`, `SetCurrentContext`. The name alone is refused, so do not name your own functions
   like that either. Nor may a type of the app have a method `GetCompany`, `GetDB` or `GetDBType`.
+- **The security and system tables:** `gtables.User`, `UserMember`, `UserRole`, `Permission`,
+  `Company`, `APIToken`, `InstalledApp`, `JobQueue`, `SMTPSetup`, the AI tables, the change log and
+  security events, and their `New…`, `Get…` and `Register…Logic`. The user's ID is
+  `system.UserId()`; `UserSetup` and `CompanyInformation` are open.
 - **Assigning to another package's variables.**
 - **Other modules** in `go.mod`, imports of a module it does not require, a module path that is
   the base's or a library's, a `vendor` folder, `replace`, build constraints, `//go:generate`, dot imports

@@ -606,13 +606,13 @@ func (t *ExtendedTextHeader) SyncKeys(db database.Executor, company string, dbTy
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (table_name, no, language_code, text_no)`,
-		fmt.Sprintf("%s$Extended_Text_Header$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Extended_Text_Header")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (table_name, no, language_code, all_language_codes, starting_date, ending_date)`,
-		fmt.Sprintf("%s$Extended_Text_Header$dates", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Extended_Text_Header")+"$dates", tableName)); err != nil {
 		return fmt.Errorf("failed to create index dates: %w", err)
 	}
 	var keys []sift.Key

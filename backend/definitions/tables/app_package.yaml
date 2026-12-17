@@ -1,6 +1,7 @@
 table:
   id: 2000000155
   name: App_Package
+  protected: true            # every write is checked, also without triggers (CheckWrite); closed to apps
   caption: App Package
   description: "App Package: the app packages (a .zip of the app's folder with its application.yaml) uploaded in Installed Apps (Upload App) — the builder takes an uploaded app from here"
   global: true

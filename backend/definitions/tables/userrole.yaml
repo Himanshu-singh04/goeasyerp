@@ -1,6 +1,7 @@
 table:
   id: 2000000004
   name: "User_Role"
+  protected: true            # every write is checked, also without triggers (CheckWrite); closed to apps
   refuse_delete_when_used: all
   caption: User Role
   description: User roles for permission management

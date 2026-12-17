@@ -893,31 +893,31 @@ func (t *TaxEntry) SyncKeys(db database.Executor, company string, dbType databas
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (entry_no)`,
-		fmt.Sprintf("%s$Tax_Entry$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Tax_Entry")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (type, closed, tax_bus_posting_group, tax_prod_posting_group, tax_jurisdiction_code, use_tax, posting_date)`,
-		fmt.Sprintf("%s$Tax_Entry$type_closed", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Tax_Entry")+"$type_closed", tableName)); err != nil {
 		return fmt.Errorf("failed to create index type_closed: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (document_no, posting_date)`,
-		fmt.Sprintf("%s$Tax_Entry$document", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Tax_Entry")+"$document", tableName)); err != nil {
 		return fmt.Errorf("failed to create index document: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (transaction_no)`,
-		fmt.Sprintf("%s$Tax_Entry$transaction", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Tax_Entry")+"$transaction", tableName)); err != nil {
 		return fmt.Errorf("failed to create index transaction: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (tax_jurisdiction_code, tax_group_used, tax_type, use_tax, posting_date)`,
-		fmt.Sprintf("%s$Tax_Entry$jurisdiction", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Tax_Entry")+"$jurisdiction", tableName)); err != nil {
 		return fmt.Errorf("failed to create index jurisdiction: %w", err)
 	}
 	var keys []sift.Key

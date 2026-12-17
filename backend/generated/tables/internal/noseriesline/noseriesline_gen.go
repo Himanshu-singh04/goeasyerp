@@ -527,19 +527,19 @@ func (t *NoSeriesLine) SyncKeys(db database.Executor, company string, dbType dat
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (series_code, line_no)`,
-		fmt.Sprintf("%s$No_Series_Line$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "No_Series_Line")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (series_code, starting_date, starting_no)`,
-		fmt.Sprintf("%s$No_Series_Line$series_code_starting_date_starting_no", company), tableName)); err != nil {
+		tables.CompanyTable(company, "No_Series_Line")+"$series_code_starting_date_starting_no", tableName)); err != nil {
 		return fmt.Errorf("failed to create index series_code_starting_date_starting_no: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (starting_no)`,
-		fmt.Sprintf("%s$No_Series_Line$starting_no", company), tableName)); err != nil {
+		tables.CompanyTable(company, "No_Series_Line")+"$starting_no", tableName)); err != nil {
 		return fmt.Errorf("failed to create index starting_no: %w", err)
 	}
 	var keys []sift.Key

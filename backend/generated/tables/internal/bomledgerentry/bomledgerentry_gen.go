@@ -554,19 +554,19 @@ func (t *BOMLedgerEntry) SyncKeys(db database.Executor, company string, dbType d
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (entry_no)`,
-		fmt.Sprintf("%s$BOM_Ledger_Entry$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "BOM_Ledger_Entry")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (posting_date)`,
-		fmt.Sprintf("%s$BOM_Ledger_Entry$posting_date", company), tableName)); err != nil {
+		tables.CompanyTable(company, "BOM_Ledger_Entry")+"$posting_date", tableName)); err != nil {
 		return fmt.Errorf("failed to create index posting_date: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (reference_type, reference_entry_no)`,
-		fmt.Sprintf("%s$BOM_Ledger_Entry$reference", company), tableName)); err != nil {
+		tables.CompanyTable(company, "BOM_Ledger_Entry")+"$reference", tableName)); err != nil {
 		return fmt.Errorf("failed to create index reference: %w", err)
 	}
 	var keys []sift.Key

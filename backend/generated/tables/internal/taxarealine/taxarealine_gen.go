@@ -482,19 +482,19 @@ func (t *TaxAreaLine) SyncKeys(db database.Executor, company string, dbType data
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (tax_area, tax_jurisdiction_code)`,
-		fmt.Sprintf("%s$Tax_Area_Line$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Tax_Area_Line")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (tax_jurisdiction_code)`,
-		fmt.Sprintf("%s$Tax_Area_Line$jurisdiction", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Tax_Area_Line")+"$jurisdiction", tableName)); err != nil {
 		return fmt.Errorf("failed to create index jurisdiction: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (tax_area, calculation_order)`,
-		fmt.Sprintf("%s$Tax_Area_Line$calculation_order", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Tax_Area_Line")+"$calculation_order", tableName)); err != nil {
 		return fmt.Errorf("failed to create index calculation_order: %w", err)
 	}
 	var keys []sift.Key

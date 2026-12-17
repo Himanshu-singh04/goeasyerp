@@ -1003,61 +1003,61 @@ func (t *ProjectLedgerEntry) SyncKeys(db database.Executor, company string, dbTy
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (entry_no)`,
-		fmt.Sprintf("%s$Project_Ledger_Entry$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Project_Ledger_Entry")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (project_no, posting_date)`,
-		fmt.Sprintf("%s$Project_Ledger_Entry$project_date", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Project_Ledger_Entry")+"$project_date", tableName)); err != nil {
 		return fmt.Errorf("failed to create index project_date: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (project_no, open, positive, posting_date)`,
-		fmt.Sprintf("%s$Project_Ledger_Entry$project_open", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Project_Ledger_Entry")+"$project_open", tableName)); err != nil {
 		return fmt.Errorf("failed to create index project_open: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (project_no, entry_type, type, project_posting_group)`,
-		fmt.Sprintf("%s$Project_Ledger_Entry$project_entry_type", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Project_Ledger_Entry")+"$project_entry_type", tableName)); err != nil {
 		return fmt.Errorf("failed to create index project_entry_type: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (applies_to_id)`,
-		fmt.Sprintf("%s$Project_Ledger_Entry$applies_to_id", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Project_Ledger_Entry")+"$applies_to_id", tableName)); err != nil {
 		return fmt.Errorf("failed to create index applies_to_id: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (closed_by_entry_no)`,
-		fmt.Sprintf("%s$Project_Ledger_Entry$closed_by_entry_no", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Project_Ledger_Entry")+"$closed_by_entry_no", tableName)); err != nil {
 		return fmt.Errorf("failed to create index closed_by_entry_no: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (related_to_budget, project_no, entry_type, phase_code, task_code, step_code, type, no, posting_date)`,
-		fmt.Sprintf("%s$Project_Ledger_Entry$budget_line_date", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Project_Ledger_Entry")+"$budget_line_date", tableName)); err != nil {
 		return fmt.Errorf("failed to create index budget_line_date: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (project_no, entry_type, type, no, unit_of_measure_code, work_type_code)`,
-		fmt.Sprintf("%s$Project_Ledger_Entry$project_type_no", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Project_Ledger_Entry")+"$project_type_no", tableName)); err != nil {
 		return fmt.Errorf("failed to create index project_type_no: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (type, country_code, source_code, posting_date)`,
-		fmt.Sprintf("%s$Project_Ledger_Entry$type_country", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Project_Ledger_Entry")+"$type_country", tableName)); err != nil {
 		return fmt.Errorf("failed to create index type_country: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (document_no, posting_date)`,
-		fmt.Sprintf("%s$Project_Ledger_Entry$document", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Project_Ledger_Entry")+"$document", tableName)); err != nil {
 		return fmt.Errorf("failed to create index document: %w", err)
 	}
 	var keys []sift.Key

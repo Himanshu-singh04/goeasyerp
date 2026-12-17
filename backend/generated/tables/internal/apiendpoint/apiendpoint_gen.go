@@ -568,7 +568,7 @@ func (t *APIEndpoint) SyncKeys(db database.Executor, company string, dbType data
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (entry_no)`,
-		fmt.Sprintf("%s$API_Endpoint$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "API_Endpoint")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	var keys []sift.Key

@@ -711,49 +711,49 @@ func (t *FixedAsset) SyncKeys(db database.Executor, company string, dbType datab
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (no)`,
-		fmt.Sprintf("%s$Fixed_Asset$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Fixed_Asset")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (search_description)`,
-		fmt.Sprintf("%s$Fixed_Asset$search_description", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Fixed_Asset")+"$search_description", tableName)); err != nil {
 		return fmt.Errorf("failed to create index search_description: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (fa_class_code)`,
-		fmt.Sprintf("%s$Fixed_Asset$fa_class_code", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Fixed_Asset")+"$fa_class_code", tableName)); err != nil {
 		return fmt.Errorf("failed to create index fa_class_code: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (fa_subclass_code)`,
-		fmt.Sprintf("%s$Fixed_Asset$fa_subclass_code", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Fixed_Asset")+"$fa_subclass_code", tableName)); err != nil {
 		return fmt.Errorf("failed to create index fa_subclass_code: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (component_of_main_asset, main_asset_component)`,
-		fmt.Sprintf("%s$Fixed_Asset$component_of_main_asset", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Fixed_Asset")+"$component_of_main_asset", tableName)); err != nil {
 		return fmt.Errorf("failed to create index component_of_main_asset: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (fa_location_code)`,
-		fmt.Sprintf("%s$Fixed_Asset$fa_location_code", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Fixed_Asset")+"$fa_location_code", tableName)); err != nil {
 		return fmt.Errorf("failed to create index fa_location_code: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (dimension_1_code)`,
-		fmt.Sprintf("%s$Fixed_Asset$dimension_1_code", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Fixed_Asset")+"$dimension_1_code", tableName)); err != nil {
 		return fmt.Errorf("failed to create index dimension_1_code: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (dimension_2_code)`,
-		fmt.Sprintf("%s$Fixed_Asset$dimension_2_code", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Fixed_Asset")+"$dimension_2_code", tableName)); err != nil {
 		return fmt.Errorf("failed to create index dimension_2_code: %w", err)
 	}
 	var keys []sift.Key

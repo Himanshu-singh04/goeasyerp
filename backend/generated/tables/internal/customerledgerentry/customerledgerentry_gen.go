@@ -965,25 +965,25 @@ func (t *CustomerLedgerEntry) SyncKeys(db database.Executor, company string, dbT
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (customer_no, open)`,
-		fmt.Sprintf("%s$Customer Ledger Entry$customer_open", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Customer Ledger Entry")+"$customer_open", tableName)); err != nil {
 		return fmt.Errorf("failed to create index customer_open: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (customer_no)`,
-		fmt.Sprintf("%s$Customer Ledger Entry$customer", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Customer Ledger Entry")+"$customer", tableName)); err != nil {
 		return fmt.Errorf("failed to create index customer: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (document_type, document_no)`,
-		fmt.Sprintf("%s$Customer Ledger Entry$document", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Customer Ledger Entry")+"$document", tableName)); err != nil {
 		return fmt.Errorf("failed to create index document: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (posting_date)`,
-		fmt.Sprintf("%s$Customer Ledger Entry$posting_date", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Customer Ledger Entry")+"$posting_date", tableName)); err != nil {
 		return fmt.Errorf("failed to create index posting_date: %w", err)
 	}
 	var keys []sift.Key

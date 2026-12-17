@@ -8,6 +8,7 @@ import (
 	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
+	"github.com/hansjlachmann/goeasyerp/internal/trusted"
 )
 
 // securityEventLogic is the business logic of table 2000000158 Security_Event: the security
@@ -58,7 +59,7 @@ func insertSecurityEvents(tx database.Executor, dbType database.DBType, events [
 		record.Details = types.Text(e.Details)
 		records = append(records, record)
 	}
-	return securityEvent.InsertAll(records, false)
+	return trusted.Run(func() error { return securityEvent.InsertAll(records, false) })
 }
 
 // OnInsert runs before a new record is inserted

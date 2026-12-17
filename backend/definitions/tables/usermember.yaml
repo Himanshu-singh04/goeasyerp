@@ -1,6 +1,7 @@
 table:
   id: 2000000003
   name: "User_Member"
+  protected: true            # every write is checked, also without triggers (CheckWrite); closed to apps
   caption: User Member
   description: User role membership per company
   global: true  # Global table - no company prefix

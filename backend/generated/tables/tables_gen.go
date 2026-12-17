@@ -1987,6 +1987,37 @@ func RegistryNameByID(tableID int) (string, bool) {
 	return name, ok
 }
 
+// ProtectedTables lists the records of the protected tables (protected: true), by table number:
+// the security and system tables whose every write is checked
+func ProtectedTables() map[int]string {
+	return map[int]string{
+		AIAgentTableID:             "AIAgent",
+		AIAgentSkillTableID:        "AIAgentSkill",
+		AIProviderTableID:          "AIProvider",
+		AISkillTableID:             "AISkill",
+		APITokenTableID:            "APIToken",
+		AppAuditExceptionTableID:   "AppAuditException",
+		AppBuildTableID:            "AppBuild",
+		AppBuildSetupTableID:       "AppBuildSetup",
+		AppPackageTableID:          "AppPackage",
+		BulkDeleteLogTableID:       "BulkDeleteLog",
+		ChangeLogEntryTableID:      "ChangeLogEntry",
+		ChangeLogSetupTableID:      "ChangeLogSetup",
+		ChangeLogSetupFieldTableID: "ChangeLogSetupField",
+		ChangeLogSetupTableTableID: "ChangeLogSetupTable",
+		CompanyTableID:             "Company",
+		DevelopmentCopyTableID:     "DevelopmentCopy",
+		InstalledAppTableID:        "InstalledApp",
+		JobQueueTableID:            "JobQueue",
+		PermissionTableID:          "Permission",
+		SecurityEventTableID:       "SecurityEvent",
+		SMTPSetupTableID:           "SMTPSetup",
+		UserTableID:                "User",
+		UserMemberTableID:          "UserMember",
+		UserRoleTableID:            "UserRole",
+	}
+}
+
 // tableFieldsByID describes a table's fields by its number (RecordID's Display)
 func tableFieldsByID(tableID int) (*tables.TableFields, bool) {
 	rec, ok := NewRecordByID(tableID)
@@ -2413,6 +2444,8 @@ type AIAgentOnBeforeDelete = aiagent.AIAgentOnBeforeDelete
 
 type AIAgentOnBeforeRename = aiagent.AIAgentOnBeforeRename
 
+type AIAgentCheckWrite = aiagent.AIAgentCheckWrite
+
 // RegisterAIAgentLogic adds business logic to AI_Agent: a value whose methods are
 // triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
 // registered logic of an enabled app runs, in registration order; the first error stops the
@@ -2529,6 +2562,8 @@ type AIAgentSkillOnBeforeDelete = aiagentskill.AIAgentSkillOnBeforeDelete
 
 type AIAgentSkillOnBeforeRename = aiagentskill.AIAgentSkillOnBeforeRename
 
+type AIAgentSkillCheckWrite = aiagentskill.AIAgentSkillCheckWrite
+
 // RegisterAIAgentSkillLogic adds business logic to AI_Agent_Skill: a value whose methods are
 // triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
 // registered logic of an enabled app runs, in registration order; the first error stops the
@@ -2587,6 +2622,8 @@ type AIProviderOnBeforeDelete = aiprovider.AIProviderOnBeforeDelete
 
 type AIProviderOnBeforeRename = aiprovider.AIProviderOnBeforeRename
 
+type AIProviderCheckWrite = aiprovider.AIProviderCheckWrite
+
 // RegisterAIProviderLogic adds business logic to AI_Provider: a value whose methods are
 // triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
 // registered logic of an enabled app runs, in registration order; the first error stops the
@@ -2640,6 +2677,8 @@ type AISkillOnBeforeModify = aiskill.AISkillOnBeforeModify
 type AISkillOnBeforeDelete = aiskill.AISkillOnBeforeDelete
 
 type AISkillOnBeforeRename = aiskill.AISkillOnBeforeRename
+
+type AISkillCheckWrite = aiskill.AISkillCheckWrite
 
 // RegisterAISkillLogic adds business logic to AI_Skill: a value whose methods are
 // triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
@@ -2753,6 +2792,8 @@ type APITokenOnBeforeDelete = apitoken.APITokenOnBeforeDelete
 
 type APITokenOnBeforeRename = apitoken.APITokenOnBeforeRename
 
+type APITokenCheckWrite = apitoken.APITokenCheckWrite
+
 // RegisterAPITokenLogic adds business logic to API_Token: a value whose methods are
 // triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
 // registered logic of an enabled app runs, in registration order; the first error stops the
@@ -2806,6 +2847,8 @@ type AppAuditExceptionOnBeforeModify = appauditexception.AppAuditExceptionOnBefo
 type AppAuditExceptionOnBeforeDelete = appauditexception.AppAuditExceptionOnBeforeDelete
 
 type AppAuditExceptionOnBeforeRename = appauditexception.AppAuditExceptionOnBeforeRename
+
+type AppAuditExceptionCheckWrite = appauditexception.AppAuditExceptionCheckWrite
 
 // RegisterAppAuditExceptionLogic adds business logic to App_Audit_Exception: a value whose methods are
 // triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
@@ -2869,6 +2912,8 @@ type AppBuildOnBeforeDelete = appbuild.AppBuildOnBeforeDelete
 
 type AppBuildOnBeforeRename = appbuild.AppBuildOnBeforeRename
 
+type AppBuildCheckWrite = appbuild.AppBuildCheckWrite
+
 // RegisterAppBuildLogic adds business logic to App_Build: a value whose methods are
 // triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
 // registered logic of an enabled app runs, in registration order; the first error stops the
@@ -2926,6 +2971,8 @@ type AppBuildSetupOnBeforeModify = appbuildsetup.AppBuildSetupOnBeforeModify
 type AppBuildSetupOnBeforeDelete = appbuildsetup.AppBuildSetupOnBeforeDelete
 
 type AppBuildSetupOnBeforeRename = appbuildsetup.AppBuildSetupOnBeforeRename
+
+type AppBuildSetupCheckWrite = appbuildsetup.AppBuildSetupCheckWrite
 
 // RegisterAppBuildSetupLogic adds business logic to App_Build_Setup: a value whose methods are
 // triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
@@ -2987,6 +3034,8 @@ type AppPackageOnBeforeModify = apppackage.AppPackageOnBeforeModify
 type AppPackageOnBeforeDelete = apppackage.AppPackageOnBeforeDelete
 
 type AppPackageOnBeforeRename = apppackage.AppPackageOnBeforeRename
+
+type AppPackageCheckWrite = apppackage.AppPackageCheckWrite
 
 // RegisterAppPackageLogic adds business logic to App_Package: a value whose methods are
 // triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
@@ -3946,6 +3995,8 @@ type BulkDeleteLogOnBeforeDelete = bulkdeletelog.BulkDeleteLogOnBeforeDelete
 
 type BulkDeleteLogOnBeforeRename = bulkdeletelog.BulkDeleteLogOnBeforeRename
 
+type BulkDeleteLogCheckWrite = bulkdeletelog.BulkDeleteLogCheckWrite
+
 // RegisterBulkDeleteLogLogic adds business logic to Bulk_Delete_Log: a value whose methods are
 // triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
 // registered logic of an enabled app runs, in registration order; the first error stops the
@@ -4062,6 +4113,8 @@ type ChangeLogEntryOnBeforeDelete = changelogentry.ChangeLogEntryOnBeforeDelete
 
 type ChangeLogEntryOnBeforeRename = changelogentry.ChangeLogEntryOnBeforeRename
 
+type ChangeLogEntryCheckWrite = changelogentry.ChangeLogEntryCheckWrite
+
 // RegisterChangeLogEntryLogic adds business logic to Change_Log_Entry: a value whose methods are
 // triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
 // registered logic of an enabled app runs, in registration order; the first error stops the
@@ -4115,6 +4168,8 @@ type ChangeLogSetupOnBeforeModify = changelogsetup.ChangeLogSetupOnBeforeModify
 type ChangeLogSetupOnBeforeDelete = changelogsetup.ChangeLogSetupOnBeforeDelete
 
 type ChangeLogSetupOnBeforeRename = changelogsetup.ChangeLogSetupOnBeforeRename
+
+type ChangeLogSetupCheckWrite = changelogsetup.ChangeLogSetupCheckWrite
 
 // RegisterChangeLogSetupLogic adds business logic to Change_Log_Setup: a value whose methods are
 // triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
@@ -4176,6 +4231,8 @@ type ChangeLogSetupFieldOnBeforeModify = changelogsetupfield.ChangeLogSetupField
 type ChangeLogSetupFieldOnBeforeDelete = changelogsetupfield.ChangeLogSetupFieldOnBeforeDelete
 
 type ChangeLogSetupFieldOnBeforeRename = changelogsetupfield.ChangeLogSetupFieldOnBeforeRename
+
+type ChangeLogSetupFieldCheckWrite = changelogsetupfield.ChangeLogSetupFieldCheckWrite
 
 // RegisterChangeLogSetupFieldLogic adds business logic to Change_Log_Setup_Field: a value whose methods are
 // triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
@@ -4242,6 +4299,8 @@ type ChangeLogSetupTableOnBeforeModify = changelogsetuptable.ChangeLogSetupTable
 type ChangeLogSetupTableOnBeforeDelete = changelogsetuptable.ChangeLogSetupTableOnBeforeDelete
 
 type ChangeLogSetupTableOnBeforeRename = changelogsetuptable.ChangeLogSetupTableOnBeforeRename
+
+type ChangeLogSetupTableCheckWrite = changelogsetuptable.ChangeLogSetupTableCheckWrite
 
 // RegisterChangeLogSetupTableLogic adds business logic to Change_Log_Setup_Table: a value whose methods are
 // triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
@@ -4613,6 +4672,8 @@ type CompanyOnBeforeModify = company.CompanyOnBeforeModify
 type CompanyOnBeforeDelete = company.CompanyOnBeforeDelete
 
 type CompanyOnBeforeRename = company.CompanyOnBeforeRename
+
+type CompanyCheckWrite = company.CompanyCheckWrite
 
 // RegisterCompanyLogic adds business logic to Company: a value whose methods are
 // triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
@@ -5644,6 +5705,8 @@ type DevelopmentCopyOnBeforeModify = developmentcopy.DevelopmentCopyOnBeforeModi
 type DevelopmentCopyOnBeforeDelete = developmentcopy.DevelopmentCopyOnBeforeDelete
 
 type DevelopmentCopyOnBeforeRename = developmentcopy.DevelopmentCopyOnBeforeRename
+
+type DevelopmentCopyCheckWrite = developmentcopy.DevelopmentCopyCheckWrite
 
 // RegisterDevelopmentCopyLogic adds business logic to Development_Copy: a value whose methods are
 // triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
@@ -8650,6 +8713,8 @@ type InstalledAppOnBeforeDelete = installedapp.InstalledAppOnBeforeDelete
 
 type InstalledAppOnBeforeRename = installedapp.InstalledAppOnBeforeRename
 
+type InstalledAppCheckWrite = installedapp.InstalledAppCheckWrite
+
 // RegisterInstalledAppLogic adds business logic to Installed_App: a value whose methods are
 // triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
 // registered logic of an enabled app runs, in registration order; the first error stops the
@@ -10481,6 +10546,8 @@ type JobQueueOnBeforeDelete = jobqueue.JobQueueOnBeforeDelete
 
 type JobQueueOnBeforeRename = jobqueue.JobQueueOnBeforeRename
 
+type JobQueueCheckWrite = jobqueue.JobQueueCheckWrite
+
 // RegisterJobQueueLogic adds business logic to Job_Queue: a value whose methods are
 // triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
 // registered logic of an enabled app runs, in registration order; the first error stops the
@@ -11488,6 +11555,8 @@ type PermissionOnBeforeModify = permission.PermissionOnBeforeModify
 type PermissionOnBeforeDelete = permission.PermissionOnBeforeDelete
 
 type PermissionOnBeforeRename = permission.PermissionOnBeforeRename
+
+type PermissionCheckWrite = permission.PermissionCheckWrite
 
 // RegisterPermissionLogic adds business logic to Permission: a value whose methods are
 // triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
@@ -15546,6 +15615,8 @@ type SecurityEventOnBeforeDelete = securityevent.SecurityEventOnBeforeDelete
 
 type SecurityEventOnBeforeRename = securityevent.SecurityEventOnBeforeRename
 
+type SecurityEventCheckWrite = securityevent.SecurityEventCheckWrite
+
 // RegisterSecurityEventLogic adds business logic to Security_Event: a value whose methods are
 // triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
 // registered logic of an enabled app runs, in registration order; the first error stops the
@@ -15935,6 +16006,8 @@ type SMTPSetupOnBeforeModify = smtpsetup.SMTPSetupOnBeforeModify
 type SMTPSetupOnBeforeDelete = smtpsetup.SMTPSetupOnBeforeDelete
 
 type SMTPSetupOnBeforeRename = smtpsetup.SMTPSetupOnBeforeRename
+
+type SMTPSetupCheckWrite = smtpsetup.SMTPSetupCheckWrite
 
 // RegisterSMTPSetupLogic adds business logic to SMTP_Setup: a value whose methods are
 // triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
@@ -17468,6 +17541,8 @@ type UserOnBeforeDelete = user.UserOnBeforeDelete
 
 type UserOnBeforeRename = user.UserOnBeforeRename
 
+type UserCheckWrite = user.UserCheckWrite
+
 // RegisterUserLogic adds business logic to User: a value whose methods are
 // triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
 // registered logic of an enabled app runs, in registration order; the first error stops the
@@ -17820,6 +17895,8 @@ type UserMemberOnBeforeDelete = usermember.UserMemberOnBeforeDelete
 
 type UserMemberOnBeforeRename = usermember.UserMemberOnBeforeRename
 
+type UserMemberCheckWrite = usermember.UserMemberCheckWrite
+
 // RegisterUserMemberLogic adds business logic to User_Member: a value whose methods are
 // triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every
 // registered logic of an enabled app runs, in registration order; the first error stops the
@@ -17873,6 +17950,8 @@ type UserRoleOnBeforeModify = userrole.UserRoleOnBeforeModify
 type UserRoleOnBeforeDelete = userrole.UserRoleOnBeforeDelete
 
 type UserRoleOnBeforeRename = userrole.UserRoleOnBeforeRename
+
+type UserRoleCheckWrite = userrole.UserRoleCheckWrite
 
 // RegisterUserRoleLogic adds business logic to User_Role: a value whose methods are
 // triggers (OnInsert, OnModify, OnDelete, OnRename, OnBefore…, OnValidate_<Field>). Every

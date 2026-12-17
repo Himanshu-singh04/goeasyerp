@@ -48,6 +48,7 @@ var builderGrants = []struct{ privileges, table string }{
 	{"SELECT", "App_Package"},
 	{"SELECT", "Installed_App"},
 	{"SELECT", "App_Build_Setup"},
+	{"SELECT", "App_Audit_Exception"},
 }
 
 var serverConfig struct {

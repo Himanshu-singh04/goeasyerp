@@ -1,9 +1,6 @@
 package codeunits
 
 import (
-	"bytes"
-	"runtime"
-	"strconv"
 	"sync"
 	"time"
 
@@ -11,6 +8,8 @@ import (
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/i18n"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/session"
 	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
+	"github.com/hansjlachmann/goeasyerp/internal/goroutine"
+	"github.com/hansjlachmann/goeasyerp/internal/trusted"
 )
 
 // currentDialogs holds the dialog for each goroutine
@@ -22,7 +21,8 @@ type goroutineContext struct {
 	UserName string
 	Company  string
 	Language string
-	// Access: the user's permissions (nil: no user — internal code, tests — is not checked)
+	// Access: the user's permissions (nil: no user — what needs a permission is refused, except
+	// in internal work, package trusted)
 	Access *session.Session
 	// PageParams: the parameters of the page the code runs for (a page opened from code with
 	// parameters, e.g. Apply Customer Entries with the journal line's Applies-to ID)
@@ -64,38 +64,38 @@ func SetCurrentAccess(access *session.Session) {
 }
 
 // CanExecute reports whether the current user may run a codeunit or report (session
-// CanExecute); without a user (internal code, a run without permissions loaded) it is allowed
+// CanExecute); code without a user may not (internal work, package trusted, may)
 func CanExecute(objectType string, id int) bool {
 	ctx := GetCurrentContext()
 	if ctx == nil || ctx.Access == nil {
-		return true
+		return trusted.WithoutUser()
 	}
 	return ctx.Access.CanExecute(objectType, id)
 }
 
 // CanRead reports whether the current user may read a table (classic READPERMISSION; session
-// HasPermission); without a user (internal code, a run without permissions loaded) it is allowed
+// HasPermission); code without a user may not (internal work, package trusted, may)
 func CanRead(tableName string) bool {
 	ctx := GetCurrentContext()
 	if ctx == nil || ctx.Access == nil {
-		return true
+		return trusted.WithoutUser()
 	}
 	return ctx.Access.HasPermission(tableName, session.PermRead)
 }
 
 // HasPermission reports whether the current user has a permission on a table of the company
-// (session HasPermission); without a user (internal code, a run without permissions loaded) it
-// is allowed
+// (session HasPermission); code without a user may not (internal work, package
+// trusted, may)
 func HasPermission(tableName string, op session.PermissionOperation) bool {
 	ctx := GetCurrentContext()
 	if ctx == nil || ctx.Access == nil {
-		return true
+		return trusted.WithoutUser()
 	}
 	return ctx.Access.HasPermission(tableName, op)
 }
 
-// CurrentAccess returns the current user's permissions in the company (nil: not loaded —
-// internal code)
+// CurrentAccess returns the current user's permissions in the company (nil: code without a
+// user, which has none — check with IsSuper, CanRead … rather than with this)
 func CurrentAccess() *session.Session {
 	ctx := GetCurrentContext()
 	if ctx == nil {
@@ -104,13 +104,23 @@ func CurrentAccess() *session.Session {
 	return ctx.Access
 }
 
+// IsSuper reports whether the current user is SUPER in the company worked in; code without a user
+// is not (internal work, package trusted, is)
+func IsSuper() bool {
+	access := CurrentAccess()
+	if access == nil {
+		return trusted.WithoutUser()
+	}
+	return access.IsSuper
+}
+
 // CanReadInCompany reports whether the current user may read a table of another company (code
 // that reads it with ChangeCompany): the user's roles there — without roles in it the user has
-// no access to the company; without a user (internal code) it is allowed
+// no access to the company; code without a user may not (internal work, package trusted, may)
 func CanReadInCompany(db database.Executor, dbType database.DBType, company, tableName string) bool {
 	access := CurrentAccess()
 	if access == nil {
-		return true
+		return trusted.WithoutUser()
 	}
 	hasRoles, isSuper, perms := session.LoadPermissions(db, dbType, CurrentUserID(), company)
 	if !hasRoles {
@@ -127,6 +137,21 @@ func GetCurrentContext() *goroutineContext {
 		return ctx.(*goroutineContext)
 	}
 	return nil
+}
+
+// KeepContext keeps the current goroutine's context and returns a function that puts it back: for
+// code that sets another one for a while and runs inside a run that has its own (a request the
+// AI agent makes inside its job)
+func KeepContext() (restore func()) {
+	id := getGoroutineID()
+	before, ok := currentContexts.Load(id)
+	return func() {
+		if ok {
+			currentContexts.Store(id, before)
+		} else {
+			currentContexts.Delete(id)
+		}
+	}
 }
 
 // ClearCurrentContext clears the context for the current goroutine
@@ -153,15 +178,7 @@ func ClearCurrentDialog() {
 }
 
 // getGoroutineID returns the ID of the current goroutine
-func getGoroutineID() uint64 {
-	b := make([]byte, 64)
-	b = b[:runtime.Stack(b, false)]
-	// Stack trace format: "goroutine 123 [running]:"
-	b = bytes.TrimPrefix(b, []byte("goroutine "))
-	b = b[:bytes.IndexByte(b, ' ')]
-	n, _ := strconv.ParseUint(string(b), 10, 64)
-	return n
-}
+func getGoroutineID() uint64 { return goroutine.ID() }
 
 // CurrentUserID returns the current user ID
 // First checks goroutine-specific context, then falls back to global session

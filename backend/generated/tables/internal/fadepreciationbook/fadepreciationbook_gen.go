@@ -923,25 +923,25 @@ func (t *FADepreciationBook) SyncKeys(db database.Executor, company string, dbTy
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (fa_no, depreciation_book_code)`,
-		fmt.Sprintf("%s$FA_Depreciation_Book$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "FA_Depreciation_Book")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (depreciation_book_code, fa_no)`,
-		fmt.Sprintf("%s$FA_Depreciation_Book$book_fa", company), tableName)); err != nil {
+		tables.CompanyTable(company, "FA_Depreciation_Book")+"$book_fa", tableName)); err != nil {
 		return fmt.Errorf("failed to create index book_fa: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (depreciation_book_code, component_of_main_asset, main_asset_component)`,
-		fmt.Sprintf("%s$FA_Depreciation_Book$book_main_asset", company), tableName)); err != nil {
+		tables.CompanyTable(company, "FA_Depreciation_Book")+"$book_main_asset", tableName)); err != nil {
 		return fmt.Errorf("failed to create index book_main_asset: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (main_asset_component, depreciation_book_code)`,
-		fmt.Sprintf("%s$FA_Depreciation_Book$main_asset_book", company), tableName)); err != nil {
+		tables.CompanyTable(company, "FA_Depreciation_Book")+"$main_asset_book", tableName)); err != nil {
 		return fmt.Errorf("failed to create index main_asset_book: %w", err)
 	}
 	var keys []sift.Key

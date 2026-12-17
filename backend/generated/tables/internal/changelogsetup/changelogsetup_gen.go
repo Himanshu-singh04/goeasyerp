@@ -14,6 +14,9 @@
 //	  — before the triggers of that kind; handled = true skips them (every app's) for the record
 //	OnValidate_Primary_key(rec *gtables.ChangeLogSetup) error
 //	OnValidate_Change_log_activated(rec *gtables.ChangeLogSetup) error
+//
+// A protected table: CheckWrite(rec *gtables.ChangeLogSetup, change tables.ChangeType) error of the
+// base application's logic decides about every write, also without triggers (checkWrite).
 package changelogsetup
 
 import (
@@ -31,6 +34,7 @@ import (
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/shared"
+	"github.com/hansjlachmann/goeasyerp/internal/trusted"
 )
 
 // ChangeLogSetup represents Table 402: Change_Log_Setup
@@ -207,6 +211,9 @@ type (
 	ChangeLogSetupOnBeforeRename interface {
 		OnBeforeRename(rec *ChangeLogSetup, handled *bool) error
 	}
+	ChangeLogSetupCheckWrite interface {
+		CheckWrite(rec *ChangeLogSetup, change tables.ChangeType) error
+	}
 )
 
 // changeLogSetupLogic is the registered business logic of Change_Log_Setup, in
@@ -224,6 +231,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterChangeLogSetupLogic(logic any) {
+	if app := extensions.Current(); app != "" {
+		fmt.Printf("Error: app %s: its logic of Change_Log_Setup is not used (a table only the base application has logic for)\n", app)
+		return
+	}
 	shared.CheckLogic(ChangeLogSetupTableName, "ChangeLogSetup", logic, changeLogSetupTrigger)
 	changeLogSetupLogic = append(changeLogSetupLogic, logic)
 	changeLogSetupLogicApp = append(changeLogSetupLogicApp, extensions.Current())
@@ -275,6 +286,24 @@ func (t *ChangeLogSetup) registeredLogic() []any {
 		return t.logic
 	}
 	return extensions.EnabledLogic(changeLogSetupLogic, changeLogSetupLogicApp)
+}
+
+// checkWrite: the table is protected (protected: true) — every write needs the consent of the
+// base application's CheckWrite, whatever triggers run; it may set fields too. A table without
+// one is written by internal work only (package trusted). Temporary records are not checked.
+func (t *ChangeLogSetup) checkWrite(change tables.ChangeType) error {
+	if t.temp != nil || trusted.Is() {
+		return nil
+	}
+	for _, l := range changeLogSetupLogic {
+		if check, ok := l.(ChangeLogSetupCheckWrite); ok {
+			return check.CheckWrite(t, change)
+		}
+	}
+	if trusted.WithoutUser() {
+		return nil
+	}
+	return apperrors.ProtectedTable(ChangeLogSetupTableName)
 }
 
 // runOnInsert runs the OnInsert triggers, then the field checks of the definition
@@ -622,9 +651,19 @@ func (t *ChangeLogSetup) GetByPK(primary_key types.Code) bool {
 func (t *ChangeLogSetup) Insert(runTrigger bool) bool {
 	// OnInsert trigger of the business logic, then the field checks of the definition
 	t.triggerErr = nil
+	if err := t.checkWrite(tables.ChangeInsertion); err != nil {
+		t.triggerErr = err
+		return false
+	}
 	if runTrigger {
 		if err := t.runOnInsert(); err != nil {
 			fmt.Printf("Error: OnInsert trigger failed: %v\n", err)
+			t.triggerErr = err
+			return false
+		}
+	}
+	if runTrigger { // again, after the triggers
+		if err := t.checkWrite(tables.ChangeInsertion); err != nil {
 			t.triggerErr = err
 			return false
 		}
@@ -662,6 +701,15 @@ func (t *ChangeLogSetup) InsertAll(records []*ChangeLogSetup, runTrigger bool) e
 				return &tables.BatchInsertError{Index: i, Trigger: true, Err: err}
 			}
 		}
+		if t.temp == nil {
+			if r.db == nil { // the check reads the receiver's database
+				r.db, r.company, r.dbType = t.db, t.company, t.dbType
+			}
+			if err := r.checkWrite(tables.ChangeInsertion); err != nil {
+				r.triggerErr = err
+				return &tables.BatchInsertError{Index: i, Trigger: true, Err: err}
+			}
+		}
 		rows = append(rows, changeLogSetupFields.RowValues(r.fieldRef))
 	}
 	tableName := ChangeLogSetupTableName
@@ -672,6 +720,10 @@ func (t *ChangeLogSetup) InsertAll(records []*ChangeLogSetup, runTrigger bool) e
 func (t *ChangeLogSetup) Modify(runTrigger bool) bool {
 	// OnModify trigger of the business logic, then the field checks of the definition
 	t.triggerErr = nil
+	if err := t.checkWrite(tables.ChangeModification); err != nil {
+		t.triggerErr = err
+		return false
+	}
 	if runTrigger {
 		if err := t.runOnModify(); err != nil {
 			fmt.Printf("Error: OnModify trigger failed: %v\n", err)
@@ -685,6 +737,12 @@ func (t *ChangeLogSetup) Modify(runTrigger bool) bool {
 	if runTrigger && keyChanged {
 		if err := t.runOnRename(); err != nil {
 			fmt.Printf("Error: OnRename trigger failed: %v\n", err)
+			t.triggerErr = err
+			return false
+		}
+	}
+	if runTrigger { // again, after the triggers
+		if err := t.checkWrite(tables.ChangeModification); err != nil {
 			t.triggerErr = err
 			return false
 		}
@@ -726,6 +784,10 @@ func (t *ChangeLogSetup) SetDB(db database.Executor) {
 func (t *ChangeLogSetup) Delete(runTrigger bool) bool {
 	// OnDelete trigger of the business logic
 	t.triggerErr = nil
+	if err := t.checkWrite(tables.ChangeDeletion); err != nil {
+		t.triggerErr = err
+		return false
+	}
 	if runTrigger {
 		if err := t.runOnDelete(); err != nil {
 			fmt.Printf("Error: OnDelete trigger failed: %v\n", err)
@@ -954,12 +1016,24 @@ func (t *ChangeLogSetup) IsEmpty() bool {
 // ModifyAll updates a field for all records matching current filters
 // Returns the number of records modified
 func (t *ChangeLogSetup) ModifyAll(fieldName string, newValue interface{}) int {
+	// many records at once cannot be checked one by one: internal work only
+	if t.temp == nil && !trusted.WithoutUser() {
+		t.triggerErr = apperrors.ProtectedTable(ChangeLogSetupTableName)
+		fmt.Printf("Error: ModifyAll of Change_Log_Setup: refused (protected table)\n")
+		return 0
+	}
 	return t.rec().ModifyAll(fieldName, newValue)
 }
 
 // DeleteAll deletes all records matching current filters
 // Returns the number of records deleted
 func (t *ChangeLogSetup) DeleteAll() int {
+	// many records at once cannot be checked one by one: internal work only
+	if t.temp == nil && !trusted.WithoutUser() {
+		t.triggerErr = apperrors.ProtectedTable(ChangeLogSetupTableName)
+		fmt.Printf("Error: DeleteAll of Change_Log_Setup: refused (protected table)\n")
+		return 0
+	}
 	return t.rec().DeleteAll()
 }
 

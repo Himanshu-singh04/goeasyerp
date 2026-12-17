@@ -49,6 +49,7 @@ errors:
   ERR_TOO_MANY_JOBS: "Du har allerede %1 rutiner eller rapporter, der kører. Vent, til en af dem er færdig, eller luk vinduet, og prøv igen."
   ERR_INCONSISTENT: "Transaktionen kan ikke gennemføres, fordi den ville efterlade uoverensstemmelser i: %1. Intet blev gemt."
   ERR_POSTED_TABLE: "%1 skrives kun ved bogføring: posterne kan ikke indtastes, slettes eller omdøbes."
+  ERR_PROTECTED_TABLE: "Du har ikke tilladelse til at ændre %1."
   ERR_GL_NOT_BALANCED: "Transaktionen kan ikke gennemføres, fordi finansposterne ikke balancerer: bilag %1 den %2 afviger med %3. Intet blev gemt."
   ERR_GL_CHECK_FAILED: "Finanskontrollen fandt fejl: bogføringsdatoer, der ikke balancerer: %1, transaktioner, der ikke balancerer: %2, huller i løbenumrene: %3, journalfejl: %4."
   ERR_SECURITY_EVENTS_FOUND: "Sikkerhedshændelserne kræver opmærksomhed: hændelser at se på: %1, brugere med mange afviste anmodninger: %2, mislykkede logon: %3."

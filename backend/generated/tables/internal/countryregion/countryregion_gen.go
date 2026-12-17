@@ -575,19 +575,19 @@ func (t *CountryRegion) SyncKeys(db database.Executor, company string, dbType da
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (code)`,
-		fmt.Sprintf("%s$Country_Region$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Country_Region")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (eu_country_code)`,
-		fmt.Sprintf("%s$Country_Region$eu_country_code", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Country_Region")+"$eu_country_code", tableName)); err != nil {
 		return fmt.Errorf("failed to create index eu_country_code: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (intrastat_code)`,
-		fmt.Sprintf("%s$Country_Region$intrastat_code", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Country_Region")+"$intrastat_code", tableName)); err != nil {
 		return fmt.Errorf("failed to create index intrastat_code: %w", err)
 	}
 	var keys []sift.Key

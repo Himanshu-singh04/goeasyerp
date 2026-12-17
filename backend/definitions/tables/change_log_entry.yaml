@@ -1,6 +1,7 @@
 table:
   id: 405
   name: Change_Log_Entry
+  protected: true            # every write is checked, also without triggers (CheckWrite); closed to apps
   caption: Change Log Entry
   description: "Change Log Entry (S47): one changed field of a record — when, who, the company, the table, the record's key, the field, insertion/modification/deletion, the value before and after (secrets only as changed). Written in the change's own transaction (foundation/tables changelog.go, business-logic/tables changelog.go)."
   global: true               # kept when a company is deleted; the company is a field

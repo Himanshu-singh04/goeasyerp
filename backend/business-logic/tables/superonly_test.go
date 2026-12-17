@@ -12,6 +12,7 @@ import (
 	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
+	"github.com/hansjlachmann/goeasyerp/internal/trusted"
 )
 
 // A new company gets all the tables of a company and a rename moves its data: only a SUPER
@@ -115,8 +116,10 @@ func addSuper(t *testing.T, db *sql.DB, userID, company string) {
 	member.User_id = types.NewCode(userID)
 	member.Role_id = session.SuperRole
 	member.Company = types.NewText(company)
-	if !member.Insert(false) {
-		t.Fatal(member.TriggerError())
+	// whoever the test works as just now
+	err := trusted.Run(func() error { return member.InsertOrError(false) })
+	if err != nil {
+		t.Fatal(err)
 	}
 }
 

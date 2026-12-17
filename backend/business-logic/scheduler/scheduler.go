@@ -31,6 +31,7 @@ import (
 	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
+	"github.com/hansjlachmann/goeasyerp/internal/trusted"
 )
 
 // Scheduler polls Job_Queue tables and runs due jobs.
@@ -200,7 +201,8 @@ func isDue(nextStart, now types.DateTime) bool {
 func (s *Scheduler) runJob(company string, job *gtables.JobQueue) {
 	// A job runs as the user who set it up (Job Queue User ID), with that user's permissions:
 	// without Execute permission on the codeunit the run fails (the job goes to Error). A job
-	// saved before jobs had a user runs as SCHEDULER, unchecked.
+	// saved before jobs had a user runs as SCHEDULER, with no permissions: what needs one is
+	// refused (open and save the job to give it a user).
 	start := time.Now()
 	var runErr error
 	userID := job.User_id.String()
@@ -417,7 +419,8 @@ func (s *Scheduler) notify(company string, job *gtables.JobQueue, run jobqueue.R
 	}
 }
 
-// modify persists changes to a job, returning an error if the write fails.
+// modify persists the scheduler's own changes of a job (status, next start), returning an error if
+// the write fails: internal work, without triggers — they check the user who saves a job
 func modify(job *gtables.JobQueue) error {
-	return job.ModifyOrError(true)
+	return trusted.Run(func() error { return job.ModifyOrError(false) })
 }

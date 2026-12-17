@@ -1,6 +1,7 @@
 table:
   id: 2000000154
   name: App_Build
+  protected: true            # every write is checked, also without triggers (CheckWrite); closed to apps
   caption: App Build
   description: "App Build: the builds of the extension apps by the installation's own builder (Builds By = Local Builder) — requested in Installed Apps, built by the builder (cmd/app-builder) into a bundle the backend switches to"
   global: true

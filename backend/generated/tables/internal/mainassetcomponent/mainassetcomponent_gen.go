@@ -487,13 +487,13 @@ func (t *MainAssetComponent) SyncKeys(db database.Executor, company string, dbTy
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (main_asset_no, fa_no)`,
-		fmt.Sprintf("%s$Main_Asset_Component$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Main_Asset_Component")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (fa_no)`,
-		fmt.Sprintf("%s$Main_Asset_Component$fa_no", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Main_Asset_Component")+"$fa_no", tableName)); err != nil {
 		return fmt.Errorf("failed to create index fa_no: %w", err)
 	}
 	var keys []sift.Key

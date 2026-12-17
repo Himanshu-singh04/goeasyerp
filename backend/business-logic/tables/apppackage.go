@@ -1,6 +1,7 @@
 package tables
 
 import (
+	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
 )
 
@@ -11,22 +12,7 @@ type appPackageLogic struct{}
 
 func init() { gtables.RegisterAppPackageLogic(appPackageLogic{}) }
 
-// OnInsert runs before a new record is inserted
-func (appPackageLogic) OnInsert(rec *gtables.AppPackage) error {
-	return appAdminSuperOnly(rec)
-}
-
-// OnModify runs before a record is modified
-func (appPackageLogic) OnModify(rec *gtables.AppPackage) error {
-	return appAdminSuperOnly(rec)
-}
-
-// OnDelete runs before a record is deleted
-func (appPackageLogic) OnDelete(rec *gtables.AppPackage) error {
-	return appAdminSuperOnly(rec)
-}
-
-// OnRename runs before a primary key field is changed (rec.OldValue has the old value)
-func (appPackageLogic) OnRename(rec *gtables.AppPackage) error {
+// CheckWrite: a user who is SUPER in all companies only
+func (appPackageLogic) CheckWrite(rec *gtables.AppPackage, change ftables.ChangeType) error {
 	return appAdminSuperOnly(rec)
 }

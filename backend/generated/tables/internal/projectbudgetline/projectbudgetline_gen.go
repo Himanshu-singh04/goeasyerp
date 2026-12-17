@@ -671,7 +671,7 @@ func (t *ProjectBudgetLine) SyncKeys(db database.Executor, company string, dbTyp
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (project_no, phase_code, task_code, step_code, type, no, variant_code)`,
-		fmt.Sprintf("%s$Project_Budget_Line$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Project_Budget_Line")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	var keys []sift.Key

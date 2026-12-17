@@ -1,6 +1,7 @@
 table:
   id: 2000000163
   name: "AI_Agent"
+  protected: true            # every write is checked, also without triggers (CheckWrite); closed to apps
   caption: AI Agent
   global: true               # one per agent user, as the User is
   description: "AI Agent: a user of kind AI Agent that the AI agent engine runs — the company it works in, the AI provider and model, its own instructions, its skills (AI Agent Skill), the mailbox it reads its e-mails from, its limits per e-mail and per day and the prices its costs are counted with. SUPER only."

@@ -4,6 +4,7 @@ import (
 	"strconv"
 
 	apperrors "github.com/hansjlachmann/goeasyerp/backend/foundation/errors"
+	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
 )
@@ -15,23 +16,8 @@ type changeLogSetupFieldLogic struct{}
 
 func init() { gtables.RegisterChangeLogSetupFieldLogic(changeLogSetupFieldLogic{}) }
 
-// OnInsert runs before a new record is inserted
-func (changeLogSetupFieldLogic) OnInsert(rec *gtables.ChangeLogSetupField) error {
-	return changeLogSetupChange()
-}
-
-// OnModify runs before a record is modified
-func (changeLogSetupFieldLogic) OnModify(rec *gtables.ChangeLogSetupField) error {
-	return changeLogSetupChange()
-}
-
-// OnDelete runs before a record is deleted
-func (changeLogSetupFieldLogic) OnDelete(rec *gtables.ChangeLogSetupField) error {
-	return changeLogSetupChange()
-}
-
-// OnRename runs before a primary key field is changed
-func (changeLogSetupFieldLogic) OnRename(rec *gtables.ChangeLogSetupField) error {
+// CheckWrite: SUPER only; the change log reads its setup again
+func (changeLogSetupFieldLogic) CheckWrite(rec *gtables.ChangeLogSetupField, change ftables.ChangeType) error {
 	return changeLogSetupChange()
 }
 

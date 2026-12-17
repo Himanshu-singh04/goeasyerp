@@ -1,6 +1,7 @@
 package tables
 
 import (
+	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
 )
 
@@ -10,15 +11,16 @@ type aIAgentSkillLogic struct{}
 
 func init() { gtables.RegisterAIAgentSkillLogic(aIAgentSkillLogic{}) }
 
+// CheckWrite: SUPER only
+func (aIAgentSkillLogic) CheckWrite(rec *gtables.AIAgentSkill, change ftables.ChangeType) error {
+	return aiSuperOnly()
+}
+
 // aiSkillSequenceStep: a new skill comes after the agent's others, in steps of 10
 const aiSkillSequenceStep = 10
 
-// OnInsert: SUPER only; a new skill without a sequence comes last
+// OnInsert: a new skill without a sequence comes last
 func (aIAgentSkillLogic) OnInsert(rec *gtables.AIAgentSkill) error {
-	err := aiSuperOnly()
-	if err != nil {
-		return err
-	}
 	if rec.Sequence == 0 {
 		agentSkill := gtables.NewAIAgentSkill(rec)
 		agentSkill.SetRange("agent_user_id", rec.Agent_user_id)
@@ -31,19 +33,4 @@ func (aIAgentSkillLogic) OnInsert(rec *gtables.AIAgentSkill) error {
 		rec.Sequence = last + aiSkillSequenceStep
 	}
 	return nil
-}
-
-// OnModify: SUPER only
-func (aIAgentSkillLogic) OnModify(rec *gtables.AIAgentSkill) error {
-	return aiSuperOnly()
-}
-
-// OnDelete: SUPER only
-func (aIAgentSkillLogic) OnDelete(rec *gtables.AIAgentSkill) error {
-	return aiSuperOnly()
-}
-
-// OnRename: SUPER only
-func (aIAgentSkillLogic) OnRename(rec *gtables.AIAgentSkill) error {
-	return aiSuperOnly()
 }

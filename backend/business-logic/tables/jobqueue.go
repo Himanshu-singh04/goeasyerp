@@ -13,6 +13,7 @@ import (
 	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
+	"github.com/hansjlachmann/goeasyerp/internal/trusted"
 )
 
 // jobQueueLogic is the business logic of table 472 Job_Queue. The notification addresses
@@ -28,23 +29,27 @@ func init() {
 	functions.Register("table", gtables.JobQueueTableName, "AddTestEntry", functions.For(jobQueueLogic{}.AddTestEntry))
 }
 
-// OnInsert: the job runs as the user who sets it up (setJobQueueUser)
-func (jobQueueLogic) OnInsert(rec *gtables.JobQueue) error {
-	return setJobQueueUser(rec)
-}
-
-// OnModify: the job runs as the user who saves it (setJobQueueUser)
-func (jobQueueLogic) OnModify(rec *gtables.JobQueue) error {
+// CheckWrite: a job runs as the user who saved it last (setJobQueueUser), whatever its User ID
+// was set to
+func (jobQueueLogic) CheckWrite(rec *gtables.JobQueue, change ftables.ChangeType) error {
+	if change == ftables.ChangeDeletion {
+		return nil
+	}
 	return setJobQueueUser(rec)
 }
 
 // setJobQueueUser: a user who saves a job must be allowed to run its codeunit or report
-// (Execute permission), and the job runs as that user. The scheduler's own changes (status, next start)
-// have no user and leave the job's user as it is.
+// (Execute permission), and the job runs as that user. Code without a user saves no job; the
+// scheduler's own changes (status, next start) are internal work and leave the job's user as it is.
 func setJobQueueUser(rec *gtables.JobQueue) error {
 	userID := system.UserId()
-	if userID == "" || userID == "SCHEDULER" {
-		return nil
+	if fcodeunits.CurrentAccess() == nil {
+		if !trusted.WithoutUser() {
+			return apperrors.ProtectedTable(gtables.JobQueueTableName)
+		}
+		if userID == "" || userID == "SCHEDULER" {
+			return nil
+		}
 	}
 	if rec.Object_id_to_run != 0 {
 		err := JobQueueCanRun(rec, userID, fcodeunits.CanExecute)

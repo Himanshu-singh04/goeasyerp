@@ -539,25 +539,25 @@ func (t *GLBudgetEntry) SyncKeys(db database.Executor, company string, dbType da
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (entry_no)`,
-		fmt.Sprintf("%s$G_L_Budget_Entry$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "G_L_Budget_Entry")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (budget_name, gl_account_no, date)`,
-		fmt.Sprintf("%s$G_L_Budget_Entry$budget_account_date", company), tableName)); err != nil {
+		tables.CompanyTable(company, "G_L_Budget_Entry")+"$budget_account_date", tableName)); err != nil {
 		return fmt.Errorf("failed to create index budget_account_date: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (budget_name, gl_account_no, business_unit_code, dimension_1_code, dimension_2_code, date)`,
-		fmt.Sprintf("%s$G_L_Budget_Entry$budget_account_dimensions", company), tableName)); err != nil {
+		tables.CompanyTable(company, "G_L_Budget_Entry")+"$budget_account_dimensions", tableName)); err != nil {
 		return fmt.Errorf("failed to create index budget_account_dimensions: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (gl_account_no, date)`,
-		fmt.Sprintf("%s$G_L_Budget_Entry$account_date", company), tableName)); err != nil {
+		tables.CompanyTable(company, "G_L_Budget_Entry")+"$account_date", tableName)); err != nil {
 		return fmt.Errorf("failed to create index account_date: %w", err)
 	}
 	var keys []sift.Key

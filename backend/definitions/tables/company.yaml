@@ -1,6 +1,7 @@
 table:
   id: 2000000006
   name: "Company"
+  protected: true            # every write is checked, also without triggers (CheckWrite); closed to apps
   caption: Company
   description: Company definitions
   global: true  # Global table - no company prefix

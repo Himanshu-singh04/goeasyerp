@@ -715,7 +715,7 @@ func (t *GenJnlAllocation) SyncKeys(db database.Executor, company string, dbType
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (journal_template_name, journal_batch_name, journal_line_no, line_no)`,
-		fmt.Sprintf("%s$Gen_Jnl_Allocation$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Gen_Jnl_Allocation")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	var keys []sift.Key

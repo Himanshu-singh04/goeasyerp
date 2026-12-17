@@ -487,13 +487,13 @@ func (t *CustItemDiscount) SyncKeys(db database.Executor, company string, dbType
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (customer_disc_group, item_discount_group)`,
-		fmt.Sprintf("%s$Cust_Item_Discount$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Cust_Item_Discount")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (item_discount_group)`,
-		fmt.Sprintf("%s$Cust_Item_Discount$item_discount_group", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Cust_Item_Discount")+"$item_discount_group", tableName)); err != nil {
 		return fmt.Errorf("failed to create index item_discount_group: %w", err)
 	}
 	var keys []sift.Key

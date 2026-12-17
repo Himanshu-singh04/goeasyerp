@@ -741,25 +741,25 @@ func (t *PhysInventoryLedgerEntry) SyncKeys(db database.Executor, company string
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (entry_no)`,
-		fmt.Sprintf("%s$Phys_Inventory_Ledger_Entry$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Phys_Inventory_Ledger_Entry")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (item_no, variant_code, posting_date)`,
-		fmt.Sprintf("%s$Phys_Inventory_Ledger_Entry$item", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Phys_Inventory_Ledger_Entry")+"$item", tableName)); err != nil {
 		return fmt.Errorf("failed to create index item: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (item_no, variant_code, dimension_1_code, dimension_2_code, location_code, posting_date)`,
-		fmt.Sprintf("%s$Phys_Inventory_Ledger_Entry$item_location", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Phys_Inventory_Ledger_Entry")+"$item_location", tableName)); err != nil {
 		return fmt.Errorf("failed to create index item_location: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (document_no, posting_date)`,
-		fmt.Sprintf("%s$Phys_Inventory_Ledger_Entry$document", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Phys_Inventory_Ledger_Entry")+"$document", tableName)); err != nil {
 		return fmt.Errorf("failed to create index document: %w", err)
 	}
 	var keys []sift.Key

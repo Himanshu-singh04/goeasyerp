@@ -867,19 +867,19 @@ func (t *RequisitionLine) SyncKeys(db database.Executor, company string, dbType 
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (worksheet_template_name, journal_batch_name, line_no)`,
-		fmt.Sprintf("%s$Requisition_Line$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Requisition_Line")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (worksheet_template_name, journal_batch_name, vendor_no, order_address_code, currency_code)`,
-		fmt.Sprintf("%s$Requisition_Line$vendor", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Requisition_Line")+"$vendor", tableName)); err != nil {
 		return fmt.Errorf("failed to create index vendor: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (worksheet_template_name, journal_batch_name, vendor_no, sell_to_customer_no, ship_to_code, order_address_code, currency_code)`,
-		fmt.Sprintf("%s$Requisition_Line$vendor_customer", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Requisition_Line")+"$vendor_customer", tableName)); err != nil {
 		return fmt.Errorf("failed to create index vendor_customer: %w", err)
 	}
 	var keys []sift.Key

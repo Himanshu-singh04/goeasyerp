@@ -928,43 +928,43 @@ func (t *MaintenanceLedgerEntry) SyncKeys(db database.Executor, company string, 
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (entry_no)`,
-		fmt.Sprintf("%s$Maintenance_Ledger_Entry$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Maintenance_Ledger_Entry")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (fa_no, depreciation_book_code, fa_posting_date)`,
-		fmt.Sprintf("%s$Maintenance_Ledger_Entry$fa_book_date", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Maintenance_Ledger_Entry")+"$fa_book_date", tableName)); err != nil {
 		return fmt.Errorf("failed to create index fa_book_date: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (fa_no, depreciation_book_code, posting_date)`,
-		fmt.Sprintf("%s$Maintenance_Ledger_Entry$fa_book_posting_date", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Maintenance_Ledger_Entry")+"$fa_book_posting_date", tableName)); err != nil {
 		return fmt.Errorf("failed to create index fa_book_posting_date: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (fa_no, depreciation_book_code, maintenance_code, fa_posting_date)`,
-		fmt.Sprintf("%s$Maintenance_Ledger_Entry$fa_book_code_date", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Maintenance_Ledger_Entry")+"$fa_book_code_date", tableName)); err != nil {
 		return fmt.Errorf("failed to create index fa_book_code_date: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (fa_no, depreciation_book_code, maintenance_code, posting_date)`,
-		fmt.Sprintf("%s$Maintenance_Ledger_Entry$fa_book_code_posting_date", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Maintenance_Ledger_Entry")+"$fa_book_code_posting_date", tableName)); err != nil {
 		return fmt.Errorf("failed to create index fa_book_code_posting_date: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (document_no, posting_date)`,
-		fmt.Sprintf("%s$Maintenance_Ledger_Entry$document", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Maintenance_Ledger_Entry")+"$document", tableName)); err != nil {
 		return fmt.Errorf("failed to create index document: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (g_l_entry_no)`,
-		fmt.Sprintf("%s$Maintenance_Ledger_Entry$g_l_entry", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Maintenance_Ledger_Entry")+"$g_l_entry", tableName)); err != nil {
 		return fmt.Errorf("failed to create index g_l_entry: %w", err)
 	}
 	var keys []sift.Key

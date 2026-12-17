@@ -1032,13 +1032,13 @@ func (t *SalesInvoiceLine) SyncKeys(db database.Executor, company string, dbType
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (document_no, line_no)`,
-		fmt.Sprintf("%s$Sales_Invoice_Line$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Sales_Invoice_Line")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (type, no)`,
-		fmt.Sprintf("%s$Sales_Invoice_Line$type_no", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Sales_Invoice_Line")+"$type_no", tableName)); err != nil {
 		return fmt.Errorf("failed to create index type_no: %w", err)
 	}
 	var keys []sift.Key

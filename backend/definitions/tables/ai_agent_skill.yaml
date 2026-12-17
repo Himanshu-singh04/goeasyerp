@@ -1,6 +1,7 @@
 table:
   id: 2000000165
   name: "AI_Agent_Skill"
+  protected: true            # every write is checked, also without triggers (CheckWrite); closed to apps
   caption: AI Agent Skill
   global: true               # as the agent
   description: "AI Agent Skill: the skills an AI agent has, in the order their instructions are given to it. SUPER only."

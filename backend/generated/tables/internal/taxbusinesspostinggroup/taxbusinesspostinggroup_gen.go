@@ -473,7 +473,7 @@ func (t *TaxBusinessPostingGroup) SyncKeys(db database.Executor, company string,
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (code)`,
-		fmt.Sprintf("%s$Tax_Business_Posting_Group$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Tax_Business_Posting_Group")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	var keys []sift.Key

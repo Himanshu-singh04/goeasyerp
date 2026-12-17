@@ -98,9 +98,9 @@ func UserContext() fiber.Handler {
 		if sess == nil {
 			return c.Next()
 		}
+		defer fcodeunits.KeepContext()() // an AI agent's request runs inside its job, which has a user of its own
 		fcodeunits.SetCurrentContext(sess.GetUserID(), sess.GetUserName(), sess.GetCompany(), sess.GetLanguage())
 		fcodeunits.SetCurrentAccess(sess)
-		defer fcodeunits.ClearCurrentContext()
 		fcodeunits.StartNotes()
 		fcodeunits.StartQuestions(parseAnswers(c.Get(AnswersHeader)))
 		err := c.Next()

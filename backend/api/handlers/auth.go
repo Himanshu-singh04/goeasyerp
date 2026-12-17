@@ -22,6 +22,7 @@ import (
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/session"
 	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
+	"github.com/hansjlachmann/goeasyerp/internal/trusted"
 )
 
 // getLanguageOrDefault returns the session language or "en-US" as default
@@ -160,7 +161,7 @@ func (h *AuthHandler) Login(c *fiber.Ctx) error {
 
 	// Update last login (ignore failure - non-critical)
 	tables.UpdateLastLogin(&user)
-	_ = user.Modify(false)
+	_ = trusted.Run(func() error { return user.ModifyOrError(false) })
 
 	// Load permissions for this user/company
 	hasRoles, isSuper, perms := h.loadUserPermissions(user.User_id.String(), company)
@@ -229,7 +230,7 @@ func (h *AuthHandler) revokeSessions(userID string) {
 		return
 	}
 	user.Sessions_valid_from = types.NewDateTimeFromTime(time.Now().Truncate(time.Second))
-	user.Modify(false)
+	_ = trusted.Run(func() error { return user.ModifyOrError(false) })
 	session.SecurityChanged()
 }
 
@@ -373,7 +374,8 @@ func (h *AuthHandler) CreateInitialUser(c *fiber.Ctx) error {
 		return c.Status(400).JSON(apitypes.NewErrorResponse(errorMessage(err, "en-US")))
 	}
 
-	if !user.Insert(true) {
+	// nobody is logged in yet: the setup token gave the right
+	if trusted.Run(func() error { return user.InsertOrError(true) }) != nil {
 		return c.Status(500).JSON(apitypes.NewErrorResponse(apperrors.CreateUserFailed().Message("en-US")))
 	}
 	// The first user is the administrator: SUPER in every company (a user without roles may
@@ -382,7 +384,7 @@ func (h *AuthHandler) CreateInitialUser(c *fiber.Ctx) error {
 	member.InitWithDBType(tx, "", h.dbType)
 	member.User_id = user.User_id
 	member.Role_id = types.NewCode(session.SuperRole)
-	if !member.Insert(true) {
+	if trusted.Run(func() error { return member.InsertOrError(true) }) != nil {
 		return c.Status(500).JSON(apitypes.NewErrorResponse(apperrors.CreateUserFailed().Message("en-US")))
 	}
 	if err := ftables.Commit(tx); err != nil {
@@ -504,7 +506,7 @@ func (h *AuthHandler) SetLanguage(c *fiber.Ctx) error {
 			user.InitWithDBType(h.db, company, h.dbType)
 			if user.Get(types.NewCode(userID)) {
 				user.Language = types.NewCode(requestBody.Language)
-				user.Modify(false) // Don't run triggers
+				_ = trusted.Run(func() error { return user.ModifyOrError(false) }) // Don't run triggers
 			}
 		}
 	}

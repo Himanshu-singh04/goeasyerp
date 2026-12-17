@@ -735,19 +735,19 @@ func (t *EntryApplication) SyncKeys(db database.Executor, company string, dbType
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (entry_no)`,
-		fmt.Sprintf("%s$Entry_Application$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Entry_Application")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (application_no)`,
-		fmt.Sprintf("%s$Entry_Application$application", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Entry_Application")+"$application", tableName)); err != nil {
 		return fmt.Errorf("failed to create index application: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (account_type, ledger_entry_no, application_no)`,
-		fmt.Sprintf("%s$Entry_Application$ledger_entry", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Entry_Application")+"$ledger_entry", tableName)); err != nil {
 		return fmt.Errorf("failed to create index ledger_entry: %w", err)
 	}
 	var keys []sift.Key

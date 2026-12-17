@@ -783,13 +783,13 @@ func (t *ReminderHeader) SyncKeys(db database.Executor, company string, dbType d
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (no)`,
-		fmt.Sprintf("%s$Reminder_Header$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Reminder_Header")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (customer_no, currency_code)`,
-		fmt.Sprintf("%s$Reminder_Header$customer_currency", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Reminder_Header")+"$customer_currency", tableName)); err != nil {
 		return fmt.Errorf("failed to create index customer_currency: %w", err)
 	}
 	var keys []sift.Key

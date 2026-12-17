@@ -487,7 +487,7 @@ func (t *RequisitionWkshName) SyncKeys(db database.Executor, company string, dbT
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (worksheet_template_name, name)`,
-		fmt.Sprintf("%s$Requisition_Wksh_Name$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Requisition_Wksh_Name")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	var keys []sift.Key

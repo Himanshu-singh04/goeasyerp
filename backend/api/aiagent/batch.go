@@ -17,6 +17,7 @@ import (
 	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
+	"github.com/hansjlachmann/goeasyerp/internal/trusted"
 )
 
 // batchSize: the e-mails one batch works on at most (oldest first)
@@ -297,7 +298,7 @@ func (e *Engine) writeBatchResult(agent *gtables.AIAgent, text string) {
 	}
 	current.Last_batch_at = types.Now()
 	current.Last_batch_result = types.Text(system.CopyStr(text, 1, 250))
-	if !current.Modify(false) {
+	if trusted.Run(func() error { return current.ModifyOrError(false) }) != nil {
 		_ = ftables.Rollback(tx)
 		return
 	}

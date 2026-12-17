@@ -28,6 +28,11 @@ func ParseAllowedRepositories(list string) ([]string, error) {
 	return entries, nil
 }
 
+// ParseGoModules splits App Build Setup's Allowed Go Modules into module paths
+func ParseGoModules(list string) []string {
+	return strings.FieldsFunc(list, func(r rune) bool { return r == ' ' || r == ',' || r == ';' || r == '\n' || r == '\t' })
+}
+
 // RepositoryAllowed reports whether the list allows the repository owner/name
 func RepositoryAllowed(list, owner, name string) bool {
 	entries, err := ParseAllowedRepositories(list)

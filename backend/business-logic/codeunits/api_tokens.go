@@ -182,10 +182,9 @@ func RevokeToken(rec *gtables.APIToken) error {
 	return nil
 }
 
-// apiTokenSuperOnly refuses a user who is not SUPER (code without a user may)
+// apiTokenSuperOnly refuses a user who is not SUPER
 func apiTokenSuperOnly() error {
-	access := fcodeunits.CurrentAccess()
-	if access != nil && !access.IsSuper {
+	if !fcodeunits.IsSuper() {
 		securitylog.Record(securitylog.Event{Kind: securitylog.AccessRefused, UserID: fcodeunits.CurrentUserID(),
 			Company: fcodeunits.CurrentCompany(), Details: "API token action (SUPER only)"})
 		return apperrors.APITokenSuperOnly()

@@ -555,25 +555,25 @@ func (t *DocumentAttachment) SyncKeys(db database.Executor, company string, dbTy
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (entry_no)`,
-		fmt.Sprintf("%s$Document_Attachment$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Document_Attachment")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (record_id, file_hash)`,
-		fmt.Sprintf("%s$Document_Attachment$Record", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Document_Attachment")+"$Record", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Record: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (file_hash)`,
-		fmt.Sprintf("%s$Document_Attachment$Hash", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Document_Attachment")+"$Hash", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Hash: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (table_id, attached_at)`,
-		fmt.Sprintf("%s$Document_Attachment$Table", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Document_Attachment")+"$Table", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Table: %w", err)
 	}
 	var keys []sift.Key

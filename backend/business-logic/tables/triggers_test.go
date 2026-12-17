@@ -116,7 +116,7 @@ func TestModifyRenamesChangedPrimaryKey(t *testing.T) {
 	}
 	company := &gtables.Company{}
 	company.InitWithDBType(db, "", database.DBTypeSQLite)
-	company.Name = types.NewText("TEST-COMPANY")
+	company.Name = types.NewText("test-company")
 	if err := (&gtables.UserRole{}).CreateTableWithDBType(db, "", database.DBTypeSQLite); err != nil {
 		t.Fatalf("create table: %v", err)
 	}
@@ -139,7 +139,7 @@ func TestModifyRenamesChangedPrimaryKey(t *testing.T) {
 	if !loaded.GetByPK(types.NewCode("HANS"), types.NewCode("READER"), types.NewText("")) {
 		t.Fatal("inserted record not found")
 	}
-	if err := loaded.ValidateField("company", "TEST-COMPANY"); err != nil {
+	if err := loaded.ValidateField("company", "test-company"); err != nil {
 		t.Fatalf("ValidateField: %v", err)
 	}
 	if !loaded.Modify(true) {
@@ -151,7 +151,7 @@ func TestModifyRenamesChangedPrimaryKey(t *testing.T) {
 	if probe.GetByPK(types.NewCode("HANS"), types.NewCode("READER"), types.NewText("")) {
 		t.Error("record with blank company still exists after rename (would grant all companies)")
 	}
-	if !probe.GetByPK(types.NewCode("HANS"), types.NewCode("READER"), types.NewText("TEST-COMPANY")) {
+	if !probe.GetByPK(types.NewCode("HANS"), types.NewCode("READER"), types.NewText("test-company")) {
 		t.Error("renamed record not found under the new key")
 	}
 	if n := probe.Count(); n != 1 {
@@ -165,7 +165,7 @@ func TestModifyRenamesChangedPrimaryKey(t *testing.T) {
 	if !loaded.Modify(true) {
 		t.Fatal("second Modify failed")
 	}
-	if !probe.GetByPK(types.NewCode("HANS"), types.NewCode("WRITER"), types.NewText("TEST-COMPANY")) {
+	if !probe.GetByPK(types.NewCode("HANS"), types.NewCode("WRITER"), types.NewText("test-company")) {
 		t.Error("second rename did not match the already-renamed key")
 	}
 }

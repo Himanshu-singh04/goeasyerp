@@ -5,6 +5,7 @@ import (
 
 	apperrors "github.com/hansjlachmann/goeasyerp/backend/foundation/errors"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/session"
+	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
 )
 
@@ -15,42 +16,21 @@ type userMemberLogic struct{}
 
 func init() { gtables.RegisterUserMemberLogic(userMemberLogic{}) }
 
-// OnInsert: the role is given by a SUPER user of its company
-func (userMemberLogic) OnInsert(rec *gtables.UserMember) error {
+// CheckWrite: the role — as it was and as it becomes — is given or removed by a SUPER user of its
+// company; an AI agent's user never gets the role SUPER
+func (userMemberLogic) CheckWrite(rec *gtables.UserMember, change ftables.ChangeType) error {
+	if change == ftables.ChangeModification {
+		err := checkMemberAdmin(rec, rec.XRec().Company.String())
+		if err != nil {
+			return err
+		}
+	}
 	err := checkMemberAdmin(rec, rec.Company.String())
 	if err != nil {
 		return err
 	}
-	return checkAgentNotSuper(rec)
-}
-
-// OnModify: the role before and after is given by a SUPER user of its company
-func (userMemberLogic) OnModify(rec *gtables.UserMember) error {
-	err := checkMemberAdmin(rec, rec.XRec().Company.String())
-	if err != nil {
-		return err
-	}
-	err = checkMemberAdmin(rec, rec.Company.String())
-	if err != nil {
-		return err
-	}
-	return checkAgentNotSuper(rec)
-}
-
-// OnDelete: the role is removed by a SUPER user of its company
-func (userMemberLogic) OnDelete(rec *gtables.UserMember) error {
-	return checkMemberAdmin(rec, rec.Company.String())
-}
-
-// OnRename: the role before and after is given by a SUPER user of its company
-func (userMemberLogic) OnRename(rec *gtables.UserMember) error {
-	err := checkMemberAdmin(rec, rec.XRec().Company.String())
-	if err != nil {
-		return err
-	}
-	err = checkMemberAdmin(rec, rec.Company.String())
-	if err != nil {
-		return err
+	if change == ftables.ChangeDeletion {
+		return nil
 	}
 	return checkAgentNotSuper(rec)
 }

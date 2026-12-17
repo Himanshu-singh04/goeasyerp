@@ -645,25 +645,25 @@ func (t *ItemApplicationEntry) SyncKeys(db database.Executor, company string, db
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (entry_no)`,
-		fmt.Sprintf("%s$Item_Application_Entry$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Item_Application_Entry")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (item_no, posting_date)`,
-		fmt.Sprintf("%s$Item_Application_Entry$item", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Item_Application_Entry")+"$item", tableName)); err != nil {
 		return fmt.Errorf("failed to create index item: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (item_ledger_entry_no, applied_to_entry_no, applied_from_entry_no)`,
-		fmt.Sprintf("%s$Item_Application_Entry$item_ledger_entry", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Item_Application_Entry")+"$item_ledger_entry", tableName)); err != nil {
 		return fmt.Errorf("failed to create index item_ledger_entry: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (document_no, posting_date)`,
-		fmt.Sprintf("%s$Item_Application_Entry$document", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Item_Application_Entry")+"$document", tableName)); err != nil {
 		return fmt.Errorf("failed to create index document: %w", err)
 	}
 	var keys []sift.Key

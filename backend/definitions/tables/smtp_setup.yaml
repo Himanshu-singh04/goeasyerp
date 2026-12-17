@@ -1,6 +1,7 @@
 table:
   id: 409
   name: "SMTP_Setup"
+  protected: true            # every write is checked, also without triggers (CheckWrite); closed to apps
   global: true         # Global table - no company prefix (system-wide mail configuration)
   setup_table: true    # singleton: a single record with a blank Primary Key
   fields:

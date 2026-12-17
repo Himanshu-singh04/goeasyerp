@@ -17,6 +17,7 @@ import (
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/pages"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
+	"github.com/hansjlachmann/goeasyerp/internal/trusted"
 )
 
 // CheckObjectNumbers returns an error listing every table, page, report and codeunit (registered
@@ -92,7 +93,7 @@ func SyncInstalledApps(db database.Executor, dbType database.DBType, installed [
 		var rec gtables.InstalledApp
 		rec.InitWithDBType(db, "", dbType)
 		if rec.Get(types.NewText(id)) {
-			err := rec.DeleteOrError(false)
+			err := trusted.Run(func() error { return rec.DeleteOrError(false) })
 			if err != nil {
 				return fmt.Errorf("installed app %s: %w", id, err)
 			}
@@ -121,13 +122,14 @@ func SyncInstalledApps(db database.Executor, dbType database.DBType, installed [
 			continue
 		}
 		rec.Updated_at = now
-		ok := exists && rec.Modify(true) || !exists && rec.Insert(true)
-		if !ok {
-			err := rec.TriggerError()
-			if err != nil {
-				return fmt.Errorf("installed app %s: %w", a.Name, err)
+		err := trusted.Run(func() error {
+			if exists {
+				return rec.ModifyOrError(true)
 			}
-			return fmt.Errorf("installed app %s could not be saved", a.Name)
+			return rec.InsertOrError(true)
+		})
+		if err != nil {
+			return fmt.Errorf("installed app %s: %w", a.Name, err)
 		}
 	}
 	return nil

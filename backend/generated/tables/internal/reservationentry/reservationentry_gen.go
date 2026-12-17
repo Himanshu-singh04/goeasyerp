@@ -797,37 +797,37 @@ func (t *ReservationEntry) SyncKeys(db database.Executor, company string, dbType
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (entry_no)`,
-		fmt.Sprintf("%s$Reservation_Entry$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Reservation_Entry")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (reservation_status, item_no, variant_code, location_code, expected_receipt_date, for_type, for_subtype, for_id, for_batch_name, for_prod_order_line, for_ref_no, from_type, from_subtype, from_id, from_batch_name, from_prod_order_line, from_ref_no)`,
-		fmt.Sprintf("%s$Reservation_Entry$status_item_for", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Reservation_Entry")+"$status_item_for", tableName)); err != nil {
 		return fmt.Errorf("failed to create index status_item_for: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (reservation_status, item_no, variant_code, location_code, from_type, from_subtype, expected_receipt_date)`,
-		fmt.Sprintf("%s$Reservation_Entry$status_item_from", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Reservation_Entry")+"$status_item_from", tableName)); err != nil {
 		return fmt.Errorf("failed to create index status_item_from: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (reservation_status, for_type, for_subtype, for_id, for_batch_name, for_prod_order_line, for_ref_no, expected_receipt_date)`,
-		fmt.Sprintf("%s$Reservation_Entry$status_for", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Reservation_Entry")+"$status_for", tableName)); err != nil {
 		return fmt.Errorf("failed to create index status_for: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (reservation_status, from_type, from_subtype, from_id, from_batch_name, from_prod_order_line, from_ref_no, shipment_date)`,
-		fmt.Sprintf("%s$Reservation_Entry$status_from", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Reservation_Entry")+"$status_from", tableName)); err != nil {
 		return fmt.Errorf("failed to create index status_from: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (reservation_status, item_no, valid_to_date)`,
-		fmt.Sprintf("%s$Reservation_Entry$status_item_valid_to", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Reservation_Entry")+"$status_item_valid_to", tableName)); err != nil {
 		return fmt.Errorf("failed to create index status_item_valid_to: %w", err)
 	}
 	var keys []sift.Key

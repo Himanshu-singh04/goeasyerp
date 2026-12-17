@@ -1108,49 +1108,49 @@ func (t *Vendor) SyncKeys(db database.Executor, company string, dbType database.
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (no)`,
-		fmt.Sprintf("%s$Vendor$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Vendor")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (search_name)`,
-		fmt.Sprintf("%s$Vendor$search_name", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Vendor")+"$search_name", tableName)); err != nil {
 		return fmt.Errorf("failed to create index search_name: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (vendor_posting_group)`,
-		fmt.Sprintf("%s$Vendor$vendor_posting_group", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Vendor")+"$vendor_posting_group", tableName)); err != nil {
 		return fmt.Errorf("failed to create index vendor_posting_group: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (priority)`,
-		fmt.Sprintf("%s$Vendor$priority", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Vendor")+"$priority", tableName)); err != nil {
 		return fmt.Errorf("failed to create index priority: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (currency_code)`,
-		fmt.Sprintf("%s$Vendor$currency_code", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Vendor")+"$currency_code", tableName)); err != nil {
 		return fmt.Errorf("failed to create index currency_code: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (country_code)`,
-		fmt.Sprintf("%s$Vendor$country_code", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Vendor")+"$country_code", tableName)); err != nil {
 		return fmt.Errorf("failed to create index country_code: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (gen_bus_posting_group)`,
-		fmt.Sprintf("%s$Vendor$gen_bus_posting_group", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Vendor")+"$gen_bus_posting_group", tableName)); err != nil {
 		return fmt.Errorf("failed to create index gen_bus_posting_group: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (purchaser_code)`,
-		fmt.Sprintf("%s$Vendor$purchaser_code", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Vendor")+"$purchaser_code", tableName)); err != nil {
 		return fmt.Errorf("failed to create index purchaser_code: %w", err)
 	}
 	var keys []sift.Key

@@ -31,6 +31,7 @@ import (
 
 	// The table triggers (business logic) run for the records written here
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/tables"
+	"github.com/hansjlachmann/goeasyerp/internal/trusted"
 )
 
 //go:embed data/*.yaml
@@ -704,7 +705,8 @@ func markDemoCompany(exec database.Executor, company string, dbType database.DBT
 		return nil
 	}
 	companyRec.Demo_company = true
-	return companyRec.ModifyOrError(false)
+	// the company is marked whoever runs the demo
+	return trusted.Run(func() error { return companyRec.ModifyOrError(false) })
 }
 
 func insertSetup(exec database.Executor, company string, dbType database.DBType, setup setupData, counts *Counts, p *progress) error {

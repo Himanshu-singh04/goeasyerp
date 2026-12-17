@@ -14,6 +14,7 @@ import (
 	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
+	"github.com/hansjlachmann/goeasyerp/internal/trusted"
 )
 
 // aISkillLogic is the business logic of table 2000000164 AI_Skill: one kind of job an AI
@@ -27,43 +28,32 @@ func init() {
 	functions.Register("table", gtables.AISkillTableName, "ResetToDefault", functions.For(AISkillResetToDefault), functions.WithDialog())
 }
 
-// OnInsert: SUPER only; the lists are checked (also when written without validating them)
+// CheckWrite: SUPER only
+func (aISkillLogic) CheckWrite(rec *gtables.AISkill, change ftables.ChangeType) error {
+	return aiSuperOnly()
+}
+
+// OnInsert: the lists are checked (also when written without validating them)
 func (aISkillLogic) OnInsert(rec *gtables.AISkill) error {
-	err := aiSuperOnly()
-	if err != nil {
-		return err
-	}
 	return checkAISkillLists(rec)
 }
 
 // OnModify: as OnInsert
 func (aISkillLogic) OnModify(rec *gtables.AISkill) error {
-	err := aiSuperOnly()
-	if err != nil {
-		return err
-	}
 	return checkAISkillLists(rec)
 }
 
-// OnDelete: SUPER only; a built-in skill stays (the generated Delete refuses a skill an agent
+// OnDelete: a built-in skill stays (the generated Delete refuses a skill an agent
 // has)
 func (aISkillLogic) OnDelete(rec *gtables.AISkill) error {
-	err := aiSuperOnly()
-	if err != nil {
-		return err
-	}
 	if rec.Built_in {
 		return apperrors.AISkillBuiltInDelete(rec.Code.String())
 	}
 	return nil
 }
 
-// OnRename: SUPER only; a built-in skill keeps its code (Reset to Default finds it by it)
+// OnRename: a built-in skill keeps its code (Reset to Default finds it by it)
 func (aISkillLogic) OnRename(rec *gtables.AISkill) error {
-	err := aiSuperOnly()
-	if err != nil {
-		return err
-	}
 	xRec := rec.XRec()
 	if xRec.Built_in {
 		return apperrors.AISkillBuiltInDelete(xRec.Code.String())
@@ -326,8 +316,9 @@ func EnsureBuiltInAISkills(db database.Executor, dbType database.DBType) error {
 		skill.Init()
 		skill.Code = types.NewCode(builtIn.Code)
 		setAISkillDefaults(skill, builtIn)
-		if !skill.Insert(false) {
-			return skill.TriggerError()
+		err := trusted.Run(func() error { return skill.InsertOrError(false) })
+		if err != nil {
+			return err
 		}
 	}
 	return nil

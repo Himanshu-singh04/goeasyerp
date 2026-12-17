@@ -8,6 +8,7 @@ import (
 
 	"golang.org/x/crypto/bcrypt"
 
+	fcodeunits "github.com/hansjlachmann/goeasyerp/backend/foundation/codeunits"
 	apperrors "github.com/hansjlachmann/goeasyerp/backend/foundation/errors"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/session"
 	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
@@ -20,20 +21,44 @@ type userLogic struct{}
 
 func init() { gtables.RegisterUserLogic(userLogic{}) }
 
+// CheckWrite: a user is created with the permission to insert users; another user is changed,
+// renamed or deleted (password, active …) only by a SUPER user of every company where that user
+// has roles (securityadmin.go); users change their own record
+func (userLogic) CheckWrite(rec *gtables.User, change ftables.ChangeType) error {
+	if change == ftables.ChangeInsertion {
+		if !fcodeunits.HasPermission(gtables.UserTableName, session.PermInsert) {
+			return apperrors.ProtectedTable(gtables.UserTableName)
+		}
+		return nil
+	}
+	// the record as read and as written: both must be one the user may change
+	oldID := rec.XRec().User_id.String()
+	if oldID != "" && oldID != rec.User_id.String() {
+		err := checkUserAdmin(rec, oldID)
+		if err != nil {
+			return err
+		}
+	}
+	err := checkUserAdmin(rec, rec.User_id.String())
+	if err != nil {
+		return err
+	}
+	if change == ftables.ChangeDeletion {
+		session.SecurityChanged()
+	}
+	return nil
+}
+
 // OnInsert keeps Kind and API Only in step
 func (userLogic) OnInsert(rec *gtables.User) error {
 	syncUserKind(rec)
 	return nil
 }
 
-// OnModify: another user is changed (password, active …) only by a SUPER user of every company
-// where that user has roles (securityadmin.go); users change their own record
+// OnModify keeps Kind and API Only in step and logs a user out everywhere who is deactivated or
+// got another password
 func (userLogic) OnModify(rec *gtables.User) error {
 	xRec := rec.XRec()
-	err := checkUserAdmin(rec, xRec.User_id.String())
-	if err != nil {
-		return err
-	}
 	syncUserKind(rec)
 	revokeUserSessions(rec, xRec)
 	return nil
@@ -105,11 +130,6 @@ func userIsSuperAnywhere(src ftables.Source, userID string) bool {
 	return member.FindFirst()
 }
 
-// OnRename: as OnModify
-func (userLogic) OnRename(rec *gtables.User) error {
-	return checkUserAdmin(rec, rec.XRec().User_id.String())
-}
-
 // checkUserAdmin refuses changing another user without being SUPER wherever that user has
 // roles
 func checkUserAdmin(rec *gtables.User, userID string) error {
@@ -128,11 +148,6 @@ func checkUserAdmin(rec *gtables.User, userID string) error {
 // characters (*, |, ..) cannot widen the delete. An installed theme nobody has any more
 // stays until it is deleted on the Themes page.
 func (userLogic) OnDelete(rec *gtables.User) error {
-	err := checkUserAdmin(rec, rec.User_id.String())
-	if err != nil {
-		return err
-	}
-	session.SecurityChanged()
 	db, dbType, userID := rec.GetDB(), rec.GetDBType(), rec.User_id.String()
 
 	var prefs gtables.UserPreferences

@@ -10,6 +10,7 @@ import (
 	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
+	"github.com/hansjlachmann/goeasyerp/internal/trusted"
 )
 
 // A production copy for development: a copy of a production database is loaded into a
@@ -67,6 +68,16 @@ func (e *DevCopyVersionError) Error() string {
 // and sets what their triggers would: a deactivated user's Sessions Valid From. The server is
 // not running while it runs, so no session cache needs telling.
 func PrepareDevelopmentCopy(db database.Executor, dbType database.DBType, opts DevCopyOptions) (DevCopySummary, error) {
+	var summary DevCopySummary
+	err := trusted.Run(func() error { // a command of the server's administrator: no user
+		var err error
+		summary, err = prepareDevelopmentCopy(db, dbType, opts)
+		return err
+	})
+	return summary, err
+}
+
+func prepareDevelopmentCopy(db database.Executor, dbType database.DBType, opts DevCopyOptions) (DevCopySummary, error) {
 	var summary DevCopySummary
 	summary.Version = opts.Version
 	src := ftables.DBSource(db, "", dbType)

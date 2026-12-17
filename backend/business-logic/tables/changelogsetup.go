@@ -1,6 +1,7 @@
 package tables
 
 import (
+	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
 )
 
@@ -10,23 +11,8 @@ type changeLogSetupLogic struct{}
 
 func init() { gtables.RegisterChangeLogSetupLogic(changeLogSetupLogic{}) }
 
-// OnInsert runs before a new record is inserted
-func (changeLogSetupLogic) OnInsert(rec *gtables.ChangeLogSetup) error {
-	return changeLogSetupChange()
-}
-
-// OnModify runs before a record is modified
-func (changeLogSetupLogic) OnModify(rec *gtables.ChangeLogSetup) error {
-	return changeLogSetupChange()
-}
-
-// OnDelete runs before a record is deleted
-func (changeLogSetupLogic) OnDelete(rec *gtables.ChangeLogSetup) error {
-	return changeLogSetupChange()
-}
-
-// OnRename runs before a primary key field is changed (rec.OldValue has the old value)
-func (changeLogSetupLogic) OnRename(rec *gtables.ChangeLogSetup) error {
+// CheckWrite: SUPER only; the change log reads its setup again
+func (changeLogSetupLogic) CheckWrite(rec *gtables.ChangeLogSetup, change ftables.ChangeType) error {
 	return changeLogSetupChange()
 }
 

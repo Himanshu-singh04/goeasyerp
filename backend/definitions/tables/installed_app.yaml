@@ -1,6 +1,7 @@
 table:
   id: 2000000153
   name: Installed_App
+  protected: true            # every write is checked, also without triggers (CheckWrite); closed to apps
   caption: Installed App
   description: The apps installed in this database one row per application.yaml, written at startup
   global: true

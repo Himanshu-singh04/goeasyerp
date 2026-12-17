@@ -7,8 +7,10 @@ import (
 
 	apperrors "github.com/hansjlachmann/goeasyerp/backend/foundation/errors"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/mail"
+	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
+	"github.com/hansjlachmann/goeasyerp/internal/trusted"
 )
 
 // aIAgentLogic is the business logic of table 2000000163 AI_Agent: a user of kind AI Agent the
@@ -17,6 +19,11 @@ import (
 type aIAgentLogic struct{}
 
 func init() { gtables.RegisterAIAgentLogic(aIAgentLogic{}) }
+
+// CheckWrite: SUPER only
+func (aIAgentLogic) CheckWrite(rec *gtables.AIAgent, change ftables.ChangeType) error {
+	return aiSuperOnly()
+}
 
 // aiModelPrices: what a model costs, in USD per million tokens — input, output, cache read,
 // cache write (5 minutes). A model the list knows fills the agent's prices; another model
@@ -28,39 +35,25 @@ var aiModelPrices = map[string][4]string{
 	"claude-haiku-5-5":  {"0.1", "0.5", "0.01", "0.125"},
 }
 
-// OnInsert: SUPER only; an active agent has what it needs to run
+// OnInsert: an active agent has what it needs to run
 func (aIAgentLogic) OnInsert(rec *gtables.AIAgent) error {
-	err := aiSuperOnly()
-	if err != nil {
-		return err
-	}
 	return checkAIAgentActive(rec)
 }
 
 // OnModify: as OnInsert
 func (aIAgentLogic) OnModify(rec *gtables.AIAgent) error {
-	err := aiSuperOnly()
-	if err != nil {
-		return err
-	}
 	return checkAIAgentActive(rec)
 }
 
-// OnDelete: SUPER only; the agent's skills go with it (its runs stay)
+// OnDelete: the agent's skills go with it (its runs stay)
 func (aIAgentLogic) OnDelete(rec *gtables.AIAgent) error {
-	err := aiSuperOnly()
-	if err != nil {
-		return err
-	}
 	agentSkill := gtables.NewAIAgentSkill(rec)
 	agentSkill.SetRange("agent_user_id", rec.User_id)
-	agentSkill.DeleteAll()
+	_ = trusted.Run(func() error {
+		agentSkill.DeleteAll()
+		return nil
+	})
 	return nil
-}
-
-// OnRename: SUPER only (the generated rename carries the new user ID to its skills)
-func (aIAgentLogic) OnRename(rec *gtables.AIAgent) error {
-	return aiSuperOnly()
 }
 
 // OnValidate_User_id: the user's name as the description when there is none

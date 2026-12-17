@@ -1,6 +1,7 @@
 table:
   id: 2000000158
   name: "Security_Event"
+  protected: true            # every write is checked, also without triggers (CheckWrite); closed to apps
   caption: Security Event
   global: true               # kept when a company is deleted or its demo data replaced
   posted: true               # written by the server itself; the table API does not insert, delete or rename

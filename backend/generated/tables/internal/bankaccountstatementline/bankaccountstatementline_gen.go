@@ -595,7 +595,7 @@ func (t *BankAccountStatementLine) SyncKeys(db database.Executor, company string
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (bank_account_no, statement_no, statement_line_no)`,
-		fmt.Sprintf("%s$Bank_Account_Statement_Line$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Bank_Account_Statement_Line")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	var keys []sift.Key

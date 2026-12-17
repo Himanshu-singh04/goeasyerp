@@ -611,13 +611,13 @@ func (t *TaxJurisdiction) SyncKeys(db database.Executor, company string, dbType 
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (code)`,
-		fmt.Sprintf("%s$Tax_Jurisdiction$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Tax_Jurisdiction")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (report_to_jurisdiction)`,
-		fmt.Sprintf("%s$Tax_Jurisdiction$report_to", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Tax_Jurisdiction")+"$report_to", tableName)); err != nil {
 		return fmt.Errorf("failed to create index report_to: %w", err)
 	}
 	var keys []sift.Key

@@ -514,6 +514,13 @@ no build takes them either. It refuses:
   companies (`ChangeCompany`), other users' rights (`SetCurrentAccess`, `SetCurrentContext`),
   tables on a database of the app's choosing (`InitWithDBType`, `InitTemporary`, `DBSource`), the
   balance check (`Consistent`), the environment (`Getenv`).
+- **The security and system tables:** users, roles and their permissions, companies, API tokens,
+  installed apps and their builds, packages and audit exceptions, the Job Queue, SMTP Setup, AI
+  providers, agents and skills, the change log and its setup, the security events (`gtables.User`,
+  `gtables.NewJobQueue`, `gtables.GetSMTPSetup`, `gtables.RegisterCompanyLogic` …), and the
+  functions that open any table by its name or number. `system.UserId()` gives the user's ID;
+  User Setup, Company Information and the job's log (`JobQueueEntry`) are open as before. The server
+  checks every write of these tables too, also one without triggers.
 - **Dot imports** (`import . "…"`), and `codeunits.Register`: an app's routines register with
   `codeunits.RegisterRoutine`.
 - **Record sources of its own:** a type of the app with a method `GetCompany`, `GetDB` or

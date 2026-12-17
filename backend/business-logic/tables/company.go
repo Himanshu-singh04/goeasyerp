@@ -8,6 +8,8 @@ import (
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/company"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/database"
 	apperrors "github.com/hansjlachmann/goeasyerp/backend/foundation/errors"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/session"
+	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
 )
@@ -17,11 +19,24 @@ type companyLogic struct{}
 
 func init() { gtables.RegisterCompanyLogic(companyLogic{}) }
 
-// OnInsert: a new company gets all the tables of a company, so a SUPER user only (code without
-// a user — setup, the first user, tests — may). The name prefixes every table of the company
-// ("name$Customer") and goes into SQL as part of their names: only a-z, 0-9, _ and - (lower
-// case, 2–50 characters), as a rename
-func (companyLogic) OnInsert(rec *gtables.Company) error {
+// CheckWrite: a company is created, renamed and deleted by a SUPER user only — a new one gets all
+// the tables of a company, deleting one drops all its data (the API drops its tables after the
+// delete). The name prefixes every table of the company ("name$Customer") and goes into SQL as
+// part of their names: a new or changed one is a-z, 0-9, _ and - only (lower case, 2–50
+// characters). The other fields take the permission to modify companies.
+func (companyLogic) CheckWrite(rec *gtables.Company, change ftables.ChangeType) error {
+	if change == ftables.ChangeDeletion {
+		if !fcodeunits.IsSuper() {
+			return apperrors.CompanyDeleteSuperOnly(rec.Name.String())
+		}
+		return nil
+	}
+	if change == ftables.ChangeModification && rec.Name == rec.XRec().Name {
+		if !fcodeunits.HasPermission(gtables.CompanyTableName, session.PermModify) {
+			return apperrors.ProtectedTable(gtables.CompanyTableName)
+		}
+		return nil
+	}
 	err := companySuperOnly()
 	if err != nil {
 		return err
@@ -34,36 +49,20 @@ func (companyLogic) OnInsert(rec *gtables.Company) error {
 	return nil
 }
 
-// OnDelete: deleting a company drops all its data (the API drops its tables after the delete):
-// a SUPER user only (code without a user — tests, setup — may)
-func (companyLogic) OnDelete(rec *gtables.Company) error {
-	access := fcodeunits.CurrentAccess()
-	if access != nil && !access.IsSuper {
-		return apperrors.CompanyDeleteSuperOnly(rec.Name.String())
-	}
-	return nil
-}
-
-// companySuperOnly refuses a user who is not SUPER to create or rename a company (code
-// without a user is allowed)
+// companySuperOnly refuses a user who is not SUPER to create or rename a company
 func companySuperOnly() error {
-	access := fcodeunits.CurrentAccess()
-	if access != nil && !access.IsSuper {
+	if !fcodeunits.IsSuper() {
 		return apperrors.CompanySuperOnly()
 	}
 	return nil
 }
 
-// OnRename (a SUPER user only, as creating and deleting): the name prefixes every table of the company ("name$Customer"), so the
+// OnRename (CheckWrite checked the user and the name): the name prefixes every table of the company ("name$Customer"), so the
 // company's data moves with it: its tables, indexes and sequences are renamed and its
 // indexes and SIFT totals built for the new name, in the transaction of the Modify (the
 // API's modifyInTransaction). The generated Modify then carries the name over to User
 // Member (table relation).
 func (companyLogic) OnRename(rec *gtables.Company) error {
-	err := companySuperOnly()
-	if err != nil {
-		return err
-	}
 	oldName := rec.XRec().Name.String()
 	newName, err := company.NormalizeName(rec.Name.String())
 	if err != nil {

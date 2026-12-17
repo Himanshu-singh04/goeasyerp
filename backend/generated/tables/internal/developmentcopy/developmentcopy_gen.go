@@ -22,6 +22,9 @@
 //	OnValidate_Users_deactivated(rec *gtables.DevelopmentCopy) error
 //	OnValidate_Tokens_revoked(rec *gtables.DevelopmentCopy) error
 //	OnValidate_Ai_agents_stopped(rec *gtables.DevelopmentCopy) error
+//
+// A protected table: CheckWrite(rec *gtables.DevelopmentCopy, change tables.ChangeType) error of the
+// base application's logic decides about every write, also without triggers (checkWrite).
 package developmentcopy
 
 import (
@@ -39,6 +42,7 @@ import (
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/shared"
+	"github.com/hansjlachmann/goeasyerp/internal/trusted"
 )
 
 // DevelopmentCopy represents Table 2000000169: Development_Copy
@@ -239,6 +243,9 @@ type (
 	DevelopmentCopyOnBeforeRename interface {
 		OnBeforeRename(rec *DevelopmentCopy, handled *bool) error
 	}
+	DevelopmentCopyCheckWrite interface {
+		CheckWrite(rec *DevelopmentCopy, change tables.ChangeType) error
+	}
 )
 
 // developmentCopyLogic is the registered business logic of Development_Copy, in
@@ -256,6 +263,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterDevelopmentCopyLogic(logic any) {
+	if app := extensions.Current(); app != "" {
+		fmt.Printf("Error: app %s: its logic of Development_Copy is not used (a table only the base application has logic for)\n", app)
+		return
+	}
 	shared.CheckLogic(DevelopmentCopyTableName, "DevelopmentCopy", logic, developmentCopyTrigger)
 	developmentCopyLogic = append(developmentCopyLogic, logic)
 	developmentCopyLogicApp = append(developmentCopyLogicApp, extensions.Current())
@@ -307,6 +318,24 @@ func (t *DevelopmentCopy) registeredLogic() []any {
 		return t.logic
 	}
 	return extensions.EnabledLogic(developmentCopyLogic, developmentCopyLogicApp)
+}
+
+// checkWrite: the table is protected (protected: true) — every write needs the consent of the
+// base application's CheckWrite, whatever triggers run; it may set fields too. A table without
+// one is written by internal work only (package trusted). Temporary records are not checked.
+func (t *DevelopmentCopy) checkWrite(change tables.ChangeType) error {
+	if t.temp != nil || trusted.Is() {
+		return nil
+	}
+	for _, l := range developmentCopyLogic {
+		if check, ok := l.(DevelopmentCopyCheckWrite); ok {
+			return check.CheckWrite(t, change)
+		}
+	}
+	if trusted.WithoutUser() {
+		return nil
+	}
+	return apperrors.ProtectedTable(DevelopmentCopyTableName)
 }
 
 // runOnInsert runs the OnInsert triggers, then the field checks of the definition
@@ -678,9 +707,19 @@ func (t *DevelopmentCopy) GetByPK(primary_key types.Code) bool {
 func (t *DevelopmentCopy) Insert(runTrigger bool) bool {
 	// OnInsert trigger of the business logic, then the field checks of the definition
 	t.triggerErr = nil
+	if err := t.checkWrite(tables.ChangeInsertion); err != nil {
+		t.triggerErr = err
+		return false
+	}
 	if runTrigger {
 		if err := t.runOnInsert(); err != nil {
 			fmt.Printf("Error: OnInsert trigger failed: %v\n", err)
+			t.triggerErr = err
+			return false
+		}
+	}
+	if runTrigger { // again, after the triggers
+		if err := t.checkWrite(tables.ChangeInsertion); err != nil {
 			t.triggerErr = err
 			return false
 		}
@@ -718,6 +757,15 @@ func (t *DevelopmentCopy) InsertAll(records []*DevelopmentCopy, runTrigger bool)
 				return &tables.BatchInsertError{Index: i, Trigger: true, Err: err}
 			}
 		}
+		if t.temp == nil {
+			if r.db == nil { // the check reads the receiver's database
+				r.db, r.company, r.dbType = t.db, t.company, t.dbType
+			}
+			if err := r.checkWrite(tables.ChangeInsertion); err != nil {
+				r.triggerErr = err
+				return &tables.BatchInsertError{Index: i, Trigger: true, Err: err}
+			}
+		}
 		rows = append(rows, developmentCopyFields.RowValues(r.fieldRef))
 	}
 	tableName := DevelopmentCopyTableName
@@ -728,6 +776,10 @@ func (t *DevelopmentCopy) InsertAll(records []*DevelopmentCopy, runTrigger bool)
 func (t *DevelopmentCopy) Modify(runTrigger bool) bool {
 	// OnModify trigger of the business logic, then the field checks of the definition
 	t.triggerErr = nil
+	if err := t.checkWrite(tables.ChangeModification); err != nil {
+		t.triggerErr = err
+		return false
+	}
 	if runTrigger {
 		if err := t.runOnModify(); err != nil {
 			fmt.Printf("Error: OnModify trigger failed: %v\n", err)
@@ -741,6 +793,12 @@ func (t *DevelopmentCopy) Modify(runTrigger bool) bool {
 	if runTrigger && keyChanged {
 		if err := t.runOnRename(); err != nil {
 			fmt.Printf("Error: OnRename trigger failed: %v\n", err)
+			t.triggerErr = err
+			return false
+		}
+	}
+	if runTrigger { // again, after the triggers
+		if err := t.checkWrite(tables.ChangeModification); err != nil {
 			t.triggerErr = err
 			return false
 		}
@@ -782,6 +840,10 @@ func (t *DevelopmentCopy) SetDB(db database.Executor) {
 func (t *DevelopmentCopy) Delete(runTrigger bool) bool {
 	// OnDelete trigger of the business logic
 	t.triggerErr = nil
+	if err := t.checkWrite(tables.ChangeDeletion); err != nil {
+		t.triggerErr = err
+		return false
+	}
 	if runTrigger {
 		if err := t.runOnDelete(); err != nil {
 			fmt.Printf("Error: OnDelete trigger failed: %v\n", err)
@@ -1010,12 +1072,24 @@ func (t *DevelopmentCopy) IsEmpty() bool {
 // ModifyAll updates a field for all records matching current filters
 // Returns the number of records modified
 func (t *DevelopmentCopy) ModifyAll(fieldName string, newValue interface{}) int {
+	// many records at once cannot be checked one by one: internal work only
+	if t.temp == nil && !trusted.WithoutUser() {
+		t.triggerErr = apperrors.ProtectedTable(DevelopmentCopyTableName)
+		fmt.Printf("Error: ModifyAll of Development_Copy: refused (protected table)\n")
+		return 0
+	}
 	return t.rec().ModifyAll(fieldName, newValue)
 }
 
 // DeleteAll deletes all records matching current filters
 // Returns the number of records deleted
 func (t *DevelopmentCopy) DeleteAll() int {
+	// many records at once cannot be checked one by one: internal work only
+	if t.temp == nil && !trusted.WithoutUser() {
+		t.triggerErr = apperrors.ProtectedTable(DevelopmentCopyTableName)
+		fmt.Printf("Error: DeleteAll of Development_Copy: refused (protected table)\n")
+		return 0
+	}
 	return t.rec().DeleteAll()
 }
 

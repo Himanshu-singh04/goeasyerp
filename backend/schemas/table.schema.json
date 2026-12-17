@@ -387,6 +387,10 @@
           "description": "Written by posting only (ledger entries, registers)",
           "type": "boolean"
         },
+        "protected": {
+          "description": "Protected: a security or system table (users, roles, permissions, tokens, apps …) — every write, with or without triggers, is checked by the base application's CheckWrite; an app registers no logic on it",
+          "type": "boolean"
+        },
         "refuse_delete_when_used": {
           "description": "RefuseDeleteWhenUsed: a delete with triggers is refused while a record refers to this one: \"all\" (any record, for codes such as Payment Terms) or \"current\" (not posted entries and documents: for master data whose OnDelete deals with its entries)",
           "enum": [

@@ -1,6 +1,7 @@
 table:
   id: 2000000156
   name: App_Build_Setup
+  protected: true            # every write is checked, also without triggers (CheckWrite); closed to apps
   caption: App Build Setup
   description: "App Build Setup: how this installation builds its extension apps — by its own builder (Build Apps; the default) or by a CI pipeline (the installation repository's workflow reads Build List's apps.yaml) — and whether apps may be uploaded"
   global: true

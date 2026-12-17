@@ -1,6 +1,7 @@
 table:
   id: 403
   name: Change_Log_Setup_Table
+  protected: true            # every write is checked, also without triggers (CheckWrite); closed to apps
   caption: Change Log Setup (Table)
   description: "Change Log Setup (Table) (S47): per table which insertions, modifications and deletions the change log records — none, some fields (Change Log Setup (Field)) or all fields. A table with a line here is no longer logged by the built-in list. SUPER users only."
   global: true

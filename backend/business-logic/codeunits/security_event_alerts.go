@@ -15,6 +15,7 @@ import (
 	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
+	"github.com/hansjlachmann/goeasyerp/internal/trusted"
 )
 
 // SecurityEventAlerts - Codeunit 909: Security Event Alerts (S48)
@@ -225,13 +226,19 @@ func (c *SecurityEventAlerts) markChecked(src ftables.Source, lastEntryNo, keepD
 	if lastEntryNo > 0 {
 		securityEvent.SetRange("checked", false)
 		securityEvent.SetFilter("entry_no", fmt.Sprintf("..%d", lastEntryNo))
-		securityEvent.ModifyAll("checked", true)
+		_ = trusted.Run(func() error {
+			securityEvent.ModifyAll("checked", true)
+			return nil
+		})
 	}
 	if keepDays > 0 {
 		securityEvent.Reset()
 		before := time.Now().AddDate(0, 0, -keepDays).UTC().Format("2006-01-02T15:04:05")
 		securityEvent.SetFilter("occurred_at", ".."+before)
-		securityEvent.DeleteAll()
+		_ = trusted.Run(func() error {
+			securityEvent.DeleteAll()
+			return nil
+		})
 	}
 	return nil
 }

@@ -1,6 +1,7 @@
 table:
   id: 2000000160
   name: "API_Token"
+  protected: true            # every write is checked, also without triggers (CheckWrite); closed to apps
   caption: API Token
   global: true               # one company's token is still kept when another company is deleted
   posted: true               # written by routine 910 only; the table API does not insert, change, delete or rename

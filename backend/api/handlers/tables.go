@@ -25,6 +25,7 @@ import (
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/session"
 	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
+	"github.com/hansjlachmann/goeasyerp/internal/trusted"
 )
 
 // CompanyInitializer can create company-scoped tables for a newly inserted company.
@@ -93,7 +94,7 @@ func (h *TablesHandler) ensureSetupRecord(tableName, company string) {
 	if err != nil {
 		return
 	}
-	_ = blank.Insert(false)
+	_ = trusted.Run(func() error { return blank.InsertOrError(false) })
 }
 
 // parseRecordKey parses a URL record ID into the appropriate type for table.Get()

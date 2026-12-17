@@ -474,13 +474,13 @@ func (t *Phase) SyncKeys(db database.Executor, company string, dbType database.D
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (code)`,
-		fmt.Sprintf("%s$Phase$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Phase")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (search_code)`,
-		fmt.Sprintf("%s$Phase$search_code", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Phase")+"$search_code", tableName)); err != nil {
 		return fmt.Errorf("failed to create index search_code: %w", err)
 	}
 	var keys []sift.Key

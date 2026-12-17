@@ -1,6 +1,7 @@
 table:
   id: 472
   name: "Job_Queue"
+  protected: true            # every write is checked, also without triggers (CheckWrite); closed to apps
   fields:
     - name: no
       no: 1

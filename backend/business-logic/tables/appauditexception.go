@@ -17,12 +17,13 @@ type appAuditExceptionLogic struct{}
 
 func init() { gtables.RegisterAppAuditExceptionLogic(appAuditExceptionLogic{}) }
 
-// OnInsert: a SUPER user approves; who and when are recorded
+// CheckWrite: a user who is SUPER in all companies approves and withdraws
+func (appAuditExceptionLogic) CheckWrite(rec *gtables.AppAuditException, change ftables.ChangeType) error {
+	return appAuditSuperOnly(rec)
+}
+
+// OnInsert: who and when are recorded
 func (appAuditExceptionLogic) OnInsert(rec *gtables.AppAuditException) error {
-	err := appAuditSuperOnly(rec)
-	if err != nil {
-		return err
-	}
 	if !appaudit.CanExcept(rec.Rule.String()) {
 		return apperrors.AppAuditCannotExcept(rec.Rule.String())
 	}
@@ -32,27 +33,14 @@ func (appAuditExceptionLogic) OnInsert(rec *gtables.AppAuditException) error {
 	return nil
 }
 
-// OnModify: only the reason changes (the key is the approval)
-func (appAuditExceptionLogic) OnModify(rec *gtables.AppAuditException) error {
-	return appAuditSuperOnly(rec)
-}
-
-// OnDelete: a SUPER user withdraws the approval
+// OnDelete: the approval is withdrawn
 func (appAuditExceptionLogic) OnDelete(rec *gtables.AppAuditException) error {
-	err := appAuditSuperOnly(rec)
-	if err != nil {
-		return err
-	}
 	recordAppAuditException(rec, "withdrawn")
 	return nil
 }
 
 // OnRename: an approval is not moved to another app, version, source or finding
 func (appAuditExceptionLogic) OnRename(rec *gtables.AppAuditException) error {
-	err := appAuditSuperOnly(rec)
-	if err != nil {
-		return err
-	}
 	if !appaudit.CanExcept(rec.Rule.String()) {
 		return apperrors.AppAuditCannotExcept(rec.Rule.String())
 	}
@@ -60,7 +48,7 @@ func (appAuditExceptionLogic) OnRename(rec *gtables.AppAuditException) error {
 	return nil
 }
 
-// appAuditSuperOnly refuses a user who is not SUPER in all companies (code without a user may):
+// appAuditSuperOnly refuses a user who is not SUPER in all companies:
 // the approved code runs in every company
 func appAuditSuperOnly(src ftables.Source) error {
 	if !SuperInAllCompanies(src) {

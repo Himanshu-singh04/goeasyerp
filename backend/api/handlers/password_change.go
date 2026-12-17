@@ -13,6 +13,7 @@ import (
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/session"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
+	"github.com/hansjlachmann/goeasyerp/internal/trusted"
 )
 
 // ChangePassword lets the logged-in user change their own password (S38): the current password
@@ -55,7 +56,8 @@ func (h *AuthHandler) ChangePassword(c *fiber.Ctx) error {
 	// every token issued so far ends (other browsers, a copied cookie); this one is issued anew
 	// below, in this second or later, so it stays good
 	user.Sessions_valid_from = types.NewDateTimeFromTime(time.Now().Truncate(time.Second))
-	if !user.Modify(false) {
+	// the user proved the current password
+	if trusted.Run(func() error { return user.ModifyOrError(false) }) != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(apitypes.NewErrorResponse(apperrors.TableModifyFailed(gtables.UserTableName, userID).Message(language)))
 	}
 	logins.succeeded(userID, address)

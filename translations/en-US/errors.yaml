@@ -49,6 +49,7 @@ errors:
   ERR_TOO_MANY_JOBS: "You already have %1 routines or reports running. Wait until one of them has finished, or close its window, and try again."
   ERR_INCONSISTENT: "The transaction cannot be completed because it would leave inconsistencies in: %1. Nothing was saved."
   ERR_POSTED_TABLE: "%1 is written by posting only: its records cannot be entered, deleted or renamed."
+  ERR_PROTECTED_TABLE: "You do not have permission to change %1."
   ERR_GL_NOT_BALANCED: "The transaction cannot be completed because the G/L entries do not balance: document %1 on %2 is off by %3. Nothing was saved."
   ERR_GL_CHECK_FAILED: "The G/L check found problems: posting dates that do not balance: %1, transactions that do not balance: %2, gaps in the entry numbers: %3, register problems: %4."
   ERR_SECURITY_EVENTS_FOUND: "The security events need your attention: events to look at: %1, users with many refused requests: %2, failed logins: %3."

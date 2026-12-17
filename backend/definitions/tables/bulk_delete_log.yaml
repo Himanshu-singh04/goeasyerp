@@ -1,6 +1,7 @@
 table:
   id: 2000000157
   name: "Bulk_Delete_Log"
+  protected: true            # every write is checked, also without triggers (CheckWrite); closed to apps
   caption: Bulk Delete Log
   global: true               # kept when a company is deleted or its demo data replaced
   posted: true               # written by the delete itself; the table API does not insert, delete or rename

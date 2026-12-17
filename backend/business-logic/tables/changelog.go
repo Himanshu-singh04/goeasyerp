@@ -16,6 +16,7 @@ import (
 	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
+	"github.com/hansjlachmann/goeasyerp/internal/trusted"
 )
 
 // The change log (S47): which changes are recorded (Change Log Setup 402–404, read into memory
@@ -273,7 +274,7 @@ func writeChangeLogEntries(change ftables.Change, userID string, at time.Time) e
 		record.New_value = types.Text(system.CopyStr(f.New, 1, 250))
 		records = append(records, record)
 	}
-	return changeLogEntry.InsertAll(records, false)
+	return trusted.Run(func() error { return changeLogEntry.InsertAll(records, false) })
 }
 
 // englishCaption: the caption, or the name ("password_hash" → "Password Hash") when the
@@ -342,10 +343,8 @@ func EnsureChangeLogSequence(db *sql.DB, dbType database.DBType) error {
 }
 
 // changeLogSuperOnly refuses a change of the change log setup by a user who is not SUPER
-// (code without a user — setup, tests — may)
 func changeLogSuperOnly() error {
-	access := fcodeunits.CurrentAccess()
-	if access != nil && !access.IsSuper {
+	if !fcodeunits.IsSuper() {
 		return apperrors.ChangeLogSetupSuperOnly()
 	}
 	return nil

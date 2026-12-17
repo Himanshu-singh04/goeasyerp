@@ -64,6 +64,11 @@ func launchAppBundle(starting *appbundle.Starting) *appbundle.Starting {
 	}
 	if d.Maintenance {
 		log.Printf("app builds: the extension apps are not built for version %s yet — requesting their build and waiting in maintenance", base.Version)
+		// the builder may need a table it did not read before this version
+		err = database.GrantBuilder(db)
+		if err != nil {
+			log.Printf("app builds: database rights of the app builder: %v", err)
+		}
 		build, err := blapps.RequestUpgradeBuild(db, database.DBTypePostgres)
 		if err != nil {
 			log.Printf("app builds: requesting the build: %v", err)

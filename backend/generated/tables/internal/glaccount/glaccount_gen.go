@@ -1045,31 +1045,31 @@ func (t *GLAccount) SyncKeys(db database.Executor, company string, dbType databa
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (no)`,
-		fmt.Sprintf("%s$G_L_Account$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "G_L_Account")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (search_name)`,
-		fmt.Sprintf("%s$G_L_Account$search_name", company), tableName)); err != nil {
+		tables.CompanyTable(company, "G_L_Account")+"$search_name", tableName)); err != nil {
 		return fmt.Errorf("failed to create index search_name: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (reconciliation_account)`,
-		fmt.Sprintf("%s$G_L_Account$reconciliation_account", company), tableName)); err != nil {
+		tables.CompanyTable(company, "G_L_Account")+"$reconciliation_account", tableName)); err != nil {
 		return fmt.Errorf("failed to create index reconciliation_account: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (gen_bus_posting_group)`,
-		fmt.Sprintf("%s$G_L_Account$gen_bus_posting_group", company), tableName)); err != nil {
+		tables.CompanyTable(company, "G_L_Account")+"$gen_bus_posting_group", tableName)); err != nil {
 		return fmt.Errorf("failed to create index gen_bus_posting_group: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (gen_prod_posting_group)`,
-		fmt.Sprintf("%s$G_L_Account$gen_prod_posting_group", company), tableName)); err != nil {
+		tables.CompanyTable(company, "G_L_Account")+"$gen_prod_posting_group", tableName)); err != nil {
 		return fmt.Errorf("failed to create index gen_prod_posting_group: %w", err)
 	}
 	var keys []sift.Key

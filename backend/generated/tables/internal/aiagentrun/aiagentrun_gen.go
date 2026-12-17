@@ -735,31 +735,31 @@ func (t *AIAgentRun) SyncKeys(db database.Executor, company string, dbType datab
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (entry_no)`,
-		fmt.Sprintf("%s$AI_Agent_Run$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "AI_Agent_Run")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (agent_user_id, status)`,
-		fmt.Sprintf("%s$AI_Agent_Run$Agent", company), tableName)); err != nil {
+		tables.CompanyTable(company, "AI_Agent_Run")+"$Agent", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Agent: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (agent_user_id, message_id)`,
-		fmt.Sprintf("%s$AI_Agent_Run$Message", company), tableName)); err != nil {
+		tables.CompanyTable(company, "AI_Agent_Run")+"$Message", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Message: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (started_at)`,
-		fmt.Sprintf("%s$AI_Agent_Run$Started", company), tableName)); err != nil {
+		tables.CompanyTable(company, "AI_Agent_Run")+"$Started", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Started: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (first_record)`,
-		fmt.Sprintf("%s$AI_Agent_Run$recordid_first_record", company), tableName)); err != nil {
+		tables.CompanyTable(company, "AI_Agent_Run")+"$recordid_first_record", tableName)); err != nil {
 		return fmt.Errorf("failed to create index recordid_first_record: %w", err)
 	}
 	var keys []sift.Key

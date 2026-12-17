@@ -20,6 +20,9 @@
 //	OnValidate_Company(rec *gtables.SecurityEvent) error
 //	OnValidate_Details(rec *gtables.SecurityEvent) error
 //	OnValidate_Checked(rec *gtables.SecurityEvent) error
+//
+// A protected table: CheckWrite(rec *gtables.SecurityEvent, change tables.ChangeType) error of the
+// base application's logic decides about every write, also without triggers (checkWrite).
 package securityevent
 
 import (
@@ -37,6 +40,7 @@ import (
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/shared"
+	"github.com/hansjlachmann/goeasyerp/internal/trusted"
 )
 
 // ========================================
@@ -299,6 +303,9 @@ type (
 	SecurityEventOnBeforeRename interface {
 		OnBeforeRename(rec *SecurityEvent, handled *bool) error
 	}
+	SecurityEventCheckWrite interface {
+		CheckWrite(rec *SecurityEvent, change tables.ChangeType) error
+	}
 )
 
 // securityEventLogic is the registered business logic of Security_Event, in
@@ -316,6 +323,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterSecurityEventLogic(logic any) {
+	if app := extensions.Current(); app != "" {
+		fmt.Printf("Error: app %s: its logic of Security_Event is not used (a table only the base application has logic for)\n", app)
+		return
+	}
 	shared.CheckLogic(SecurityEventTableName, "SecurityEvent", logic, securityEventTrigger)
 	securityEventLogic = append(securityEventLogic, logic)
 	securityEventLogicApp = append(securityEventLogicApp, extensions.Current())
@@ -367,6 +378,24 @@ func (t *SecurityEvent) registeredLogic() []any {
 		return t.logic
 	}
 	return extensions.EnabledLogic(securityEventLogic, securityEventLogicApp)
+}
+
+// checkWrite: the table is protected (protected: true) — every write needs the consent of the
+// base application's CheckWrite, whatever triggers run; it may set fields too. A table without
+// one is written by internal work only (package trusted). Temporary records are not checked.
+func (t *SecurityEvent) checkWrite(change tables.ChangeType) error {
+	if t.temp != nil || trusted.Is() {
+		return nil
+	}
+	for _, l := range securityEventLogic {
+		if check, ok := l.(SecurityEventCheckWrite); ok {
+			return check.CheckWrite(t, change)
+		}
+	}
+	if trusted.WithoutUser() {
+		return nil
+	}
+	return apperrors.ProtectedTable(SecurityEventTableName)
 }
 
 // runOnInsert runs the OnInsert triggers, then the field checks of the definition
@@ -740,9 +769,19 @@ func (t *SecurityEvent) GetByPK(entry_no int) bool {
 func (t *SecurityEvent) Insert(runTrigger bool) bool {
 	// OnInsert trigger of the business logic, then the field checks of the definition
 	t.triggerErr = nil
+	if err := t.checkWrite(tables.ChangeInsertion); err != nil {
+		t.triggerErr = err
+		return false
+	}
 	if runTrigger {
 		if err := t.runOnInsert(); err != nil {
 			fmt.Printf("Error: OnInsert trigger failed: %v\n", err)
+			t.triggerErr = err
+			return false
+		}
+	}
+	if runTrigger { // again, after the triggers
+		if err := t.checkWrite(tables.ChangeInsertion); err != nil {
 			t.triggerErr = err
 			return false
 		}
@@ -780,6 +819,15 @@ func (t *SecurityEvent) InsertAll(records []*SecurityEvent, runTrigger bool) err
 				return &tables.BatchInsertError{Index: i, Trigger: true, Err: err}
 			}
 		}
+		if t.temp == nil {
+			if r.db == nil { // the check reads the receiver's database
+				r.db, r.company, r.dbType = t.db, t.company, t.dbType
+			}
+			if err := r.checkWrite(tables.ChangeInsertion); err != nil {
+				r.triggerErr = err
+				return &tables.BatchInsertError{Index: i, Trigger: true, Err: err}
+			}
+		}
 		rows = append(rows, securityEventFields.RowValues(r.fieldRef))
 	}
 	tableName := SecurityEventTableName
@@ -790,6 +838,10 @@ func (t *SecurityEvent) InsertAll(records []*SecurityEvent, runTrigger bool) err
 func (t *SecurityEvent) Modify(runTrigger bool) bool {
 	// OnModify trigger of the business logic, then the field checks of the definition
 	t.triggerErr = nil
+	if err := t.checkWrite(tables.ChangeModification); err != nil {
+		t.triggerErr = err
+		return false
+	}
 	if runTrigger {
 		if err := t.runOnModify(); err != nil {
 			fmt.Printf("Error: OnModify trigger failed: %v\n", err)
@@ -803,6 +855,12 @@ func (t *SecurityEvent) Modify(runTrigger bool) bool {
 	if runTrigger && keyChanged {
 		if err := t.runOnRename(); err != nil {
 			fmt.Printf("Error: OnRename trigger failed: %v\n", err)
+			t.triggerErr = err
+			return false
+		}
+	}
+	if runTrigger { // again, after the triggers
+		if err := t.checkWrite(tables.ChangeModification); err != nil {
 			t.triggerErr = err
 			return false
 		}
@@ -844,6 +902,10 @@ func (t *SecurityEvent) SetDB(db database.Executor) {
 func (t *SecurityEvent) Delete(runTrigger bool) bool {
 	// OnDelete trigger of the business logic
 	t.triggerErr = nil
+	if err := t.checkWrite(tables.ChangeDeletion); err != nil {
+		t.triggerErr = err
+		return false
+	}
 	if runTrigger {
 		if err := t.runOnDelete(); err != nil {
 			fmt.Printf("Error: OnDelete trigger failed: %v\n", err)
@@ -1072,12 +1134,24 @@ func (t *SecurityEvent) IsEmpty() bool {
 // ModifyAll updates a field for all records matching current filters
 // Returns the number of records modified
 func (t *SecurityEvent) ModifyAll(fieldName string, newValue interface{}) int {
+	// many records at once cannot be checked one by one: internal work only
+	if t.temp == nil && !trusted.WithoutUser() {
+		t.triggerErr = apperrors.ProtectedTable(SecurityEventTableName)
+		fmt.Printf("Error: ModifyAll of Security_Event: refused (protected table)\n")
+		return 0
+	}
 	return t.rec().ModifyAll(fieldName, newValue)
 }
 
 // DeleteAll deletes all records matching current filters
 // Returns the number of records deleted
 func (t *SecurityEvent) DeleteAll() int {
+	// many records at once cannot be checked one by one: internal work only
+	if t.temp == nil && !trusted.WithoutUser() {
+		t.triggerErr = apperrors.ProtectedTable(SecurityEventTableName)
+		fmt.Printf("Error: DeleteAll of Security_Event: refused (protected table)\n")
+		return 0
+	}
 	return t.rec().DeleteAll()
 }
 

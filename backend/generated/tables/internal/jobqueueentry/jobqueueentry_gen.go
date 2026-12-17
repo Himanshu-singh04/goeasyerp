@@ -570,13 +570,13 @@ func (t *JobQueueEntry) SyncKeys(db database.Executor, company string, dbType da
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (job_queue_no)`,
-		fmt.Sprintf("%s$Job_Queue_Entry$job_queue", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Job_Queue_Entry")+"$job_queue", tableName)); err != nil {
 		return fmt.Errorf("failed to create index job_queue: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (status)`,
-		fmt.Sprintf("%s$Job_Queue_Entry$status", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Job_Queue_Entry")+"$status", tableName)); err != nil {
 		return fmt.Errorf("failed to create index status: %w", err)
 	}
 	var keys []sift.Key

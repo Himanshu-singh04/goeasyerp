@@ -113,6 +113,7 @@ const (
 	ErrTooManyJobs              ErrorCode = "ERR_TOO_MANY_JOBS"
 	ErrInconsistent             ErrorCode = "ERR_INCONSISTENT"
 	ErrPostedTable              ErrorCode = "ERR_POSTED_TABLE"
+	ErrProtectedTable           ErrorCode = "ERR_PROTECTED_TABLE"
 	ErrGLNotBalanced            ErrorCode = "ERR_GL_NOT_BALANCED"
 	ErrGLCheckFailed            ErrorCode = "ERR_GL_CHECK_FAILED"
 	ErrSecurityEventsFound      ErrorCode = "ERR_SECURITY_EVENTS_FOUND"
@@ -1041,6 +1042,12 @@ func SecurityAlertParameter(part string) *AppError {
 // PreviewExpired: a posting preview that is no longer kept (or not the user's)
 func PreviewExpired() *AppError {
 	return raised(&AppError{Code: ErrPreviewExpired})
+}
+
+// ProtectedTable: a security or system table (protected: true) written by code that may not —
+// without a user who may, or many records at once
+func ProtectedTable(table string) *AppError {
+	return raised(&AppError{Code: ErrProtectedTable, Table: table, WithTableCaption: true})
 }
 
 // PostedTable: the records of a posted table (ledger entries, registers) are written by posting

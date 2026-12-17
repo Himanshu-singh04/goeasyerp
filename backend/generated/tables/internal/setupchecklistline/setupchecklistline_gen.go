@@ -585,19 +585,19 @@ func (t *SetupChecklistLine) SyncKeys(db database.Executor, company string, dbTy
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (line_no)`,
-		fmt.Sprintf("%s$Setup_Checklist_Line$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Setup_Checklist_Line")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (table_id)`,
-		fmt.Sprintf("%s$Setup_Checklist_Line$table", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Setup_Checklist_Line")+"$table", tableName)); err != nil {
 		return fmt.Errorf("failed to create index table: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (table_name)`,
-		fmt.Sprintf("%s$Setup_Checklist_Line$table_name", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Setup_Checklist_Line")+"$table_name", tableName)); err != nil {
 		return fmt.Errorf("failed to create index table_name: %w", err)
 	}
 	var keys []sift.Key

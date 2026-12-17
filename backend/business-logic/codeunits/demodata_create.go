@@ -106,13 +106,12 @@ func (c *DemoDataCreate) Run(record interface{}) (fcodeunits.Result, error) {
 }
 
 // checkReplace: the company's data may be replaced by new demo data — a demo company (Company
-// Demo Company), a SUPER user (no user: internal code), a run with a dialog
+// Demo Company), a SUPER user, a run with a dialog
 func (c *DemoDataCreate) checkReplace(ts *i18n.TranslationService, lang string) error {
 	if !demodata.IsDemoCompany(c.db, c.company, c.dbType) {
 		return errors.New(ts.MessageWithParams("DEMO_DATA_NOT_DEMO_COMPANY", lang, c.company))
 	}
-	access := fcodeunits.CurrentAccess()
-	if access != nil && !access.IsSuper {
+	if !fcodeunits.IsSuper() {
 		return errors.New(ts.MessageWithParams("DEMO_DATA_REPLACE_SUPER_ONLY", lang, c.company))
 	}
 	if !system.GuiAllowed() {

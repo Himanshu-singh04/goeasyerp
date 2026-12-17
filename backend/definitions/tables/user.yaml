@@ -1,6 +1,7 @@
 table:
   id: 2000000002
   name: User
+  protected: true            # every write is checked, also without triggers (CheckWrite); closed to apps
   caption: User
   description: System users with authentication
   global: true  # Global table - no company prefix

@@ -12,6 +12,7 @@ import (
 	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
+	"github.com/hansjlachmann/goeasyerp/internal/trusted"
 )
 
 // bulkDeleteLogLogic is the business logic of table 2000000157 Bulk_Delete_Log: a log of every
@@ -47,7 +48,7 @@ func LogBulkDelete(tx database.Executor, dbType database.DBType, userID, company
 	bulkDeleteLog.No_of_records = len(keys)
 	bulkDeleteLog.Filters = types.Text(system.CopyStr(filters, 1, 250))
 	bulkDeleteLog.Deleted_keys = data
-	return bulkDeleteLog.InsertOrError(false)
+	return trusted.Run(func() error { return bulkDeleteLog.InsertOrError(false) })
 }
 
 // BulkDeleteLogExportKeys gives the keys of a bulk delete's records as a text file, one key per

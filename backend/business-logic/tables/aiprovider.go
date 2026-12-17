@@ -16,6 +16,7 @@ import (
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/mail"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/securitylog"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/system"
+	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
 )
@@ -28,6 +29,11 @@ type aIProviderLogic struct{}
 func init() {
 	gtables.RegisterAIProviderLogic(aIProviderLogic{})
 	functions.Register("table", gtables.AIProviderTableName, "TestConnection", functions.For(AIProviderTestConnection))
+}
+
+// CheckWrite: SUPER only
+func (aIProviderLogic) CheckWrite(rec *gtables.AIProvider, change ftables.ChangeType) error {
+	return aiSuperOnly()
 }
 
 // NewAIProvider makes the provider's client (tests replace it with their fake service)
@@ -44,27 +50,6 @@ var NewAIProvider = func(rec *gtables.AIProvider) (llm.Provider, error) {
 
 // aiTestConnectionTimeout: how long Test Connection waits for the answer
 const aiTestConnectionTimeout = 60 * time.Second
-
-// OnInsert runs before a new record is inserted
-func (aIProviderLogic) OnInsert(rec *gtables.AIProvider) error {
-	return aiSuperOnly()
-}
-
-// OnModify runs before a record is modified
-func (aIProviderLogic) OnModify(rec *gtables.AIProvider) error {
-	return aiSuperOnly()
-}
-
-// OnDelete runs before a record is deleted (the generated Delete refuses a provider an agent
-// uses)
-func (aIProviderLogic) OnDelete(rec *gtables.AIProvider) error {
-	return aiSuperOnly()
-}
-
-// OnRename runs before a primary key field changes; rec.XRec() holds the old values
-func (aIProviderLogic) OnRename(rec *gtables.AIProvider) error {
-	return aiSuperOnly()
-}
 
 // OnValidate_Base_url: blank (the service's own address) or an https address without user,
 // query or fragment whose host is not an address the server refuses to connect to; a name is
@@ -135,10 +120,9 @@ func AIProviderTestConnection(rec *gtables.AIProvider) (fcodeunits.Result, error
 	return fcodeunits.Result{Success: true, Message: message, Refresh: true}, nil
 }
 
-// aiSuperOnly refuses a user who is not SUPER (code without a user — setup, tests — may)
+// aiSuperOnly refuses a user who is not SUPER
 func aiSuperOnly() error {
-	access := fcodeunits.CurrentAccess()
-	if access != nil && !access.IsSuper {
+	if !fcodeunits.IsSuper() {
 		return apperrors.AISuperOnly()
 	}
 	return nil

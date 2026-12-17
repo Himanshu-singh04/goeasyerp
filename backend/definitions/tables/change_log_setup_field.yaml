@@ -1,6 +1,7 @@
 table:
   id: 404
   name: Change_Log_Setup_Field
+  protected: true            # every write is checked, also without triggers (CheckWrite); closed to apps
   caption: Change Log Setup (Field)
   description: "Change Log Setup (Field) (S47): the fields of a table whose changes the change log records when the table's line says Some Fields. SUPER users only."
   global: true

@@ -1,6 +1,7 @@
 table:
   id: 402
   name: Change_Log_Setup
+  protected: true            # every write is checked, also without triggers (CheckWrite); closed to apps
   caption: Change Log Setup
   description: "Change Log Setup (S47): whether the change log records changes — of the tables set up in Change Log Setup (Table), and while a table has no line there, of the built-in list of security and money tables (users, roles, permissions, companies, apps, SMTP, bank accounts, posting setups and groups). SUPER users only."
   global: true

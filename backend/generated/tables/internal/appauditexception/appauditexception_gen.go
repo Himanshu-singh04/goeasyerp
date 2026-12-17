@@ -20,6 +20,9 @@
 //	OnValidate_Reason(rec *gtables.AppAuditException) error
 //	OnValidate_Approved_by(rec *gtables.AppAuditException) error
 //	OnValidate_Approved_at(rec *gtables.AppAuditException) error
+//
+// A protected table: CheckWrite(rec *gtables.AppAuditException, change tables.ChangeType) error of the
+// base application's logic decides about every write, also without triggers (checkWrite).
 package appauditexception
 
 import (
@@ -37,6 +40,7 @@ import (
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/shared"
+	"github.com/hansjlachmann/goeasyerp/internal/trusted"
 )
 
 // AppAuditException represents Table 2000000159: App_Audit_Exception
@@ -231,6 +235,9 @@ type (
 	AppAuditExceptionOnBeforeRename interface {
 		OnBeforeRename(rec *AppAuditException, handled *bool) error
 	}
+	AppAuditExceptionCheckWrite interface {
+		CheckWrite(rec *AppAuditException, change tables.ChangeType) error
+	}
 )
 
 // appAuditExceptionLogic is the registered business logic of App_Audit_Exception, in
@@ -248,6 +255,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterAppAuditExceptionLogic(logic any) {
+	if app := extensions.Current(); app != "" {
+		fmt.Printf("Error: app %s: its logic of App_Audit_Exception is not used (a table only the base application has logic for)\n", app)
+		return
+	}
 	shared.CheckLogic(AppAuditExceptionTableName, "AppAuditException", logic, appAuditExceptionTrigger)
 	appAuditExceptionLogic = append(appAuditExceptionLogic, logic)
 	appAuditExceptionLogicApp = append(appAuditExceptionLogicApp, extensions.Current())
@@ -299,6 +310,24 @@ func (t *AppAuditException) registeredLogic() []any {
 		return t.logic
 	}
 	return extensions.EnabledLogic(appAuditExceptionLogic, appAuditExceptionLogicApp)
+}
+
+// checkWrite: the table is protected (protected: true) — every write needs the consent of the
+// base application's CheckWrite, whatever triggers run; it may set fields too. A table without
+// one is written by internal work only (package trusted). Temporary records are not checked.
+func (t *AppAuditException) checkWrite(change tables.ChangeType) error {
+	if t.temp != nil || trusted.Is() {
+		return nil
+	}
+	for _, l := range appAuditExceptionLogic {
+		if check, ok := l.(AppAuditExceptionCheckWrite); ok {
+			return check.CheckWrite(t, change)
+		}
+	}
+	if trusted.WithoutUser() {
+		return nil
+	}
+	return apperrors.ProtectedTable(AppAuditExceptionTableName)
 }
 
 // runOnInsert runs the OnInsert triggers, then the field checks of the definition
@@ -668,9 +697,19 @@ func (t *AppAuditException) GetByPK(app_id types.Text, version types.Text, sourc
 func (t *AppAuditException) Insert(runTrigger bool) bool {
 	// OnInsert trigger of the business logic, then the field checks of the definition
 	t.triggerErr = nil
+	if err := t.checkWrite(tables.ChangeInsertion); err != nil {
+		t.triggerErr = err
+		return false
+	}
 	if runTrigger {
 		if err := t.runOnInsert(); err != nil {
 			fmt.Printf("Error: OnInsert trigger failed: %v\n", err)
+			t.triggerErr = err
+			return false
+		}
+	}
+	if runTrigger { // again, after the triggers
+		if err := t.checkWrite(tables.ChangeInsertion); err != nil {
 			t.triggerErr = err
 			return false
 		}
@@ -708,6 +747,15 @@ func (t *AppAuditException) InsertAll(records []*AppAuditException, runTrigger b
 				return &tables.BatchInsertError{Index: i, Trigger: true, Err: err}
 			}
 		}
+		if t.temp == nil {
+			if r.db == nil { // the check reads the receiver's database
+				r.db, r.company, r.dbType = t.db, t.company, t.dbType
+			}
+			if err := r.checkWrite(tables.ChangeInsertion); err != nil {
+				r.triggerErr = err
+				return &tables.BatchInsertError{Index: i, Trigger: true, Err: err}
+			}
+		}
 		rows = append(rows, appAuditExceptionFields.RowValues(r.fieldRef))
 	}
 	tableName := AppAuditExceptionTableName
@@ -718,6 +766,10 @@ func (t *AppAuditException) InsertAll(records []*AppAuditException, runTrigger b
 func (t *AppAuditException) Modify(runTrigger bool) bool {
 	// OnModify trigger of the business logic, then the field checks of the definition
 	t.triggerErr = nil
+	if err := t.checkWrite(tables.ChangeModification); err != nil {
+		t.triggerErr = err
+		return false
+	}
 	if runTrigger {
 		if err := t.runOnModify(); err != nil {
 			fmt.Printf("Error: OnModify trigger failed: %v\n", err)
@@ -731,6 +783,12 @@ func (t *AppAuditException) Modify(runTrigger bool) bool {
 	if runTrigger && keyChanged {
 		if err := t.runOnRename(); err != nil {
 			fmt.Printf("Error: OnRename trigger failed: %v\n", err)
+			t.triggerErr = err
+			return false
+		}
+	}
+	if runTrigger { // again, after the triggers
+		if err := t.checkWrite(tables.ChangeModification); err != nil {
 			t.triggerErr = err
 			return false
 		}
@@ -772,6 +830,10 @@ func (t *AppAuditException) SetDB(db database.Executor) {
 func (t *AppAuditException) Delete(runTrigger bool) bool {
 	// OnDelete trigger of the business logic
 	t.triggerErr = nil
+	if err := t.checkWrite(tables.ChangeDeletion); err != nil {
+		t.triggerErr = err
+		return false
+	}
 	if runTrigger {
 		if err := t.runOnDelete(); err != nil {
 			fmt.Printf("Error: OnDelete trigger failed: %v\n", err)
@@ -1000,12 +1062,24 @@ func (t *AppAuditException) IsEmpty() bool {
 // ModifyAll updates a field for all records matching current filters
 // Returns the number of records modified
 func (t *AppAuditException) ModifyAll(fieldName string, newValue interface{}) int {
+	// many records at once cannot be checked one by one: internal work only
+	if t.temp == nil && !trusted.WithoutUser() {
+		t.triggerErr = apperrors.ProtectedTable(AppAuditExceptionTableName)
+		fmt.Printf("Error: ModifyAll of App_Audit_Exception: refused (protected table)\n")
+		return 0
+	}
 	return t.rec().ModifyAll(fieldName, newValue)
 }
 
 // DeleteAll deletes all records matching current filters
 // Returns the number of records deleted
 func (t *AppAuditException) DeleteAll() int {
+	// many records at once cannot be checked one by one: internal work only
+	if t.temp == nil && !trusted.WithoutUser() {
+		t.triggerErr = apperrors.ProtectedTable(AppAuditExceptionTableName)
+		fmt.Printf("Error: DeleteAll of App_Audit_Exception: refused (protected table)\n")
+		return 0
+	}
 	return t.rec().DeleteAll()
 }
 

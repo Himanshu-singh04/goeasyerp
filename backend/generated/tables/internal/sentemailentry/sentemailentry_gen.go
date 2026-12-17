@@ -634,25 +634,25 @@ func (t *SentEmailEntry) SyncKeys(db database.Executor, company string, dbType d
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (entry_no)`,
-		fmt.Sprintf("%s$Sent_Email_Entry$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Sent_Email_Entry")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (document_type, document_no)`,
-		fmt.Sprintf("%s$Sent_Email_Entry$Document", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Sent_Email_Entry")+"$Document", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Document: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (sent_at)`,
-		fmt.Sprintf("%s$Sent_Email_Entry$Sent", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Sent_Email_Entry")+"$Sent", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Sent: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (record_id)`,
-		fmt.Sprintf("%s$Sent_Email_Entry$recordid_record_id", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Sent_Email_Entry")+"$recordid_record_id", tableName)); err != nil {
 		return fmt.Errorf("failed to create index recordid_record_id: %w", err)
 	}
 	var keys []sift.Key

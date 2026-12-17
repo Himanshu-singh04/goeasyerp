@@ -1,6 +1,7 @@
 table:
   id: 2000000159
   name: App_Audit_Exception
+  protected: true            # every write is checked, also without triggers (CheckWrite); closed to apps
   caption: App Audit Exception
   description: "App Audit Exception (S55): a finding of the app audit a SUPER user approved for one app — its version and its exact source (the Git commit, or the uploaded package's SHA-256), so a new version or a moved tag is audited afresh. Written in the change log and as a security event."
   global: true

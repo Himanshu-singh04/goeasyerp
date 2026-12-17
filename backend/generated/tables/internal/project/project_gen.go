@@ -874,19 +874,19 @@ func (t *Project) SyncKeys(db database.Executor, company string, dbType database
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (no)`,
-		fmt.Sprintf("%s$Project$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Project")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (search_description)`,
-		fmt.Sprintf("%s$Project$search_description", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Project")+"$search_description", tableName)); err != nil {
 		return fmt.Errorf("failed to create index search_description: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (bill_to_customer_no)`,
-		fmt.Sprintf("%s$Project$bill_to_customer_no", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Project")+"$bill_to_customer_no", tableName)); err != nil {
 		return fmt.Errorf("failed to create index bill_to_customer_no: %w", err)
 	}
 	var keys []sift.Key

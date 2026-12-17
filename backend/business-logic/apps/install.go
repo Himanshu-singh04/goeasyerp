@@ -50,8 +50,7 @@ var newGitHubFetcher = func() *themes.Fetcher { return themes.NewAppFetcher() }
 // manifestMax: the largest application.yaml read
 const manifestMax = 64 << 10
 
-// superOnly refuses a user who is not SUPER in all companies (internal code without a user is
-// allowed): an app's code runs in every company, so being SUPER in one is not enough
+// superOnly refuses a user who is not SUPER in all companies, and code without a user: an app's code runs in every company, so being SUPER in one is not enough
 func superOnly(src ftables.Source, lang string) error {
 	if !tables.SuperInAllCompanies(src) {
 		recordRefused("app action (SUPER in all companies only)")
@@ -628,9 +627,7 @@ func auditExceptions(src *gtables.InstalledApp, appID, version, sourceID string)
 // allowedGoModules: App Build Setup's Allowed Go Modules as a list
 func allowedGoModules(src *gtables.InstalledApp) []string {
 	setup := gtables.GetAppBuildSetup(src)
-	return strings.FieldsFunc(setup.Allowed_go_modules.String(), func(r rune) bool {
-		return r == ' ' || r == ',' || r == ';' || r == '\n' || r == '\t'
-	})
+	return fapps.ParseGoModules(setup.Allowed_go_modules.String())
 }
 
 // BuildList gives the list of apps the next build contains (apps.yaml) for a CI pipeline: the

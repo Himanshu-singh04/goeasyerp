@@ -94,7 +94,7 @@ func SetGLAccBudgetedAmount(rec *gtables.GLAccount, budgetedAmount types.Decimal
 	return nil
 }
 
-// oneFilterValue: the value of a filter on one value (blank: no filter, or '' — the blank
+// oneFilterValue: the value of a filter on one value (blank: no filter, or ” — the blank
 // value); false for a range, alternatives or wildcards
 func oneFilterValue(filter string) (string, bool) {
 	filter = strings.TrimSpace(filter)

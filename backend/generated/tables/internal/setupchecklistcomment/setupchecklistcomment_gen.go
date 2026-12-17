@@ -496,7 +496,7 @@ func (t *SetupChecklistComment) SyncKeys(db database.Executor, company string, d
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (table_id, line_no)`,
-		fmt.Sprintf("%s$Setup_Checklist_Comment$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Setup_Checklist_Comment")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	var keys []sift.Key

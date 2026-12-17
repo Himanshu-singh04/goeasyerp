@@ -484,7 +484,7 @@ func (t *ItemUnitOfMeasure) SyncKeys(db database.Executor, company string, dbTyp
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (item_no, code)`,
-		fmt.Sprintf("%s$Item_Unit_of_Measure$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Item_Unit_of_Measure")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	var keys []sift.Key

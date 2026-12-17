@@ -16,6 +16,7 @@ import (
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/system"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
+	"github.com/hansjlachmann/goeasyerp/internal/trusted"
 )
 
 // Building the extension apps in the installation (App Build Setup: Builds By = Local Builder).
@@ -121,7 +122,13 @@ func RequestUpgradeBuild(db database.Executor, dbType database.DBType) (*gtables
 	if err != nil {
 		return nil, err
 	}
-	return insertBuild(&src, list, gtables.AppBuild_Trigger.BaseUpgrade)
+	// the server itself asks for this build
+	var build *gtables.AppBuild
+	err = trusted.Run(func() error {
+		build, err = insertBuild(&src, list, gtables.AppBuild_Trigger.BaseUpgrade)
+		return err
+	})
+	return build, err
 }
 
 // insertBuild records a build request of the build list

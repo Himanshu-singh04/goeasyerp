@@ -514,7 +514,7 @@ func (t *ResJournalBatch) SyncKeys(db database.Executor, company string, dbType 
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (journal_template_name, name)`,
-		fmt.Sprintf("%s$Res_Journal_Batch$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Res_Journal_Batch")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	var keys []sift.Key

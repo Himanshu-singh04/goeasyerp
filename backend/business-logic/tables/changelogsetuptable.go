@@ -1,7 +1,9 @@
 package tables
 
 import (
+	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
+	"github.com/hansjlachmann/goeasyerp/internal/trusted"
 )
 
 // changeLogSetupTableLogic is the business logic of table 403 Change_Log_Setup_Table: per
@@ -10,29 +12,18 @@ type changeLogSetupTableLogic struct{}
 
 func init() { gtables.RegisterChangeLogSetupTableLogic(changeLogSetupTableLogic{}) }
 
-// OnInsert runs before a new record is inserted
-func (changeLogSetupTableLogic) OnInsert(rec *gtables.ChangeLogSetupTable) error {
-	return changeLogSetupChange()
-}
-
-// OnModify runs before a record is modified
-func (changeLogSetupTableLogic) OnModify(rec *gtables.ChangeLogSetupTable) error {
+// CheckWrite: SUPER only; the change log reads its setup again
+func (changeLogSetupTableLogic) CheckWrite(rec *gtables.ChangeLogSetupTable, change ftables.ChangeType) error {
 	return changeLogSetupChange()
 }
 
 // OnDelete deletes the table's field lines with it
 func (changeLogSetupTableLogic) OnDelete(rec *gtables.ChangeLogSetupTable) error {
-	err := changeLogSetupChange()
-	if err != nil {
-		return err
-	}
 	changeLogSetupField := gtables.NewChangeLogSetupField(rec)
 	changeLogSetupField.SetRange("table_no", rec.Table_no)
-	changeLogSetupField.DeleteAll()
+	_ = trusted.Run(func() error {
+		changeLogSetupField.DeleteAll()
+		return nil
+	})
 	return nil
-}
-
-// OnRename runs before a primary key field is changed (the field lines follow: table relation)
-func (changeLogSetupTableLogic) OnRename(rec *gtables.ChangeLogSetupTable) error {
-	return changeLogSetupChange()
 }

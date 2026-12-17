@@ -738,25 +738,25 @@ func (t *IntrastatJnlLine) SyncKeys(db database.Executor, company string, dbType
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (journal_template_name, journal_batch_name, line_no)`,
-		fmt.Sprintf("%s$Intrastat_Jnl_Line$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Intrastat_Jnl_Line")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (source_type, source_entry_no)`,
-		fmt.Sprintf("%s$Intrastat_Jnl_Line$source", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Intrastat_Jnl_Line")+"$source", tableName)); err != nil {
 		return fmt.Errorf("failed to create index source: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (type, country_code, tariff_no, transaction_type, transport_method)`,
-		fmt.Sprintf("%s$Intrastat_Jnl_Line$type_country_tariff", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Intrastat_Jnl_Line")+"$type_country_tariff", tableName)); err != nil {
 		return fmt.Errorf("failed to create index type_country_tariff: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (internal_ref_no)`,
-		fmt.Sprintf("%s$Intrastat_Jnl_Line$internal_ref_no", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Intrastat_Jnl_Line")+"$internal_ref_no", tableName)); err != nil {
 		return fmt.Errorf("failed to create index internal_ref_no: %w", err)
 	}
 	var keys []sift.Key

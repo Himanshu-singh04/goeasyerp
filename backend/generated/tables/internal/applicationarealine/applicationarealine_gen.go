@@ -473,13 +473,13 @@ func (t *ApplicationAreaLine) SyncKeys(db database.Executor, company string, dbT
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (id)`,
-		fmt.Sprintf("%s$Application_Area_Line$Primary", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Application_Area_Line")+"$Primary", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Primary: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (line_no)`,
-		fmt.Sprintf("%s$Application_Area_Line$line", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Application_Area_Line")+"$line", tableName)); err != nil {
 		return fmt.Errorf("failed to create index line: %w", err)
 	}
 	var keys []sift.Key

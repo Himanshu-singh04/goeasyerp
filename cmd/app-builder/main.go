@@ -38,6 +38,7 @@ import (
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/themes"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
+	"github.com/hansjlachmann/goeasyerp/internal/trusted"
 )
 
 // keepBundles: the successful bundles kept (the newest; older ones are Superseded and removed)
@@ -170,7 +171,7 @@ func (w *worker) buildOne(ctx context.Context, no int) {
 		return
 	}
 	rec.Started_at = types.NewDateTimeFromTime(time.Now())
-	_ = rec.Modify(false)
+	_ = trusted.Run(func() error { return rec.ModifyOrError(false) })
 	blog := &buildLog{secrets: w.secrets}
 	sha, err := w.buildRequest(ctx, no, rec, blog)
 	rec.Finished_at = types.NewDateTimeFromTime(time.Now())
@@ -187,7 +188,7 @@ func (w *worker) buildOne(ctx context.Context, no int) {
 	}
 	rec.Log = blog.Bytes()
 	rec.Audit_reports = blog.auditReports()
-	err = rec.ModifyOrError(false)
+	err = trusted.Run(func() error { return rec.ModifyOrError(false) })
 	if err != nil {
 		log.Printf("build %d: recording the result: %v", no, err)
 		return
@@ -205,6 +206,14 @@ func (w *worker) buildRequest(ctx context.Context, no int, rec *gtables.AppBuild
 	err := json.Unmarshal(rec.Build_list, &list)
 	if err != nil {
 		return "", fmt.Errorf("the build list: %w", err)
+	}
+	policy, err := w.readPolicy()
+	if err != nil {
+		return "", err
+	}
+	err = checkBuildList(list, rec.Trigger == gtables.AppBuild_Trigger.BaseUpgrade, policy, blog)
+	if err != nil {
+		return "", err
 	}
 	ctx, cancel := context.WithTimeout(ctx, buildTimeout)
 	defer cancel()
@@ -229,7 +238,7 @@ func (w *worker) prune() {
 			continue
 		}
 		old.Status = gtables.AppBuild_Status.Superseded
-		err := old.ModifyOrError(false)
+		err := trusted.Run(func() error { return old.ModifyOrError(false) })
 		if err != nil {
 			log.Printf("build %d: %v", no, err)
 			continue

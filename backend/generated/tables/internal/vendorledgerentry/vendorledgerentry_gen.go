@@ -947,25 +947,25 @@ func (t *VendorLedgerEntry) SyncKeys(db database.Executor, company string, dbTyp
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (vendor_no, open)`,
-		fmt.Sprintf("%s$Vendor Ledger Entry$vendor_open", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Vendor Ledger Entry")+"$vendor_open", tableName)); err != nil {
 		return fmt.Errorf("failed to create index vendor_open: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (vendor_no)`,
-		fmt.Sprintf("%s$Vendor Ledger Entry$vendor", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Vendor Ledger Entry")+"$vendor", tableName)); err != nil {
 		return fmt.Errorf("failed to create index vendor: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (document_type, document_no)`,
-		fmt.Sprintf("%s$Vendor Ledger Entry$document", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Vendor Ledger Entry")+"$document", tableName)); err != nil {
 		return fmt.Errorf("failed to create index document: %w", err)
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (posting_date)`,
-		fmt.Sprintf("%s$Vendor Ledger Entry$posting_date", company), tableName)); err != nil {
+		tables.CompanyTable(company, "Vendor Ledger Entry")+"$posting_date", tableName)); err != nil {
 		return fmt.Errorf("failed to create index posting_date: %w", err)
 	}
 	var keys []sift.Key

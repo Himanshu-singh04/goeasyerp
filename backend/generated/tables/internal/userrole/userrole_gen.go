@@ -14,6 +14,9 @@
 //	  — before the triggers of that kind; handled = true skips them (every app's) for the record
 //	OnValidate_Code(rec *gtables.UserRole) error
 //	OnValidate_Description(rec *gtables.UserRole) error
+//
+// A protected table: CheckWrite(rec *gtables.UserRole, change tables.ChangeType) error of the
+// base application's logic decides about every write, also without triggers (checkWrite).
 package userrole
 
 import (
@@ -31,6 +34,7 @@ import (
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	"github.com/hansjlachmann/goeasyerp/backend/generated/tables/internal/shared"
+	"github.com/hansjlachmann/goeasyerp/internal/trusted"
 )
 
 // UserRole represents Table 2000000004: User_Role
@@ -199,6 +203,9 @@ type (
 	UserRoleOnBeforeRename interface {
 		OnBeforeRename(rec *UserRole, handled *bool) error
 	}
+	UserRoleCheckWrite interface {
+		CheckWrite(rec *UserRole, change tables.ChangeType) error
+	}
 )
 
 // userRoleLogic is the registered business logic of User_Role, in
@@ -216,6 +223,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterUserRoleLogic(logic any) {
+	if app := extensions.Current(); app != "" {
+		fmt.Printf("Error: app %s: its logic of User_Role is not used (a table only the base application has logic for)\n", app)
+		return
+	}
 	shared.CheckLogic(UserRoleTableName, "UserRole", logic, userRoleTrigger)
 	userRoleLogic = append(userRoleLogic, logic)
 	userRoleLogicApp = append(userRoleLogicApp, extensions.Current())
@@ -267,6 +278,24 @@ func (t *UserRole) registeredLogic() []any {
 		return t.logic
 	}
 	return extensions.EnabledLogic(userRoleLogic, userRoleLogicApp)
+}
+
+// checkWrite: the table is protected (protected: true) — every write needs the consent of the
+// base application's CheckWrite, whatever triggers run; it may set fields too. A table without
+// one is written by internal work only (package trusted). Temporary records are not checked.
+func (t *UserRole) checkWrite(change tables.ChangeType) error {
+	if t.temp != nil || trusted.Is() {
+		return nil
+	}
+	for _, l := range userRoleLogic {
+		if check, ok := l.(UserRoleCheckWrite); ok {
+			return check.CheckWrite(t, change)
+		}
+	}
+	if trusted.WithoutUser() {
+		return nil
+	}
+	return apperrors.ProtectedTable(UserRoleTableName)
 }
 
 // runOnInsert runs the OnInsert triggers, then the field checks of the definition
@@ -607,9 +636,19 @@ func (t *UserRole) GetByPK(code types.Code) bool {
 func (t *UserRole) Insert(runTrigger bool) bool {
 	// OnInsert trigger of the business logic, then the field checks of the definition
 	t.triggerErr = nil
+	if err := t.checkWrite(tables.ChangeInsertion); err != nil {
+		t.triggerErr = err
+		return false
+	}
 	if runTrigger {
 		if err := t.runOnInsert(); err != nil {
 			fmt.Printf("Error: OnInsert trigger failed: %v\n", err)
+			t.triggerErr = err
+			return false
+		}
+	}
+	if runTrigger { // again, after the triggers
+		if err := t.checkWrite(tables.ChangeInsertion); err != nil {
 			t.triggerErr = err
 			return false
 		}
@@ -647,6 +686,15 @@ func (t *UserRole) InsertAll(records []*UserRole, runTrigger bool) error {
 				return &tables.BatchInsertError{Index: i, Trigger: true, Err: err}
 			}
 		}
+		if t.temp == nil {
+			if r.db == nil { // the check reads the receiver's database
+				r.db, r.company, r.dbType = t.db, t.company, t.dbType
+			}
+			if err := r.checkWrite(tables.ChangeInsertion); err != nil {
+				r.triggerErr = err
+				return &tables.BatchInsertError{Index: i, Trigger: true, Err: err}
+			}
+		}
 		rows = append(rows, userRoleFields.RowValues(r.fieldRef))
 	}
 	tableName := UserRoleTableName
@@ -657,6 +705,10 @@ func (t *UserRole) InsertAll(records []*UserRole, runTrigger bool) error {
 func (t *UserRole) Modify(runTrigger bool) bool {
 	// OnModify trigger of the business logic, then the field checks of the definition
 	t.triggerErr = nil
+	if err := t.checkWrite(tables.ChangeModification); err != nil {
+		t.triggerErr = err
+		return false
+	}
 	if runTrigger {
 		if err := t.runOnModify(); err != nil {
 			fmt.Printf("Error: OnModify trigger failed: %v\n", err)
@@ -670,6 +722,12 @@ func (t *UserRole) Modify(runTrigger bool) bool {
 	if runTrigger && keyChanged {
 		if err := t.runOnRename(); err != nil {
 			fmt.Printf("Error: OnRename trigger failed: %v\n", err)
+			t.triggerErr = err
+			return false
+		}
+	}
+	if runTrigger { // again, after the triggers
+		if err := t.checkWrite(tables.ChangeModification); err != nil {
 			t.triggerErr = err
 			return false
 		}
@@ -797,6 +855,10 @@ func (t *UserRole) refuseDeleteWhenUsed() error {
 func (t *UserRole) Delete(runTrigger bool) bool {
 	// OnDelete trigger of the business logic
 	t.triggerErr = nil
+	if err := t.checkWrite(tables.ChangeDeletion); err != nil {
+		t.triggerErr = err
+		return false
+	}
 	if runTrigger {
 		if err := t.runOnDelete(); err != nil {
 			fmt.Printf("Error: OnDelete trigger failed: %v\n", err)
@@ -1032,12 +1094,24 @@ func (t *UserRole) IsEmpty() bool {
 // ModifyAll updates a field for all records matching current filters
 // Returns the number of records modified
 func (t *UserRole) ModifyAll(fieldName string, newValue interface{}) int {
+	// many records at once cannot be checked one by one: internal work only
+	if t.temp == nil && !trusted.WithoutUser() {
+		t.triggerErr = apperrors.ProtectedTable(UserRoleTableName)
+		fmt.Printf("Error: ModifyAll of User_Role: refused (protected table)\n")
+		return 0
+	}
 	return t.rec().ModifyAll(fieldName, newValue)
 }
 
 // DeleteAll deletes all records matching current filters
 // Returns the number of records deleted
 func (t *UserRole) DeleteAll() int {
+	// many records at once cannot be checked one by one: internal work only
+	if t.temp == nil && !trusted.WithoutUser() {
+		t.triggerErr = apperrors.ProtectedTable(UserRoleTableName)
+		fmt.Printf("Error: DeleteAll of User_Role: refused (protected table)\n")
+		return 0
+	}
 	return t.rec().DeleteAll()
 }
 

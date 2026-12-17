@@ -1,6 +1,7 @@
 table:
   id: 2000000169
   name: "Development_Copy"
+  protected: true            # every write is checked, also without triggers (CheckWrite); closed to apps
   caption: Development Copy
   global: true
   posted: true               # written only by the safety step (api-server prepare-dev-copy)

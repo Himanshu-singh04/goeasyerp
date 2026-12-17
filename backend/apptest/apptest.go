@@ -44,9 +44,11 @@ import (
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/pages"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/projectroot"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/reportlayout"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/session"
 	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
+	"github.com/hansjlachmann/goeasyerp/internal/trusted"
 )
 
 const (
@@ -271,10 +273,19 @@ func New(t testing.TB, opts ...Option) *Company {
 	}
 	t.Cleanup(func() { _ = db.Close() })
 
-	fcodeunits.SetCurrentContext(UserID, "Test User", CompanyName, Language)
+	runAsTestUser()
 	fcodeunits.SetCurrentWorkDate(types.NewDateFromTime(cfg.today))
 	t.Cleanup(fcodeunits.ClearCurrentContext)
 	return &Company{db: db}
+}
+
+// runAsTestUser: the goroutine runs as the test's user, who is SUPER in the company (with
+// nobody logged in, what needs a permission is refused)
+func runAsTestUser() {
+	fcodeunits.SetCurrentContext(UserID, "Test User", CompanyName, Language)
+	access := &session.Session{UserID: UserID, Company: CompanyName}
+	access.SetPermissions(true, true, nil)
+	fcodeunits.SetCurrentAccess(access)
 }
 
 // enableApps installs the test's apps not installed yet and disables the others installed
@@ -361,14 +372,14 @@ func createCompany(db *sql.DB, cfg config) error {
 	company := gtables.NewCompany(&Company{db: db})
 	company.Name = types.Text(CompanyName)
 	company.Display_name = types.Text("Test Company")
-	err = company.InsertOrError(false)
+	err = trusted.Run(func() error { return company.InsertOrError(false) })
 	if err != nil {
 		return err
 	}
 	if cfg.demo == "" {
 		return nil
 	}
-	fcodeunits.SetCurrentContext(UserID, "Test User", CompanyName, Language)
+	runAsTestUser()
 	fcodeunits.SetCurrentWorkDate(types.NewDateFromTime(cfg.today))
 	defer fcodeunits.ClearCurrentContext()
 	_, err = codeunits.CreateDemoData(db, CompanyName, database.DBTypeSQLite, cfg.demo, cfg.today)

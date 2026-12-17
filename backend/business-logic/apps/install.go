@@ -12,11 +12,14 @@ import (
 
 	"gopkg.in/yaml.v3"
 
+	"github.com/hansjlachmann/goeasyerp/backend/business-logic/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/appaudit"
 	fapps "github.com/hansjlachmann/goeasyerp/backend/foundation/apps"
 	fcodeunits "github.com/hansjlachmann/goeasyerp/backend/foundation/codeunits"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/functions"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/i18n"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/system"
+	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/themes"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
@@ -42,16 +45,16 @@ func init() {
 
 // newGitHubFetcher reads files from GitHub (GITHUB_TOKEN for private repositories); tests
 // replace it with a fake GitHub
-var newGitHubFetcher = func() *themes.Fetcher { return themes.NewFetcher() }
+var newGitHubFetcher = func() *themes.Fetcher { return themes.NewAppFetcher() }
 
 // manifestMax: the largest application.yaml read
 const manifestMax = 64 << 10
 
-// superOnly refuses a user who is not SUPER (internal code without a user is allowed)
-func superOnly(lang string) error {
-	access := fcodeunits.CurrentAccess()
-	if access != nil && !access.IsSuper {
-		recordRefused("app action (SUPER only)")
+// superOnly refuses a user who is not SUPER in all companies (internal code without a user is
+// allowed): an app's code runs in every company, so being SUPER in one is not enough
+func superOnly(src ftables.Source, lang string) error {
+	if !tables.SuperInAllCompanies(src) {
+		recordRefused("app action (SUPER in all companies only)")
 		return errors.New(i18n.GetInstance().Message("ERR_APP_SUPER_ONLY", lang))
 	}
 	return nil
@@ -63,7 +66,7 @@ func superOnly(lang string) error {
 func InstallApp(rec *gtables.InstalledApp) (fcodeunits.Result, error) {
 	ts := i18n.GetInstance()
 	lang := fcodeunits.CurrentLanguage()
-	err := superOnly(lang)
+	err := superOnly(rec, lang)
 	if err != nil {
 		return fcodeunits.Result{}, err
 	}
@@ -117,7 +120,7 @@ func InstallApp(rec *gtables.InstalledApp) (fcodeunits.Result, error) {
 func UploadApp(rec *gtables.InstalledApp) (fcodeunits.Result, error) {
 	ts := i18n.GetInstance()
 	lang := fcodeunits.CurrentLanguage()
-	err := superOnly(lang)
+	err := superOnly(rec, lang)
 	if err != nil {
 		return fcodeunits.Result{}, err
 	}
@@ -179,7 +182,7 @@ func uploadPackageFrom(src *gtables.InstalledApp, data []byte, development bool)
 		return pkgRec.InsertOrError(false)
 	}
 	return installChecked(src, pkg.Manifest, appSource{kind: gtables.InstalledApp_Source_type.Package,
-		source: "package " + hash[:12], ref: pkg.App.Version, save: save, development: development})
+		source: "package " + hash[:12], ref: pkg.App.Version, hash: hash, save: save, development: development})
 }
 
 // auditPackage runs the app audit on an uploaded package, with App Build Setup's allowed modules
@@ -224,6 +227,7 @@ type appSource struct {
 	commit string // the commit the tag pointed to when the app was chosen (Git)
 	folder string
 	save   func(app *fapps.App) error
+	hash   string // the package's SHA-256 (Package)
 	// development: published from VS Code (development endpoint) — the same version may be
 	// published again with other code (it replaces the package)
 	development bool
@@ -262,18 +266,12 @@ func installChecked(src *gtables.InstalledApp, data []byte, from appSource) (fco
 
 	rec := gtables.NewInstalledApp(src)
 	exists := rec.Get(types.NewText(app.ID))
-	sameVersion := exists && rec.Status == gtables.InstalledApp_Status.Installed && rec.Version.String() == app.Version
-	switch {
-	// the same version again from Git: only to pin an app installed before commits were recorded
-	case sameVersion && from.kind == gtables.InstalledApp_Source_type.Git && rec.Source_type == from.kind && rec.Source != "" && rec.Source_commit == "":
-	case sameVersion && from.kind == gtables.InstalledApp_Source_type.Git && rec.Source_commit != "" && rec.Source_commit.String() != from.commit:
-		// the version's tag points to another commit than the one installed: other code under
-		// the same version — refused (the publisher must give it a new version)
-		return fcodeunits.Result{}, errors.New(ts.MessageWithParams("ERR_APP_TAG_MOVED", lang, app.Name, from.ref, from.commit, rec.Source_commit.String()))
-	// a development publish: the same version again with the developer's changes
-	case sameVersion && from.development && from.kind == gtables.InstalledApp_Source_type.Package:
-	case sameVersion:
-		return fcodeunits.Result{}, errors.New(ts.MessageWithParams("ERR_APP_ALREADY_INSTALLED", lang, app.Name, app.Version))
+	err = checkSameVersion(rec, exists, app, from)
+	if err != nil {
+		return fcodeunits.Result{}, err
+	}
+	if exists {
+		keepBuiltSource(rec)
 	}
 	if !exists {
 		rec.InitRecord()
@@ -285,13 +283,7 @@ func installChecked(src *gtables.InstalledApp, data []byte, from appSource) (fco
 			return fcodeunits.Result{}, err
 		}
 	}
-	rec.Name = types.NewText(app.Name)
-	rec.Publisher = types.NewText(app.Publisher)
-	rec.Contact = types.NewText(app.Contact)
-	rec.Version = types.NewText(app.Version)
-	rec.Object_series = types.NewText(seriesText(app.NumberSeries.Objects))
-	rec.Field_series = types.NewText(seriesText(app.NumberSeries.Fields))
-	rec.System_tables = types.NewText(seriesText(app.SystemTables))
+	setAppData(rec, app)
 	rec.Status = gtables.InstalledApp_Status.PendingInstall
 	rec.Source = types.NewText(source)
 	rec.Source_ref = types.NewText(ref)
@@ -311,6 +303,127 @@ func installChecked(src *gtables.InstalledApp, data []byte, from appSource) (fco
 	recordAdministration("install app " + app.Name + " " + app.Version + " from " + source)
 	text := ts.MessageWithParams("APP_PENDING_INSTALL", lang, app.Name, app.Version)
 	return fcodeunits.Result{Success: true, Message: text, Refresh: true}, nil
+}
+
+// checkSameVersion refuses other code under the version that is built in — whatever the app's
+// status is: another commit of the tag, another package. Allowed again: a development publish,
+// the identical source of an app chosen to uninstall or to update, and an app from Git installed
+// before commits were recorded (to pin it)
+func checkSameVersion(rec *gtables.InstalledApp, exists bool, app *fapps.App, from appSource) error {
+	ts := i18n.GetInstance()
+	lang := fcodeunits.CurrentLanguage()
+	builtApp := builtIn(app.ID)
+	if !exists || builtApp == nil || builtApp.Version != app.Version || from.development {
+		return nil
+	}
+	built := builtSource(rec)
+	pending := rec.Status != gtables.InstalledApp_Status.Installed
+	if from.kind == gtables.InstalledApp_Source_type.Git && built.kind == from.kind && built.source != "" {
+		if built.commit == "" {
+			return nil // pins it
+		}
+		if built.commit != from.commit {
+			// the version's tag points to another commit than the one installed: the publisher
+			// must give it a new version
+			return errors.New(ts.MessageWithParams("ERR_APP_TAG_MOVED", lang, app.Name, from.ref, from.commit, built.commit))
+		}
+		if pending && built.folder == from.folder {
+			return nil
+		}
+	}
+	if pending && from.kind == gtables.InstalledApp_Source_type.Package && built.kind == from.kind {
+		pkg := gtables.NewAppPackage(rec)
+		if pkg.Get(map[string]interface{}{"app_id": app.ID, "version": app.Version}) && pkg.Sha256.String() == from.hash {
+			return nil
+		}
+	}
+	return errors.New(ts.MessageWithParams("ERR_APP_ALREADY_INSTALLED", lang, app.Name, app.Version))
+}
+
+// builtSource: where the version built in came from — kept aside while another version is chosen
+// (Built …), else the row's own. An update chosen before they were kept: its repository, the
+// commit not known
+func builtSource(rec *gtables.InstalledApp) appSource {
+	if rec.Built_version != "" {
+		return appSource{kind: gtables.InstalledAppSource_type(rec.Built_source_type), source: rec.Built_source.String(), ref: rec.Built_source_ref.String(),
+			commit: rec.Built_source_commit.String(), folder: rec.Built_source_path.String()}
+	}
+	own := appSource{kind: rec.Source_type, source: rec.Source.String(), ref: rec.Source_ref.String(),
+		commit: rec.Source_commit.String(), folder: rec.Source_path.String()}
+	if describesBuilt(rec) {
+		return own
+	}
+	builtApp := builtIn(rec.App_id.String())
+	if own.kind == gtables.InstalledApp_Source_type.Package && builtApp != nil {
+		pkg := gtables.NewAppPackage(rec)
+		if pkg.Get(map[string]interface{}{"app_id": rec.App_id, "version": builtApp.Version}) {
+			own.source = "package " + system.CopyStr(pkg.Sha256.String(), 1, 12)
+			own.ref = builtApp.Version
+			return own
+		}
+	}
+	return appSource{kind: gtables.InstalledApp_Source_type.Git, source: own.source}
+}
+
+// describesBuilt: the row's version and source are the ones built in (no update was chosen)
+func describesBuilt(rec *gtables.InstalledApp) bool {
+	builtApp := builtIn(rec.App_id.String())
+	return builtApp != nil && rec.Status != gtables.InstalledApp_Status.PendingInstall && rec.Version.String() == builtApp.Version
+}
+
+// keepBuiltSource keeps the source of the version built in aside before the row takes another
+// version's (nothing when the app is not built in or they are kept already)
+func keepBuiltSource(rec *gtables.InstalledApp) {
+	builtApp := builtIn(rec.App_id.String())
+	if builtApp == nil || rec.Built_version != "" {
+		return
+	}
+	built := builtSource(rec)
+	rec.Built_version = types.NewText(builtApp.Version)
+	rec.Built_source_type = gtables.InstalledAppBuilt_source_type(built.kind)
+	rec.Built_source = types.NewText(built.source)
+	rec.Built_source_ref = types.NewText(built.ref)
+	rec.Built_source_commit = types.NewText(built.commit)
+	rec.Built_source_path = types.NewText(built.folder)
+}
+
+// clearBuiltSource: the row's own version and source are what is built in again
+func clearBuiltSource(rec *gtables.InstalledApp) {
+	rec.Built_version = ""
+	rec.Built_source_type = gtables.InstalledApp_Built_source_type.Git
+	rec.Built_source = ""
+	rec.Built_source_ref = ""
+	rec.Built_source_commit = ""
+	rec.Built_source_path = ""
+}
+
+// restoreBuilt takes the row back to the version built in: its data and application.yaml, and
+// the source it was built from
+func restoreBuilt(rec *gtables.InstalledApp, builtApp *fapps.App) {
+	built := builtSource(rec)
+	setAppData(rec, builtApp)
+	rec.Source_type = built.kind
+	rec.Source = types.NewText(built.source)
+	rec.Source_ref = types.NewText(built.ref)
+	rec.Source_commit = types.NewText(built.commit)
+	rec.Source_path = types.NewText(built.folder)
+	clearBuiltSource(rec)
+	manifest, err := builtApp.File()
+	if err != nil {
+		manifest = nil // never the other version's: an upgrade build would take that one
+	}
+	rec.Manifest = manifest
+}
+
+// setAppData: the columns of an app's application.yaml
+func setAppData(rec *gtables.InstalledApp, app *fapps.App) {
+	rec.Name = types.NewText(app.Name)
+	rec.Publisher = types.NewText(app.Publisher)
+	rec.Contact = types.NewText(app.Contact)
+	rec.Version = types.NewText(app.Version)
+	rec.Object_series = types.NewText(seriesText(app.NumberSeries.Objects))
+	rec.Field_series = types.NewText(seriesText(app.NumberSeries.Fields))
+	rec.System_tables = types.NewText(seriesText(app.SystemTables))
 }
 
 // plannedApps: the base application and the apps the next build contains — the installed ones
@@ -356,7 +469,7 @@ func plannedApps(src *gtables.InstalledApp, skip string) (*fapps.App, []*fapps.A
 func UninstallApp(rec *gtables.InstalledApp) (fcodeunits.Result, error) {
 	ts := i18n.GetInstance()
 	lang := fcodeunits.CurrentLanguage()
-	err := superOnly(lang)
+	err := superOnly(rec, lang)
 	if err != nil {
 		return fcodeunits.Result{}, err
 	}
@@ -393,12 +506,17 @@ func UninstallApp(rec *gtables.InstalledApp) (fcodeunits.Result, error) {
 // Installed again
 func CancelPending(rec *gtables.InstalledApp) (fcodeunits.Result, error) {
 	lang := fcodeunits.CurrentLanguage()
-	err := superOnly(lang)
+	err := superOnly(rec, lang)
 	if err != nil {
 		return fcodeunits.Result{}, err
 	}
 	switch rec.Status {
 	case gtables.InstalledApp_Status.PendingRemoval:
+		// an update chosen before the uninstall goes too
+		builtApp := builtIn(rec.App_id.String())
+		if builtApp != nil && (rec.Built_version != "" || rec.Version.String() != builtApp.Version) {
+			restoreBuilt(rec, builtApp)
+		}
 		rec.Status = gtables.InstalledApp_Status.Installed
 	case gtables.InstalledApp_Status.PendingInstall:
 		builtApp := builtIn(rec.App_id.String())
@@ -409,7 +527,7 @@ func CancelPending(rec *gtables.InstalledApp) (fcodeunits.Result, error) {
 			}
 			return fcodeunits.Result{Success: true, Refresh: true}, nil
 		}
-		rec.Version = types.NewText(builtApp.Version)
+		restoreBuilt(rec, builtApp)
 		rec.Status = gtables.InstalledApp_Status.Installed
 	default:
 		return fcodeunits.Result{Success: true}, nil
@@ -434,13 +552,24 @@ func builtIn(id string) *fapps.App {
 }
 
 // plannedBuild: the build list of the next build — the base version and the planned apps in
-// dependency order, each with its source (a package's SHA-256 from the stored App Package)
+// dependency order, each with its source (a package's SHA-256 from the stored App Package). An
+// app from Git without a recorded commit is refused: its tag may point to other code by now
 func plannedBuild(src *gtables.InstalledApp) (fapps.BuildList, error) {
 	base, planned, err := plannedApps(src, "")
 	if err != nil {
 		return fapps.BuildList{}, err
 	}
-	return buildListOf(src, base, planned)
+	list, err := buildListOf(src, base, planned)
+	if err != nil {
+		return list, err
+	}
+	for _, a := range list.Apps {
+		if a.Source == fapps.SourceGit && a.Commit == "" {
+			lang := fcodeunits.CurrentLanguage()
+			return fapps.BuildList{}, errors.New(i18n.GetInstance().MessageWithParams("ERR_APP_NO_COMMIT", lang, a.Name, a.Version))
+		}
+	}
+	return list, nil
 }
 
 // buildListOf: the build list of the base and the planned apps, in dependency order, each with
@@ -510,7 +639,7 @@ func allowedGoModules(src *gtables.InstalledApp) []string {
 func BuildList(rec *gtables.InstalledApp) (fcodeunits.Result, error) {
 	ts := i18n.GetInstance()
 	lang := fcodeunits.CurrentLanguage()
-	err := superOnly(lang)
+	err := superOnly(rec, lang)
 	if err != nil {
 		return fcodeunits.Result{}, err
 	}

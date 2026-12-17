@@ -77,6 +77,7 @@ table:
       no: 10
       type: "[]byte"
       db_name: build_list
+      sensitive: true        # read by the SUPER-only functions, never through the table or file API
       caption: Build List
 
     # The builder's output (Show Log)
@@ -84,6 +85,7 @@ table:
       no: 11
       type: "[]byte"
       db_name: log
+      sensitive: true        # read by the SUPER-only functions, never through the table or file API
       caption: Log
 
     # The built program's SHA-256: the backend runs the bundle only when its program matches
@@ -116,6 +118,7 @@ table:
       no: 15
       type: "[]byte"
       db_name: audit_reports
+      sensitive: true        # read by the SUPER-only functions, never through the table or file API
       caption: Audit Reports
 
   keys:

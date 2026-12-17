@@ -20,6 +20,8 @@ import (
 	fapps "github.com/hansjlachmann/goeasyerp/backend/foundation/apps"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/database"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/session"
+	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
 )
 
@@ -35,9 +37,18 @@ func devTestApp(t *testing.T, sess *session.Session, remote bool) (*fiber.App, *
 	t.Cleanup(func() { _ = db.Close() })
 	for _, rec := range []interface {
 		CreateTableWithDBType(database.Executor, string, database.DBType) error
-	}{&gtables.InstalledApp{}, &gtables.AppPackage{}, &gtables.AppBuildSetup{}, &gtables.AppAuditException{}, &gtables.AppBuild{}} {
+	}{&gtables.InstalledApp{}, &gtables.AppPackage{}, &gtables.AppBuildSetup{}, &gtables.AppAuditException{}, &gtables.AppBuild{}, &gtables.UserMember{}} {
 		if err := rec.CreateTableWithDBType(db, "", database.DBTypeSQLite); err != nil {
 			t.Fatal(err)
+		}
+	}
+	if sess != nil && sess.IsSuper {
+		// SUPER in all companies
+		member := gtables.NewUserMember(ftables.DBSource(db, "", database.DBTypeSQLite))
+		member.User_id = types.NewCode(sess.UserID)
+		member.Role_id = session.SuperRole
+		if !member.Insert(false) {
+			t.Fatal(member.TriggerError())
 		}
 	}
 	base, err := fapps.LoadBase()

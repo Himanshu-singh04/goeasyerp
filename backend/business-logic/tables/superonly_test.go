@@ -1,6 +1,7 @@
 package tables
 
 import (
+	"database/sql"
 	"errors"
 	"testing"
 
@@ -88,9 +89,75 @@ func TestInstalledAppSuperOnly(t *testing.T) {
 		t.Error("a user without SUPER deleted an app")
 	}
 
+	// SUPER in one company only: an app runs in every company, so that is not enough
+	addSuper(t, db, "CSUPER", "main")
+	addSuper(t, db, "ADMIN", "")
+	fcodeunits.SetCurrentContext("CSUPER", "Company Super", "main", "en-US")
+	fcodeunits.SetCurrentAccess(&session.Session{UserID: "CSUPER", HasRoles: true, IsSuper: true})
+	if app.Delete(true) {
+		t.Error("a user who is SUPER in one company deleted an app")
+	}
+
+	fcodeunits.SetCurrentContext("ADMIN", "Admin", "main", "en-US")
 	fcodeunits.SetCurrentAccess(&session.Session{UserID: "ADMIN", HasRoles: true, IsSuper: true})
 	if !app.Delete(true) {
 		t.Errorf("a SUPER user: %v", app.TriggerError())
+	}
+}
+
+// addSuper gives the user the role SUPER in the company ("" all companies)
+func addSuper(t *testing.T, db *sql.DB, userID, company string) {
+	t.Helper()
+	member := gtables.NewUserMember(ftables.DBSource(db, "", database.DBTypeSQLite))
+	if err := member.CreateTableWithDBType(db, "", database.DBTypeSQLite); err != nil {
+		t.Fatal(err)
+	}
+	member.User_id = types.NewCode(userID)
+	member.Role_id = session.SuperRole
+	member.Company = types.NewText(company)
+	if !member.Insert(false) {
+		t.Fatal(member.TriggerError())
+	}
+}
+
+// How apps are built and the stored packages are for users who are SUPER in all companies: not
+// for one who is SUPER in one company, nor for one with permissions on the tables
+func TestAppSetupAndPackagesSuperInAllCompaniesOnly(t *testing.T) {
+	db := newTestDB(t)
+	src := ftables.DBSource(db, "", database.DBTypeSQLite)
+	setup := gtables.NewAppBuildSetup(src)
+	pkg := gtables.NewAppPackage(src)
+	for _, err := range []error{setup.CreateTableWithDBType(db, "", database.DBTypeSQLite), pkg.CreateTableWithDBType(db, "", database.DBTypeSQLite)} {
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	if !setup.Insert(true) {
+		t.Fatal(setup.TriggerError())
+	}
+	pkg.App_id, pkg.Version, pkg.Package = "app", "1.0.0", []byte("zip")
+	if !pkg.Insert(true) {
+		t.Fatal(pkg.TriggerError())
+	}
+	addSuper(t, db, "CSUPER", "main")
+	addSuper(t, db, "ADMIN", "")
+	t.Cleanup(fcodeunits.ClearCurrentContext)
+	for _, u := range []session.Session{{UserID: "CLERK", HasRoles: true}, {UserID: "CSUPER", HasRoles: true, IsSuper: true}} {
+		fcodeunits.SetCurrentContext(u.UserID, u.UserID, "main", "en-US")
+		fcodeunits.SetCurrentAccess(&u)
+		setup.Allow_upload = true
+		if setup.Modify(true) || setup.Delete(true) {
+			t.Errorf("%s changed the app build setup", u.UserID)
+		}
+		pkg.Package = nil
+		if pkg.Modify(true) || pkg.Delete(true) {
+			t.Errorf("%s changed an app package", u.UserID)
+		}
+	}
+	fcodeunits.SetCurrentContext("ADMIN", "Admin", "main", "en-US")
+	fcodeunits.SetCurrentAccess(&session.Session{UserID: "ADMIN", HasRoles: true, IsSuper: true})
+	if !setup.Modify(true) || !setup.Delete(true) || !pkg.Delete(true) {
+		t.Errorf("SUPER in all companies: %v %v", setup.TriggerError(), pkg.TriggerError())
 	}
 }
 

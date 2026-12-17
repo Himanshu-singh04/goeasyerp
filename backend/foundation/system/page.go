@@ -1,6 +1,7 @@
 package system
 
 import (
+	"reflect"
 	"strings"
 
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/codeunits"
@@ -137,9 +138,55 @@ func (p *Page) RunModal() Action {
 }
 
 // GetRecord reads the record the user picked (the page's current record when it was closed)
-// into rec (GetRecord); false when no record was picked or it no longer exists
+// into rec (GetRecord); false when no record was picked, it no longer exists or it is outside
+// the page's fixed filters. The key comes from the browser, so the filters the user must keep
+// (filter group 2) are checked here; those of group 0 are the user's to change
 func (p *Page) GetRecord(rec PageRecord) bool {
-	return p.picked && getByKeyText(rec, p.pickedKey)
+	return p.picked && p.withinFixedFilters(rec) && getByKeyText(rec, p.pickedKey)
+}
+
+// withinFixedFilters reports whether the picked record is one the page could show: within its
+// fixed filters. It is looked up with a record of its own, so rec keeps its filters
+func (p *Page) withinFixedFilters(rec PageRecord) bool {
+	if len(p.fixedFilters) == 0 {
+		return true
+	}
+	src, ok := rec.(tables.Source)
+	if !ok {
+		return false
+	}
+	check, ok := reflect.New(reflect.TypeOf(rec).Elem()).Interface().(filteredRecord)
+	if !ok {
+		return false
+	}
+	check.InitWithDBType(src.GetDB(), src.GetCompany(), src.GetDBType())
+	if !getByKeyText(check, p.pickedKey) {
+		return false
+	}
+	for _, f := range p.flowFilters {
+		if check.SetFlowFilter(f.Field, f.Expression) != nil {
+			return false
+		}
+	}
+	// a group for each filter: two on one field both apply
+	for i, f := range p.fixedFilters {
+		check.FilterGroup(checkFilterGroup + i)
+		if tables.ApplyFilter(check, f) != nil {
+			return false
+		}
+	}
+	return check.Find("=")
+}
+
+// checkFilterGroup is the first filter group withinFixedFilters uses
+const checkFilterGroup = 10
+
+// filteredRecord is a record the fixed filters can be checked on (a generated record)
+type filteredRecord interface {
+	tables.Table
+	PageRecord
+	FilterGroup(group ...int) int
+	Find(which ...string) bool
 }
 
 // GetLastRow returns the row the user picked in a card page's period grid when it was closed

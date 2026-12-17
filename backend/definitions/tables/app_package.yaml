@@ -35,6 +35,7 @@ table:
       no: 4
       type: "[]byte"
       db_name: package
+      sensitive: true        # read by the SUPER-only functions, never through the table or file API
       caption: Package
 
     - name: sha256

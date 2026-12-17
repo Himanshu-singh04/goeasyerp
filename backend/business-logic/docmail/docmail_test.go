@@ -15,6 +15,7 @@ import (
 	fcodeunits "github.com/hansjlachmann/goeasyerp/backend/foundation/codeunits"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/database"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/mail"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/session"
 	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
@@ -167,6 +168,17 @@ func TestEmailSalesQuote(t *testing.T) {
 	if mailer.to != nil {
 		t.Error("sent after Cancel")
 	}
+
+	// Without Execute on the report nothing is shown (the form holds the customer's address)
+	fcodeunits.SetCurrentAccess(&session.Session{UserID: "HANS", HasRoles: true})
+	asked := false
+	withDialog(t, func(map[string]string) map[string]string { asked = true; return nil }, func() {
+		_, err = EmailSalesHeader(salesHeader)
+	})
+	if err == nil || asked {
+		t.Errorf("without Execute on the report: asked %v, err %v", asked, err)
+	}
+	fcodeunits.SetCurrentAccess(&session.Session{UserID: "HANS", HasRoles: true, IsSuper: true})
 
 	// An address that is not one is refused
 	withDialog(t, func(d map[string]string) map[string]string { d["to"] = "innkjop@"; return d }, func() {

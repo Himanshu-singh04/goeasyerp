@@ -82,11 +82,13 @@ func init() {
 func selectProjectEntry(src ftables.Source, projectNo, appliesToID types.Code, bySign, positive bool, entryType string, totalPrice types.Decimal, heading string) {
 	projectLedgEntry := gtables.NewProjectLedgerEntry(src)
 	projectLedgEntry.SetCurrentKey("project_no", "open", "positive", "posting_date")
+	projectLedgEntry.FilterGroup(2) // the user keeps these
 	projectLedgEntry.SetRange("project_no", projectNo)
 	projectLedgEntry.SetRange("open", true)
 	if bySign {
 		projectLedgEntry.SetRange("positive", positive)
 	}
+	projectLedgEntry.FilterGroup(0)
 	page := system.NewPage(ProjectLedgerEntriesPageID)
 	page.LookupMode(true)
 	page.SetParam("applies_to_id", appliesToID.String())

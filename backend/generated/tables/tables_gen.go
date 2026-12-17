@@ -8618,6 +8618,9 @@ type InstalledAppStatus = installedapp.InstalledAppStatus
 // InstalledAppSource_type represents the source_type option field
 type InstalledAppSource_type = installedapp.InstalledAppSource_type
 
+// InstalledAppBuilt_source_type represents the built_source_type option field
+type InstalledAppBuilt_source_type = installedapp.InstalledAppBuilt_source_type
+
 // InstalledApp represents Table 2000000153: Installed_App
 // (generated from the table definition). Its business logic — the table and field
 // triggers — is in business-logic/tables, registered with RegisterInstalledAppLogic.
@@ -8628,6 +8631,7 @@ const InstalledAppTableName = installedapp.InstalledAppTableName
 
 var InstalledApp_Status = installedapp.InstalledApp_Status
 var InstalledApp_Source_type = installedapp.InstalledApp_Source_type
+var InstalledApp_Built_source_type = installedapp.InstalledApp_Built_source_type
 var InstalledApp_FieldNo = installedapp.InstalledApp_FieldNo
 
 type InstalledAppOnInsert = installedapp.InstalledAppOnInsert

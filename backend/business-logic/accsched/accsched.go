@@ -482,7 +482,28 @@ func movePeriods(accPeriod *gtables.AccountingPeriod, steps int) bool {
 // / ^ %, from the right), parentheses are evaluated inside, a number is a number, and a row or
 // column number — or a filter of them (10..50, 10|20) — is the sum of those cells. "A%" in a
 // column formula is A of the line as a percent of A of the line Set Base for Percent above it.
+//
+// A result too large for an amount is an error, and one with very many decimals is rounded: rows
+// multiplied by each other would otherwise grow without limit.
 func (m *AccSchedManagement) evaluateExpression(isAccSchedLineExpression bool, expression string, accSchedLine *gtables.AccScheduleLine, accSchedColumn *gtables.AccSchedColumn) (types.Decimal, error) {
+	result, err := m.evaluate(isAccSchedLineExpression, expression, accSchedLine, accSchedColumn)
+	if err != nil {
+		return result, err
+	}
+	if system.Digits(result) <= maxResultDigits {
+		return result, nil
+	}
+	if result.NumDigits()+int(result.Exponent()) > maxResultDigits {
+		return types.Decimal{}, m.showError(apperrors.ErrAccSchedResultTooLarge)
+	}
+	return result.Round(maxResultDigits), nil
+}
+
+// maxResultDigits: a formula's result has at most this many digits before and after the point
+const maxResultDigits = 100
+
+// evaluate is evaluateExpression without the limit on the result
+func (m *AccSchedManagement) evaluate(isAccSchedLineExpression bool, expression string, accSchedLine *gtables.AccScheduleLine, accSchedColumn *gtables.AccSchedColumn) (types.Decimal, error) {
 	result := types.Decimal{}
 	m.callLevel++
 	defer func() { m.callLevel-- }()
@@ -543,7 +564,11 @@ func (m *AccSchedManagement) evaluateExpression(isAccSchedLineExpression bool, e
 		}
 		switch operator {
 		case '^':
-			result = system.Power(leftResult, rightResult)
+			power, ok := system.TryPower(leftResult, rightResult)
+			if !ok {
+				return result, m.showError(apperrors.ErrAccSchedResultTooLarge)
+			}
+			result = power
 		case '%':
 			if rightResult.IsZero() {
 				m.divisionError = true

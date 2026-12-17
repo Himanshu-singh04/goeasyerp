@@ -7,6 +7,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 	apitypes "github.com/hansjlachmann/goeasyerp/backend/api/types"
 	fcodeunits "github.com/hansjlachmann/goeasyerp/backend/foundation/codeunits"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/i18n"
 )
 
 // Files uploaded to a running job for an input field of type "upload": the browser announces
@@ -73,6 +74,9 @@ func uploadError(c *fiber.Ctx, err error) error {
 		status = fiber.StatusConflict
 	case errors.Is(err, fcodeunits.ErrTooManyUploads):
 		status = fiber.StatusTooManyRequests
+	case errors.Is(err, fcodeunits.ErrUploadsFull):
+		text := i18n.GetInstance().Message("ERR_UPLOADS_FULL", getLanguageOrDefault(getSession(c)))
+		return c.Status(fiber.StatusInsufficientStorage).JSON(apitypes.NewErrorResponse(text))
 	case errors.Is(err, fcodeunits.ErrUploadNotAllowed), errors.Is(err, fcodeunits.ErrUploadIncomplete):
 		status = fiber.StatusBadRequest
 	default:

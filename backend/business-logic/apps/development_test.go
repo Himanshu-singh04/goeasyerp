@@ -32,22 +32,23 @@ func finishBuilds(t *testing.T, src *gtables.InstalledApp) {
 			t.Fatal(err)
 		}
 	}
-	var pending []string
+	base, err := fapps.LoadBase()
+	if err != nil {
+		t.Fatal(err)
+	}
+	built := []*fapps.App{base}
 	app := gtables.NewInstalledApp(src)
 	for found := app.FindSet(); found; found = app.Next() {
 		if app.Status == gtables.InstalledApp_Status.PendingInstall {
-			pending = append(pending, app.App_id.String())
+			a, err := fapps.Parse(app.Manifest)
+			if err != nil {
+				t.Fatal(err)
+			}
+			built = append(built, a)
 		}
 	}
-	for _, id := range pending {
-		a := gtables.NewInstalledApp(src)
-		if !a.Get(types.NewText(id)) {
-			t.Fatal("app", id)
-		}
-		a.Status = gtables.InstalledApp_Status.Installed
-		if err := a.ModifyOrError(false); err != nil {
-			t.Fatal(err)
-		}
+	if err := SyncInstalledApps(src.GetDB(), src.GetDBType(), built); err != nil {
+		t.Fatal(err)
 	}
 }
 

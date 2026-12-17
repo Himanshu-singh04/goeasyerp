@@ -2,7 +2,6 @@ package codeunits
 
 import (
 	"sync"
-	"time"
 )
 
 // currentNotes holds the notes a request collects for the user (per goroutine): StartNotes
@@ -55,21 +54,5 @@ func Notify(text string) {
 
 // Notify shows a note to the user (an info message, the code goes on)
 func (d *Dialog) Notify(text string) {
-	d.signalActivity()
-	d.mu.Lock()
-	defer d.mu.Unlock()
-
-	if d.closed {
-		return
-	}
-
-	select {
-	case d.events <- ProgressEvent{
-		JobID:     d.jobID,
-		EventType: "notify",
-		Message:   text,
-		Timestamp: time.Now().UnixMilli(),
-	}:
-	case <-d.ctx.Done():
-	}
+	d.tell(ProgressEvent{EventType: "notify", Message: text})
 }

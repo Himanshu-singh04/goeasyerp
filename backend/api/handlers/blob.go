@@ -10,6 +10,7 @@ import (
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/blobfile"
 	apperrors "github.com/hansjlachmann/goeasyerp/backend/foundation/errors"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/i18n"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/pages"
 	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/themes"
 )
@@ -134,11 +135,28 @@ func fileError(err error, max int) *apperrors.AppError {
 	return apperrors.FileEmpty()
 }
 
+// refuseBlobWrite is the message refusing to change a BLOB field the user may not change: a
+// posted table's (unless it marks the field editable: true) and a read-only one, as the table
+// API's insert and modify do; "" when it may be changed
+func refuseBlobWrite(tableName string, field ftables.FieldInfo, language string) string {
+	metadata := pages.GetTableMetadata()
+	if metadata.IsPosted(tableName) && !metadata.IsPostedFieldEditable(tableName, field.Name) {
+		return apperrors.PostedTable(i18n.GetInstance().TableCaption(tableName, language)).Message(language)
+	}
+	if field.ReadOnly {
+		return apperrors.FieldNotEditable(tableName, field.Name).Message(language)
+	}
+	return ""
+}
+
 // PutBlob stores an uploaded image as the record's picture (the request body is the file)
 func (h *TablesHandler) PutBlob(c *fiber.Ctx) error {
 	table, rec, field, language, err := h.loadBlobRecord(c)
 	if rec == nil {
 		return err
+	}
+	if refused := refuseBlobWrite(c.Params("table"), field, language); refused != "" {
+		return c.Status(403).JSON(apitypes.NewErrorResponse(refused))
 	}
 	if field.AnyContent {
 		data := append([]byte(nil), c.Body()...)
@@ -161,6 +179,9 @@ func (h *TablesHandler) DeleteBlob(c *fiber.Ctx) error {
 	table, rec, field, language, err := h.loadBlobRecord(c)
 	if rec == nil {
 		return err
+	}
+	if refused := refuseBlobWrite(c.Params("table"), field, language); refused != "" {
+		return c.Status(403).JSON(apitypes.NewErrorResponse(refused))
 	}
 	rec.SetFieldValue(field.No, []byte(nil))
 	return h.modifyBlob(c, table, language)

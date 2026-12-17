@@ -3,6 +3,7 @@ package accsched
 import (
 	"database/sql"
 	"errors"
+	"strconv"
 	"testing"
 	"time"
 
@@ -11,6 +12,7 @@ import (
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/database"
 	apperrors "github.com/hansjlachmann/goeasyerp/backend/foundation/errors"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/system"
 	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
@@ -231,5 +233,34 @@ func TestCheckAccSchedFormula(t *testing.T) {
 		case want != "" && (!errors.As(err, &appErr) || appErr.Code != want):
 			t.Errorf("%s: %v, want %s", formula, err, want)
 		}
+	}
+}
+
+// A formula whose result would grow without limit is an error: a power with a large exponent,
+// and rows squaring the row above
+func TestFormulaResultTooLarge(t *testing.T) {
+	src := testCompany(t)
+	formula := gtables.AccScheduleLine_Totaling_type.Formula
+	power := addLine(t, src, 10000, "1", "9^999999999", formula, false)
+	addLine(t, src, 20000, "20", "12345.678", formula, false)
+	var squared *gtables.AccScheduleLine
+	for i := 1; i <= 10; i++ {
+		row, above := strconv.Itoa(20+i), strconv.Itoa(19+i)
+		squared = addLine(t, src, 20000+i*100, row, above+"*"+above, formula, false)
+	}
+	small := addLine(t, src, 30000, "40", "0.0001234^60", formula, false)
+	column := addColumn(t, src, 10000, "A", gtables.AccSchedColumn_Column_type.NetChange, nil)
+	m := New(src)
+	filters := Filters{DateFilter: "2026-03-01..2026-03-31"}
+	for _, line := range []*gtables.AccScheduleLine{power, squared} {
+		_, err := m.CalcCell(filters, line, column)
+		var appErr *apperrors.AppError
+		if !errors.As(err, &appErr) || appErr.Code != apperrors.ErrAccSchedResultTooLarge {
+			t.Errorf("row %s: %v", line.Row_no, err)
+		}
+	}
+	value, err := m.CalcCell(filters, small, column)
+	if err != nil || system.Digits(value) > maxResultDigits*2 {
+		t.Errorf("a very small result: %v, %d digits", err, system.Digits(value))
 	}
 }

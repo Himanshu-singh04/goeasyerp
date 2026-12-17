@@ -54,19 +54,40 @@ func UsageReports(src ftables.Source, usage gtables.ReportSelectionsUsage) ([]in
 	return ids, nil
 }
 
+// CheckPrintDocuments returns an error unless the user may run every report of the usage: called
+// first, before a function that prints reads, sends or changes anything for it
+func CheckPrintDocuments(src ftables.Source, usage gtables.ReportSelectionsUsage) error {
+	ids, err := UsageReports(src, usage)
+	if err != nil {
+		return err
+	}
+	return checkReportsAllowed(ids)
+}
+
+// checkReportsAllowed: the user has Execute on each report
+func checkReportsAllowed(ids []int) error {
+	for _, id := range ids {
+		if !fcodeunits.CanExecute(session.ObjectReport, id) {
+			return apperrors.NoPermissionReport(id, Caption(id, fcodeunits.CurrentLanguage()))
+		}
+	}
+	return nil
+}
+
 // PrintDocuments runs the reports of the usage on the record, one after the other: with their
 // request pages, or (requestPage false) straight to the output of their Printer Selection, the
-// browser's print dialog by default. Execute on each report is needed.
+// browser's print dialog by default. Execute on each report is needed, checked before the first runs.
 func PrintDocuments(rec ftables.Source, usage gtables.ReportSelectionsUsage, requestPage bool) ([]Result, error) {
 	ids, err := UsageReports(rec, usage)
 	if err != nil {
 		return nil, err
 	}
+	err = checkReportsAllowed(ids)
+	if err != nil {
+		return nil, err
+	}
 	var printouts []Result
 	for _, id := range ids {
-		if !fcodeunits.CanExecute(session.ObjectReport, id) {
-			return nil, apperrors.NoPermissionReport(id, Caption(id, fcodeunits.CurrentLanguage()))
-		}
 		opts := RunOptions{RequestPage: requestPage, Context: rec}
 		if !requestPage {
 			opts.Output = PrinterOutput(rec, id, OutputPrint)

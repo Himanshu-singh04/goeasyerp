@@ -22,14 +22,10 @@ func (l appBuildSetupLogic) OnInsert(rec *gtables.AppBuildSetup) error {
 	return l.OnModify(rec)
 }
 
-// OnModify: how apps are built and where they may come from — a SUPER user only (code without a
-// user may)
+// OnModify: how apps are built and where they may come from — a user who is SUPER in all companies
+// only (code without a user may)
 func (appBuildSetupLogic) OnModify(rec *gtables.AppBuildSetup) error {
-	access := fcodeunits.CurrentAccess()
-	if access != nil && !access.IsSuper {
-		return errors.New(i18n.GetInstance().Message("ERR_APP_SUPER_ONLY", fcodeunits.CurrentLanguage()))
-	}
-	return nil
+	return appAdminSuperOnly(rec)
 }
 
 // OnValidate_Allowed_repositories: GitHub owners and owner/repository entries only
@@ -41,12 +37,12 @@ func (appBuildSetupLogic) OnValidate_Allowed_repositories(rec *gtables.AppBuildS
 	return nil
 }
 
-// OnDelete runs before a record is deleted
+// OnDelete: as OnModify (without the record the defaults apply)
 func (appBuildSetupLogic) OnDelete(rec *gtables.AppBuildSetup) error {
-	return nil
+	return appAdminSuperOnly(rec)
 }
 
-// OnRename runs before a primary key field is changed (rec.OldValue has the old value)
+// OnRename: as OnModify
 func (appBuildSetupLogic) OnRename(rec *gtables.AppBuildSetup) error {
-	return nil
+	return appAdminSuperOnly(rec)
 }

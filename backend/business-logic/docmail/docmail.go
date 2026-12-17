@@ -126,6 +126,11 @@ func send(d document) (fcodeunits.Result, error) {
 	lang := fcodeunits.CurrentLanguage()
 	db, dbType := d.rec.GetDB(), d.rec.GetDBType()
 
+	// before the dialog shows the recipient's address
+	err := reports.CheckPrintDocuments(d.rec, d.usage)
+	if err != nil {
+		return fcodeunits.Result{}, err
+	}
 	cfg, err := jobqueue.LoadSMTPConfig(db, dbType)
 	if err != nil {
 		return fcodeunits.Result{}, errors.New(ts.MessageWithParams("JOBQUEUE_TEST_MAIL_BAD_PASSWORD", lang,

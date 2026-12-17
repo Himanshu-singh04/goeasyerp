@@ -1558,6 +1558,7 @@ var appPackageFields = &tables.TableFields{
 				Editable:   true,
 				PrimaryKey: false,
 				FlowField:  false,
+				Sensitive:  true,
 			},
 			Kind:    tables.KindBlob,
 			Trigger: "OnValidate_Package",

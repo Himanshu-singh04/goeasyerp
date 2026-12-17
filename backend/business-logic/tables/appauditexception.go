@@ -4,6 +4,7 @@ import (
 	fcodeunits "github.com/hansjlachmann/goeasyerp/backend/foundation/codeunits"
 	apperrors "github.com/hansjlachmann/goeasyerp/backend/foundation/errors"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/securitylog"
+	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
 )
@@ -17,7 +18,7 @@ func init() { gtables.RegisterAppAuditExceptionLogic(appAuditExceptionLogic{}) }
 
 // OnInsert: a SUPER user approves; who and when are recorded
 func (appAuditExceptionLogic) OnInsert(rec *gtables.AppAuditException) error {
-	err := appAuditSuperOnly()
+	err := appAuditSuperOnly(rec)
 	if err != nil {
 		return err
 	}
@@ -29,12 +30,12 @@ func (appAuditExceptionLogic) OnInsert(rec *gtables.AppAuditException) error {
 
 // OnModify: only the reason changes (the key is the approval)
 func (appAuditExceptionLogic) OnModify(rec *gtables.AppAuditException) error {
-	return appAuditSuperOnly()
+	return appAuditSuperOnly(rec)
 }
 
 // OnDelete: a SUPER user withdraws the approval
 func (appAuditExceptionLogic) OnDelete(rec *gtables.AppAuditException) error {
-	err := appAuditSuperOnly()
+	err := appAuditSuperOnly(rec)
 	if err != nil {
 		return err
 	}
@@ -44,7 +45,7 @@ func (appAuditExceptionLogic) OnDelete(rec *gtables.AppAuditException) error {
 
 // OnRename: an approval is not moved to another app, version, source or finding
 func (appAuditExceptionLogic) OnRename(rec *gtables.AppAuditException) error {
-	err := appAuditSuperOnly()
+	err := appAuditSuperOnly(rec)
 	if err != nil {
 		return err
 	}
@@ -52,10 +53,10 @@ func (appAuditExceptionLogic) OnRename(rec *gtables.AppAuditException) error {
 	return nil
 }
 
-// appAuditSuperOnly refuses a user who is not SUPER (code without a user may)
-func appAuditSuperOnly() error {
-	access := fcodeunits.CurrentAccess()
-	if access != nil && !access.IsSuper {
+// appAuditSuperOnly refuses a user who is not SUPER in all companies (code without a user may):
+// the approved code runs in every company
+func appAuditSuperOnly(src ftables.Source) error {
+	if !SuperInAllCompanies(src) {
 		return apperrors.AppAuditSuperOnly()
 	}
 	return nil

@@ -33,9 +33,11 @@ func SelectReceipt(purchHeader *gtables.PurchaseHeader) (types.Code, bool, error
 		return "", false, err
 	}
 	purchRcptLine := gtables.NewPurchRcptLine(purchHeader)
+	purchRcptLine.FilterGroup(2) // the user keeps these
 	purchRcptLine.SetRange("pay_to_vendor_no", purchHeader.Pay_to_vendor_no)
 	purchRcptLine.SetFilter("qty_rcd_not_invoiced", "<>0")
 	purchRcptLine.SetRange("currency_code", purchHeader.Currency_code)
+	purchRcptLine.FilterGroup(0)
 	if system.RunModal(GetReceiptLinesPageID, purchRcptLine, true) != system.ActionLookupOK {
 		return "", false, nil
 	}

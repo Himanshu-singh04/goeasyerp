@@ -16,6 +16,7 @@ const (
 	ErrAccSchedCircularReference     ErrorCode = "ERR_ACC_SCHED_CIRCULAR_REFERENCE"
 	ErrAccSchedIllegalRowNo          ErrorCode = "ERR_ACC_SCHED_ILLEGAL_ROW_NO"
 	ErrAccSchedIllegalColumnNo       ErrorCode = "ERR_ACC_SCHED_ILLEGAL_COLUMN_NO"
+	ErrAccSchedResultTooLarge        ErrorCode = "ERR_ACC_SCHED_RESULT_TOO_LARGE"
 	ErrAccSchedDateFilterRequired    ErrorCode = "ERR_ACC_SCHED_DATE_FILTER_REQUIRED"
 	ErrAccSchedColumnLayoutNotExists ErrorCode = "ERR_ACC_SCHED_COLUMN_LAYOUT_NOT_EXISTS"
 )

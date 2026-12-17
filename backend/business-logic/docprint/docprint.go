@@ -67,13 +67,17 @@ func PrintSalesHeader(salesHeader *gtables.SalesHeader) (fcodeunits.Result, erro
 	default:
 		return fcodeunits.Result{Success: true}, nil
 	}
+	err := reports.CheckPrintDocuments(salesHeader, usage)
+	if err != nil {
+		return fcodeunits.Result{}, err
+	}
 	salesSetup := gtables.GetSalesReceivablesSetup(salesHeader)
 	if salesSetup.Calc_inv_discount {
 		salesLine := gtables.NewSalesLine(salesHeader)
 		salesLine.SetRange("document_type", salesHeader.Document_type)
 		salesLine.SetRange("document_no", salesHeader.No)
 		if salesLine.FindFirst() {
-			err := salescalcdisc.Run(salesLine)
+			err = salescalcdisc.Run(salesLine)
 			if err != nil {
 				return fcodeunits.Result{}, err
 			}
@@ -97,13 +101,17 @@ func PrintPurchHeader(purchHeader *gtables.PurchaseHeader) (fcodeunits.Result, e
 	default:
 		return fcodeunits.Result{Success: true}, nil
 	}
+	err := reports.CheckPrintDocuments(purchHeader, usage)
+	if err != nil {
+		return fcodeunits.Result{}, err
+	}
 	purchSetup := gtables.GetPurchasesPayablesSetup(purchHeader)
 	if purchSetup.Calc_inv_discount {
 		purchLine := gtables.NewPurchaseLine(purchHeader)
 		purchLine.SetRange("document_type", purchHeader.Document_type)
 		purchLine.SetRange("document_no", purchHeader.No)
 		if purchLine.FindFirst() {
-			err := purchcalcdisc.Run(purchLine)
+			err = purchcalcdisc.Run(purchLine)
 			if err != nil {
 				return fcodeunits.Result{}, err
 			}

@@ -92,9 +92,12 @@ services:
       OPENERP_ENCRYPTION_KEY_OLD: ${OPENERP_ENCRYPTION_KEY_OLD:-}
       # NAV report proxy used by the NAV Report Runner codeunit (empty: http://localhost:5009)
       NAV_PROXY_URL: ${NAV_PROXY_URL:-}
-      # Themes from GitHub (Appearance dialog): optional token against GitHub's download limit
-      # (60/hour without) and the GitHub owners themes may come from (empty: any)
+      # Extension apps from private GitHub repositories (Install App)
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      # Themes from GitHub (Appearance dialog, every user): optional token without permissions
+      # against GitHub's download limit (60/hour without), and the GitHub owners themes may come
+      # from (empty: any)
+      THEME_GITHUB_TOKEN: ${THEME_GITHUB_TOKEN:-}
       THEME_ALLOWED_OWNERS: ${THEME_ALLOWED_OWNERS:-}
       TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
       # true: SMTP Setup may not name a private address either (S49; loopback and link-local never)

@@ -31,7 +31,7 @@ const buildsSearched = 100
 func ShowAuditReport(rec *gtables.InstalledApp) (fcodeunits.Result, error) {
 	ts := i18n.GetInstance()
 	lang := fcodeunits.CurrentLanguage()
-	err := superOnly(lang)
+	err := superOnly(rec, lang)
 	if err != nil {
 		return fcodeunits.Result{}, err
 	}

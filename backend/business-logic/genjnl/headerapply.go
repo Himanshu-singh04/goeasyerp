@@ -39,8 +39,10 @@ func SalesHeaderApply(rec *gtables.SalesHeader) (fcodeunits.Result, error) {
 	bilToCustNo := salesHeader.Bill_to_customer_no
 	custLedgEntry := gtables.NewCustomerLedgerEntry(salesHeader)
 	custLedgEntry.SetCurrentKey("customer_no", "open", "positive")
+	custLedgEntry.FilterGroup(2) // the user keeps these
 	custLedgEntry.SetRange("customer_no", bilToCustNo)
 	custLedgEntry.SetRange("open", true)
+	custLedgEntry.FilterGroup(0)
 	if salesHeader.Applies_to_id == "" {
 		salesHeader.Applies_to_id = salesHeader.No
 	}
@@ -84,8 +86,10 @@ func PurchHeaderApply(rec *gtables.PurchaseHeader) (fcodeunits.Result, error) {
 	payToVendorNo := purchHeader.Pay_to_vendor_no
 	vendLedgEntry := gtables.NewVendorLedgerEntry(purchHeader)
 	vendLedgEntry.SetCurrentKey("vendor_no", "open", "positive")
+	vendLedgEntry.FilterGroup(2) // the user keeps these
 	vendLedgEntry.SetRange("vendor_no", payToVendorNo)
 	vendLedgEntry.SetRange("open", true)
+	vendLedgEntry.FilterGroup(0)
 	if purchHeader.Applies_to_id == "" {
 		purchHeader.Applies_to_id = purchHeader.No
 	}

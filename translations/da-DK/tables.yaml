@@ -509,12 +509,21 @@ tables:
       manifest: "Applikationsfil"
       source_type: "Kildetype"
       source_commit: "Repository-commit"
+      built_version: "Bygget version"
+      built_source: "Bygget repository"
+      built_source_ref: "Bygget repository-version"
+      built_source_path: "Bygget repository-mappe"
+      built_source_commit: "Bygget repository-commit"
+      built_source_type: "Bygget kildetype"
     options:
       status:
         installed: "Installeret"
         pending_install: "Afventer installation"
         pending_removal: "Afventer fjernelse"
       source_type:
+        git: "Git"
+        package: "Pakke"
+      built_source_type:
         git: "Git"
         package: "Pakke"
 

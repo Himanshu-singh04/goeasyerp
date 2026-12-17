@@ -37,6 +37,13 @@ func superIn(src ftables.Source, company string) bool {
 	return userMember.FindFirst()
 }
 
+// SuperInAllCompanies reports whether the current user is SUPER in all companies (code without a
+// user is too): what holds for the whole installation — its apps, how they are built and where
+// they may come from — is for them only, as an app's code runs in every company
+func SuperInAllCompanies(src ftables.Source) bool {
+	return superIn(src, "")
+}
+
 // isCurrentUser reports whether userID is the user working (no user: internal code)
 func isCurrentUser(userID string) bool {
 	return strings.EqualFold(userID, fcodeunits.CurrentUserID())

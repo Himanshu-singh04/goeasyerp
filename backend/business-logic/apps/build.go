@@ -31,7 +31,7 @@ func init() {
 // ShowLog gives the builder's output of a build as a text file
 func ShowLog(rec *gtables.AppBuild) (fcodeunits.Result, error) {
 	lang := fcodeunits.CurrentLanguage()
-	err := superOnly(lang)
+	err := superOnly(rec, lang)
 	if err != nil {
 		return fcodeunits.Result{}, err
 	}
@@ -49,7 +49,7 @@ func ShowLog(rec *gtables.AppBuild) (fcodeunits.Result, error) {
 func BuildApps(rec *gtables.InstalledApp) (fcodeunits.Result, error) {
 	ts := i18n.GetInstance()
 	lang := fcodeunits.CurrentLanguage()
-	err := superOnly(lang)
+	err := superOnly(rec, lang)
 	if err != nil {
 		return fcodeunits.Result{}, err
 	}

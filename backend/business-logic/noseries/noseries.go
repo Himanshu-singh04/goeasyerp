@@ -152,6 +152,12 @@ func (m *Manager) SelectSeries(defaultNoSeriesCode, oldNoSeriesCode types.Code, 
 	} else {
 		m.noSeries.Code = *newNoSeriesCode
 	}
+	// the user keeps the series to pick from
+	seriesFilter := m.noSeries.GetFilter("code")
+	m.noSeries.SetRange("code")
+	m.noSeries.FilterGroup(2)
+	m.noSeries.SetFilter("code", seriesFilter)
+	m.noSeries.FilterGroup(0)
 	if system.RunModal(NoSeriesPageID, &m.noSeries, true) == system.ActionLookupOK {
 		*newNoSeriesCode = m.noSeries.Code
 		return true, nil

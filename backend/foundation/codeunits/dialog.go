@@ -5,6 +5,7 @@ import (
 	"errors"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/google/uuid"
@@ -127,6 +128,8 @@ type Dialog struct {
 	// request page, a page, a note): the job API then lets the browser follow the job
 	activity     chan struct{}
 	activityOnce sync.Once
+	// stalled: the last note found no room in the buffer (tell)
+	stalled atomic.Bool
 	// ownerUser, ownerCompany: who started the job (SetOwner) — only they follow, answer or
 	// cancel it through the job API
 	ownerUser, ownerCompany string
@@ -354,6 +357,12 @@ func (d *Dialog) Context() context.Context {
 	return d.ctx
 }
 
+// How long a question and a page wait for the user, and for a browser to take the event at all
+const (
+	confirmWait = 5 * time.Minute
+	pageWait    = 30 * time.Minute
+)
+
 // Confirm shows a confirmation dialog and waits for user response
 // Returns true if user clicks Yes, false if No
 // Like Confirm('Are you sure?')
@@ -386,15 +395,11 @@ func (d *Dialog) Confirm(message string) bool {
 	}()
 
 	// Send confirm event to frontend
-	select {
-	case d.events <- ProgressEvent{
-		JobID:     d.jobID,
+	if !d.send(ProgressEvent{
 		EventType: "confirm",
 		ConfirmID: confirmID,
 		Message:   message,
-		Timestamp: time.Now().UnixMilli(),
-	}:
-	case <-d.ctx.Done():
+	}, confirmWait) {
 		return false
 	}
 
@@ -404,7 +409,7 @@ func (d *Dialog) Confirm(message string) bool {
 		return response
 	case <-d.ctx.Done():
 		return false
-	case <-time.After(5 * time.Minute): // Timeout after 5 minutes
+	case <-time.After(confirmWait):
 		return false
 	}
 }
@@ -412,22 +417,53 @@ func (d *Dialog) Confirm(message string) bool {
 // Hyperlink asks the frontend to open a URL in the user's browser (a new tab); it does not
 // wait for an answer
 func (d *Dialog) Hyperlink(url string) {
+	d.tell(ProgressEvent{EventType: "hyperlink", Message: url})
+}
+
+// tellWait: how long a note waits for a browser that does not read the job's events
+var tellWait = 10 * time.Second
+
+// tell sends the user an event the code does not wait for an answer to. When the browser reads
+// no events any more (the tab is closed, the buffer full) it waits a while and drops the event;
+// the ones after it are dropped at once until the browser reads again. The dialog is not locked
+// meanwhile, so Cancel and the end of the job work.
+func (d *Dialog) tell(ev ProgressEvent) {
 	d.signalActivity()
 	d.mu.Lock()
-	defer d.mu.Unlock()
-
-	if d.closed {
+	closed := d.closed
+	d.mu.Unlock()
+	if closed {
 		return
 	}
+	wait := tellWait
+	if d.stalled.Load() {
+		wait = 0
+	}
+	d.stalled.Store(!d.send(ev, wait))
+}
 
+// send puts an event into the job's buffer, waiting at most wait for room; false when there was
+// none or the job has ended
+func (d *Dialog) send(ev ProgressEvent, wait time.Duration) bool {
+	ev.JobID = d.jobID
+	ev.Timestamp = time.Now().UnixMilli()
 	select {
-	case d.events <- ProgressEvent{
-		JobID:     d.jobID,
-		EventType: "hyperlink",
-		Message:   url,
-		Timestamp: time.Now().UnixMilli(),
-	}:
+	case d.events <- ev:
+		return true
+	default:
+	}
+	if wait <= 0 {
+		return false
+	}
+	timeout := time.NewTimer(wait)
+	defer timeout.Stop()
+	select {
+	case d.events <- ev:
+		return true
 	case <-d.ctx.Done():
+		return false
+	case <-timeout.C:
+		return false
 	}
 }
 
@@ -508,13 +544,10 @@ func (d *Dialog) requestInput(title string, fields []InputField, dataItems []Req
 	}()
 
 	// Send request_input event to frontend
-	select {
-	case d.events <- ProgressEvent{
-		JobID:     d.jobID,
+	if !d.send(ProgressEvent{
 		EventType: "request_input",
 		ConfirmID: confirmID,
 		Message:   title,
-		Timestamp: time.Now().UnixMilli(),
 		Data: map[string]interface{}{
 			"fields":          shown,
 			"data_items":      dataItems,
@@ -522,8 +555,7 @@ func (d *Dialog) requestInput(title string, fields []InputField, dataItems []Req
 			"printed":         output != "",
 			"default_output":  output,
 		},
-	}:
-	case <-d.ctx.Done():
+	}, wait) {
 		return nil
 	}
 
@@ -572,12 +604,9 @@ func (d *Dialog) runPage(pageID int, filters interface{}, fixedFilters []ftables
 		d.inputMu.Unlock()
 	}()
 
-	select {
-	case d.events <- ProgressEvent{
-		JobID:     d.jobID,
+	if !d.send(ProgressEvent{
 		EventType: "run_page",
 		ConfirmID: confirmID,
-		Timestamp: time.Now().UnixMilli(),
 		Data: map[string]interface{}{
 			"page_id":      pageID,
 			"filters":      filters,
@@ -588,8 +617,7 @@ func (d *Dialog) runPage(pageID int, filters interface{}, fixedFilters []ftables
 			"lookup_mode":   lookupMode,
 			"params":        params,
 		},
-	}:
-	case <-d.ctx.Done():
+	}, pageWait) {
 		return nil
 	}
 
@@ -599,7 +627,7 @@ func (d *Dialog) runPage(pageID int, filters interface{}, fixedFilters []ftables
 		return values
 	case <-d.ctx.Done():
 		return nil
-	case <-time.After(30 * time.Minute):
+	case <-time.After(pageWait):
 		return nil
 	}
 }

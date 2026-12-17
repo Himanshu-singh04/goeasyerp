@@ -32,7 +32,7 @@ const (
 // Errors of a theme download
 var (
 	ErrRepoURL       = errors.New("not a GitHub repository URL (https://github.com/owner/repo)")
-	ErrRateLimited   = errors.New("GitHub rate limit reached, try again later (or set GITHUB_TOKEN)")
+	ErrRateLimited   = errors.New("GitHub rate limit reached, try again later (or set THEME_GITHUB_TOKEN)")
 	ErrNotFound      = errors.New("repository, branch or file not found on GitHub")
 	ErrTooLarge      = errors.New("theme file too large")
 	ErrTreeTooLarge  = errors.New("repository has too many files to be a theme")
@@ -90,8 +90,16 @@ type Fetcher struct {
 	Client     *http.Client
 }
 
-// NewFetcher returns a fetcher for github.com; GITHUB_TOKEN raises the API rate limit.
+// NewFetcher returns the fetcher of themes, which every user installs: THEME_GITHUB_TOKEN raises
+// the API rate limit. Never GITHUB_TOKEN — that one may read the private repositories of the
+// apps, and a theme's repository is the user's choice.
 func NewFetcher() *Fetcher {
+	return newFetcher(defaultGitHubAPI, defaultGitHubFiles, os.Getenv("THEME_GITHUB_TOKEN"))
+}
+
+// NewAppFetcher returns the fetcher of the extension apps (Install App, SUPER only), with
+// GITHUB_TOKEN for private repositories
+func NewAppFetcher() *Fetcher {
 	return newFetcher(defaultGitHubAPI, defaultGitHubFiles, os.Getenv("GITHUB_TOKEN"))
 }
 

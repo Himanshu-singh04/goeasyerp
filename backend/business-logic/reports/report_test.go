@@ -10,6 +10,7 @@ import (
 	_ "github.com/hansjlachmann/goeasyerp/backend/business-logic/tables"
 	fcodeunits "github.com/hansjlachmann/goeasyerp/backend/foundation/codeunits"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/database"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/session"
 	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
@@ -216,6 +217,13 @@ func TestOptionBoolAndLookup(t *testing.T) {
 	if lookup == nil || len(lookup.Rows) != 2 || lookup.Rows[0]["_key"] != "A" || lookup.Rows[1]["_key"] != "B" || lookup.Columns[0].Source != "code" {
 		t.Errorf("lookup = %+v", lookup)
 	}
+	// A user who may not read the table types the value: Execute on the report does not show rows
+	fcodeunits.SetCurrentContext("CLERK", "Clerk", "c1", "en-US")
+	fcodeunits.SetCurrentAccess(&session.Session{UserID: "CLERK", HasRoles: true})
+	if lookup := optionLookup(run, &OptionRelation{Table: "Rounding_Method", Columns: []string{"code"}}, "en-US"); lookup != nil {
+		t.Errorf("without Read on the table: %+v", lookup)
+	}
+	fcodeunits.ClearCurrentContext()
 	if optionLookup(run, nil, "en-US") != nil {
 		t.Error("an option without relation has a lookup")
 	}

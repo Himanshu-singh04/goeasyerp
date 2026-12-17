@@ -12,6 +12,10 @@
 #   GOEASYERP_PORT=8080                       GOEASYERP_DEBUG_PORT=2345 (the debugger)
 # Then http://localhost:8080 (this computer only: the port is published on 127.0.0.1).
 #
+# Docker Engine 28.0.0 or newer (docker version --format '{{.Server.Version}}'): before 28 a port
+# published on 127.0.0.1 could be reached from other computers on the same network — here the
+# debugger's, which runs any code. With an older Docker set GOEASYERP_DEBUG=false, or update it.
+#
 # Its own Compose project (goeasyerp-dev): its database and builds are not a trial
 # installation's on the same computer. Never for real data: the development endpoint takes apps
 # from VS Code without a release (it stays off on a database that looks like production).
@@ -32,6 +36,7 @@ services:
       GOEASYERP_DEBUG_PORT: "2345"
     ports:
       # the debugger's port, on this computer only: whoever reaches it can run code in the server
+      # (needs Docker Engine 28+, see above)
       - "127.0.0.1:${GOEASYERP_DEBUG_PORT:-2345}:2345"
 
   builder:

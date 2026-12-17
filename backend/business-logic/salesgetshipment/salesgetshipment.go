@@ -33,9 +33,11 @@ func SelectShipment(salesHeader *gtables.SalesHeader) (types.Code, bool, error) 
 		return "", false, err
 	}
 	salesShptLine := gtables.NewSalesShipmentLine(salesHeader)
+	salesShptLine.FilterGroup(2) // the user keeps these
 	salesShptLine.SetRange("bill_to_customer_no", salesHeader.Bill_to_customer_no)
 	salesShptLine.SetFilter("qty_shipped_not_invoiced", "<>0")
 	salesShptLine.SetRange("currency_code", salesHeader.Currency_code)
+	salesShptLine.FilterGroup(0)
 	if system.RunModal(GetShipmentLinesPageID, salesShptLine, true) != system.ActionLookupOK {
 		return "", false, nil
 	}

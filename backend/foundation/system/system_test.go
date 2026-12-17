@@ -440,6 +440,30 @@ func (r *pageRecord) Get(primaryKey interface{}) bool {
 	return true
 }
 
+// TryPower: an exponent that would need an endless number of digits ends at once
+func TestTryPowerLimits(t *testing.T) {
+	dec := types.MustDecimal
+	start := time.Now()
+	for _, p := range []struct {
+		base, exponent string
+		ok             bool
+	}{{"10", "999999999", false}, {"1.0000001", "999999999", true}, {"-8", "0.5", false}, {"2", "-999999999", true}, {"1e5000", "1.5", false}, {"9", "300", true}} {
+		result, ok := TryPower(dec(p.base), dec(p.exponent))
+		if ok != p.ok || Digits(result) > maxPowerDigits {
+			t.Errorf("%s^%s: ok %v, %d digits", p.base, p.exponent, ok, Digits(result))
+		}
+	}
+	if time.Since(start) > 2*time.Second {
+		t.Errorf("took %v", time.Since(start))
+	}
+	defer func() {
+		if recover() == nil {
+			t.Error("Power without a result goes on")
+		}
+	}()
+	Power(dec("10"), dec("999999999"))
+}
+
 // RunModal opens a page through the codeunit's dialog; in lookup mode the picked record is read
 func TestRunModal(t *testing.T) {
 	rec := &pageRecord{key: "C01"}

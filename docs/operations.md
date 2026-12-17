@@ -128,7 +128,7 @@ checked for known vulnerabilities its code calls there (`govulncheck` in the bui
 the CI pipeline; it reads the Go vulnerability database, `vuln.go.dev`). It refuses what would give an
 app the server's powers: the environment (`JWT_SECRET` and the other secrets), files, processes,
 the network, SQL behind the base's checks, other companies, other users' rights (EXTENSIONS.md,
-"What an app's Go code may use"). A SUPER user can approve a finding for one app's exact source
+"What an app's Go code may use"). A user who is SUPER in all companies can approve a finding for one app's exact source
 (Installed Apps → App Audit Exceptions); App Build Setup's *Allowed Go Modules* lists third-party
 modules apps may require (built in unaudited: only modules you trust). It does not make an app
 harmless: an app can still change the data of the companies where it runs.
@@ -168,11 +168,13 @@ database, so `scripts/backup.sh` covers them.
    come as packages, and **Allowed Repositories**: the GitHub owners (`acme`) or repositories
    (`acme/loyalty`) apps may be installed from, separated by commas. Blank allows none. Name only
    sources you trust: an app's code runs inside the server.
-3. Choose the apps in Installed Apps:
+3. Choose the apps in Installed Apps (a user who is SUPER in all companies, as for App Build
+   Setup: an app's code runs in every company):
    - **Install App** takes a repository and a tag, and pins the app to the commit the tag points
      to (Repository Commit). Every build takes exactly that commit, and refuses to build when the
-     tag points elsewhere. An app installed before commits were recorded has none: its builds warn, and
-     Install App with the same version pins it;
+     tag points elsewhere. An app installed before commits were recorded has none: Build Apps and
+     Build List refuse it, and Install App with the same version pins it (the automatic build
+     after an upgrade still takes the tag, with a warning in the log);
    - **Upload App** takes an app package (`.zip`, `EXTENSIONS.md` §10);
    - **Uninstall App** removes one.
 4. Run **Build → Build Apps**. The builder builds the program with the apps into the `app_builds`
@@ -185,8 +187,8 @@ database, so `scripts/backup.sh` covers them.
 **Upgrading** works as above (`APP_VERSION`, `pull`, `up -d`), and the builder follows the same
 version. A server of a new version finds no build of its apps for that version. It requests one
 and waits in **maintenance** until it is built: the login page says so, and `/health` answers.
-- If that build fails, the maintenance message names the error and
-  `scripts/prod.sh logs builder` shows it.
+- If that build fails, the maintenance message says so without the reason (anyone who reaches
+  the server reads it); `scripts/prod.sh logs builder` and `logs backend` show the error.
 - To recover, go back to the previous `APP_VERSION`, or restart the backend to try again.
 - The last three builds stay in the volume.
 - The volume also holds the builder's Go build cache (`.cache/`, about 1–1.5 GB), so allow
@@ -785,7 +787,7 @@ The one-computer trial keeps the same settings in `.env` next to its `docker-com
 - **`SETUP_TOKEN`**: only used while no user exists. Once the first user is made it opens
   nothing — check under Users that no administrator you do not know was made with it (Security
   Events: First User).
-- **GitHub tokens** (`GITHUB_TOKEN`, `APPS_TOKEN` in `prod.env`, and for whoever runs the
+- **GitHub tokens** (`GITHUB_TOKEN`, `THEME_GITHUB_TOKEN`, `APPS_TOKEN` in `prod.env`, and for whoever runs the
   repository the `RELEASE_TOKEN` secret of its Actions): revoke the token in GitHub
   (Settings → Developer settings → tokens), make a new one with the same rights, and replace it.
 - **A user's password**: a SUPER user sets a new one on the User card — the user's sessions end

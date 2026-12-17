@@ -114,14 +114,9 @@ func SyncInstalledApps(db database.Executor, dbType database.DBType, installed [
 		before := rec.ToMap()
 		if rec.Status == gtables.InstalledApp_Status.PendingInstall {
 			rec.Status = gtables.InstalledApp_Status.Installed
+			clearBuiltSource(&rec)
 		}
-		rec.Name = types.NewText(a.Name)
-		rec.Publisher = types.NewText(a.Publisher)
-		rec.Contact = types.NewText(a.Contact)
-		rec.Version = types.NewText(a.Version)
-		rec.Object_series = types.NewText(seriesText(a.NumberSeries.Objects))
-		rec.Field_series = types.NewText(seriesText(a.NumberSeries.Fields))
-		rec.System_tables = types.NewText(seriesText(a.SystemTables))
+		setAppData(&rec, a)
 		if exists && sameApp(before, rec.ToMap()) {
 			continue
 		}

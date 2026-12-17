@@ -410,11 +410,13 @@ func ProjectJnlLineSelectItemEntry(rec *gtables.ProjectJournalLine) (bool, error
 	}
 	itemLedgEntry := gtables.NewItemLedgerEntry(rec)
 	itemLedgEntry.SetCurrentKey("item_no", "variant_code", "open")
+	itemLedgEntry.FilterGroup(2) // the user keeps these
 	itemLedgEntry.SetRange("item_no", rec.No)
 	itemLedgEntry.SetRange("open", true)
 	if !rec.Quantity.IsZero() {
 		itemLedgEntry.SetRange("positive", rec.Quantity.IsPositive())
 	}
+	itemLedgEntry.FilterGroup(0)
 	if system.RunModal(itemLedgerEntriesPageID, itemLedgEntry, true) == system.ActionLookupOK {
 		rec.Appl_to_item_entry = itemLedgEntry.Entry_no
 		rec.Serial_no = itemLedgEntry.Serial_no

@@ -100,7 +100,7 @@ type DevPublish struct {
 func PublishDevelopment(src *gtables.InstalledApp, data []byte, debug bool) (*DevPublish, error) {
 	ts := i18n.GetInstance()
 	lang := fcodeunits.CurrentLanguage()
-	err := superOnly(lang)
+	err := superOnly(src, lang)
 	if err != nil {
 		return nil, err
 	}
@@ -135,7 +135,7 @@ func PublishDevelopment(src *gtables.InstalledApp, data []byte, debug bool) (*De
 func UnpublishDevelopment(src *gtables.InstalledApp, appID string, debug bool) (*DevPublish, error) {
 	ts := i18n.GetInstance()
 	lang := fcodeunits.CurrentLanguage()
-	err := superOnly(lang)
+	err := superOnly(src, lang)
 	if err != nil {
 		return nil, err
 	}

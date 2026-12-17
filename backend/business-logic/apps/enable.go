@@ -84,10 +84,9 @@ func DisableApp(rec *gtables.InstalledApp) (fcodeunits.Result, error) {
 func setDisabled(rec *gtables.InstalledApp, disable bool) (fcodeunits.Result, error) {
 	ts := i18n.GetInstance()
 	lang := fcodeunits.CurrentLanguage()
-	access := fcodeunits.CurrentAccess()
-	if access != nil && !access.IsSuper {
-		recordRefused("enable/disable app (SUPER only)")
-		return fcodeunits.Result{}, errors.New(ts.Message("ERR_APP_SUPER_ONLY", lang))
+	err := superOnly(rec, lang)
+	if err != nil {
+		return fcodeunits.Result{}, err
 	}
 	installedMu.RLock()
 	list := installed
@@ -120,7 +119,7 @@ func setDisabled(rec *gtables.InstalledApp, disable bool) (fcodeunits.Result, er
 	}
 
 	rec.Disabled = disable
-	err := rec.ModifyOrError(false)
+	err = rec.ModifyOrError(false)
 	if err != nil {
 		return fcodeunits.Result{}, err
 	}

@@ -30,6 +30,12 @@
 //	OnValidate_Manifest(rec *gtables.InstalledApp) error
 //	OnValidate_Source_type(rec *gtables.InstalledApp) error
 //	OnValidate_Source_commit(rec *gtables.InstalledApp) error
+//	OnValidate_Built_version(rec *gtables.InstalledApp) error
+//	OnValidate_Built_source(rec *gtables.InstalledApp) error
+//	OnValidate_Built_source_ref(rec *gtables.InstalledApp) error
+//	OnValidate_Built_source_path(rec *gtables.InstalledApp) error
+//	OnValidate_Built_source_commit(rec *gtables.InstalledApp) error
+//	OnValidate_Built_source_type(rec *gtables.InstalledApp) error
 package installedapp
 
 import (
@@ -88,28 +94,51 @@ func (o InstalledAppSource_type) IsValid() bool {
 	return o >= 0 && o < 2
 }
 
+// InstalledAppBuilt_source_type represents the built_source_type option field
+type InstalledAppBuilt_source_type int
+
+// String returns the text representation of InstalledAppBuilt_source_type
+func (o InstalledAppBuilt_source_type) String() string {
+	options := []string{"Git", "Package"}
+	if o >= 0 && int(o) < len(options) {
+		return options[o]
+	}
+	return ""
+}
+
+// IsValid checks if the InstalledAppBuilt_source_type value is within valid range
+func (o InstalledAppBuilt_source_type) IsValid() bool {
+	return o >= 0 && o < 2
+}
+
 // InstalledApp represents Table 2000000153: Installed_App
 // (generated from the table definition). Its business logic — the table and field
 // triggers — is in business-logic/tables, registered with RegisterInstalledAppLogic.
 type InstalledApp struct {
-	App_id        types.Text              `db:"app_id,pk"`
-	Name          types.Text              `db:"name"`
-	Publisher     types.Text              `db:"publisher"`
-	Contact       types.Text              `db:"contact"`
-	Version       types.Text              `db:"version"`
-	Object_series types.Text              `db:"object_series"`
-	Field_series  types.Text              `db:"field_series"`
-	System_tables types.Text              `db:"system_tables"`
-	Installed_at  types.DateTime          `db:"installed_at"`
-	Updated_at    types.DateTime          `db:"updated_at"`
-	Disabled      bool                    `db:"disabled"`
-	Status        InstalledAppStatus      `db:"status"`
-	Source        types.Text              `db:"source"`
-	Source_ref    types.Text              `db:"source_ref"`
-	Source_path   types.Text              `db:"source_path"`
-	Manifest      []byte                  `db:"manifest"`
-	Source_type   InstalledAppSource_type `db:"source_type"`
-	Source_commit types.Text              `db:"source_commit"`
+	App_id              types.Text                    `db:"app_id,pk"`
+	Name                types.Text                    `db:"name"`
+	Publisher           types.Text                    `db:"publisher"`
+	Contact             types.Text                    `db:"contact"`
+	Version             types.Text                    `db:"version"`
+	Object_series       types.Text                    `db:"object_series"`
+	Field_series        types.Text                    `db:"field_series"`
+	System_tables       types.Text                    `db:"system_tables"`
+	Installed_at        types.DateTime                `db:"installed_at"`
+	Updated_at          types.DateTime                `db:"updated_at"`
+	Disabled            bool                          `db:"disabled"`
+	Status              InstalledAppStatus            `db:"status"`
+	Source              types.Text                    `db:"source"`
+	Source_ref          types.Text                    `db:"source_ref"`
+	Source_path         types.Text                    `db:"source_path"`
+	Manifest            []byte                        `db:"manifest"`
+	Source_type         InstalledAppSource_type       `db:"source_type"`
+	Source_commit       types.Text                    `db:"source_commit"`
+	Built_version       types.Text                    `db:"built_version"`
+	Built_source        types.Text                    `db:"built_source"`
+	Built_source_ref    types.Text                    `db:"built_source_ref"`
+	Built_source_path   types.Text                    `db:"built_source_path"`
+	Built_source_commit types.Text                    `db:"built_source_commit"`
+	Built_source_type   InstalledAppBuilt_source_type `db:"built_source_type"`
 
 	// Internal context (set by Init)
 	db      database.Executor
@@ -169,6 +198,15 @@ var InstalledApp_Source_type = struct {
 	Package: 1,
 }
 
+// InstalledApp_Built_source_type provides named constants for the built_source_type option field (FieldName.OptionValue syntax)
+var InstalledApp_Built_source_type = struct {
+	Git     InstalledAppBuilt_source_type
+	Package InstalledAppBuilt_source_type
+}{
+	Git:     0,
+	Package: 1,
+}
+
 // ========================================
 // Field numbers (field IDs)
 // ========================================
@@ -176,43 +214,55 @@ var InstalledApp_Source_type = struct {
 // InstalledApp_FieldNo holds the field numbers of Installed_App (FieldNo):
 // InstalledApp_FieldNo.App_id is 1
 var InstalledApp_FieldNo = struct {
-	App_id        int
-	Name          int
-	Publisher     int
-	Contact       int
-	Version       int
-	Object_series int
-	Field_series  int
-	System_tables int
-	Installed_at  int
-	Updated_at    int
-	Disabled      int
-	Status        int
-	Source        int
-	Source_ref    int
-	Source_path   int
-	Manifest      int
-	Source_type   int
-	Source_commit int
+	App_id              int
+	Name                int
+	Publisher           int
+	Contact             int
+	Version             int
+	Object_series       int
+	Field_series        int
+	System_tables       int
+	Installed_at        int
+	Updated_at          int
+	Disabled            int
+	Status              int
+	Source              int
+	Source_ref          int
+	Source_path         int
+	Manifest            int
+	Source_type         int
+	Source_commit       int
+	Built_version       int
+	Built_source        int
+	Built_source_ref    int
+	Built_source_path   int
+	Built_source_commit int
+	Built_source_type   int
 }{
-	App_id:        1,
-	Name:          2,
-	Publisher:     3,
-	Contact:       4,
-	Version:       5,
-	Object_series: 6,
-	Field_series:  7,
-	System_tables: 8,
-	Installed_at:  9,
-	Updated_at:    10,
-	Disabled:      11,
-	Status:        12,
-	Source:        13,
-	Source_ref:    14,
-	Source_path:   15,
-	Manifest:      16,
-	Source_type:   17,
-	Source_commit: 18,
+	App_id:              1,
+	Name:                2,
+	Publisher:           3,
+	Contact:             4,
+	Version:             5,
+	Object_series:       6,
+	Field_series:        7,
+	System_tables:       8,
+	Installed_at:        9,
+	Updated_at:          10,
+	Disabled:            11,
+	Status:              12,
+	Source:              13,
+	Source_ref:          14,
+	Source_path:         15,
+	Manifest:            16,
+	Source_type:         17,
+	Source_commit:       18,
+	Built_version:       19,
+	Built_source:        20,
+	Built_source_ref:    21,
+	Built_source_path:   22,
+	Built_source_commit: 23,
+	Built_source_type:   24,
 }
 
 // FieldNo returns the number of a field (FieldNo), 0 for an unknown field
@@ -530,6 +580,21 @@ func (t *InstalledApp) CheckFields() error {
 	if err := tables.CheckMaxLength(InstalledAppTableName, "source_commit", string(t.Source_commit), 40); err != nil {
 		return err
 	}
+	if err := tables.CheckMaxLength(InstalledAppTableName, "built_version", string(t.Built_version), 50); err != nil {
+		return err
+	}
+	if err := tables.CheckMaxLength(InstalledAppTableName, "built_source", string(t.Built_source), 250); err != nil {
+		return err
+	}
+	if err := tables.CheckMaxLength(InstalledAppTableName, "built_source_ref", string(t.Built_source_ref), 100); err != nil {
+		return err
+	}
+	if err := tables.CheckMaxLength(InstalledAppTableName, "built_source_path", string(t.Built_source_path), 100); err != nil {
+		return err
+	}
+	if err := tables.CheckMaxLength(InstalledAppTableName, "built_source_commit", string(t.Built_source_commit), 40); err != nil {
+		return err
+	}
 	return nil
 }
 
@@ -574,7 +639,13 @@ func GetInstalledAppTableSchema() string {
 		source_path TEXT(100),
 		manifest BLOB,
 		source_type INTEGER CHECK (source_type >= 0 AND source_type <= 1),
-		source_commit TEXT(40)
+		source_commit TEXT(40),
+		built_version TEXT(50),
+		built_source TEXT(250),
+		built_source_ref TEXT(100),
+		built_source_path TEXT(100),
+		built_source_commit TEXT(40),
+		built_source_type INTEGER CHECK (built_source_type >= 0 AND built_source_type <= 1)
 	`
 }
 
@@ -598,7 +669,13 @@ func GetInstalledAppPostgresTableSchema() string {
 		source_path VARCHAR(100),
 		manifest BYTEA,
 		source_type INTEGER CHECK (source_type >= 0 AND source_type <= 1),
-		source_commit VARCHAR(40)
+		source_commit VARCHAR(40),
+		built_version VARCHAR(50),
+		built_source VARCHAR(250),
+		built_source_ref VARCHAR(100),
+		built_source_path VARCHAR(100),
+		built_source_commit VARCHAR(40),
+		built_source_type INTEGER CHECK (built_source_type >= 0 AND built_source_type <= 1)
 	`
 }
 
@@ -1571,6 +1648,12 @@ func (t *InstalledApp) Init() {
 	t.Manifest = *new([]byte)
 	t.Source_type = 0
 	t.Source_commit = *new(types.Text)
+	t.Built_version = *new(types.Text)
+	t.Built_source = *new(types.Text)
+	t.Built_source_ref = *new(types.Text)
+	t.Built_source_path = *new(types.Text)
+	t.Built_source_commit = *new(types.Text)
+	t.Built_source_type = 0
 	t.applyDefaults()
 }
 
@@ -1669,6 +1752,18 @@ func (t *InstalledApp) fieldRef(i int) any {
 		return &t.Source_type
 	case 17:
 		return &t.Source_commit
+	case 18:
+		return &t.Built_version
+	case 19:
+		return &t.Built_source
+	case 20:
+		return &t.Built_source_ref
+	case 21:
+		return &t.Built_source_path
+	case 22:
+		return &t.Built_source_commit
+	case 23:
+		return &t.Built_source_type
 	}
 	return nil
 }
@@ -1904,6 +1999,7 @@ var installedAppFields = &tables.TableFields{
 				Editable:   true,
 				PrimaryKey: false,
 				FlowField:  false,
+				Sensitive:  true,
 			},
 			Kind:    tables.KindBlob,
 			Trigger: "OnValidate_Manifest",
@@ -1939,6 +2035,97 @@ var installedAppFields = &tables.TableFields{
 			Kind:    tables.KindText,
 			Trigger: "OnValidate_Source_commit",
 		},
+		{
+			Info: tables.FieldInfo{
+				No:         19,
+				Name:       "built_version",
+				Type:       tables.FieldTypeText,
+				Length:     50,
+				Required:   false,
+				Editable:   true,
+				PrimaryKey: false,
+				FlowField:  false,
+				ReadOnly:   true,
+			},
+			Kind:    tables.KindText,
+			Trigger: "OnValidate_Built_version",
+		},
+		{
+			Info: tables.FieldInfo{
+				No:         20,
+				Name:       "built_source",
+				Type:       tables.FieldTypeText,
+				Length:     250,
+				Required:   false,
+				Editable:   true,
+				PrimaryKey: false,
+				FlowField:  false,
+				ReadOnly:   true,
+			},
+			Kind:    tables.KindText,
+			Trigger: "OnValidate_Built_source",
+		},
+		{
+			Info: tables.FieldInfo{
+				No:         21,
+				Name:       "built_source_ref",
+				Type:       tables.FieldTypeText,
+				Length:     100,
+				Required:   false,
+				Editable:   true,
+				PrimaryKey: false,
+				FlowField:  false,
+				ReadOnly:   true,
+			},
+			Kind:    tables.KindText,
+			Trigger: "OnValidate_Built_source_ref",
+		},
+		{
+			Info: tables.FieldInfo{
+				No:         22,
+				Name:       "built_source_path",
+				Type:       tables.FieldTypeText,
+				Length:     100,
+				Required:   false,
+				Editable:   true,
+				PrimaryKey: false,
+				FlowField:  false,
+				ReadOnly:   true,
+			},
+			Kind:    tables.KindText,
+			Trigger: "OnValidate_Built_source_path",
+		},
+		{
+			Info: tables.FieldInfo{
+				No:         23,
+				Name:       "built_source_commit",
+				Type:       tables.FieldTypeText,
+				Length:     40,
+				Required:   false,
+				Editable:   true,
+				PrimaryKey: false,
+				FlowField:  false,
+				ReadOnly:   true,
+			},
+			Kind:    tables.KindText,
+			Trigger: "OnValidate_Built_source_commit",
+		},
+		{
+			Info: tables.FieldInfo{
+				No:         24,
+				Name:       "built_source_type",
+				Type:       tables.FieldTypeOption,
+				Length:     0,
+				Required:   false,
+				Editable:   true,
+				PrimaryKey: false,
+				FlowField:  false,
+				ReadOnly:   true,
+			},
+			Kind:    tables.KindOption,
+			Trigger: "OnValidate_Built_source_type",
+			Options: []string{"Git", "Package"},
+		},
 	},
 }
 
@@ -1970,8 +2157,9 @@ func (t *InstalledApp) GetFlowFields() []string {
 // GetOptionFields returns Option field names mapped to their option values
 func (t *InstalledApp) GetOptionFields() map[string][]string {
 	return map[string][]string{
-		"status":      {"Installed", "Pending Install", "Pending Removal"},
-		"source_type": {"Git", "Package"},
+		"status":            {"Installed", "Pending Install", "Pending Removal"},
+		"source_type":       {"Git", "Package"},
+		"built_source_type": {"Git", "Package"},
 	}
 }
 

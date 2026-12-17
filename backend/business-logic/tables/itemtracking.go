@@ -34,6 +34,7 @@ func SalesLineSelectItemEntry(rec *gtables.SalesLine) (bool, error) {
 	}
 	itemLedgEntry := gtables.NewItemLedgerEntry(rec)
 	itemLedgEntry.SetCurrentKey("item_no", "variant_code", "open")
+	itemLedgEntry.FilterGroup(2) // the user keeps these
 	itemLedgEntry.SetRange("item_no", rec.No)
 	itemLedgEntry.SetRange("open", true)
 	if !rec.Quantity.IsZero() {
@@ -43,6 +44,7 @@ func SalesLineSelectItemEntry(rec *gtables.SalesLine) (bool, error) {
 			itemLedgEntry.SetRange("positive", rec.Quantity.IsPositive())
 		}
 	}
+	itemLedgEntry.FilterGroup(0)
 	if system.RunModal(itemLedgerEntriesPageID, itemLedgEntry, true) == system.ActionLookupOK {
 		rec.Location_code = itemLedgEntry.Location_code
 		rec.Serial_no = itemLedgEntry.Serial_no
@@ -62,6 +64,7 @@ func PurchLineSelectItemEntry(rec *gtables.PurchaseLine) (bool, error) {
 	}
 	itemLedgEntry := gtables.NewItemLedgerEntry(rec)
 	itemLedgEntry.SetCurrentKey("item_no", "variant_code", "open")
+	itemLedgEntry.FilterGroup(2) // the user keeps these
 	itemLedgEntry.SetRange("item_no", rec.No)
 	itemLedgEntry.SetRange("open", true)
 	if !rec.Quantity.IsZero() {
@@ -71,6 +74,7 @@ func PurchLineSelectItemEntry(rec *gtables.PurchaseLine) (bool, error) {
 			itemLedgEntry.SetRange("positive", rec.Quantity.IsNegative())
 		}
 	}
+	itemLedgEntry.FilterGroup(0)
 	if system.RunModal(itemLedgerEntriesPageID, itemLedgEntry, true) == system.ActionLookupOK {
 		rec.Location_code = itemLedgEntry.Location_code
 		rec.Serial_no = itemLedgEntry.Serial_no
@@ -87,6 +91,7 @@ func PurchLineSelectItemEntry(rec *gtables.PurchaseLine) (bool, error) {
 func ItemJnlLineSelectItemEntry(rec *gtables.ItemJournalLine, newFields bool) (bool, error) {
 	itemLedgEntry := gtables.NewItemLedgerEntry(rec)
 	itemLedgEntry.SetCurrentKey("item_no", "variant_code", "open")
+	itemLedgEntry.FilterGroup(2) // the user keeps these
 	itemLedgEntry.SetRange("item_no", rec.Item_no)
 	itemLedgEntry.SetRange("open", true)
 	if !rec.Quantity.IsZero() {
@@ -101,6 +106,7 @@ func ItemJnlLineSelectItemEntry(rec *gtables.ItemJournalLine, newFields bool) (b
 			}
 		}
 	}
+	itemLedgEntry.FilterGroup(0)
 	if system.RunModal(itemLedgerEntriesPageID, itemLedgEntry, true) == system.ActionLookupOK {
 		if newFields {
 			rec.New_location_code = itemLedgEntry.Location_code

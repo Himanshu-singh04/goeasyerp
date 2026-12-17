@@ -129,6 +129,7 @@ table:
       no: 16
       type: "[]byte"
       db_name: manifest
+      sensitive: true        # read by the SUPER-only functions, never through the table or file API
       caption: Application File
 
     # Where the build takes the app from: a Git repository (Source, Source Ref, Source Path) or
@@ -151,6 +152,57 @@ table:
       db_name: source_commit
       caption: Repository Commit
       length: 40
+      editable: false
+
+    # The version built into the running program and where it came from, kept while another is
+    # chosen to install (an update): Cancel Pending goes back to them, and the same version from
+    # another source is recognised. Built Version blank: the fields above describe what is built in.
+    - name: built_version
+      no: 19
+      type: types.Text
+      db_name: built_version
+      caption: Built Version
+      length: 50
+      editable: false
+
+    - name: built_source
+      no: 20
+      type: types.Text
+      db_name: built_source
+      caption: Built Repository
+      length: 250
+      editable: false
+
+    - name: built_source_ref
+      no: 21
+      type: types.Text
+      db_name: built_source_ref
+      caption: Built Repository Version
+      length: 100
+      editable: false
+
+    - name: built_source_path
+      no: 22
+      type: types.Text
+      db_name: built_source_path
+      caption: Built Repository Folder
+      length: 100
+      editable: false
+
+    - name: built_source_commit
+      no: 23
+      type: types.Text
+      db_name: built_source_commit
+      caption: Built Repository Commit
+      length: 40
+      editable: false
+
+    - name: built_source_type
+      no: 24
+      type: Option
+      db_name: built_source_type
+      caption: Built Source Type
+      options: ["Git", "Package"]
       editable: false
 
   keys:

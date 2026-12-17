@@ -6,6 +6,8 @@ import (
 	"strconv"
 	"strings"
 
+	fcodeunits "github.com/hansjlachmann/goeasyerp/backend/foundation/codeunits"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/i18n"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/system"
 	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
@@ -224,7 +226,11 @@ func (r *budgetAmountByPeriod) onPreDataItem(glAcc *gtables.GLAccount, run *Run)
 	if r.totalAmount {
 		if !r.percentChg.Equal(one) {
 			// the geometric series: base × (1 + p + … + p^(n−1)) = the total
-			r.baseAmount = r.distributeAmt.Div(r.percentChg.Sub(system.Power(r.percentChg, types.NewDecimalFromInt(int64(r.noPeriods)))).Div(one.Sub(r.percentChg)).Add(one))
+			growth, ok := system.TryPower(r.percentChg, types.NewDecimalFromInt(int64(r.noPeriods)))
+			if !ok {
+				return system.Error(i18n.GetInstance().Message("ERR_POWER_OUT_OF_RANGE", fcodeunits.CurrentLanguage()))
+			}
+			r.baseAmount = r.distributeAmt.Div(r.percentChg.Sub(growth).Div(one.Sub(r.percentChg)).Add(one))
 		} else {
 			r.baseAmount = r.distributeAmt.Div(types.NewDecimalFromInt(int64(r.noPeriods)))
 		}

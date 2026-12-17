@@ -182,9 +182,13 @@ func PrintCheck(genJnlLine *gtables.GenJournalLine) (fcodeunits.Result, error) {
 // Test) on the document with their request page — the invoice discount calculated first when
 // Sales & Receivables Setup says so
 func PrintTestSalesHeader(salesHeader *gtables.SalesHeader) (fcodeunits.Result, error) {
+	err := reports.CheckPrintDocuments(salesHeader, gtables.ReportSelections_Usage.STest)
+	if err != nil {
+		return fcodeunits.Result{}, err
+	}
 	salesSetup := gtables.GetSalesReceivablesSetup(salesHeader)
 	if salesSetup.Calc_inv_discount {
-		err := salescalcdisc.CalculateInvoiceDiscount(salesHeader)
+		err = salescalcdisc.CalculateInvoiceDiscount(salesHeader)
 		if err != nil {
 			return fcodeunits.Result{}, err
 		}
@@ -197,9 +201,13 @@ func PrintTestSalesHeader(salesHeader *gtables.SalesHeader) (fcodeunits.Result, 
 // Document - Test) on the document with their request page — the invoice discount calculated
 // first when Purchases & Payables Setup says so
 func PrintTestPurchHeader(purchHeader *gtables.PurchaseHeader) (fcodeunits.Result, error) {
+	err := reports.CheckPrintDocuments(purchHeader, gtables.ReportSelections_Usage.PTest)
+	if err != nil {
+		return fcodeunits.Result{}, err
+	}
 	purchSetup := gtables.GetPurchasesPayablesSetup(purchHeader)
 	if purchSetup.Calc_inv_discount {
-		err := purchcalcdisc.CalculateInvoiceDiscount(purchHeader)
+		err = purchcalcdisc.CalculateInvoiceDiscount(purchHeader)
 		if err != nil {
 			return fcodeunits.Result{}, err
 		}

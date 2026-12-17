@@ -509,12 +509,21 @@ tables:
       manifest: "Application File"
       source_type: "Source Type"
       source_commit: "Repository Commit"
+      built_version: "Built Version"
+      built_source: "Built Repository"
+      built_source_ref: "Built Repository Version"
+      built_source_path: "Built Repository Folder"
+      built_source_commit: "Built Repository Commit"
+      built_source_type: "Built Source Type"
     options:
       status:
         installed: "Installed"
         pending_install: "Pending Install"
         pending_removal: "Pending Removal"
       source_type:
+        git: "Git"
+        package: "Package"
+      built_source_type:
         git: "Git"
         package: "Package"
 

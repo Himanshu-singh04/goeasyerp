@@ -32,6 +32,37 @@ const UploadPieceMaxSize = 4 << 20
 // maxUploadsPerJob: uploads started in one job (a new pick of the file starts a new one)
 const maxUploadsPerJob = 20
 
+// The room the uploaded files may take together, counted with their announced sizes: the
+// temporary folder of the server's container is in memory
+const (
+	maxUploadBytesPerJob int64 = 2 * UploadMaxSizeLimit
+	maxUploadBytes       int64 = 5 * UploadMaxSizeLimit
+)
+
+// uploadBytes: the announced sizes of the uploads of every job
+var (
+	uploadBytes   int64
+	uploadBytesMu sync.Mutex
+)
+
+// reserveUploadBytes takes size bytes of the room for uploads; false when they do not fit
+func reserveUploadBytes(size int64) bool {
+	uploadBytesMu.Lock()
+	defer uploadBytesMu.Unlock()
+	if uploadBytes+size > maxUploadBytes {
+		return false
+	}
+	uploadBytes += size
+	return true
+}
+
+// releaseUploadBytes gives them back
+func releaseUploadBytes(size int64) {
+	uploadBytesMu.Lock()
+	uploadBytes -= size
+	uploadBytesMu.Unlock()
+}
+
 var (
 	// ErrUploadNotAllowed: no input request of the job asks for an upload in that field
 	ErrUploadNotAllowed = errors.New("no input request of this job takes a file in that field")
@@ -45,6 +76,8 @@ var (
 	ErrUploadIncomplete = errors.New("the file has not been uploaded completely")
 	// ErrTooManyUploads: the job has started too many uploads
 	ErrTooManyUploads = errors.New("too many uploads in this job")
+	// ErrUploadsFull: the uploaded files of the job, or of all jobs, take too much room
+	ErrUploadsFull = errors.New("no room for more uploaded files")
 )
 
 // Upload is a file uploaded to a running job
@@ -53,6 +86,8 @@ type Upload struct {
 	Field    string // the input field it was uploaded for
 	Name     string // the file's name as the user's computer had it (no path)
 	Size     int64  // its size in bytes, as announced when the upload started
+	request  string // the input request it was uploaded for
+	removed  bool
 	received int64
 	path     string
 	file     *os.File // open while pieces arrive
@@ -83,11 +118,16 @@ func (u *Upload) Open() (io.ReadCloser, error) {
 func (u *Upload) remove() {
 	u.mu.Lock()
 	defer u.mu.Unlock()
+	if u.removed {
+		return
+	}
+	u.removed = true
 	if u.file != nil {
 		u.file.Close()
 		u.file = nil
 	}
 	os.Remove(u.path)
+	releaseUploadBytes(u.Size)
 }
 
 // UploadFileName is the name of an uploaded file as it is kept: the last element of the path
@@ -113,18 +153,18 @@ func UploadFileName(name string) string {
 }
 
 // uploadField is the field of type "upload" named field in one of the job's pending input
-// requests
-func (d *Dialog) uploadField(field string) (InputField, bool) {
+// requests, with that request's ID
+func (d *Dialog) uploadField(field string) (InputField, string, bool) {
 	d.inputMu.Lock()
 	defer d.inputMu.Unlock()
-	for _, fields := range d.pendingFields {
+	for request, fields := range d.pendingFields {
 		for _, f := range fields {
 			if f.Name == field && f.Type == "upload" {
-				return f, true
+				return f, request, true
 			}
 		}
 	}
-	return InputField{}, false
+	return InputField{}, "", false
 }
 
 // uploadMaxSize is the size limit of an upload field
@@ -139,9 +179,10 @@ func uploadMaxSize(f InputField) int64 {
 }
 
 // StartUpload begins the upload of a file of size bytes for an upload field one of the job's
-// input requests shows; the pieces follow with AppendUpload
+// input requests shows; the pieces follow with AppendUpload. Another file picked for the field
+// takes the place of the one before.
 func (d *Dialog) StartUpload(field, name string, size int64) (*Upload, error) {
-	f, ok := d.uploadField(field)
+	f, request, ok := d.uploadField(field)
 	if !ok {
 		return nil, ErrUploadNotAllowed
 	}
@@ -149,25 +190,39 @@ func (d *Dialog) StartUpload(field, name string, size int64) (*Upload, error) {
 		return nil, ErrUploadTooLarge
 	}
 
-	if d.ctx.Err() != nil {
-		return nil, ErrUploadNotAllowed
-	}
 	d.uploadMu.Lock()
 	defer d.uploadMu.Unlock()
+	if d.ctx.Err() != nil { // under the lock: removeUploads comes after it
+		return nil, ErrUploadNotAllowed
+	}
 	if d.uploadCount >= maxUploadsPerJob {
 		return nil, ErrTooManyUploads
 	}
+	var jobBytes int64
+	for id, previous := range d.uploads {
+		if previous.request == request && previous.Field == field {
+			delete(d.uploads, id)
+			previous.remove()
+			continue
+		}
+		jobBytes += previous.Size
+	}
+	if jobBytes+size > maxUploadBytesPerJob || !reserveUploadBytes(size) {
+		return nil, ErrUploadsFull
+	}
 	file, err := os.CreateTemp("", "goeasyerp-upload-*")
 	if err != nil {
+		releaseUploadBytes(size)
 		return nil, fmt.Errorf("cannot keep the uploaded file: %w", err)
 	}
 	upload := &Upload{
-		ID:    uuid.New().String(),
-		Field: field,
-		Name:  UploadFileName(name),
-		Size:  size,
-		path:  file.Name(),
-		file:  file,
+		request: request,
+		ID:      uuid.New().String(),
+		Field:   field,
+		Name:    UploadFileName(name),
+		Size:    size,
+		path:    file.Name(),
+		file:    file,
 	}
 	if size == 0 {
 		file.Close()

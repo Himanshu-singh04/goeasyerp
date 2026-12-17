@@ -6,6 +6,8 @@ import (
 	"encoding/base64"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -199,5 +201,150 @@ func TestRepositoryAddress(t *testing.T) {
 		if got := repositoryAddress(in); got != want {
 			t.Errorf("%s: %s, want %s", in, got, want)
 		}
+	}
+}
+
+// What is built in stays known while an update is chosen: Cancel Pending goes back to its
+// version, source and application.yaml (also after Uninstall), other code under its version is
+// refused whatever the status, and an app from Git without a commit is not built
+func TestBuiltSourceKept(t *testing.T) {
+	src, base := buildTestDB(t)
+	const id = "aaaaaaaa-0000-4000-8000-000000000061"
+	const commitA, commitB, commitC = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "cccccccccccccccccccccccccccccccccccccccc"
+	of := func(version string) []byte {
+		return manifest(id, "Trips", version, "tr", "{from: 55000, to: 55099}", "{id: "+base.ID+"}")
+	}
+	install := func(version, commit string) error {
+		_, err := installManifest(src, of(version), "https://github.com/acme/trips", "v"+version, commit, "extensions")
+		return err
+	}
+	row := func() *gtables.InstalledApp {
+		t.Helper()
+		rec := gtables.NewInstalledApp(src)
+		if err := rec.GetOrError(types.NewText(id)); err != nil {
+			t.Fatal(err)
+		}
+		return rec
+	}
+	do := func(fn func(*gtables.InstalledApp) (fcodeunits.Result, error)) {
+		t.Helper()
+		if _, err := fn(row()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	wantBuilt := func(when string, commit string) {
+		t.Helper()
+		r := row()
+		if r.Status != gtables.InstalledApp_Status.Installed || r.Version != "1.0.0" || r.Source_ref != "v1.0.0" && commit != "" || r.Source_commit.String() != commit || r.Built_version != "" {
+			t.Errorf("%s: %s %s %s commit %q, built %q", when, r.Version, r.Source, r.Source_ref, r.Source_commit, r.Built_version)
+		}
+		app, err := fapps.Parse(r.Manifest)
+		if err != nil || app.Version != "1.0.0" {
+			t.Errorf("%s: the application.yaml is not the built version's: %v", when, err)
+		}
+	}
+	refused := func(when string, err error, want string) {
+		t.Helper()
+		if err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("%s: %v, want %q", when, err, want)
+		}
+	}
+
+	// 1.0.0 built in, read from its application.yaml as the server does
+	file := filepath.Join(t.TempDir(), "trips.yaml")
+	if err := os.WriteFile(file, of("1.0.0"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	built, err := fapps.Load(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := install("1.0.0", commitA); err != nil {
+		t.Fatal(err)
+	}
+	if err := SyncInstalledApps(src.GetDB(), src.GetDBType(), []*fapps.App{base, built}); err != nil {
+		t.Fatal(err)
+	}
+	wantBuilt("built", commitA)
+
+	if err := install("1.1.0", commitB); err != nil {
+		t.Fatal(err)
+	}
+	refused("other code as 1.0.0 while an update is chosen", install("1.0.0", commitC), "now points to commit "+commitC)
+	if err := install("1.2.0", commitC); err != nil { // another update: what is built in stays
+		t.Fatal(err)
+	}
+	do(CancelPending)
+	wantBuilt("an update cancelled", commitA)
+
+	if err := install("1.1.0", commitB); err != nil {
+		t.Fatal(err)
+	}
+	do(UninstallApp)
+	refused("other code as 1.0.0 after Uninstall", install("1.0.0", commitC), "now points to commit "+commitC)
+	do(CancelPending)
+	wantBuilt("an uninstall after an update cancelled", commitA)
+
+	do(UninstallApp)
+	if err := install("1.0.0", commitA); err != nil {
+		t.Errorf("the identical source after Uninstall: %v", err)
+	}
+	do(CancelPending)
+	wantBuilt("the identical source cancelled", commitA)
+
+	// an update chosen before the built source was kept: its commit is not taken for the built one
+	old := row()
+	old.Version, old.Source_ref, old.Source_commit, old.Manifest = "1.1.0", "v1.1.0", commitB, of("1.1.0")
+	old.Status = gtables.InstalledApp_Status.PendingInstall
+	if err := old.ModifyOrError(false); err != nil {
+		t.Fatal(err)
+	}
+	do(CancelPending)
+	wantBuilt("an older update cancelled", "")
+	_, err = RequestBuild(src, gtables.AppBuild_Trigger.User)
+	refused("a build without a commit", err, "has no recorded commit")
+	_, err = BuildList(row())
+	refused("a build list without a commit", err, "has no recorded commit")
+	if err := install("1.0.0", commitA); err != nil {
+		t.Fatalf("pin it again: %v", err)
+	}
+	if _, err := RequestBuild(src, gtables.AppBuild_Trigger.User); err != nil {
+		t.Errorf("a build with the commit: %v", err)
+	}
+	// its build: the update's data is what is built in
+	if err := SyncInstalledApps(src.GetDB(), src.GetDBType(), []*fapps.App{base, built}); err != nil {
+		t.Fatal(err)
+	}
+	wantBuilt("built again", commitA)
+}
+
+// A package with other code under the version built in is refused, also after Uninstall
+func TestSamePackageVersionRefused(t *testing.T) {
+	src, base := buildTestDB(t)
+	const id = "aaaaaaaa-0000-4000-8000-000000000062"
+	pkgOf := func(code string) []byte {
+		return zipOf(t, map[string]string{
+			"application.yaml": string(manifest(id, "Pack", "1.0.0", "pk", "{from: 55100, to: 55199}", "{id: "+base.ID+"}")),
+			"go.mod":           "module example.com/pack\n\nrequire github.com/hansjlachmann/goeasyerp v0.0.0\n",
+			"pack.go":          code,
+		})
+	}
+	first, other := pkgOf("package pack\n"), pkgOf("package pack\n\nvar X = 1\n")
+	if _, err := uploadPackage(src, first); err != nil {
+		t.Fatal(err)
+	}
+	finishBuilds(t, src)
+	rec := gtables.NewInstalledApp(src)
+	if !rec.Get(types.NewText(id)) {
+		t.Fatal("no row")
+	}
+	if _, err := UninstallApp(rec); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := uploadPackage(src, other); err == nil || !strings.Contains(err.Error(), "installed already") {
+		t.Errorf("other code after Uninstall: %v", err)
+	}
+	if _, err := uploadPackage(src, first); err != nil {
+		t.Errorf("the identical package after Uninstall: %v", err)
 	}
 }

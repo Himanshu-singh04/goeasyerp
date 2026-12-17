@@ -4,6 +4,7 @@
 package apps
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -77,6 +78,14 @@ func Load(path string) (*App, error) {
 	}
 	app.path = path
 	return app, nil
+}
+
+// File is the application.yaml the app was read from (Load)
+func (a *App) File() ([]byte, error) {
+	if a.path == "" {
+		return nil, errors.New("the app was not read from a file")
+	}
+	return os.ReadFile(a.path)
 }
 
 // Parse reads and checks the content of an application.yaml

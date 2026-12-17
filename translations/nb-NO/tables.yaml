@@ -509,12 +509,21 @@ tables:
       manifest: "Applikasjonsfil"
       source_type: "Kildetype"
       source_commit: "Repository-commit"
+      built_version: "Bygd versjon"
+      built_source: "Bygd repository"
+      built_source_ref: "Bygd repository-versjon"
+      built_source_path: "Bygd repository-mappe"
+      built_source_commit: "Bygd repository-commit"
+      built_source_type: "Bygd kildetype"
     options:
       status:
         installed: "Installert"
         pending_install: "Venter på installering"
         pending_removal: "Venter på fjerning"
       source_type:
+        git: "Git"
+        package: "Pakke"
+      built_source_type:
         git: "Git"
         package: "Pakke"
 

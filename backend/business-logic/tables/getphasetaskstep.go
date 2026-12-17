@@ -30,13 +30,14 @@ func getPhaseTaskStep(src ftables.Source, projectNo, phaseCode, taskCode, stepCo
 	projectBudgetLine.Phase_code = phaseCode
 	projectBudgetLine.Task_code = taskCode
 	projectBudgetLine.Step_code = stepCode
+	projectBudgetLine.FilterGroup(2) // the user keeps these
 	projectBudgetLine.SetRange("project_no", projectNo)
+	projectBudgetLine.FilterGroup(0)
 	page := system.NewPage(ProjectBudgetPhaseTaskStepPageID)
 	page.SetTableView(projectBudgetLine)
 	page.SetRecord(projectBudgetLine)
 	page.LookupMode(true)
-	if page.RunModal() == system.ActionLookupOK {
-		page.GetRecord(projectBudgetLine)
+	if page.RunModal() == system.ActionLookupOK && page.GetRecord(projectBudgetLine) {
 		return projectBudgetLine.Phase_code, projectBudgetLine.Task_code, projectBudgetLine.Step_code, true
 	}
 	return phaseCode, taskCode, stepCode, false

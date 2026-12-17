@@ -195,7 +195,7 @@ messages:
   APPEARANCE_CURRENT_MODE: "aktuel"
   APPEARANCE_CLOSE: "Luk"
   THEME_ERR_URL: "Angiv adressen på et GitHub-repository, f.eks. https://github.com/ejer/repo"
-  THEME_ERR_RATE_LIMIT: "GitHub begrænser antallet af downloads. Prøv igen om en time (en administrator kan angive GITHUB_TOKEN)."
+  THEME_ERR_RATE_LIMIT: "GitHub begrænser antallet af downloads. Prøv igen om en time (en administrator kan angive THEME_GITHUB_TOKEN)."
   THEME_ERR_NOT_FOUND: "Repositoryet eller grenen blev ikke fundet på GitHub."
   THEME_ERR_TOO_LARGE: "Temaet er for stort (temafiler op til 64 KB, billeder op til 6 MB, 30 MB i alt)."
   THEME_ERR_NO_COLORS: "Repositoryet har ingen colors.toml eller alacritty.toml med baggrunds- og forgrundsfarve."
@@ -562,7 +562,9 @@ messages:
   EMAIL_DOC_PURCHASE_ORDER: "Købsordre"
   EMAIL_DOC_BLANKET_PURCHASE_ORDER: "Rammekøbsordre"
   # Extension apps: enable/disable (Installed Apps)
-  ERR_APP_SUPER_ONLY: "Kun en SUPER-bruger kan administrere apps."
+  ERR_APP_SUPER_ONLY: "Kun en bruger, der er SUPER i alle virksomheder, kan administrere apps (en app kører i alle virksomheder)."
+  ERR_POWER_OUT_OF_RANGE: "Potensen kan ikke beregnes: resultatet er for stort eller er ikke et tal."
+  ERR_UPLOADS_FULL: "Serveren har ikke plads til flere uploadede filer lige nu. Prøv igen, når andre uploads er færdige."
   ERR_APP_BASE_ALWAYS_ON: "%1 er basisapplikationen: den er altid aktiv."
   ERR_APP_DEPENDED_ON: "%1 kan ikke deaktiveres: %2 afhænger af den. Deaktivér %2 først."
   ERR_APP_DEPENDENCY_DISABLED: "%1 kan ikke aktiveres: den afhænger af %2, som er deaktiveret. Aktivér %2 først."
@@ -628,6 +630,7 @@ messages:
   ERR_APP_UNINSTALL_DEPENDED_ON: "%1 kan ikke afinstalleres: %2 afhænger af den."
   APP_PENDING_REMOVAL: "%1 fjernes med næste build (Afventer fjernelse). Dataene bevares."
   ERR_APP_NO_SOURCE: "%1 har intet repository: vælg den med Installér app, så buildet ved, hvor den hentes fra."
+  ERR_APP_NO_COMMIT: "%1 %2 har ingen registreret commit, så buildet kan ikke vide, om tagget stadig peger på den kode, du installerede. Kør Installér app igen med samme repository og version, og byg derefter."
   # Extension apps: upload and build in the installation (Installed Apps, App Builds)
   ERR_APP_BUILD_NO_LOG: "Dette build har ingen log endnu."
   APP_UPLOAD_TITLE: "Upload app"
@@ -658,7 +661,7 @@ messages:
   APP_MAINTENANCE_TITLE_FAILED: "GoEasyERP kan ikke starte"
   APP_MAINTENANCE_RETRY: "Prøv igen"
   APP_MAINTENANCE_BUILDING: "GoEasyERP opdateres til version %1: udvidelsesapps bygges til den. Det tager nogle minutter; siden åbner af sig selv, når det er færdigt."
-  APP_MAINTENANCE_BUILD_FAILED: "GoEasyERP version %1 kan ikke starte: build af udvidelsesapps mislykkedes (%2). En administrator kan læse builderens log, gå tilbage til den forrige version eller genstarte serveren for at prøve igen."
+  APP_MAINTENANCE_BUILD_FAILED: "GoEasyERP version %1 kan ikke starte: build af udvidelsesapps mislykkedes. En administrator kan læse hvorfor i serverens og builderens log, gå tilbage til den forrige version eller genstarte serveren for at prøve igen."
   APP_MAINTENANCE_STARTING: "GoEasyERP starter med det nye byg af udvidelsesapps. Det tager et øjeblik; siden åbner af sig selv, når det er færdigt."
 
   # Dialog Messages

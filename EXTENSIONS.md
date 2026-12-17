@@ -566,7 +566,8 @@ Setup** chooses who builds, one or the other:
 
 Setting either one up is described in `docs/operations.md`.
 
-On **Installed Apps** (Administration → Installed Apps; SUPER only):
+On **Installed Apps** (Administration → Installed Apps; only users who are SUPER in all companies,
+as an app runs in every company):
 
 - **Install App** asks for the app's GitHub repository, its version (a release tag) and the folder
   of its `application.yaml`. The repository must be allowed in App Build Setup (Allowed
@@ -578,9 +579,12 @@ On **Installed Apps** (Administration → Installed Apps; SUPER only):
 - **Pinned to a commit:** every build — Build Apps, the automatic build after a base upgrade, the
   CI pipeline — takes exactly the recorded commit and refuses when the tag now points to another
   one. A published version never changes: release changes as a new version (a new tag), never by
-  moving a tag.
+  moving a tag. Other code under the version that is built in — another commit, another package —
+  is refused, also after Uninstall App. An app installed before commits were recorded has none:
+  Build Apps and Build List ask to run Install App again with the same version.
 - **Uninstall App** marks an app **Pending Removal** (not while another app depends on it).
-  **Cancel Pending** takes back a pending install, update or removal.
+  **Cancel Pending** takes back a pending install, update or removal: the app is again the version
+  built in, with the source it was built from.
 - **Build → Build Apps** (Local Builder) asks the builder to build the planned apps. When the
   build is done the server runs it, and the apps show as Installed.
 - **Build → Build List** (CI pipeline) downloads `apps.yaml` — the base version and the apps of the next build in
@@ -646,7 +650,8 @@ the routes do not exist. It answers this computer only (the container's network 
 "This computer" is judged by the caller's address: loopback and private network addresses count,
 because the developer's `localhost` reaches the container through Docker's network. So keep the
 port published on `127.0.0.1` only, as the development compose file does — published on all
-interfaces, other computers on the same network could reach the endpoint.
+interfaces, other computers on the same network could reach the endpoint (with Docker Engine
+before 28.0.0 even on `127.0.0.1`: use 28 or newer).
 Log in as for the pages (`POST /api/auth/login`, the session cookie); a SUPER user publishes and
 reads builds.
 
@@ -746,7 +751,11 @@ debugger and VS Code attaches again. A debugger that went away without detaching
 closed) can leave the server stopped at a breakpoint: `docker compose restart backend` starts it
 again. The debugger's port (`GOEASYERP_DEBUG_PORT`, 2345) runs any code in the server: it is
 published on 127.0.0.1 only, and only the development container has it — the server image has no
-debugger, and production never builds for one.
+debugger, and production never builds for one. The development container needs **Docker Engine
+28.0.0 or newer** (`docker version --format '{{.Server.Version}}'`): with an older one, other
+computers on the same network could reach ports published on 127.0.0.1. Until Docker is updated,
+set `GOEASYERP_DEBUG=false`. Do not attach the container to a network other machines are on
+(macvlan, a routed bridge): its debugger listens inside the container's network.
 
 
 ## 13. RecordRef, FieldRef and RecordID

@@ -508,7 +508,8 @@ func (h *JobsHandler) CancelJob(c *fiber.Ctx) error {
 // runPermissionError is the reason the session's user may not start an object (nil when it may):
 // Execute permission on a codeunit or report (classic object permissions); a page function
 // ("table:Customer.AssistEdit") needs Modify on its table, a codeunit function
-// ("codeunit:900.PostLine") Execute on the codeunit
+// ("codeunit:900.PostLine") Execute on the codeunit; one that prints (functions.WithPrint) Read on
+// the record's table
 func runPermissionError(sess *session.Session, codeunitID, reportID int, function, language string) *apperrors.AppError {
 	if !runObjectEnabled(codeunitID, reportID, function) {
 		return apperrors.AppDisabled()
@@ -522,8 +523,13 @@ func runPermissionError(sess *session.Session, codeunitID, reportID int, functio
 		if !ok {
 			return apperrors.PermissionDenied("execute", function)
 		}
-		if fn.Print {
-			return nil // it checks Execute on the reports it prints
+		// a function of the base that prints needs Read on the record's table only: it checks
+		// Execute on the reports it prints. An app's is checked as any other function
+		if fn.Print && fn.App == "" {
+			if !sess.HasPermission(fn.Table, session.PermRead) {
+				return apperrors.PermissionDenied(string(session.PermRead), fn.Table)
+			}
+			return nil
 		}
 		switch fn.ObjectType {
 		case "table":

@@ -104,6 +104,38 @@ func TestRunPermissionError(t *testing.T) {
 	}
 }
 
+// A function of the base that prints needs Read on its record's table (it checks Execute on its
+// reports itself); an app's is checked as any other function, whatever it says it does
+func TestRunPermissionErrorPrintFunctions(t *testing.T) {
+	printFunction := functions.For(func(rec *gtables.Customer) (fcodeunits.Result, error) { return fcodeunits.Result{}, nil })
+	extensions.Install("app-print", func() {
+		functions.Register("table", "Customer", "AppPrintTest", printFunction, functions.WithPrint())
+	})
+	reader := readerSession(map[string]session.TablePermission{"SALES_INVOICE_HEADER": {Read: true}, "CUSTOMER": {Read: true}})
+	for function, allowed := range map[string]bool{
+		"table:Sales_Invoice_Header.PrintRecords": true,
+		"table:Sales_Invoice_Header.EmailRecords": true,
+		"table:Purch_Inv_Header.PrintRecords":     false,
+		"table:Purch_Inv_Header.EmailRecords":     false,
+		"codeunit:229.PrintSalesHeader":           false,
+		"table:Customer.AppPrintTest":             false,
+	} {
+		if denied := runPermissionError(reader, 0, 0, function, "en-US"); (denied == nil) != allowed {
+			t.Errorf("%s: want allowed %v, got %v", function, allowed, denied)
+		}
+	}
+	// the tables of the print functions have the names permissions are given on
+	names := map[string]bool{}
+	for _, name := range gtables.ListTableNames() {
+		names[name] = true
+	}
+	for _, f := range functions.All() {
+		if f.Print && !names[f.Table] {
+			t.Errorf("%s:%s.%s: no table %q", f.ObjectType, f.Object, f.Name, f.Table)
+		}
+	}
+}
+
 // The run endpoints refuse a codeunit or report without Execute permission, and the run sees
 // the user's permissions
 func TestRunEndpointsCheckExecute(t *testing.T) {

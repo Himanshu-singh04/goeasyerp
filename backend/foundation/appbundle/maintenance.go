@@ -19,7 +19,9 @@ import (
 // API request with 503 and a message (the login page shows it), /health with 200 — the
 // container is up, probes do not restart it —, and starts the bundle as soon as it is built.
 
-// MaintenanceStatus: what the maintenance message tells
+// MaintenanceStatus: what the maintenance message tells. Anyone who reaches the server reads
+// it, so it says that a build failed, never why: the error names apps, repositories and paths —
+// it is in the server's log, the builder's log and App Builds
 type MaintenanceStatus struct {
 	mu       sync.Mutex
 	failed   string // the error of the last build of the version, when it failed
@@ -29,8 +31,12 @@ type MaintenanceStatus struct {
 
 func (s *MaintenanceStatus) set(failed string) {
 	s.mu.Lock()
+	changed := failed != s.failed
 	s.failed = failed
 	s.mu.Unlock()
+	if changed && failed != "" {
+		log.Printf("maintenance: the build of the apps for version %s failed: %s", s.version, failed)
+	}
 }
 
 // maintenanceAnswer: the API's answer during maintenance. The page cannot load its texts from
@@ -60,7 +66,7 @@ func (s *MaintenanceStatus) answer(lang string) maintenanceAnswer {
 	if s.failed != "" {
 		a.Failed = true
 		a.Title = ts.Message("APP_MAINTENANCE_TITLE_FAILED", lang)
-		a.Error = ts.MessageWithParams("APP_MAINTENANCE_BUILD_FAILED", lang, s.version, s.failed)
+		a.Error = ts.MessageWithParams("APP_MAINTENANCE_BUILD_FAILED", lang, s.version)
 		return a
 	}
 	a.Title = ts.Message("APP_MAINTENANCE_TITLE", lang)

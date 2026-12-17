@@ -34,3 +34,52 @@ func TestRequestInputCancel(t *testing.T) {
 		t.Error("OK without fields gave nil")
 	}
 }
+
+// Notes to a browser that reads nothing do not hold the job: past the buffer they are dropped
+// after a while — once, not for every note —, and Cancel works meanwhile
+func TestNotesWithoutReader(t *testing.T) {
+	oldWait := tellWait
+	tellWait = 300 * time.Millisecond
+	t.Cleanup(func() { tellWait = oldWait })
+	d := OpenDialogWithID("", "notes-without-reader-test")
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		for i := 0; i < 200; i++ {
+			d.Notify("note")
+		}
+		d.Hyperlink("https://example.com")
+	}()
+	select {
+	case <-done:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the notes hold the job")
+	}
+
+	// the browser reads again: the next note arrives
+	for len(d.events) > 0 {
+		<-d.events
+	}
+	d.Notify("after")
+	if ev := <-d.events; ev.Message != "after" || ev.EventType != "notify" || ev.JobID != d.jobID {
+		t.Errorf("the note after a pause: %+v", ev)
+	}
+
+	// Cancel while a note waits for room
+	tellWait = time.Minute
+	for len(d.events) < cap(d.events) {
+		d.Notify("fill")
+	}
+	waiting := make(chan struct{})
+	go func() { d.Notify("waits"); close(waiting) }()
+	time.Sleep(20 * time.Millisecond)
+	cancelled := make(chan struct{})
+	go func() { d.Cancel(); close(cancelled) }()
+	for _, c := range []chan struct{}{cancelled, waiting} {
+		select {
+		case <-c:
+		case <-time.After(5 * time.Second):
+			t.Fatal("Cancel does not work while a note waits")
+		}
+	}
+}

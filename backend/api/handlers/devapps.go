@@ -15,6 +15,7 @@ import (
 
 	apitypes "github.com/hansjlachmann/goeasyerp/backend/api/types"
 	blapps "github.com/hansjlachmann/goeasyerp/backend/business-logic/apps"
+	"github.com/hansjlachmann/goeasyerp/backend/business-logic/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/appaudit"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/appbundle"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/database"
@@ -84,10 +85,11 @@ func (h *DevAppsHandler) loggedIn(c *fiber.Ctx) error {
 	return c.Next()
 }
 
-// super: a SUPER user (publishing checks it in the business logic; a build's log is read here)
+// super: a user who is SUPER in all companies (publishing checks it in the business logic; a build's log is read here)
 func (h *DevAppsHandler) super(c *fiber.Ctx) error {
 	sess := getSession(c)
-	if !sess.IsSuper {
+	src := ftables.DBSource(h.db, "", h.dbType)
+	if !sess.IsSuper || !tables.SuperInAllCompanies(src) {
 		return c.Status(fiber.StatusForbidden).JSON(apitypes.NewErrorResponse(i18n.GetInstance().Message("ERR_APP_SUPER_ONLY", getLanguageOrDefault(sess))))
 	}
 	return c.Next()

@@ -15,6 +15,7 @@ import (
 
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/database"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/session"
+	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
 )
@@ -76,6 +77,47 @@ func do(t *testing.T, app *fiber.App, method, url string, body []byte) (int, []b
 		headers[k] = resp.Header.Get(k)
 	}
 	return resp.StatusCode, raw, headers
+}
+
+// The files of posted tables are not changed through the blob routes, and an app's package, the
+// build's log and lists are not read through them (they belong to the SUPER-only functions)
+func TestBlobRoutesRefusePostedAndSensitive(t *testing.T) {
+	app, db := pictureApp(t)
+	src := ftables.DBSource(db, "TEST", database.DBTypeSQLite)
+	pkg := gtables.NewAppPackage(src)
+	refused := gtables.NewRefusedPosting(src)
+	build := gtables.NewAppBuild(src)
+	for _, err := range []error{pkg.CreateTableWithDBType(db, "", database.DBTypeSQLite), refused.CreateTableWithDBType(db, "TEST", database.DBTypeSQLite),
+		build.CreateTableWithDBType(db, "", database.DBTypeSQLite)} {
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	pkg.App_id, pkg.Version, pkg.Package = "app", "1.0.0", []byte("zip")
+	build.Entry_no, build.Log, build.Build_list, build.Audit_reports = 1, []byte("log"), []byte("{}"), []byte("{}")
+	if !pkg.Insert(false) || !build.Insert(false) {
+		t.Fatal(pkg.TriggerError(), build.TriggerError())
+	}
+	for _, url := range []string{"App_Package/blob/package/app,1.0.0", "App_Build/blob/log/1", "App_Build/blob/build_list/1", "App_Build/blob/audit_reports/1"} {
+		for _, method := range []string{"GET", "PUT", "DELETE"} {
+			if status, body, _ := do(t, app, method, "/api/tables/"+url, pngImage(t, 4, 4)); status != 404 {
+				t.Errorf("%s %s: %d %s", method, url, status, body)
+			}
+		}
+	}
+
+	refused.Entry_no, refused.Details = 1, []byte("{}")
+	if !refused.Insert(false) {
+		t.Fatal(refused.TriggerError())
+	}
+	for _, method := range []string{"PUT", "DELETE"} {
+		if status, body, _ := do(t, app, method, "/api/tables/Refused_Posting/blob/details/1", pngImage(t, 4, 4)); status != 403 {
+			t.Errorf("%s on a posted table: %d %s", method, status, body)
+		}
+	}
+	if !refused.Get(1) || string(refused.Details) != "{}" {
+		t.Errorf("details changed: %q", refused.Details)
+	}
 }
 
 // An item picture: uploaded (checked and re-encoded), served with safe headers, only a Yes/No in

@@ -817,13 +817,17 @@ func translatedChoices(run *Run, keys []string) []string {
 const optionLookupLimit = 200
 
 // optionLookup is the dropdown of an option with a table relation: the table's rows (at most
-// optionLookupLimit) with the relation's columns; nil without a relation
+// optionLookupLimit) with the relation's columns; nil — the value is typed — without a relation
+// or when the user may not read the table (Execute on the report does not show its records)
 func optionLookup(run *Run, relation *OptionRelation, language string) *fcodeunits.InputLookup {
 	if relation == nil || len(relation.Columns) == 0 {
 		return nil
 	}
 	factory, ok := gtables.GetTableFactory(relation.Table)
 	if !ok {
+		return nil
+	}
+	if !fcodeunits.CanRead(relation.Table) {
 		return nil
 	}
 	rec := factory()

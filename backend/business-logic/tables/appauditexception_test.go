@@ -35,6 +35,13 @@ func TestAppAuditExceptionSuperOnly(t *testing.T) {
 	if !errors.As(exception.TriggerError(), &appErr) || appErr.Code != apperrors.ErrAppAuditSuperOnly {
 		t.Errorf("error %v", exception.TriggerError())
 	}
+	addSuper(t, db, "CSUPER", "main")
+	addSuper(t, db, "ADMIN", "")
+	fcodeunits.SetCurrentContext("CSUPER", "Company Super", "main", "en-US")
+	fcodeunits.SetCurrentAccess(&session.Session{UserID: "CSUPER", HasRoles: true, IsSuper: true})
+	if exception.Insert(true) {
+		t.Fatal("a user who is SUPER in one company approved a finding")
+	}
 	fcodeunits.SetCurrentContext("ADMIN", "Admin", "main", "en-US")
 	fcodeunits.SetCurrentAccess(&session.Session{UserID: "ADMIN", HasRoles: true, IsSuper: true})
 	if !exception.Insert(true) {

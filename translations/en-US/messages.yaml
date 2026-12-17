@@ -195,7 +195,7 @@ messages:
   APPEARANCE_CURRENT_MODE: "current"
   APPEARANCE_CLOSE: "Close"
   THEME_ERR_URL: "Enter the address of a GitHub repository, e.g. https://github.com/owner/repo"
-  THEME_ERR_RATE_LIMIT: "GitHub limits the number of downloads. Try again in an hour (an administrator can set GITHUB_TOKEN)."
+  THEME_ERR_RATE_LIMIT: "GitHub limits the number of downloads. Try again in an hour (an administrator can set THEME_GITHUB_TOKEN)."
   THEME_ERR_NOT_FOUND: "The repository or branch was not found on GitHub."
   THEME_ERR_TOO_LARGE: "The theme is too large (theme files up to 64 KB, images up to 6 MB, 30 MB in total)."
   THEME_ERR_NO_COLORS: "The repository has no colors.toml or alacritty.toml with background and foreground colors."
@@ -562,7 +562,9 @@ messages:
   EMAIL_DOC_PURCHASE_ORDER: "Purchase Order"
   EMAIL_DOC_BLANKET_PURCHASE_ORDER: "Blanket Purchase Order"
   # Extension apps: enable/disable (Installed Apps)
-  ERR_APP_SUPER_ONLY: "Only a SUPER user can manage apps."
+  ERR_APP_SUPER_ONLY: "Only a user who is SUPER in all companies can manage apps (an app runs in every company)."
+  ERR_POWER_OUT_OF_RANGE: "The power cannot be calculated: the result is too large or is not a number."
+  ERR_UPLOADS_FULL: "The server has no room for more uploaded files right now. Try again when other uploads are done."
   ERR_APP_BASE_ALWAYS_ON: "%1 is the base application: it is always enabled."
   ERR_APP_DEPENDED_ON: "%1 cannot be disabled: %2 depends on it. Disable %2 first."
   ERR_APP_DEPENDENCY_DISABLED: "%1 cannot be enabled: it depends on %2, which is disabled. Enable %2 first."
@@ -628,6 +630,7 @@ messages:
   ERR_APP_UNINSTALL_DEPENDED_ON: "%1 cannot be uninstalled: %2 depends on it."
   APP_PENDING_REMOVAL: "%1 is removed with the next build (Pending Removal). Its data is kept."
   ERR_APP_NO_SOURCE: "%1 has no repository: choose it with Install App, so the build knows where to take it from."
+  ERR_APP_NO_COMMIT: "%1 %2 has no recorded commit, so the build cannot tell whether its tag still points to the code you installed. Run Install App again with the same repository and version, then build."
   # Extension apps: upload and build in the installation (Installed Apps, App Builds)
   ERR_APP_BUILD_NO_LOG: "This build has no log yet."
   APP_UPLOAD_TITLE: "Upload App"
@@ -658,7 +661,7 @@ messages:
   APP_MAINTENANCE_TITLE_FAILED: "GoEasyERP cannot start"
   APP_MAINTENANCE_RETRY: "Try again"
   APP_MAINTENANCE_BUILDING: "GoEasyERP is being updated to version %1: its extension apps are being built for it. This takes a few minutes; the page opens by itself when it is done."
-  APP_MAINTENANCE_BUILD_FAILED: "GoEasyERP version %1 cannot start: the build of its extension apps failed (%2). An administrator can read the builder's log, go back to the previous version, or restart the server to try again."
+  APP_MAINTENANCE_BUILD_FAILED: "GoEasyERP version %1 cannot start: the build of its extension apps failed. An administrator can read why in the server's and the builder's log, go back to the previous version, or restart the server to try again."
   APP_MAINTENANCE_STARTING: "GoEasyERP is starting with the new build of its extension apps. This takes a moment; the page opens by itself when it is done."
 
   # Dialog Messages

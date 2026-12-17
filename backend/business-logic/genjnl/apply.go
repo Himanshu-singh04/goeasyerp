@@ -367,8 +367,10 @@ func applyPage(pageID int, genJnlLine *gtables.GenJournalLine) *system.Page {
 func applyCustEntries(genJnlLine *gtables.GenJournalLine, accNo types.Code) ([]appliedEntry, *appliedEntry, bool, error) {
 	custLedgEntry := gtables.NewCustomerLedgerEntry(genJnlLine)
 	custLedgEntry.SetCurrentKey("customer_no", "open", "positive")
+	custLedgEntry.FilterGroup(2) // the user keeps these
 	custLedgEntry.SetRange("customer_no", accNo)
 	custLedgEntry.SetRange("open", true)
+	custLedgEntry.FilterGroup(0)
 	page := applyPage(ApplyCustEntriesPageID, genJnlLine)
 	page.SetTableView(custLedgEntry)
 	if page.RunModal() != system.ActionLookupOK {
@@ -396,8 +398,10 @@ func applyCustEntries(genJnlLine *gtables.GenJournalLine, accNo types.Code) ([]a
 func applyVendEntries(genJnlLine *gtables.GenJournalLine, accNo types.Code) ([]appliedEntry, *appliedEntry, bool, error) {
 	vendLedgEntry := gtables.NewVendorLedgerEntry(genJnlLine)
 	vendLedgEntry.SetCurrentKey("vendor_no", "open", "positive")
+	vendLedgEntry.FilterGroup(2) // the user keeps these
 	vendLedgEntry.SetRange("vendor_no", accNo)
 	vendLedgEntry.SetRange("open", true)
+	vendLedgEntry.FilterGroup(0)
 	page := applyPage(ApplyVendEntriesPageID, genJnlLine)
 	page.SetTableView(vendLedgEntry)
 	if page.RunModal() != system.ActionLookupOK {

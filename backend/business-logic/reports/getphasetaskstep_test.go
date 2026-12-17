@@ -36,8 +36,25 @@ func TestGetPhaseTaskStep(t *testing.T) {
 	}
 	ev := (*opened)[0]
 	if ev.Data["page_id"] != tables.ProjectBudgetPhaseTaskStepPageID || ev.Data["lookup_mode"] != true ||
-		!strings.Contains(fmt.Sprint(ev.Data["filters"]), budgetLine.Project_no.String()) {
-		t.Errorf("page %v lookup %v filters %v", ev.Data["page_id"], ev.Data["lookup_mode"], ev.Data["filters"])
+		!strings.Contains(fmt.Sprint(ev.Data["fixed_filters"]), budgetLine.Project_no.String()) {
+		t.Errorf("page %v lookup %v filters %v", ev.Data["page_id"], ev.Data["lookup_mode"], ev.Data["fixed_filters"])
+	}
+
+	// An answer with a budget line of another project (outside the page's fixed filters) picks
+	// nothing, as one with a key that does not exist
+	other := gtables.NewProjectBudgetLine(src)
+	other.SetFilter("project_no", "<>"+budgetLine.Project_no.String())
+	other.SetFilter("phase_code", "<>''")
+	if !other.FindFirst() {
+		t.Fatal("no demo budget line of another project")
+	}
+	for _, key := range []string{ftables.KeyString(other), "NO,SUCH,LINE"} {
+		_ = pageAnswers(t, map[string]string{"action": "LookupOK", "key": key})
+		_, err = tables.ProjectJnlLineGetPhaseTaskStep(line)
+		mustOK(t, err)
+		if line.Phase_code != "" {
+			t.Errorf("picked %s: the line got phase %s", key, line.Phase_code)
+		}
 	}
 
 	// OK on the budget line: its codes

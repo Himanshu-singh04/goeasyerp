@@ -83,9 +83,11 @@ func TestEnableDisableApp(t *testing.T) {
 	// a user who is not SUPER — with roles or without — may not switch apps; another server
 	// finds the state
 	fcodeunits.SetCurrentAccess(&session.Session{})
-	refused("without roles", EnableApp, rewards, "Only a SUPER user")
+	refused("without roles", EnableApp, rewards, "SUPER in all companies")
 	fcodeunits.SetCurrentAccess(&session.Session{HasRoles: true})
-	refused("not SUPER", EnableApp, rewards, "Only a SUPER user")
+	refused("not SUPER", EnableApp, rewards, "SUPER in all companies")
+	fcodeunits.SetCurrentAccess(&session.Session{HasRoles: true, IsSuper: true})
+	refused("SUPER in this company only", EnableApp, rewards, "SUPER in all companies")
 	extensions.SetDisabled()
 	if err := LoadDisabled(db, database.DBTypeSQLite); err != nil || extensions.Enabled(rewards.ID) {
 		t.Errorf("LoadDisabled: %v, Rewards enabled %v", err, extensions.Enabled(rewards.ID))

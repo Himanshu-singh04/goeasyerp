@@ -107,7 +107,7 @@ The tests need no database server, container or C compiler.
 
 ## Installing
 
-In GoEasyERP, **Administration → Installed Apps → Install App** (SUPER only), with the
+In GoEasyERP, **Administration → Installed Apps → Install App** (SUPER in all companies), with the
 repository's address, the version tag and the folder left **empty** (the app is the
 repository's root). The app's repository must be in App Build Setup's Allowed Repositories. The
 installation's builder then builds the program with the app; `EXTENSIONS.md` §10 describes

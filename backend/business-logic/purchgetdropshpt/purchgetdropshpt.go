@@ -23,8 +23,10 @@ func SelectSalesOrder(purchHeader *gtables.PurchaseHeader) (types.Code, bool, er
 	}
 	salesOrderHeader := gtables.NewSalesHeader(purchHeader)
 	salesOrderHeader.SetCurrentKey("document_type", "sell_to_customer_no")
+	salesOrderHeader.FilterGroup(2) // the user keeps these
 	salesOrderHeader.SetRange("document_type", gtables.SalesHeader_Document_type.Order)
 	salesOrderHeader.SetRange("sell_to_customer_no", purchHeader.Sell_to_customer_no)
+	salesOrderHeader.FilterGroup(0)
 	if system.RunModal(SalesOrdersPageID, salesOrderHeader, true) != system.ActionLookupOK || salesOrderHeader.No == "" {
 		return "", false, nil
 	}

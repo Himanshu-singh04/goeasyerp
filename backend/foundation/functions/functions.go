@@ -231,8 +231,9 @@ type Function struct {
 	// unsaved one), and runs with a dialog (it may open a page with RunModal)
 	AssistEdit bool
 	// Print: the function prints (Document-Print, PrintRecords) — it runs with a dialog for the
-	// request pages, needs no Modify/Execute permission of its own (whoever reads the record may
-	// print it) and checks Execute on each report it runs
+	// request pages, needs Read on the record's table instead of Modify/Execute (whoever reads
+	// the record may print it; the base's functions only — an app's needs what any function
+	// needs) and checks Execute on each report it runs, before it reads or changes anything
 	Print bool
 	Fn    Func
 	// App: the extension app that registered the function ("" the base application) — a

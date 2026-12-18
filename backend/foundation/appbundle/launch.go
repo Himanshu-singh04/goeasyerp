@@ -123,7 +123,9 @@ func Current() int {
 }
 
 // Exec replaces this process with the bundle's program, run in the bundle's folder (it reads
-// its definitions and translations there); home is the standard program's folder
+// its definitions and translations there); home is the standard program's folder. A bundle
+// whose build.json says it tells the start watch (StartWatch) is watched while it registers
+// its apps (startwatch.go).
 func Exec(dir string, no int, home string) error {
 	err := os.Chdir(dir)
 	if err != nil {
@@ -131,6 +133,21 @@ func Exec(dir string, no int, home string) error {
 	}
 	env := withEnv(os.Environ(), EnvBundle, strconv.Itoa(no))
 	env = withEnv(env, EnvHome, home)
+	env = withoutEnv(env, EnvStartWatch)
+	m, err := ReadManifest(dir)
+	if err == nil && m.StartWatch {
+		self, err := os.Executable()
+		if err == nil {
+			var fd int
+			fd, err = startWatch(self)
+			if err == nil {
+				env = withEnv(env, EnvStartWatch, strconv.Itoa(fd))
+			}
+		}
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "app builds: build %d starts without its start watch: %v\n", no, err)
+		}
+	}
 	return syscall.Exec(filepath.Join(dir, BinaryName), os.Args, env)
 }
 

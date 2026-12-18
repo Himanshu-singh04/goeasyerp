@@ -1,7 +1,6 @@
 package tables
 
 import (
-	fcodeunits "github.com/hansjlachmann/goeasyerp/backend/foundation/codeunits"
 	apperrors "github.com/hansjlachmann/goeasyerp/backend/foundation/errors"
 	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
@@ -14,14 +13,22 @@ type aPITokenLogic struct{}
 
 func init() { gtables.RegisterAPITokenLogic(aPITokenLogic{}) }
 
-// CheckWrite: a SUPER user creates and revokes tokens (routine 910)
+// CheckWrite: a SUPER user of the token's company (or of all companies) creates and revokes
+// tokens (routine 910): a token works as its user in its company
 func (aPITokenLogic) CheckWrite(rec *gtables.APIToken, change ftables.ChangeType) error {
-	return apiTokenSuperOnly()
+	err := apiTokenSuperIn(rec, rec.Company.String())
+	if err != nil {
+		return err
+	}
+	if change != ftables.ChangeInsertion && rec.XRec().Company != rec.Company {
+		return apiTokenSuperIn(rec, rec.XRec().Company.String())
+	}
+	return nil
 }
 
-// apiTokenSuperOnly refuses a user who is not SUPER
-func apiTokenSuperOnly() error {
-	if !fcodeunits.IsSuper() {
+// apiTokenSuperIn refuses a user who is not SUPER in the token's company (or in all companies)
+func apiTokenSuperIn(src ftables.Source, company string) error {
+	if !SuperIn(src, company) {
 		return apperrors.APITokenSuperOnly()
 	}
 	return nil

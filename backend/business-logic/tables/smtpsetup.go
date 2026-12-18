@@ -3,7 +3,6 @@ package tables
 import (
 	"errors"
 
-	fcodeunits "github.com/hansjlachmann/goeasyerp/backend/foundation/codeunits"
 	apperrors "github.com/hansjlachmann/goeasyerp/backend/foundation/errors"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/mail"
 	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
@@ -17,9 +16,9 @@ type sMTPSetupLogic struct{}
 
 func init() { gtables.RegisterSMTPSetupLogic(sMTPSetupLogic{}) }
 
-// CheckWrite: SUPER only
+// CheckWrite: SUPER in all companies — the mail server of every company's e-mails
 func (sMTPSetupLogic) CheckWrite(rec *gtables.SMTPSetup, change ftables.ChangeType) error {
-	return smtpSetupSuperOnly()
+	return smtpSetupSuperOnly(rec)
 }
 
 // OnValidate_Smtp_server refuses an address the server never connects to
@@ -32,9 +31,9 @@ func (sMTPSetupLogic) OnValidate_Smtp_server(rec *gtables.SMTPSetup) error {
 	return nil
 }
 
-// smtpSetupSuperOnly refuses a user who is not SUPER
-func smtpSetupSuperOnly() error {
-	if !fcodeunits.IsSuper() {
+// smtpSetupSuperOnly refuses a user who is not SUPER in all companies
+func smtpSetupSuperOnly(src ftables.Source) error {
+	if !SuperInAllCompanies(src) {
 		return apperrors.SMTPSetupSuperOnly()
 	}
 	return nil

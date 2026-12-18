@@ -36,6 +36,9 @@ type valuesOf interface{ Values() map[string]any }
 func run(r *blcodeunits.RoutineRun, page *pages.Control) error {
 	cust := gtables.NewCustomer(r)              // allowed
 	_ = cust.FindSet()                          // allowed
+	lang := gtables.NewLanguage(r)              // allowed: reading the languages
+	_ = lang.FindFirst()                        // allowed
+	_ = lang.Rename("XX")                       // the users' language codes follow a rename
 	_ = cust.TableFields()                      // the shared field metadata
 	_ = fcodeunits.CurrentAccess()              // the live session
 	_ = fcodeunits.GetCurrentContext()          // the live run context

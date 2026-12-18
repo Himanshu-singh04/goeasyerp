@@ -293,7 +293,9 @@ same number or name stops the program), and its routines and reports must be in 
 series. Before a build counts as successful the builder starts its program once (a check
 without a database): an app that panics in its `init` or `Register` fails the build ("the
 program does not start"), and a built program that does not start on the server three times in
-a row is marked Failed — the server goes back to the previous build.
+a row is marked Failed — the server goes back to the previous build. A start counts as failed
+also when the program has not got past its apps' `init` and `Register` within two minutes (an
+endless loop there): the server ends it.
 
 ```go
 package loyaltypoints
@@ -578,7 +580,8 @@ no build takes them either. It refuses:
   `gtables.NewJobQueue`, `gtables.GetSMTPSetup`, `gtables.RegisterCompanyLogic` …), and the
   functions that open any table by its name or number. `system.UserId()` gives the user's ID;
   User Setup, Company Information and the job's log (`JobQueueEntry`) are open as before. The server
-  checks every write of these tables too, also one without triggers.
+  checks every write of these tables too, also one without triggers. Languages (`gtables.Language`)
+  are read only: the users' and the Job Queue's language codes follow a rename.
 - **Dot imports** (`import . "…"`), and `codeunits.Register`: an app's routines register with
   `codeunits.RegisterRoutine`.
 - **Record sources of its own:** a type of the app with a method `GetCompany`, `GetDB` or

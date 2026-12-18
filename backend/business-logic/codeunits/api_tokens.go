@@ -4,6 +4,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/hansjlachmann/goeasyerp/backend/business-logic/tables"
+
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/apitoken"
 	fcodeunits "github.com/hansjlachmann/goeasyerp/backend/foundation/codeunits"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/database"
@@ -109,6 +111,10 @@ func (c *APITokens) CreateToken(userID, company, description, expiresAt string) 
 		return "", err
 	}
 	company = companyRec.Name.String()
+	// the token works in that company: a SUPER of that company (or of all) only
+	if !tables.SuperIn(c, company) {
+		return "", apiTokenRefused(company)
+	}
 	if apiTokenUserIsSuper(c, user.User_id.String()) {
 		return "", apperrors.APITokenSuperUser(user.User_id.String())
 	}
@@ -170,6 +176,9 @@ func RevokeToken(rec *gtables.APIToken) error {
 	if err != nil {
 		return err
 	}
+	if !tables.SuperIn(rec, rec.Company.String()) {
+		return apiTokenRefused(rec.Company.String())
+	}
 	rec.Revoked = true
 	rec.Revoked_at = types.NewDateTimeFromTime(time.Now().Truncate(time.Second))
 	rec.Revoked_by = types.NewCode(fcodeunits.CurrentUserID())
@@ -180,6 +189,13 @@ func RevokeToken(rec *gtables.APIToken) error {
 	securitylog.Record(securitylog.Event{Kind: securitylog.TokenRevoked, UserID: rec.User_id.String(), Company: rec.Company.String(),
 		Details: "token " + rec.Token_id.String() + " revoked by " + fcodeunits.CurrentUserID()})
 	return nil
+}
+
+// apiTokenRefused: the user is SUPER, but not in the token's company (nor in all companies)
+func apiTokenRefused(company string) error {
+	securitylog.Record(securitylog.Event{Kind: securitylog.AccessRefused, UserID: fcodeunits.CurrentUserID(),
+		Company: fcodeunits.CurrentCompany(), Details: "API token for company " + company + " (SUPER of that company only)"})
+	return apperrors.APITokenSuperOnly()
 }
 
 // apiTokenSuperOnly refuses a user who is not SUPER

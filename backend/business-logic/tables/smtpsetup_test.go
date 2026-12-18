@@ -209,7 +209,7 @@ func TestSMTPSetupGuards(t *testing.T) {
 	if !errors.As(setup.TriggerError(), &appErr) || appErr.Code != apperrors.ErrSMTPSetupSuperOnly {
 		t.Errorf("error %v", setup.TriggerError())
 	}
-	fcodeunits.SetCurrentAccess(&session.Session{UserID: "ADMIN", HasRoles: true, IsSuper: true})
+	workAsSuper(t, db, "ADMIN")
 	if !setup.Insert(true) {
 		t.Errorf("a SUPER user: %v", setup.TriggerError())
 	}

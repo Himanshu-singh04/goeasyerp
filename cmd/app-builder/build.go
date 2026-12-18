@@ -355,7 +355,7 @@ func (b *builder) build(ctx context.Context, no int, list fapps.BuildList, log *
 		return "", err
 	}
 	err = appbundle.WriteManifest(tmp, &appbundle.Manifest{BuildNo: no, BaseVersion: list.Base.Version, Apps: list.Apps,
-		BinarySHA256: sha, BuiltAt: time.Now().UTC().Format(time.RFC3339), Debug: len(debugArgs) > 0})
+		BinarySHA256: sha, BuiltAt: time.Now().UTC().Format(time.RFC3339), Debug: len(debugArgs) > 0, StartWatch: true})
 	if err != nil {
 		return "", err
 	}

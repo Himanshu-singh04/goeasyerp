@@ -342,9 +342,10 @@ func EnsureChangeLogSequence(db *sql.DB, dbType database.DBType) error {
 	return err
 }
 
-// changeLogSuperOnly refuses a change of the change log setup by a user who is not SUPER
-func changeLogSuperOnly() error {
-	if !fcodeunits.IsSuper() {
+// changeLogSuperOnly refuses a change of the change log setup by a user who is not SUPER in all
+// companies: the setup is global, it decides what is logged in every company
+func changeLogSuperOnly(src ftables.Source) error {
+	if !SuperInAllCompanies(src) {
 		return apperrors.ChangeLogSetupSuperOnly()
 	}
 	return nil

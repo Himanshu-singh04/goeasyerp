@@ -22,7 +22,7 @@ func init() { gtables.RegisterAIAgentLogic(aIAgentLogic{}) }
 
 // CheckWrite: SUPER only
 func (aIAgentLogic) CheckWrite(rec *gtables.AIAgent, change ftables.ChangeType) error {
-	return aiSuperOnly()
+	return aiSuperOnly(rec)
 }
 
 // aiModelPrices: what a model costs, in USD per million tokens — input, output, cache read,

@@ -152,7 +152,7 @@ const aiTryMaxFileSize = 25 << 20
 // file, runs the agent on it (Dry Run by default: nothing is written), and opens the run on
 // page 925. Works without a mailbox and while the agent is not active.
 func AIAgentTryOnTextOrFile(rec *gtables.AIAgent) (fcodeunits.Result, error) {
-	err := aiSuperOnly()
+	err := aiSuperOnly(rec)
 	if err != nil {
 		return fcodeunits.Result{}, err
 	}

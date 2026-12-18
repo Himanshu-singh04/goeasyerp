@@ -40,6 +40,13 @@ func superIn(src ftables.Source, company string) bool {
 	return userMember.FindFirst()
 }
 
+// SuperIn reports whether the current user is SUPER in company: a SUPER role for that company or
+// for all companies (code without a user is not) — for what concerns one company only: its
+// tokens, its name, deleting it
+func SuperIn(src ftables.Source, company string) bool {
+	return superIn(src, company)
+}
+
 // SuperInAllCompanies reports whether the current user is SUPER in all companies (code
 // without a user is not): what holds for the whole installation — its apps, how they are built and where
 // they may come from — is for them only, as an app's code runs in every company

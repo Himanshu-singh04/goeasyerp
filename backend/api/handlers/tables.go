@@ -25,7 +25,6 @@ import (
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/session"
 	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
-	"github.com/hansjlachmann/goeasyerp/internal/trusted"
 )
 
 // CompanyInitializer can create company-scoped tables for a newly inserted company.
@@ -89,12 +88,14 @@ func (h *TablesHandler) ensureSetupRecord(tableName, company string) {
 	if probe.Get("") {
 		return // already exists
 	}
-	// Insert the single blank-primary-key record (fresh instance, no triggers).
+	// Insert the single blank-primary-key record (fresh instance, no triggers) as the user
+	// asking: a protected setup table's CheckWrite decides (SUPER only; the development copy's
+	// marker never — only its safety step makes it), the others need no one's consent
 	blank, err := h.getTable(tableName, company)
 	if err != nil {
 		return
 	}
-	_ = trusted.Run(func() error { return blank.InsertOrError(false) })
+	_ = blank.InsertOrError(false)
 }
 
 // parseRecordKey parses a URL record ID into the appropriate type for table.Get()

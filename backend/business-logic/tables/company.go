@@ -19,14 +19,15 @@ type companyLogic struct{}
 
 func init() { gtables.RegisterCompanyLogic(companyLogic{}) }
 
-// CheckWrite: a company is created, renamed and deleted by a SUPER user only — a new one gets all
+// CheckWrite: a company is created by a SUPER user only, renamed and deleted by a SUPER user of
+// that company (or of all companies) — a new one gets all
 // the tables of a company, deleting one drops all its data (the API drops its tables after the
 // delete). The name prefixes every table of the company ("name$Customer") and goes into SQL as
 // part of their names: a new or changed one is a-z, 0-9, _ and - only (lower case, 2–50
 // characters). The other fields take the permission to modify companies.
 func (companyLogic) CheckWrite(rec *gtables.Company, change ftables.ChangeType) error {
 	if change == ftables.ChangeDeletion {
-		if !fcodeunits.IsSuper() {
+		if !SuperIn(rec, rec.Name.String()) {
 			return apperrors.CompanyDeleteSuperOnly(rec.Name.String())
 		}
 		return nil
@@ -40,6 +41,10 @@ func (companyLogic) CheckWrite(rec *gtables.Company, change ftables.ChangeType) 
 	err := companySuperOnly()
 	if err != nil {
 		return err
+	}
+	// a rename moves the company's data: a SUPER of that company (or of all) only
+	if change == ftables.ChangeModification && !SuperIn(rec, rec.XRec().Name.String()) {
+		return apperrors.CompanySuperOnly()
 	}
 	name, err := company.NormalizeName(rec.Name.String())
 	if err != nil {

@@ -18,7 +18,7 @@ func init() { gtables.RegisterChangeLogSetupFieldLogic(changeLogSetupFieldLogic{
 
 // CheckWrite: SUPER only; the change log reads its setup again
 func (changeLogSetupFieldLogic) CheckWrite(rec *gtables.ChangeLogSetupField, change ftables.ChangeType) error {
-	return changeLogSetupChange()
+	return changeLogSetupChange(rec)
 }
 
 // OnValidate_Field_no takes the field's name from the table's definition

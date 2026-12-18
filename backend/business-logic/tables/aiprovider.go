@@ -33,7 +33,7 @@ func init() {
 
 // CheckWrite: SUPER only
 func (aIProviderLogic) CheckWrite(rec *gtables.AIProvider, change ftables.ChangeType) error {
-	return aiSuperOnly()
+	return aiSuperOnly(rec)
 }
 
 // NewAIProvider makes the provider's client (tests replace it with their fake service)
@@ -78,7 +78,7 @@ func (aIProviderLogic) OnValidate_Base_url(rec *gtables.AIProvider) error {
 func AIProviderTestConnection(rec *gtables.AIProvider) (fcodeunits.Result, error) {
 	ts := i18n.GetInstance()
 	lang := fcodeunits.CurrentLanguage()
-	err := aiSuperOnly()
+	err := aiSuperOnly(rec)
 	if err != nil {
 		return fcodeunits.Result{}, err
 	}
@@ -120,9 +120,10 @@ func AIProviderTestConnection(rec *gtables.AIProvider) (fcodeunits.Result, error
 	return fcodeunits.Result{Success: true, Message: message, Refresh: true}, nil
 }
 
-// aiSuperOnly refuses a user who is not SUPER
-func aiSuperOnly() error {
-	if !fcodeunits.IsSuper() {
+// aiSuperOnly refuses a user who is not SUPER in all companies: the AI tables are global — the
+// providers (their keys), the skills and the agents serve every company
+func aiSuperOnly(src ftables.Source) error {
+	if !SuperInAllCompanies(src) {
 		return apperrors.AISuperOnly()
 	}
 	return nil

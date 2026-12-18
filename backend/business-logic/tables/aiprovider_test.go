@@ -2,6 +2,7 @@ package tables
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"strings"
 	"testing"
@@ -84,7 +85,7 @@ func TestAIProviderSetup(t *testing.T) {
 	if _, err := AIProviderTestConnection(rec); !errors.As(err, &appErr) || appErr.Code != apperrors.ErrAISuperOnly {
 		t.Errorf("Test Connection without SUPER: %v", err)
 	}
-	fcodeunits.SetCurrentAccess(&session.Session{UserID: "ADMIN", HasRoles: true, IsSuper: true})
+	workAsSuper(t, rec.GetDB().(*sql.DB), "ADMIN")
 	if err := rec.ModifyOrError(true); err != nil {
 		t.Errorf("a SUPER user: %v", err)
 	}

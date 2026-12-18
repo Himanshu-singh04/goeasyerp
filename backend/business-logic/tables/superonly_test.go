@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"errors"
 	"testing"
+	"time"
 
 	fcodeunits "github.com/hansjlachmann/goeasyerp/backend/foundation/codeunits"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/database"
@@ -206,4 +207,104 @@ func TestOwnUserRowsOnly(t *testing.T) {
 	if theirs.Insert(true) {
 		t.Error("a user wrote another user's appearance")
 	}
+}
+
+// What holds for the whole installation (the mail server, the AI providers, skills and agents,
+// the change log setup) is for a SUPER of all companies; what concerns one company (its API
+// tokens, renaming or deleting it) for a SUPER of that company — never for a user who is SUPER
+// in another company only
+func TestSuperOfOneCompanyOnly(t *testing.T) {
+	db := newTestDB(t)
+	src := ftables.DBSource(db, "", database.DBTypeSQLite)
+	smtp := gtables.NewSMTPSetup(src)
+	provider := gtables.NewAIProvider(src)
+	logSetup := gtables.NewChangeLogSetup(src)
+	token := gtables.NewAPIToken(src)
+	comp := gtables.NewCompany(src)
+	for _, err := range []error{
+		smtp.CreateTableWithDBType(db, "", database.DBTypeSQLite),
+		provider.CreateTableWithDBType(db, "", database.DBTypeSQLite),
+		logSetup.CreateTableWithDBType(db, "", database.DBTypeSQLite),
+		token.CreateTableWithDBType(db, "", database.DBTypeSQLite),
+		comp.CreateTableWithDBType(db, "", database.DBTypeSQLite),
+	} {
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	comp.Name = types.NewText("other")
+	if !comp.Insert(false) {
+		t.Fatal(comp.TriggerError())
+	}
+	addSuper(t, db, "CSUPER", "main")
+	addSuper(t, db, "ADMIN", "")
+	t.Cleanup(fcodeunits.ClearCurrentContext)
+
+	work := func(user string) {
+		fcodeunits.SetCurrentContext(user, user, "main", "en-US")
+		fcodeunits.SetCurrentAccess(&session.Session{UserID: user, HasRoles: true, IsSuper: true, Company: "main"})
+	}
+	newToken := func(company string) *gtables.APIToken {
+		tok := gtables.NewAPIToken(src)
+		tok.Token_id = types.NewCode(company + "-T")
+		tok.User_id = types.NewCode("API")
+		tok.Company = types.NewText(company)
+		tok.Expires_at = types.NewDateFromTime(time.Now().AddDate(1, 0, 0))
+		return tok
+	}
+
+	work("CSUPER")
+	smtp.Smtp_server = types.NewText("mail.example.com")
+	if smtp.Insert(true) {
+		t.Error("a SUPER of one company wrote the SMTP Setup")
+	}
+	provider.Code = types.NewCode("ANTHROPIC")
+	if provider.Insert(true) {
+		t.Error("a SUPER of one company wrote an AI provider")
+	}
+	if logSetup.Insert(true) {
+		t.Error("a SUPER of one company wrote the change log setup")
+	}
+	if other := newToken("other"); other.Insert(true) {
+		t.Error("a SUPER of main made an API token for company other")
+	}
+	if own := newToken("main"); !own.Insert(true) {
+		t.Errorf("a SUPER of main making a token for main: %v", own.TriggerError())
+	}
+	existing := gtables.NewCompany(src)
+	if !existing.Get(types.NewText("other")) {
+		t.Fatal("company other not found")
+	}
+	existing.Name = types.NewText("renamed")
+	if existing.Modify(true) {
+		t.Error("a SUPER of main renamed company other")
+	}
+	var appErr *apperrors.AppError
+	if !errors.As(existing.TriggerError(), &appErr) || appErr.Code != apperrors.ErrCompanySuperOnly {
+		t.Errorf("rename of company other by a SUPER of main: %v", existing.TriggerError())
+	}
+	existing = gtables.NewCompany(src)
+	_ = existing.Get(types.NewText("other"))
+	if existing.Delete(true) {
+		t.Error("a SUPER of main deleted company other")
+	}
+
+	work("ADMIN")
+	if !smtp.Insert(true) {
+		t.Errorf("SUPER in all companies, SMTP Setup: %v", smtp.TriggerError())
+	}
+	if !provider.Insert(true) {
+		t.Errorf("SUPER in all companies, AI provider: %v", provider.TriggerError())
+	}
+	if other := newToken("other"); !other.Insert(true) {
+		t.Errorf("SUPER in all companies, token for other: %v", other.TriggerError())
+	}
+}
+
+// workAsSuper makes userID SUPER in all companies and works as that user
+func workAsSuper(t *testing.T, db *sql.DB, userID string) {
+	t.Helper()
+	addSuper(t, db, userID, "")
+	fcodeunits.SetCurrentContext(userID, userID, "", "en-US")
+	fcodeunits.SetCurrentAccess(&session.Session{UserID: userID, HasRoles: true, IsSuper: true})
 }

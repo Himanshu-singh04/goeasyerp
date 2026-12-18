@@ -128,7 +128,7 @@ func AIAgentSenderAllowed(agent *gtables.AIAgent, from string) bool {
 // AIAgentCheckStart: the current user may start the agent here — SUPER (the agent acts with its
 // own rights, so starting it is acting as it), in the agent's company, the engine running
 func AIAgentCheckStart(agent *gtables.AIAgent) error {
-	err := aiSuperOnly()
+	err := aiSuperOnly(agent)
 	if err != nil {
 		return apperrors.AIAgentStartSuper()
 	}
@@ -172,7 +172,7 @@ func AIAgentRunNow(rec *gtables.AIAgent) (fcodeunits.Result, error) {
 // AIAgentTestMailbox connects to the agent's mailbox, logs in, opens its inbox and lists the
 // folders; no e-mail is read
 func AIAgentTestMailbox(rec *gtables.AIAgent) (fcodeunits.Result, error) {
-	err := aiSuperOnly()
+	err := aiSuperOnly(rec)
 	if err != nil {
 		return fcodeunits.Result{}, err
 	}

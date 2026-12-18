@@ -43,6 +43,14 @@ func getEnv(key, defaultValue string) string {
 }
 
 func main() {
+	// a bundle's program got past its extension apps' init and Register: its start watch ends
+	appbundle.AppsRegistered()
+	// The launcher's watch of a bundle's start (appbundle/startwatch.go): this program, started
+	// before the bundle's program replaced the launcher, ends that program when it does not get
+	// past its apps' code in time
+	if len(os.Args) > 1 && os.Args[1] == appbundle.StartWatchCommand {
+		os.Exit(appbundle.RunStartWatch(os.Stdin, appbundle.StartDeadline, appbundle.EndParent))
+	}
 	fmt.Println("=== OpenERP API Server ===")
 
 	// A JWT_SECRET anyone could know (an example text, a short one, or none on a database

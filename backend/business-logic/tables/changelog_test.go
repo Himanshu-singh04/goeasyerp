@@ -259,7 +259,7 @@ func TestChangeLogSetupSuperOnly(t *testing.T) {
 	if !errors.As(line.TriggerError(), &appErr) || appErr.Code != apperrors.ErrChangeLogSuperOnly {
 		t.Errorf("error %v", line.TriggerError())
 	}
-	fcodeunits.SetCurrentAccess(&session.Session{UserID: "ADMIN", HasRoles: true, IsSuper: true})
+	workAsSuper(t, db, "ADMIN")
 	if !line.Insert(true) {
 		t.Errorf("a SUPER user: %v", line.TriggerError())
 	}

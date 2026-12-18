@@ -23,7 +23,8 @@ This guide covers:
 - [When something goes wrong](#when-something-goes-wrong)
 
 Everything about AI agents is under **Administration → AI Agents**, and only a user with the SUPER
-role can set agents up, start them or schedule them.
+role in all companies can set agents up, start them or schedule them (providers, skills and agents
+serve every company).
 
 ## What you need
 
@@ -134,8 +135,8 @@ instructions, then switch Dry Run off.
 
 **Schedule** on the agent card opens the Job Queue on routine **911 AI Agent Run** for this agent:
 make an entry with **Parameter** = the agent's User ID, recurring every 5 minutes. Each run handles
-up to 20 e-mails, oldest first; the rest wait for the next run. Only a SUPER user can save the
-entry, and it runs in the agent's company.
+up to 20 e-mails, oldest first; the rest wait for the next run. Only a user who is SUPER in all
+companies can save the entry, and it runs in the agent's company.
 
 Routine **912 AI Agent Run Cleanup** (Job Queue, e.g. nightly; Parameter `KEEP_DAYS=90`) clears
 the conversation and the e-mail of runs older than that many days. The run rows stay.
@@ -258,7 +259,7 @@ for the next run.
   and to report such text as a point to review. Even when it is tricked, it can do no more than
   its role and skills allow, and only make drafts.
 - No tool exists to post, pay, delete, print or send e-mail.
-- Only SUPER users set up, start and schedule agents; the agent's user never logs in.
+- Only users who are SUPER in all companies set up, start and schedule agents; the agent's user never logs in.
 - The API key and the app password are stored encrypted and never shown, logged or sent to the
   model.
 - Every change the agent makes is in the change log under its user, and every call is in the run's

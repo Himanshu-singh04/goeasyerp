@@ -14,7 +14,7 @@ func init() { gtables.RegisterChangeLogSetupTableLogic(changeLogSetupTableLogic{
 
 // CheckWrite: SUPER only; the change log reads its setup again
 func (changeLogSetupTableLogic) CheckWrite(rec *gtables.ChangeLogSetupTable, change ftables.ChangeType) error {
-	return changeLogSetupChange()
+	return changeLogSetupChange(rec)
 }
 
 // OnDelete deletes the table's field lines with it

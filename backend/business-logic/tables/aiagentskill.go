@@ -13,7 +13,7 @@ func init() { gtables.RegisterAIAgentSkillLogic(aIAgentSkillLogic{}) }
 
 // CheckWrite: SUPER only
 func (aIAgentSkillLogic) CheckWrite(rec *gtables.AIAgentSkill, change ftables.ChangeType) error {
-	return aiSuperOnly()
+	return aiSuperOnly(rec)
 }
 
 // aiSkillSequenceStep: a new skill comes after the agent's others, in steps of 10

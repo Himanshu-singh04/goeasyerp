@@ -30,7 +30,7 @@ func init() {
 
 // CheckWrite: SUPER only
 func (aISkillLogic) CheckWrite(rec *gtables.AISkill, change ftables.ChangeType) error {
-	return aiSuperOnly()
+	return aiSuperOnly(rec)
 }
 
 // OnInsert: the lists are checked (also when written without validating them)
@@ -350,7 +350,7 @@ func builtInAISkill(code string) (aiBuiltInSkill, bool) {
 func AISkillResetToDefault(rec *gtables.AISkill) (fcodeunits.Result, error) {
 	ts := i18n.GetInstance()
 	lang := fcodeunits.CurrentLanguage()
-	err := aiSuperOnly()
+	err := aiSuperOnly(rec)
 	if err != nil {
 		return fcodeunits.Result{}, err
 	}

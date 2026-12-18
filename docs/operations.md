@@ -201,7 +201,9 @@ and waits in **maintenance** until it is built: the login page says so, and `/he
 - Before a build counts as successful the builder starts its program once (a check without the
   database): a program that stops while it starts fails the build. A built program that does not
   start on the server three times in a row is marked Failed in App Builds and the server starts
-  the previous build instead (or waits in maintenance when there is none for this version).
+  the previous build instead (or waits in maintenance when there is none for this version). A
+  program that has not got past its apps' start code within two minutes is ended and counts as
+  such a start ("did not register its extension apps" in `scripts/prod.sh logs backend`).
 - The last three builds stay in the volume.
 - The volume also holds the builder's Go build cache (`.cache/`, about 1–1.5 GB), so allow
   about 2 GB plus 100 MB per kept build. With the cache, building the same apps again takes
@@ -446,7 +448,8 @@ Entries lists them. A secret (a password, the SMTP password) and a picture are r
 that is undone leaves none), and nobody can delete them through the app. Administration → Change Log
 Setup switches it off (Change Log Activated) or, under Tables, sets up other tables: per table,
 insertions, modifications and deletions with all fields or some fields (Fields). A table with a
-line there follows the line instead of the built-in list. Only SUPER users may change the setup.
+line there follows the line instead of the built-in list. Only users who are SUPER in all
+companies may change the setup.
 Changes made by code that writes many records at once (bulk inserts of demo data and imports) are
 not recorded.
 
@@ -672,7 +675,8 @@ Set one up through the existing pages (Administration):
    cannot log in on the login page (it gets the wrong-password answer, and a Login Failed
    security event says "API-only user").
 4. **Membership** (User Members): user `N8N`, role `INTEGRATION`, company `<company>`.
-5. **Token** (API Tokens → Create API Token, SUPER users only): pick the user and the company,
+5. **Token** (API Tokens → Create API Token, SUPER users of the token's company — or of all
+   companies — only): pick the user and the company,
    give a description and the expiry (a year by default). The token is shown **once**; copy it
    into the program's credential store (in n8n: HTTP Header Auth, name `Authorization`, value
    `Bearer gee_…`). Only the SHA-256 of its secret is stored, so it cannot be shown again.
@@ -750,7 +754,7 @@ AI agents read a mailbox and make draft sales orders and purchase invoices (setu
 
 ## Where the server sends mail (SMTP Setup)
 
-Only SUPER users may change SMTP Setup. Its SMTP server is never an address that reaches the
+Only users who are SUPER in all companies may change SMTP Setup. Its SMTP server is never an address that reaches the
 server itself (loopback, `0.0.0.0`) or the link-local network — the cloud metadata service
 `169.254.169.254` included — nor a multicast address: such an address is refused when it is
 entered, and a name that resolves to one is refused when the server connects (it connects to the

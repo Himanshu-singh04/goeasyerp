@@ -73,6 +73,10 @@ func renameDatabases(t *testing.T) []renameDB {
 				t.Fatalf("%s: create global table: %v", d.dbType, err)
 			}
 		}
+		// the user who renames and deletes companies is SUPER in all of them
+		if _, err := d.db.Exec(`INSERT INTO "User_Member" (user_id, role_id, company) VALUES ('ADMIN', 'SUPER', '')`); err != nil {
+			t.Fatalf("%s: SUPER member: %v", d.dbType, err)
+		}
 	}
 	return out
 }
@@ -150,7 +154,10 @@ func companyApp(d renameDB) *fiber.App {
 	app.Use(func(c *fiber.Ctx) error {
 		// X-Clerk: a user who is not SUPER (the triggers see the user's access, as with
 		// middleware.UserContext)
-		sess := &session.Session{UserID: "ADMIN", IsSuper: c.Get("X-Clerk") == "", HasRoles: true, Company: c.Get("X-Company"), Language: "en-US"}
+		sess := &session.Session{UserID: "ADMIN", IsSuper: true, HasRoles: true, Company: c.Get("X-Company"), Language: "en-US"}
+		if c.Get("X-Clerk") != "" {
+			sess.UserID, sess.IsSuper = "CLERK", false
+		}
 		c.Locals("session", sess)
 		fcodeunits.SetCurrentContext(sess.UserID, sess.UserID, sess.Company, "en-US")
 		fcodeunits.SetCurrentAccess(sess)

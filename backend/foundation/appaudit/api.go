@@ -108,6 +108,15 @@ var apiClosedTables = append(slices.Clone(closedRecords),
 	"AIAgentRun", "CodeCoverageLine", "CodeCoverageObject", "CodeCoverageRecording", "Menu",
 	"PrinterSelection", "Theme", "ThemeAsset", "UserPersonalization", "UserPreferences", "UserTheme")
 
+// apiReadOnlyTables: tables an app's code may read but not write — global tables whose codes the
+// security and system tables keep (the users' and the Job Queue's language): a rename would
+// change those records through the rename cascade, past their own checks
+var apiReadOnlyTables = []string{"Language"}
+
+// recordWriteMethods: the record methods that write (refused on apiReadOnlyTables)
+var recordWriteMethods = []string{"Delete", "DeleteAll", "DeleteOrError", "Insert", "InsertAll", "InsertOrError",
+	"Modify", "ModifyAll", "ModifyOrError", "Rename"}
+
 // recordMethods: the methods of a generated record an app may call — the classic record
 // functions. Left out: what reaches the database or company behind the record (GetDB, SetDB,
 // InitWithDBType, ChangeCompany, CreateTable …), the field metadata the SQL is built from
@@ -132,10 +141,15 @@ type appAPI struct {
 	closed        map[string]bool // record type names
 	closedPkgs    map[string]bool // their generated packages
 	recordMethods map[string]bool
+	readOnlyPkgs  map[string]bool // packages of apiReadOnlyTables
 }
 
 func newAppAPI() *appAPI {
-	a := &appAPI{pkgs: apiPackages, closed: map[string]bool{}, closedPkgs: map[string]bool{}, recordMethods: map[string]bool{}}
+	a := &appAPI{pkgs: apiPackages, closed: map[string]bool{}, closedPkgs: map[string]bool{}, recordMethods: map[string]bool{},
+		readOnlyPkgs: map[string]bool{}}
+	for _, t := range apiReadOnlyTables {
+		a.readOnlyPkgs[strings.ToLower(t)] = true
+	}
 	for _, t := range apiClosedTables {
 		a.closed[t] = true
 		a.closedPkgs[strings.ToLower(t)] = true
@@ -283,6 +297,9 @@ func (a *appAPI) recordPackageAllows(pkg, owner, name string, obj types.Object) 
 	}
 	// the record: its classic functions, and its fields (the table's fields)
 	if _, isMethod := obj.(*types.Func); isMethod {
+		if a.readOnlyPkgs[pkg] && slices.Contains(recordWriteMethods, name) {
+			return false
+		}
 		return a.recordMethods[name]
 	}
 	return true

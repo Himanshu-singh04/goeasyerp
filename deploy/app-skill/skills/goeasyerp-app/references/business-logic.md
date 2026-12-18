@@ -378,7 +378,8 @@ the message, so write the text to follow it ("must not be …"). Any other refus
 - **The security and system tables:** `gtables.User`, `UserMember`, `UserRole`, `Permission`,
   `Company`, `APIToken`, `InstalledApp`, `JobQueue`, `SMTPSetup`, the AI tables, the change log and
   security events, and their `New…`, `Get…` and `Register…Logic`. The user's ID is
-  `system.UserId()`; `UserSetup` and `CompanyInformation` are open.
+  `system.UserId()`; `UserSetup` and `CompanyInformation` are open. `gtables.Language` is read
+  only (no `Insert`, `Modify`, `Delete`, `Rename`).
 - **Changing another package's variables**, in any form (`pkg.X = …`, `pkg.X[k] = …`,
   `&pkg.X`, `*p = …` through a pointer to the base's type).
 - **Other modules** in `go.mod`, imports of a module it does not require, a module path that is

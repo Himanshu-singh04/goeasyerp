@@ -262,6 +262,7 @@ func TestAPITokenCreateRefusals(t *testing.T) {
 		t.Errorf("revoke, not SUPER: %v", err)
 	}
 
+	fcodeunits.SetCurrentContext("ADMIN", "Admin", "alpha", "en-US")
 	fcodeunits.SetCurrentAccess(&session.Session{UserID: "ADMIN", HasRoles: true, IsSuper: true})
 	if _, err := routine.CreateToken("ADMIN", "alpha", "", future); code(err) != apperrors.ErrAPITokenSuperUser {
 		t.Errorf("token for SUPER: %v", err)

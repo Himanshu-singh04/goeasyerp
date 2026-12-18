@@ -58,7 +58,7 @@ func setJobQueueUser(rec *gtables.JobQueue) error {
 		}
 	}
 	if rec.Object_type_to_run == gtables.JobQueue_Object_type_to_run.Codeunit && rec.Object_id_to_run == aiAgentRunRoutineID {
-		err := aiSuperOnly()
+		err := aiSuperOnly(rec)
 		if err != nil {
 			return apperrors.AIAgentStartSuper()
 		}

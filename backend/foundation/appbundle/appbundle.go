@@ -55,6 +55,9 @@ type Manifest struct {
 	// Debug: a debug build (the development container, APP_BUILD_DEBUG) — built for the
 	// debugger, with it and the build's own source in the bundle
 	Debug bool `json:"debug,omitempty"`
+	// StartWatch: the program tells the start watch when it got past its apps' code
+	// (AppsRegistered); the launcher watches only such a program (startwatch.go)
+	StartWatch bool `json:"start_watch,omitempty"`
 }
 
 // Dir is the folder of build no in the builds volume

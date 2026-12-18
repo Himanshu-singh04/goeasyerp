@@ -236,9 +236,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterItemTranslationLogic(logic any) {
+	app := extensions.Registering("logic of " + ItemTranslationTableName)
 	shared.CheckLogic(ItemTranslationTableName, "ItemTranslation", logic, itemTranslationTrigger)
 	itemTranslationLogic = append(itemTranslationLogic, logic)
-	itemTranslationLogicApp = append(itemTranslationLogicApp, extensions.Current())
+	itemTranslationLogicApp = append(itemTranslationLogicApp, app)
 }
 
 // itemTranslationTrigger reports whether name is a trigger of Item_Translation and

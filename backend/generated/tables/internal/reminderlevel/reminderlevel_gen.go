@@ -240,9 +240,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterReminderLevelLogic(logic any) {
+	app := extensions.Registering("logic of " + ReminderLevelTableName)
 	shared.CheckLogic(ReminderLevelTableName, "ReminderLevel", logic, reminderLevelTrigger)
 	reminderLevelLogic = append(reminderLevelLogic, logic)
-	reminderLevelLogicApp = append(reminderLevelLogicApp, extensions.Current())
+	reminderLevelLogicApp = append(reminderLevelLogicApp, app)
 }
 
 // reminderLevelTrigger reports whether name is a trigger of Reminder_Level and

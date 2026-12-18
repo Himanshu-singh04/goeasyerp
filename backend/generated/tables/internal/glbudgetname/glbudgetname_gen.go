@@ -216,9 +216,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterGLBudgetNameLogic(logic any) {
+	app := extensions.Registering("logic of " + GLBudgetNameTableName)
 	shared.CheckLogic(GLBudgetNameTableName, "GLBudgetName", logic, gLBudgetNameTrigger)
 	gLBudgetNameLogic = append(gLBudgetNameLogic, logic)
-	gLBudgetNameLogicApp = append(gLBudgetNameLogicApp, extensions.Current())
+	gLBudgetNameLogicApp = append(gLBudgetNameLogicApp, app)
 }
 
 // gLBudgetNameTrigger reports whether name is a trigger of G_L_Budget_Name and

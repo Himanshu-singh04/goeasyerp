@@ -260,9 +260,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterBOMJournalTemplateLogic(logic any) {
+	app := extensions.Registering("logic of " + BOMJournalTemplateTableName)
 	shared.CheckLogic(BOMJournalTemplateTableName, "BOMJournalTemplate", logic, bOMJournalTemplateTrigger)
 	bOMJournalTemplateLogic = append(bOMJournalTemplateLogic, logic)
-	bOMJournalTemplateLogicApp = append(bOMJournalTemplateLogicApp, extensions.Current())
+	bOMJournalTemplateLogicApp = append(bOMJournalTemplateLogicApp, app)
 }
 
 // bOMJournalTemplateTrigger reports whether name is a trigger of BOM_Journal_Template and

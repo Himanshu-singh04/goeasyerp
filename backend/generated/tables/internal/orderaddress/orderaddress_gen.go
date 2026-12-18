@@ -280,9 +280,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterOrderAddressLogic(logic any) {
+	app := extensions.Registering("logic of " + OrderAddressTableName)
 	shared.CheckLogic(OrderAddressTableName, "OrderAddress", logic, orderAddressTrigger)
 	orderAddressLogic = append(orderAddressLogic, logic)
-	orderAddressLogicApp = append(orderAddressLogicApp, extensions.Current())
+	orderAddressLogicApp = append(orderAddressLogicApp, app)
 }
 
 // orderAddressTrigger reports whether name is a trigger of Order_Address and

@@ -224,9 +224,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterTransactionSpecificationLogic(logic any) {
+	app := extensions.Registering("logic of " + TransactionSpecificationTableName)
 	shared.CheckLogic(TransactionSpecificationTableName, "TransactionSpecification", logic, transactionSpecificationTrigger)
 	transactionSpecificationLogic = append(transactionSpecificationLogic, logic)
-	transactionSpecificationLogicApp = append(transactionSpecificationLogicApp, extensions.Current())
+	transactionSpecificationLogicApp = append(transactionSpecificationLogicApp, app)
 }
 
 // transactionSpecificationTrigger reports whether name is a trigger of Transaction_Specification and

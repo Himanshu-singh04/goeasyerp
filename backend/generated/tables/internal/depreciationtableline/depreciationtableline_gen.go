@@ -232,9 +232,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterDepreciationTableLineLogic(logic any) {
+	app := extensions.Registering("logic of " + DepreciationTableLineTableName)
 	shared.CheckLogic(DepreciationTableLineTableName, "DepreciationTableLine", logic, depreciationTableLineTrigger)
 	depreciationTableLineLogic = append(depreciationTableLineLogic, logic)
-	depreciationTableLineLogicApp = append(depreciationTableLineLogicApp, extensions.Current())
+	depreciationTableLineLogicApp = append(depreciationTableLineLogicApp, app)
 }
 
 // depreciationTableLineTrigger reports whether name is a trigger of Depreciation_Table_Line and

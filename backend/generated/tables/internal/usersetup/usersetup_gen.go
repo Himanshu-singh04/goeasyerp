@@ -232,9 +232,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterUserSetupLogic(logic any) {
+	app := extensions.Registering("logic of " + UserSetupTableName)
 	shared.CheckLogic(UserSetupTableName, "UserSetup", logic, userSetupTrigger)
 	userSetupLogic = append(userSetupLogic, logic)
-	userSetupLogicApp = append(userSetupLogicApp, extensions.Current())
+	userSetupLogicApp = append(userSetupLogicApp, app)
 }
 
 // userSetupTrigger reports whether name is a trigger of User_Setup and

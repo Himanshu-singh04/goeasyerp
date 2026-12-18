@@ -256,9 +256,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterInsuranceJournalTemplateLogic(logic any) {
+	app := extensions.Registering("logic of " + InsuranceJournalTemplateTableName)
 	shared.CheckLogic(InsuranceJournalTemplateTableName, "InsuranceJournalTemplate", logic, insuranceJournalTemplateTrigger)
 	insuranceJournalTemplateLogic = append(insuranceJournalTemplateLogic, logic)
-	insuranceJournalTemplateLogicApp = append(insuranceJournalTemplateLogicApp, extensions.Current())
+	insuranceJournalTemplateLogicApp = append(insuranceJournalTemplateLogicApp, app)
 }
 
 // insuranceJournalTemplateTrigger reports whether name is a trigger of Insurance_Journal_Template and

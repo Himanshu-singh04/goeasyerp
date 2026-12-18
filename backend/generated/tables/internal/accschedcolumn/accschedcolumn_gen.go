@@ -430,9 +430,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterAccSchedColumnLogic(logic any) {
+	app := extensions.Registering("logic of " + AccSchedColumnTableName)
 	shared.CheckLogic(AccSchedColumnTableName, "AccSchedColumn", logic, accSchedColumnTrigger)
 	accSchedColumnLogic = append(accSchedColumnLogic, logic)
-	accSchedColumnLogicApp = append(accSchedColumnLogicApp, extensions.Current())
+	accSchedColumnLogicApp = append(accSchedColumnLogicApp, app)
 }
 
 // accSchedColumnTrigger reports whether name is a trigger of Acc_Sched_Column and

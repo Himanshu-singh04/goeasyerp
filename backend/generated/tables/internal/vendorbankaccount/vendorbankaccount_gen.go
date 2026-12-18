@@ -304,9 +304,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterVendorBankAccountLogic(logic any) {
+	app := extensions.Registering("logic of " + VendorBankAccountTableName)
 	shared.CheckLogic(VendorBankAccountTableName, "VendorBankAccount", logic, vendorBankAccountTrigger)
 	vendorBankAccountLogic = append(vendorBankAccountLogic, logic)
-	vendorBankAccountLogicApp = append(vendorBankAccountLogicApp, extensions.Current())
+	vendorBankAccountLogicApp = append(vendorBankAccountLogicApp, app)
 }
 
 // vendorBankAccountTrigger reports whether name is a trigger of Vendor_Bank_Account and

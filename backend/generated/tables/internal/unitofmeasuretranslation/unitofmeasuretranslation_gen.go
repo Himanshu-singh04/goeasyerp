@@ -228,9 +228,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterUnitOfMeasureTranslationLogic(logic any) {
+	app := extensions.Registering("logic of " + UnitOfMeasureTranslationTableName)
 	shared.CheckLogic(UnitOfMeasureTranslationTableName, "UnitOfMeasureTranslation", logic, unitOfMeasureTranslationTrigger)
 	unitOfMeasureTranslationLogic = append(unitOfMeasureTranslationLogic, logic)
-	unitOfMeasureTranslationLogicApp = append(unitOfMeasureTranslationLogicApp, extensions.Current())
+	unitOfMeasureTranslationLogicApp = append(unitOfMeasureTranslationLogicApp, app)
 }
 
 // unitOfMeasureTranslationTrigger reports whether name is a trigger of Unit_of_Measure_Translation and

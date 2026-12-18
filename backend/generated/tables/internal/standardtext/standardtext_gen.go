@@ -216,9 +216,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterStandardTextLogic(logic any) {
+	app := extensions.Registering("logic of " + StandardTextTableName)
 	shared.CheckLogic(StandardTextTableName, "StandardText", logic, standardTextTrigger)
 	standardTextLogic = append(standardTextLogic, logic)
-	standardTextLogicApp = append(standardTextLogicApp, extensions.Current())
+	standardTextLogicApp = append(standardTextLogicApp, app)
 }
 
 // standardTextTrigger reports whether name is a trigger of Standard_Text and

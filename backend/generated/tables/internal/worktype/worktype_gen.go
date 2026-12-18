@@ -220,9 +220,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterWorkTypeLogic(logic any) {
+	app := extensions.Registering("logic of " + WorkTypeTableName)
 	shared.CheckLogic(WorkTypeTableName, "WorkType", logic, workTypeTrigger)
 	workTypeLogic = append(workTypeLogic, logic)
-	workTypeLogicApp = append(workTypeLogicApp, extensions.Current())
+	workTypeLogicApp = append(workTypeLogicApp, app)
 }
 
 // workTypeTrigger reports whether name is a trigger of Work_Type and

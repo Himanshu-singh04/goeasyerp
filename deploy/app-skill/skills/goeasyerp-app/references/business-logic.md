@@ -372,6 +372,9 @@ the message, so write the text to follow it ("must not be …"). Any other refus
   `GetDBType`, also through an embedded field (`struct{ *codeunits.RoutineRun }`) or an interface
   naming one. Open records from what the code was given: `run`, `rec`, the event's record.
 - **`go` statements.**
+- **Registering outside `Register`** (in an `init` function, or later in a trigger), replacing a
+  report, routine or function the base or another app registered, or a routine or report number
+  outside the app's own series: the server does not start.
 - **The security and system tables:** `gtables.User`, `UserMember`, `UserRole`, `Permission`,
   `Company`, `APIToken`, `InstalledApp`, `JobQueue`, `SMTPSetup`, the AI tables, the change log and
   security events, and their `New…`, `Get…` and `Register…Logic`. The user's ID is

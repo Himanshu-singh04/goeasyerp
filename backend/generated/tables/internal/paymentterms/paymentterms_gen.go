@@ -232,9 +232,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterPaymentTermsLogic(logic any) {
+	app := extensions.Registering("logic of " + PaymentTermsTableName)
 	shared.CheckLogic(PaymentTermsTableName, "PaymentTerms", logic, paymentTermsTrigger)
 	paymentTermsLogic = append(paymentTermsLogic, logic)
-	paymentTermsLogicApp = append(paymentTermsLogicApp, extensions.Current())
+	paymentTermsLogicApp = append(paymentTermsLogicApp, app)
 }
 
 // paymentTermsTrigger reports whether name is a trigger of Payment Terms and

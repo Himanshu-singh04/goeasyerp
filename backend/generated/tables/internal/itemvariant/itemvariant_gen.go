@@ -224,9 +224,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterItemVariantLogic(logic any) {
+	app := extensions.Registering("logic of " + ItemVariantTableName)
 	shared.CheckLogic(ItemVariantTableName, "ItemVariant", logic, itemVariantTrigger)
 	itemVariantLogic = append(itemVariantLogic, logic)
-	itemVariantLogicApp = append(itemVariantLogicApp, extensions.Current())
+	itemVariantLogicApp = append(itemVariantLogicApp, app)
 }
 
 // itemVariantTrigger reports whether name is a trigger of Item_Variant and

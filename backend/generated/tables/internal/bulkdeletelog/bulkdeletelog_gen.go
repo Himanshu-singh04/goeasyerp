@@ -256,13 +256,14 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterBulkDeleteLogLogic(logic any) {
-	if app := extensions.Current(); app != "" {
+	app := extensions.Registering("logic of " + BulkDeleteLogTableName)
+	if app != "" {
 		fmt.Printf("Error: app %s: its logic of Bulk_Delete_Log is not used (a table only the base application has logic for)\n", app)
 		return
 	}
 	shared.CheckLogic(BulkDeleteLogTableName, "BulkDeleteLog", logic, bulkDeleteLogTrigger)
 	bulkDeleteLogLogic = append(bulkDeleteLogLogic, logic)
-	bulkDeleteLogLogicApp = append(bulkDeleteLogLogicApp, extensions.Current())
+	bulkDeleteLogLogicApp = append(bulkDeleteLogLogicApp, app)
 }
 
 // bulkDeleteLogTrigger reports whether name is a trigger of Bulk_Delete_Log and

@@ -216,9 +216,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterFAClassLogic(logic any) {
+	app := extensions.Registering("logic of " + FAClassTableName)
 	shared.CheckLogic(FAClassTableName, "FAClass", logic, fAClassTrigger)
 	fAClassLogic = append(fAClassLogic, logic)
-	fAClassLogicApp = append(fAClassLogicApp, extensions.Current())
+	fAClassLogicApp = append(fAClassLogicApp, app)
 }
 
 // fAClassTrigger reports whether name is a trigger of FA_Class and

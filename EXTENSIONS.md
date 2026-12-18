@@ -285,7 +285,12 @@ The app's Go code is a Go module in its directory (`go.mod` next to `application
 go.mod requires the base module (`github.com/hansjlachmann/goeasyerp`) at the base release it
 builds on; the module's root package has `func Register()`, which the program calls at startup
 — after the base application's logic, the apps in dependency order. Everything an app registers
-in `Register` belongs to the app (it stops while the app is disabled).
+in `Register` belongs to the app (it stops while the app is disabled). An app registers only
+there: registering table logic, functions, routines, reports, page triggers or event
+subscribers from an `init` function or later, while the server runs, stops the program. An app
+never replaces what the base or another app registered (a report, routine or function of the
+same number or name stops the program), and its routines and reports must be in its own number
+series.
 
 ```go
 package loyaltypoints
@@ -706,7 +711,8 @@ release of the app, next to the tag, so installations without GitHub access can 
 Installed Apps has **Disable App** and **Enable App** (SUPER only). A disabled app stays built in
 and keeps its data, but its business logic, event subscribers and field checks (also the table
 relation checks of its fields) do not run, the page parts and menu entries it added are left out or
-greyed out, and its pages, reports, routines and functions are refused. The base application cannot
+greyed out, and its pages, reports, routines and functions are refused — also when other code
+runs them (a report printed through Report Selections, a routine run from code). The base application cannot
 be disabled; an app cannot be disabled while an enabled app depends on it, nor enabled while an app
 it depends on is disabled. Every server reads the switch again within 30 seconds.
 

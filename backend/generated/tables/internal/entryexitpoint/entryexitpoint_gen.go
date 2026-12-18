@@ -224,9 +224,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterEntryExitPointLogic(logic any) {
+	app := extensions.Registering("logic of " + EntryExitPointTableName)
 	shared.CheckLogic(EntryExitPointTableName, "EntryExitPoint", logic, entryExitPointTrigger)
 	entryExitPointLogic = append(entryExitPointLogic, logic)
-	entryExitPointLogicApp = append(entryExitPointLogicApp, extensions.Current())
+	entryExitPointLogicApp = append(entryExitPointLogicApp, app)
 }
 
 // entryExitPointTrigger reports whether name is a trigger of Entry_Exit_Point and

@@ -240,9 +240,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterEntrySummaryLogic(logic any) {
+	app := extensions.Registering("logic of " + EntrySummaryTableName)
 	shared.CheckLogic(EntrySummaryTableName, "EntrySummary", logic, entrySummaryTrigger)
 	entrySummaryLogic = append(entrySummaryLogic, logic)
-	entrySummaryLogicApp = append(entrySummaryLogicApp, extensions.Current())
+	entrySummaryLogicApp = append(entrySummaryLogicApp, app)
 }
 
 // entrySummaryTrigger reports whether name is a trigger of Entry_Summary and

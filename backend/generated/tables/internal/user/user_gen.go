@@ -299,13 +299,14 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterUserLogic(logic any) {
-	if app := extensions.Current(); app != "" {
+	app := extensions.Registering("logic of " + UserTableName)
+	if app != "" {
 		fmt.Printf("Error: app %s: its logic of User is not used (a table only the base application has logic for)\n", app)
 		return
 	}
 	shared.CheckLogic(UserTableName, "User", logic, userTrigger)
 	userLogic = append(userLogic, logic)
-	userLogicApp = append(userLogicApp, extensions.Current())
+	userLogicApp = append(userLogicApp, app)
 }
 
 // userTrigger reports whether name is a trigger of User and

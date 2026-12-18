@@ -241,9 +241,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterThemeAssetLogic(logic any) {
+	app := extensions.Registering("logic of " + ThemeAssetTableName)
 	shared.CheckLogic(ThemeAssetTableName, "ThemeAsset", logic, themeAssetTrigger)
 	themeAssetLogic = append(themeAssetLogic, logic)
-	themeAssetLogicApp = append(themeAssetLogicApp, extensions.Current())
+	themeAssetLogicApp = append(themeAssetLogicApp, app)
 }
 
 // themeAssetTrigger reports whether name is a trigger of Theme_Asset and

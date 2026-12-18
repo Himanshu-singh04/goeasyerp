@@ -224,9 +224,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterResourcesSetupLogic(logic any) {
+	app := extensions.Registering("logic of " + ResourcesSetupTableName)
 	shared.CheckLogic(ResourcesSetupTableName, "ResourcesSetup", logic, resourcesSetupTrigger)
 	resourcesSetupLogic = append(resourcesSetupLogic, logic)
-	resourcesSetupLogicApp = append(resourcesSetupLogicApp, extensions.Current())
+	resourcesSetupLogicApp = append(resourcesSetupLogicApp, app)
 }
 
 // resourcesSetupTrigger reports whether name is a trigger of Resources_Setup and

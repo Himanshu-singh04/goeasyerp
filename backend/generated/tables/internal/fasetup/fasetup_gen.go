@@ -244,9 +244,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterFASetupLogic(logic any) {
+	app := extensions.Registering("logic of " + FASetupTableName)
 	shared.CheckLogic(FASetupTableName, "FASetup", logic, fASetupTrigger)
 	fASetupLogic = append(fASetupLogic, logic)
-	fASetupLogicApp = append(fASetupLogicApp, extensions.Current())
+	fASetupLogicApp = append(fASetupLogicApp, app)
 }
 
 // fASetupTrigger reports whether name is a trigger of FA_Setup and

@@ -30,6 +30,7 @@ package reports
 
 import (
 	"errors"
+	"fmt"
 	"sort"
 	"sync"
 
@@ -191,12 +192,17 @@ var (
 
 // Register adds a report with its number and a name
 func Register(id int, name string, factory Factory) {
+	app := extensions.Registering(fmt.Sprintf("report %d %s", id, name))
 	objects.NoteSource(objects.TypeReport, id, "", 1) // the report's file (Code Coverage)
 	registryMu.Lock()
 	defer registryMu.Unlock()
+	// an app never replaces a report, nor does the base replace an app's
+	if _, taken := registry[id]; taken && (app != "" || reportApps[id] != "") {
+		panic(fmt.Sprintf("report %d %s: the number is registered already (%s)", id, name, names[id]))
+	}
 	registry[id] = factory
 	names[id] = name
-	reportApps[id] = extensions.Current()
+	reportApps[id] = app
 }
 
 // Enabled reports whether a report may run: the base application's always, an extension app's
@@ -230,6 +236,17 @@ func DeletesEntries(id int) bool {
 		return false
 	}
 	return factory().Definition().DeletesEntries
+}
+
+// Apps returns the app that registered each report ("" the base application)
+func Apps() map[int]string {
+	registryMu.RLock()
+	defer registryMu.RUnlock()
+	result := make(map[int]string, len(reportApps))
+	for id, app := range reportApps {
+		result[id] = app
+	}
+	return result
 }
 
 // List returns the registered reports: number → name

@@ -274,9 +274,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterFinChargeCommentLineLogic(logic any) {
+	app := extensions.Registering("logic of " + FinChargeCommentLineTableName)
 	shared.CheckLogic(FinChargeCommentLineTableName, "FinChargeCommentLine", logic, finChargeCommentLineTrigger)
 	finChargeCommentLineLogic = append(finChargeCommentLineLogic, logic)
-	finChargeCommentLineLogicApp = append(finChargeCommentLineLogicApp, extensions.Current())
+	finChargeCommentLineLogicApp = append(finChargeCommentLineLogicApp, app)
 }
 
 // finChargeCommentLineTrigger reports whether name is a trigger of Fin_Charge_Comment_Line and

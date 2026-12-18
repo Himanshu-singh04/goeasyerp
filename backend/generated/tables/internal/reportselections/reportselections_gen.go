@@ -306,9 +306,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterReportSelectionsLogic(logic any) {
+	app := extensions.Registering("logic of " + ReportSelectionsTableName)
 	shared.CheckLogic(ReportSelectionsTableName, "ReportSelections", logic, reportSelectionsTrigger)
 	reportSelectionsLogic = append(reportSelectionsLogic, logic)
-	reportSelectionsLogicApp = append(reportSelectionsLogicApp, extensions.Current())
+	reportSelectionsLogicApp = append(reportSelectionsLogicApp, app)
 }
 
 // reportSelectionsTrigger reports whether name is a trigger of Report_Selections and

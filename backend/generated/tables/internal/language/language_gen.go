@@ -220,9 +220,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterLanguageLogic(logic any) {
+	app := extensions.Registering("logic of " + LanguageTableName)
 	shared.CheckLogic(LanguageTableName, "Language", logic, languageTrigger)
 	languageLogic = append(languageLogic, logic)
-	languageLogicApp = append(languageLogicApp, extensions.Current())
+	languageLogicApp = append(languageLogicApp, app)
 }
 
 // languageTrigger reports whether name is a trigger of Language and

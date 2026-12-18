@@ -6,6 +6,7 @@ import (
 
 	fcodeunits "github.com/hansjlachmann/goeasyerp/backend/foundation/codeunits"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/database"
+	apperrors "github.com/hansjlachmann/goeasyerp/backend/foundation/errors"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/extensions"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/objects"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
@@ -38,6 +39,7 @@ func Register(id int, name string, factory fcodeunits.Factory) {
 // register adds a routine under its number; skip: the functions between the one that registers
 // and this one (its file is the routine's, for Code Coverage)
 func register(id int, name string, factory fcodeunits.Factory, skip int) {
+	app := extensions.Registering(fmt.Sprintf("routine %d %s", id, name))
 	objects.NoteSource(objects.TypeCodeunit, id, "", skip+1)
 	registryMu.Lock()
 	defer registryMu.Unlock()
@@ -46,7 +48,7 @@ func register(id int, name string, factory fcodeunits.Factory, skip int) {
 	}
 	registry[id] = factory
 	routineNames[id] = name
-	routineApps[id] = extensions.Current()
+	routineApps[id] = app
 }
 
 // Enabled reports whether a routine may run: the base application's always, an extension app's
@@ -55,6 +57,17 @@ func Enabled(id int) bool {
 	registryMu.RLock()
 	defer registryMu.RUnlock()
 	return extensions.Enabled(routineApps[id])
+}
+
+// Apps returns the app that registered each routine ("" the base application)
+func Apps() map[int]string {
+	registryMu.RLock()
+	defer registryMu.RUnlock()
+	result := make(map[int]string, len(routineApps))
+	for id, app := range routineApps {
+		result[id] = app
+	}
+	return result
 }
 
 // Get retrieves a codeunit factory by ID
@@ -99,6 +112,10 @@ func Run(id int, record interface {
 	factory, ok := Get(id)
 	if !ok {
 		return fcodeunits.Result{}, fmt.Errorf("codeunit %d does not exist", id)
+	}
+	// a disabled app's routine does not run, however it is started
+	if !Enabled(id) {
+		return fcodeunits.Result{}, apperrors.AppDisabled()
 	}
 	cu := factory(record.GetDB(), record.GetCompany(), record.GetDBType())
 	source := cu.SourceTable()

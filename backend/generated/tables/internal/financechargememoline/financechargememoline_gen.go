@@ -404,9 +404,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterFinanceChargeMemoLineLogic(logic any) {
+	app := extensions.Registering("logic of " + FinanceChargeMemoLineTableName)
 	shared.CheckLogic(FinanceChargeMemoLineTableName, "FinanceChargeMemoLine", logic, financeChargeMemoLineTrigger)
 	financeChargeMemoLineLogic = append(financeChargeMemoLineLogic, logic)
-	financeChargeMemoLineLogicApp = append(financeChargeMemoLineLogicApp, extensions.Current())
+	financeChargeMemoLineLogicApp = append(financeChargeMemoLineLogicApp, app)
 }
 
 // financeChargeMemoLineTrigger reports whether name is a trigger of Finance_Charge_Memo_Line and

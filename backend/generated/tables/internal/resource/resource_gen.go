@@ -460,9 +460,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterResourceLogic(logic any) {
+	app := extensions.Registering("logic of " + ResourceTableName)
 	shared.CheckLogic(ResourceTableName, "Resource", logic, resourceTrigger)
 	resourceLogic = append(resourceLogic, logic)
-	resourceLogicApp = append(resourceLogicApp, extensions.Current())
+	resourceLogicApp = append(resourceLogicApp, app)
 }
 
 // resourceTrigger reports whether name is a trigger of Resource and

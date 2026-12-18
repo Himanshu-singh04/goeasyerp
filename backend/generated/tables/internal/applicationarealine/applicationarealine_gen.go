@@ -228,9 +228,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterApplicationAreaLineLogic(logic any) {
+	app := extensions.Registering("logic of " + ApplicationAreaLineTableName)
 	shared.CheckLogic(ApplicationAreaLineTableName, "ApplicationAreaLine", logic, applicationAreaLineTrigger)
 	applicationAreaLineLogic = append(applicationAreaLineLogic, logic)
-	applicationAreaLineLogicApp = append(applicationAreaLineLogicApp, extensions.Current())
+	applicationAreaLineLogicApp = append(applicationAreaLineLogicApp, app)
 }
 
 // applicationAreaLineTrigger reports whether name is a trigger of Application_Area_Line and

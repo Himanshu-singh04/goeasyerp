@@ -362,13 +362,14 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterResLedgerEntryLogic(logic any) {
-	if app := extensions.Current(); app != "" {
+	app := extensions.Registering("logic of " + ResLedgerEntryTableName)
+	if app != "" {
 		fmt.Printf("Error: app %s: its logic of Res_Ledger_Entry is not used (a table only the base application has logic for)\n", app)
 		return
 	}
 	shared.CheckLogic(ResLedgerEntryTableName, "ResLedgerEntry", logic, resLedgerEntryTrigger)
 	resLedgerEntryLogic = append(resLedgerEntryLogic, logic)
-	resLedgerEntryLogicApp = append(resLedgerEntryLogicApp, extensions.Current())
+	resLedgerEntryLogicApp = append(resLedgerEntryLogicApp, app)
 }
 
 // resLedgerEntryTrigger reports whether name is a trigger of Res_Ledger_Entry and

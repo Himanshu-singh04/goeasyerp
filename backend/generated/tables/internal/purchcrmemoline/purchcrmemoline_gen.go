@@ -586,9 +586,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterPurchCrMemoLineLogic(logic any) {
+	app := extensions.Registering("logic of " + PurchCrMemoLineTableName)
 	shared.CheckLogic(PurchCrMemoLineTableName, "PurchCrMemoLine", logic, purchCrMemoLineTrigger)
 	purchCrMemoLineLogic = append(purchCrMemoLineLogic, logic)
-	purchCrMemoLineLogicApp = append(purchCrMemoLineLogicApp, extensions.Current())
+	purchCrMemoLineLogicApp = append(purchCrMemoLineLogicApp, app)
 }
 
 // purchCrMemoLineTrigger reports whether name is a trigger of Purch_Cr_Memo_Line and

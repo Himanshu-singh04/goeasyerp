@@ -228,9 +228,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterCurrencyForFinChargeTermsLogic(logic any) {
+	app := extensions.Registering("logic of " + CurrencyForFinChargeTermsTableName)
 	shared.CheckLogic(CurrencyForFinChargeTermsTableName, "CurrencyForFinChargeTerms", logic, currencyForFinChargeTermsTrigger)
 	currencyForFinChargeTermsLogic = append(currencyForFinChargeTermsLogic, logic)
-	currencyForFinChargeTermsLogicApp = append(currencyForFinChargeTermsLogicApp, extensions.Current())
+	currencyForFinChargeTermsLogicApp = append(currencyForFinChargeTermsLogicApp, app)
 }
 
 // currencyForFinChargeTermsTrigger reports whether name is a trigger of Currency_for_Fin_Charge_Terms and

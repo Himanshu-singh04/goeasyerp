@@ -496,9 +496,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterPurchRcptHeaderLogic(logic any) {
+	app := extensions.Registering("logic of " + PurchRcptHeaderTableName)
 	shared.CheckLogic(PurchRcptHeaderTableName, "PurchRcptHeader", logic, purchRcptHeaderTrigger)
 	purchRcptHeaderLogic = append(purchRcptHeaderLogic, logic)
-	purchRcptHeaderLogicApp = append(purchRcptHeaderLogicApp, extensions.Current())
+	purchRcptHeaderLogicApp = append(purchRcptHeaderLogicApp, app)
 }
 
 // purchRcptHeaderTrigger reports whether name is a trigger of Purch_Rcpt_Header and

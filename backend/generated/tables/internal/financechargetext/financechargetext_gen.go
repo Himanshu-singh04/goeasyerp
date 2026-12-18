@@ -266,9 +266,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterFinanceChargeTextLogic(logic any) {
+	app := extensions.Registering("logic of " + FinanceChargeTextTableName)
 	shared.CheckLogic(FinanceChargeTextTableName, "FinanceChargeText", logic, financeChargeTextTrigger)
 	financeChargeTextLogic = append(financeChargeTextLogic, logic)
-	financeChargeTextLogicApp = append(financeChargeTextLogicApp, extensions.Current())
+	financeChargeTextLogicApp = append(financeChargeTextLogicApp, app)
 }
 
 // financeChargeTextTrigger reports whether name is a trigger of Finance_Charge_Text and

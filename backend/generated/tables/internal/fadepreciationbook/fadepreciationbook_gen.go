@@ -545,9 +545,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterFADepreciationBookLogic(logic any) {
+	app := extensions.Registering("logic of " + FADepreciationBookTableName)
 	shared.CheckLogic(FADepreciationBookTableName, "FADepreciationBook", logic, fADepreciationBookTrigger)
 	fADepreciationBookLogic = append(fADepreciationBookLogic, logic)
-	fADepreciationBookLogicApp = append(fADepreciationBookLogicApp, extensions.Current())
+	fADepreciationBookLogicApp = append(fADepreciationBookLogicApp, app)
 }
 
 // fADepreciationBookTrigger reports whether name is a trigger of FA_Depreciation_Book and

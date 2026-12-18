@@ -390,9 +390,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterIntrastatJnlLineLogic(logic any) {
+	app := extensions.Registering("logic of " + IntrastatJnlLineTableName)
 	shared.CheckLogic(IntrastatJnlLineTableName, "IntrastatJnlLine", logic, intrastatJnlLineTrigger)
 	intrastatJnlLineLogic = append(intrastatJnlLineLogic, logic)
-	intrastatJnlLineLogicApp = append(intrastatJnlLineLogicApp, extensions.Current())
+	intrastatJnlLineLogicApp = append(intrastatJnlLineLogicApp, app)
 }
 
 // intrastatJnlLineTrigger reports whether name is a trigger of Intrastat_Jnl_Line and

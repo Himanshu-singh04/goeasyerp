@@ -286,9 +286,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterPurchCommentLineLogic(logic any) {
+	app := extensions.Registering("logic of " + PurchCommentLineTableName)
 	shared.CheckLogic(PurchCommentLineTableName, "PurchCommentLine", logic, purchCommentLineTrigger)
 	purchCommentLineLogic = append(purchCommentLineLogic, logic)
-	purchCommentLineLogicApp = append(purchCommentLineLogicApp, extensions.Current())
+	purchCommentLineLogicApp = append(purchCommentLineLogicApp, app)
 }
 
 // purchCommentLineTrigger reports whether name is a trigger of Purch_Comment_Line and

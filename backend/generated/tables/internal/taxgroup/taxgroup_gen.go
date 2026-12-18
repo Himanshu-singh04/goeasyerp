@@ -216,9 +216,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterTaxGroupLogic(logic any) {
+	app := extensions.Registering("logic of " + TaxGroupTableName)
 	shared.CheckLogic(TaxGroupTableName, "TaxGroup", logic, taxGroupTrigger)
 	taxGroupLogic = append(taxGroupLogic, logic)
-	taxGroupLogicApp = append(taxGroupLogicApp, extensions.Current())
+	taxGroupLogicApp = append(taxGroupLogicApp, app)
 }
 
 // taxGroupTrigger reports whether name is a trigger of Tax_Group and

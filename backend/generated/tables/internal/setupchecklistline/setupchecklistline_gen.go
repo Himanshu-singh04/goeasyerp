@@ -308,9 +308,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterSetupChecklistLineLogic(logic any) {
+	app := extensions.Registering("logic of " + SetupChecklistLineTableName)
 	shared.CheckLogic(SetupChecklistLineTableName, "SetupChecklistLine", logic, setupChecklistLineTrigger)
 	setupChecklistLineLogic = append(setupChecklistLineLogic, logic)
-	setupChecklistLineLogicApp = append(setupChecklistLineLogicApp, extensions.Current())
+	setupChecklistLineLogicApp = append(setupChecklistLineLogicApp, app)
 }
 
 // setupChecklistLineTrigger reports whether name is a trigger of Setup_Checklist_Line and

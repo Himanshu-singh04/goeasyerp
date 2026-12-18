@@ -270,9 +270,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterMainMenuTextLogic(logic any) {
+	app := extensions.Registering("logic of " + MainMenuTextTableName)
 	shared.CheckLogic(MainMenuTextTableName, "MainMenuText", logic, mainMenuTextTrigger)
 	mainMenuTextLogic = append(mainMenuTextLogic, logic)
-	mainMenuTextLogicApp = append(mainMenuTextLogicApp, extensions.Current())
+	mainMenuTextLogicApp = append(mainMenuTextLogicApp, app)
 }
 
 // mainMenuTextTrigger reports whether name is a trigger of Main_Menu_Text and

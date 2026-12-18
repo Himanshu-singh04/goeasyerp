@@ -20,7 +20,7 @@ type trigger[F any] struct {
 
 // add appends a trigger of the app whose Register is running
 func add[F any](triggers []trigger[F], fn F) []trigger[F] {
-	return append(triggers, trigger[F]{app: extensions.Current(), fn: fn})
+	return append(triggers, trigger[F]{app: extensions.Registering("a page trigger"), fn: fn})
 }
 
 // enabled returns the triggers without those of disabled apps (the list itself when none is)

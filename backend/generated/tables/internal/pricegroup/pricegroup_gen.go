@@ -232,9 +232,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterPriceGroupLogic(logic any) {
+	app := extensions.Registering("logic of " + PriceGroupTableName)
 	shared.CheckLogic(PriceGroupTableName, "PriceGroup", logic, priceGroupTrigger)
 	priceGroupLogic = append(priceGroupLogic, logic)
-	priceGroupLogicApp = append(priceGroupLogicApp, extensions.Current())
+	priceGroupLogicApp = append(priceGroupLogicApp, app)
 }
 
 // priceGroupTrigger reports whether name is a trigger of Price_Group and

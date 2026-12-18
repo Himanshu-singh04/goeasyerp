@@ -296,9 +296,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterFAAllocationLogic(logic any) {
+	app := extensions.Registering("logic of " + FAAllocationTableName)
 	shared.CheckLogic(FAAllocationTableName, "FAAllocation", logic, fAAllocationTrigger)
 	fAAllocationLogic = append(fAAllocationLogic, logic)
-	fAAllocationLogicApp = append(fAAllocationLogicApp, extensions.Current())
+	fAAllocationLogicApp = append(fAAllocationLogicApp, app)
 }
 
 // fAAllocationTrigger reports whether name is a trigger of FA_Allocation and

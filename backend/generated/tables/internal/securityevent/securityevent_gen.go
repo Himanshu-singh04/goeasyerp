@@ -323,13 +323,14 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterSecurityEventLogic(logic any) {
-	if app := extensions.Current(); app != "" {
+	app := extensions.Registering("logic of " + SecurityEventTableName)
+	if app != "" {
 		fmt.Printf("Error: app %s: its logic of Security_Event is not used (a table only the base application has logic for)\n", app)
 		return
 	}
 	shared.CheckLogic(SecurityEventTableName, "SecurityEvent", logic, securityEventTrigger)
 	securityEventLogic = append(securityEventLogic, logic)
-	securityEventLogicApp = append(securityEventLogicApp, extensions.Current())
+	securityEventLogicApp = append(securityEventLogicApp, app)
 }
 
 // securityEventTrigger reports whether name is a trigger of Security_Event and

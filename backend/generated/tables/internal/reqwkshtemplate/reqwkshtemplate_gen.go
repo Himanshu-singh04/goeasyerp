@@ -236,9 +236,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterReqWkshTemplateLogic(logic any) {
+	app := extensions.Registering("logic of " + ReqWkshTemplateTableName)
 	shared.CheckLogic(ReqWkshTemplateTableName, "ReqWkshTemplate", logic, reqWkshTemplateTrigger)
 	reqWkshTemplateLogic = append(reqWkshTemplateLogic, logic)
-	reqWkshTemplateLogicApp = append(reqWkshTemplateLogicApp, extensions.Current())
+	reqWkshTemplateLogicApp = append(reqWkshTemplateLogicApp, app)
 }
 
 // reqWkshTemplateTrigger reports whether name is a trigger of Req_Wksh_Template and

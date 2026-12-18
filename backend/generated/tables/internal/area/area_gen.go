@@ -216,9 +216,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterAreaLogic(logic any) {
+	app := extensions.Registering("logic of " + AreaTableName)
 	shared.CheckLogic(AreaTableName, "Area", logic, areaTrigger)
 	areaLogic = append(areaLogic, logic)
-	areaLogicApp = append(areaLogicApp, extensions.Current())
+	areaLogicApp = append(areaLogicApp, app)
 }
 
 // areaTrigger reports whether name is a trigger of Area and

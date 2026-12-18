@@ -236,9 +236,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterResCapacityEntryLogic(logic any) {
+	app := extensions.Registering("logic of " + ResCapacityEntryTableName)
 	shared.CheckLogic(ResCapacityEntryTableName, "ResCapacityEntry", logic, resCapacityEntryTrigger)
 	resCapacityEntryLogic = append(resCapacityEntryLogic, logic)
-	resCapacityEntryLogicApp = append(resCapacityEntryLogicApp, extensions.Current())
+	resCapacityEntryLogicApp = append(resCapacityEntryLogicApp, app)
 }
 
 // resCapacityEntryTrigger reports whether name is a trigger of Res_Capacity_Entry and

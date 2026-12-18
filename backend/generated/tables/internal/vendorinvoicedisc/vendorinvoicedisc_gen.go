@@ -236,9 +236,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterVendorInvoiceDiscLogic(logic any) {
+	app := extensions.Registering("logic of " + VendorInvoiceDiscTableName)
 	shared.CheckLogic(VendorInvoiceDiscTableName, "VendorInvoiceDisc", logic, vendorInvoiceDiscTrigger)
 	vendorInvoiceDiscLogic = append(vendorInvoiceDiscLogic, logic)
-	vendorInvoiceDiscLogicApp = append(vendorInvoiceDiscLogicApp, extensions.Current())
+	vendorInvoiceDiscLogicApp = append(vendorInvoiceDiscLogicApp, app)
 }
 
 // vendorInvoiceDiscTrigger reports whether name is a trigger of Vendor_Invoice_Disc and

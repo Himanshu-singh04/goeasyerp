@@ -592,9 +592,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterVendorLogic(logic any) {
+	app := extensions.Registering("logic of " + VendorTableName)
 	shared.CheckLogic(VendorTableName, "Vendor", logic, vendorTrigger)
 	vendorLogic = append(vendorLogic, logic)
-	vendorLogicApp = append(vendorLogicApp, extensions.Current())
+	vendorLogicApp = append(vendorLogicApp, app)
 }
 
 // vendorTrigger reports whether name is a trigger of Vendor and

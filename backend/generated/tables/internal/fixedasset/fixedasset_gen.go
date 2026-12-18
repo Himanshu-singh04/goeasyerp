@@ -358,9 +358,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterFixedAssetLogic(logic any) {
+	app := extensions.Registering("logic of " + FixedAssetTableName)
 	shared.CheckLogic(FixedAssetTableName, "FixedAsset", logic, fixedAssetTrigger)
 	fixedAssetLogic = append(fixedAssetLogic, logic)
-	fixedAssetLogicApp = append(fixedAssetLogicApp, extensions.Current())
+	fixedAssetLogicApp = append(fixedAssetLogicApp, app)
 }
 
 // fixedAssetTrigger reports whether name is a trigger of Fixed_Asset and

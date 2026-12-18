@@ -244,9 +244,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterIntrastatJnlBatchLogic(logic any) {
+	app := extensions.Registering("logic of " + IntrastatJnlBatchTableName)
 	shared.CheckLogic(IntrastatJnlBatchTableName, "IntrastatJnlBatch", logic, intrastatJnlBatchTrigger)
 	intrastatJnlBatchLogic = append(intrastatJnlBatchLogic, logic)
-	intrastatJnlBatchLogicApp = append(intrastatJnlBatchLogicApp, extensions.Current())
+	intrastatJnlBatchLogicApp = append(intrastatJnlBatchLogicApp, app)
 }
 
 // intrastatJnlBatchTrigger reports whether name is a trigger of Intrastat_Jnl_Batch and

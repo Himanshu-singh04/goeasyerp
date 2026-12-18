@@ -298,13 +298,14 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterExchRateAdjmtRegLogic(logic any) {
-	if app := extensions.Current(); app != "" {
+	app := extensions.Registering("logic of " + ExchRateAdjmtRegTableName)
+	if app != "" {
 		fmt.Printf("Error: app %s: its logic of Exch_Rate_Adjmt_Reg is not used (a table only the base application has logic for)\n", app)
 		return
 	}
 	shared.CheckLogic(ExchRateAdjmtRegTableName, "ExchRateAdjmtReg", logic, exchRateAdjmtRegTrigger)
 	exchRateAdjmtRegLogic = append(exchRateAdjmtRegLogic, logic)
-	exchRateAdjmtRegLogicApp = append(exchRateAdjmtRegLogicApp, extensions.Current())
+	exchRateAdjmtRegLogicApp = append(exchRateAdjmtRegLogicApp, app)
 }
 
 // exchRateAdjmtRegTrigger reports whether name is a trigger of Exch_Rate_Adjmt_Reg and

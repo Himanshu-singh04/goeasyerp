@@ -336,9 +336,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterTaxPostingSetupLogic(logic any) {
+	app := extensions.Registering("logic of " + TaxPostingSetupTableName)
 	shared.CheckLogic(TaxPostingSetupTableName, "TaxPostingSetup", logic, taxPostingSetupTrigger)
 	taxPostingSetupLogic = append(taxPostingSetupLogic, logic)
-	taxPostingSetupLogicApp = append(taxPostingSetupLogicApp, extensions.Current())
+	taxPostingSetupLogicApp = append(taxPostingSetupLogicApp, app)
 }
 
 // taxPostingSetupTrigger reports whether name is a trigger of Tax_Posting_Setup and

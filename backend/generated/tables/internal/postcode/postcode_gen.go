@@ -216,9 +216,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterPostCodeLogic(logic any) {
+	app := extensions.Registering("logic of " + PostCodeTableName)
 	shared.CheckLogic(PostCodeTableName, "PostCode", logic, postCodeTrigger)
 	postCodeLogic = append(postCodeLogic, logic)
-	postCodeLogicApp = append(postCodeLogicApp, extensions.Current())
+	postCodeLogicApp = append(postCodeLogicApp, app)
 }
 
 // postCodeTrigger reports whether name is a trigger of Post_Code and

@@ -55,7 +55,7 @@ func (e *Event[T]) Name() string { return e.name }
 func (e *Event[T]) Subscribe(fn func(T) error) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	e.subs = append(e.subs, subscriber[T]{app: extensions.Current(), fn: fn})
+	e.subs = append(e.subs, subscriber[T]{app: extensions.Registering("a subscriber of event " + e.name), fn: fn})
 }
 
 // Publish runs the subscribers of the enabled apps in subscription order; the first error

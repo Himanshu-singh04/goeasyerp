@@ -260,9 +260,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterDocumentEntryLogic(logic any) {
+	app := extensions.Registering("logic of " + DocumentEntryTableName)
 	shared.CheckLogic(DocumentEntryTableName, "DocumentEntry", logic, documentEntryTrigger)
 	documentEntryLogic = append(documentEntryLogic, logic)
-	documentEntryLogicApp = append(documentEntryLogicApp, extensions.Current())
+	documentEntryLogicApp = append(documentEntryLogicApp, app)
 }
 
 // documentEntryTrigger reports whether name is a trigger of Document_Entry and

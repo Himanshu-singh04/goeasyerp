@@ -220,9 +220,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterStepLogic(logic any) {
+	app := extensions.Registering("logic of " + StepTableName)
 	shared.CheckLogic(StepTableName, "Step", logic, stepTrigger)
 	stepLogic = append(stepLogic, logic)
-	stepLogicApp = append(stepLogicApp, extensions.Current())
+	stepLogicApp = append(stepLogicApp, app)
 }
 
 // stepTrigger reports whether name is a trigger of Step and

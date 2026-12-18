@@ -304,9 +304,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterBOMComponentLogic(logic any) {
+	app := extensions.Registering("logic of " + BOMComponentTableName)
 	shared.CheckLogic(BOMComponentTableName, "BOMComponent", logic, bOMComponentTrigger)
 	bOMComponentLogic = append(bOMComponentLogic, logic)
-	bOMComponentLogicApp = append(bOMComponentLogicApp, extensions.Current())
+	bOMComponentLogicApp = append(bOMComponentLogicApp, app)
 }
 
 // bOMComponentTrigger reports whether name is a trigger of BOM_Component and

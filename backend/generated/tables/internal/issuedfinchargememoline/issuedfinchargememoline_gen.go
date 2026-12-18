@@ -404,13 +404,14 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterIssuedFinChargeMemoLineLogic(logic any) {
-	if app := extensions.Current(); app != "" {
+	app := extensions.Registering("logic of " + IssuedFinChargeMemoLineTableName)
+	if app != "" {
 		fmt.Printf("Error: app %s: its logic of Issued_Fin_Charge_Memo_Line is not used (a table only the base application has logic for)\n", app)
 		return
 	}
 	shared.CheckLogic(IssuedFinChargeMemoLineTableName, "IssuedFinChargeMemoLine", logic, issuedFinChargeMemoLineTrigger)
 	issuedFinChargeMemoLineLogic = append(issuedFinChargeMemoLineLogic, logic)
-	issuedFinChargeMemoLineLogicApp = append(issuedFinChargeMemoLineLogicApp, extensions.Current())
+	issuedFinChargeMemoLineLogicApp = append(issuedFinChargeMemoLineLogicApp, app)
 }
 
 // issuedFinChargeMemoLineTrigger reports whether name is a trigger of Issued_Fin_Charge_Memo_Line and

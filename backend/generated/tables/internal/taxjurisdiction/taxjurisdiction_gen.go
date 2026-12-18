@@ -315,9 +315,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterTaxJurisdictionLogic(logic any) {
+	app := extensions.Registering("logic of " + TaxJurisdictionTableName)
 	shared.CheckLogic(TaxJurisdictionTableName, "TaxJurisdiction", logic, taxJurisdictionTrigger)
 	taxJurisdictionLogic = append(taxJurisdictionLogic, logic)
-	taxJurisdictionLogicApp = append(taxJurisdictionLogicApp, extensions.Current())
+	taxJurisdictionLogicApp = append(taxJurisdictionLogicApp, app)
 }
 
 // taxJurisdictionTrigger reports whether name is a trigger of Tax_Jurisdiction and

@@ -216,9 +216,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterTerritoryLogic(logic any) {
+	app := extensions.Registering("logic of " + TerritoryTableName)
 	shared.CheckLogic(TerritoryTableName, "Territory", logic, territoryTrigger)
 	territoryLogic = append(territoryLogic, logic)
-	territoryLogicApp = append(territoryLogicApp, extensions.Current())
+	territoryLogicApp = append(territoryLogicApp, app)
 }
 
 // territoryTrigger reports whether name is a trigger of Territory and

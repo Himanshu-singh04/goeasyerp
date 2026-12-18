@@ -1028,9 +1028,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterReservationSetupLogic(logic any) {
+	app := extensions.Registering("logic of " + ReservationSetupTableName)
 	shared.CheckLogic(ReservationSetupTableName, "ReservationSetup", logic, reservationSetupTrigger)
 	reservationSetupLogic = append(reservationSetupLogic, logic)
-	reservationSetupLogicApp = append(reservationSetupLogicApp, extensions.Current())
+	reservationSetupLogicApp = append(reservationSetupLogicApp, app)
 }
 
 // reservationSetupTrigger reports whether name is a trigger of Reservation_Setup and

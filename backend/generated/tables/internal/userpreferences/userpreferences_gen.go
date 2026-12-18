@@ -244,9 +244,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterUserPreferencesLogic(logic any) {
+	app := extensions.Registering("logic of " + UserPreferencesTableName)
 	shared.CheckLogic(UserPreferencesTableName, "UserPreferences", logic, userPreferencesTrigger)
 	userPreferencesLogic = append(userPreferencesLogic, logic)
-	userPreferencesLogicApp = append(userPreferencesLogicApp, extensions.Current())
+	userPreferencesLogicApp = append(userPreferencesLogicApp, app)
 }
 
 // userPreferencesTrigger reports whether name is a trigger of User_Preferences and

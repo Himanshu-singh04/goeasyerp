@@ -220,9 +220,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterDimension1Logic(logic any) {
+	app := extensions.Registering("logic of " + Dimension1TableName)
 	shared.CheckLogic(Dimension1TableName, "Dimension1", logic, dimension1Trigger)
 	dimension1Logic = append(dimension1Logic, logic)
-	dimension1LogicApp = append(dimension1LogicApp, extensions.Current())
+	dimension1LogicApp = append(dimension1LogicApp, app)
 }
 
 // dimension1Trigger reports whether name is a trigger of Dimension_1 and

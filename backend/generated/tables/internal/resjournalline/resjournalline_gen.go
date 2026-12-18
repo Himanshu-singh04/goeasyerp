@@ -402,9 +402,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterResJournalLineLogic(logic any) {
+	app := extensions.Registering("logic of " + ResJournalLineTableName)
 	shared.CheckLogic(ResJournalLineTableName, "ResJournalLine", logic, resJournalLineTrigger)
 	resJournalLineLogic = append(resJournalLineLogic, logic)
-	resJournalLineLogicApp = append(resJournalLineLogicApp, extensions.Current())
+	resJournalLineLogicApp = append(resJournalLineLogicApp, app)
 }
 
 // resJournalLineTrigger reports whether name is a trigger of Res_Journal_Line and

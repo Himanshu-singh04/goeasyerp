@@ -248,9 +248,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterFAJournalSetupLogic(logic any) {
+	app := extensions.Registering("logic of " + FAJournalSetupTableName)
 	shared.CheckLogic(FAJournalSetupTableName, "FAJournalSetup", logic, fAJournalSetupTrigger)
 	fAJournalSetupLogic = append(fAJournalSetupLogic, logic)
-	fAJournalSetupLogicApp = append(fAJournalSetupLogicApp, extensions.Current())
+	fAJournalSetupLogicApp = append(fAJournalSetupLogicApp, app)
 }
 
 // fAJournalSetupTrigger reports whether name is a trigger of FA_Journal_Setup and

@@ -340,13 +340,14 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterReminderFinChargeEntryLogic(logic any) {
-	if app := extensions.Current(); app != "" {
+	app := extensions.Registering("logic of " + ReminderFinChargeEntryTableName)
+	if app != "" {
 		fmt.Printf("Error: app %s: its logic of Reminder_Fin_Charge_Entry is not used (a table only the base application has logic for)\n", app)
 		return
 	}
 	shared.CheckLogic(ReminderFinChargeEntryTableName, "ReminderFinChargeEntry", logic, reminderFinChargeEntryTrigger)
 	reminderFinChargeEntryLogic = append(reminderFinChargeEntryLogic, logic)
-	reminderFinChargeEntryLogicApp = append(reminderFinChargeEntryLogicApp, extensions.Current())
+	reminderFinChargeEntryLogicApp = append(reminderFinChargeEntryLogicApp, app)
 }
 
 // reminderFinChargeEntryTrigger reports whether name is a trigger of Reminder_Fin_Charge_Entry and

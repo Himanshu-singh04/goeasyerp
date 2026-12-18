@@ -228,9 +228,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterAccScheduleNameLogic(logic any) {
+	app := extensions.Registering("logic of " + AccScheduleNameTableName)
 	shared.CheckLogic(AccScheduleNameTableName, "AccScheduleName", logic, accScheduleNameTrigger)
 	accScheduleNameLogic = append(accScheduleNameLogic, logic)
-	accScheduleNameLogicApp = append(accScheduleNameLogicApp, extensions.Current())
+	accScheduleNameLogicApp = append(accScheduleNameLogicApp, app)
 }
 
 // accScheduleNameTrigger reports whether name is a trigger of Acc_Schedule_Name and

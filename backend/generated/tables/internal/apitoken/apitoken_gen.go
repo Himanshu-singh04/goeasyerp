@@ -263,13 +263,14 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterAPITokenLogic(logic any) {
-	if app := extensions.Current(); app != "" {
+	app := extensions.Registering("logic of " + APITokenTableName)
+	if app != "" {
 		fmt.Printf("Error: app %s: its logic of API_Token is not used (a table only the base application has logic for)\n", app)
 		return
 	}
 	shared.CheckLogic(APITokenTableName, "APIToken", logic, aPITokenTrigger)
 	aPITokenLogic = append(aPITokenLogic, logic)
-	aPITokenLogicApp = append(aPITokenLogicApp, extensions.Current())
+	aPITokenLogicApp = append(aPITokenLogicApp, app)
 }
 
 // aPITokenTrigger reports whether name is a trigger of API_Token and

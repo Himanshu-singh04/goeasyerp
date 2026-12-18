@@ -312,9 +312,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterShipToAddressLogic(logic any) {
+	app := extensions.Registering("logic of " + ShipToAddressTableName)
 	shared.CheckLogic(ShipToAddressTableName, "ShipToAddress", logic, shipToAddressTrigger)
 	shipToAddressLogic = append(shipToAddressLogic, logic)
-	shipToAddressLogicApp = append(shipToAddressLogicApp, extensions.Current())
+	shipToAddressLogicApp = append(shipToAddressLogicApp, app)
 }
 
 // shipToAddressTrigger reports whether name is a trigger of Ship_to_Address and

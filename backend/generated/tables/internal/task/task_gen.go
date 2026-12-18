@@ -220,9 +220,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterTaskLogic(logic any) {
+	app := extensions.Registering("logic of " + TaskTableName)
 	shared.CheckLogic(TaskTableName, "Task", logic, taskTrigger)
 	taskLogic = append(taskLogic, logic)
-	taskLogicApp = append(taskLogicApp, extensions.Current())
+	taskLogicApp = append(taskLogicApp, app)
 }
 
 // taskTrigger reports whether name is a trigger of Task and

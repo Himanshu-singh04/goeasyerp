@@ -287,13 +287,14 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterPermissionLogic(logic any) {
-	if app := extensions.Current(); app != "" {
+	app := extensions.Registering("logic of " + PermissionTableName)
+	if app != "" {
 		fmt.Printf("Error: app %s: its logic of Permission is not used (a table only the base application has logic for)\n", app)
 		return
 	}
 	shared.CheckLogic(PermissionTableName, "Permission", logic, permissionTrigger)
 	permissionLogic = append(permissionLogic, logic)
-	permissionLogicApp = append(permissionLogicApp, extensions.Current())
+	permissionLogicApp = append(permissionLogicApp, app)
 }
 
 // permissionTrigger reports whether name is a trigger of Permission and

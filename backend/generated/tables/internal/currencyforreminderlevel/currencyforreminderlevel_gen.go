@@ -232,9 +232,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterCurrencyForReminderLevelLogic(logic any) {
+	app := extensions.Registering("logic of " + CurrencyForReminderLevelTableName)
 	shared.CheckLogic(CurrencyForReminderLevelTableName, "CurrencyForReminderLevel", logic, currencyForReminderLevelTrigger)
 	currencyForReminderLevelLogic = append(currencyForReminderLevelLogic, logic)
-	currencyForReminderLevelLogicApp = append(currencyForReminderLevelLogicApp, extensions.Current())
+	currencyForReminderLevelLogicApp = append(currencyForReminderLevelLogicApp, app)
 }
 
 // currencyForReminderLevelTrigger reports whether name is a trigger of Currency_for_Reminder_Level and

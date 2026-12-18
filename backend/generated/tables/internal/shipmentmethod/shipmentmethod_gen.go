@@ -224,9 +224,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterShipmentMethodLogic(logic any) {
+	app := extensions.Registering("logic of " + ShipmentMethodTableName)
 	shared.CheckLogic(ShipmentMethodTableName, "ShipmentMethod", logic, shipmentMethodTrigger)
 	shipmentMethodLogic = append(shipmentMethodLogic, logic)
-	shipmentMethodLogicApp = append(shipmentMethodLogicApp, extensions.Current())
+	shipmentMethodLogicApp = append(shipmentMethodLogicApp, app)
 }
 
 // shipmentMethodTrigger reports whether name is a trigger of Shipment_Method and

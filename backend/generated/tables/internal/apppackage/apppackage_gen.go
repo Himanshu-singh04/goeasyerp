@@ -248,13 +248,14 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterAppPackageLogic(logic any) {
-	if app := extensions.Current(); app != "" {
+	app := extensions.Registering("logic of " + AppPackageTableName)
+	if app != "" {
 		fmt.Printf("Error: app %s: its logic of App_Package is not used (a table only the base application has logic for)\n", app)
 		return
 	}
 	shared.CheckLogic(AppPackageTableName, "AppPackage", logic, appPackageTrigger)
 	appPackageLogic = append(appPackageLogic, logic)
-	appPackageLogicApp = append(appPackageLogicApp, extensions.Current())
+	appPackageLogicApp = append(appPackageLogicApp, app)
 }
 
 // appPackageTrigger reports whether name is a trigger of App_Package and

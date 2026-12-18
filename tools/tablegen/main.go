@@ -2317,15 +2317,16 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func Register{{ .StructName }}Logic(logic any) {
+	app := extensions.Registering("logic of " + {{ .StructName }}TableName)
 {{- if or .Table.Protected .Table.Posted }}
-	if app := extensions.Current(); app != "" {
+	if app != "" {
 		fmt.Printf("Error: app %s: its logic of {{ .Table.Name }} is not used (a table only the base application has logic for)\n", app)
 		return
 	}
 {{- end }}
 	shared.CheckLogic({{ .StructName }}TableName, {{ quote .StructName }}, logic, {{ lowerFirst .StructName }}Trigger)
 	{{ lowerFirst .StructName }}Logic = append({{ lowerFirst .StructName }}Logic, logic)
-	{{ lowerFirst .StructName }}LogicApp = append({{ lowerFirst .StructName }}LogicApp, extensions.Current())
+	{{ lowerFirst .StructName }}LogicApp = append({{ lowerFirst .StructName }}LogicApp, app)
 }
 
 // {{ lowerFirst .StructName }}Trigger reports whether name is a trigger of {{ .Table.Name }} and

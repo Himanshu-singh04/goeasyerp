@@ -575,9 +575,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterSalesInvoiceHeaderLogic(logic any) {
+	app := extensions.Registering("logic of " + SalesInvoiceHeaderTableName)
 	shared.CheckLogic(SalesInvoiceHeaderTableName, "SalesInvoiceHeader", logic, salesInvoiceHeaderTrigger)
 	salesInvoiceHeaderLogic = append(salesInvoiceHeaderLogic, logic)
-	salesInvoiceHeaderLogicApp = append(salesInvoiceHeaderLogicApp, extensions.Current())
+	salesInvoiceHeaderLogicApp = append(salesInvoiceHeaderLogicApp, app)
 }
 
 // salesInvoiceHeaderTrigger reports whether name is a trigger of Sales_Invoice_Header and

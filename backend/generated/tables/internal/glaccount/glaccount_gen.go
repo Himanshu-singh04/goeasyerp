@@ -649,9 +649,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterGLAccountLogic(logic any) {
+	app := extensions.Registering("logic of " + GLAccountTableName)
 	shared.CheckLogic(GLAccountTableName, "GLAccount", logic, gLAccountTrigger)
 	gLAccountLogic = append(gLAccountLogic, logic)
-	gLAccountLogicApp = append(gLAccountLogicApp, extensions.Current())
+	gLAccountLogicApp = append(gLAccountLogicApp, app)
 }
 
 // gLAccountTrigger reports whether name is a trigger of G_L_Account and

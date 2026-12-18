@@ -236,9 +236,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterReminderTermsLogic(logic any) {
+	app := extensions.Registering("logic of " + ReminderTermsTableName)
 	shared.CheckLogic(ReminderTermsTableName, "ReminderTerms", logic, reminderTermsTrigger)
 	reminderTermsLogic = append(reminderTermsLogic, logic)
-	reminderTermsLogicApp = append(reminderTermsLogicApp, extensions.Current())
+	reminderTermsLogicApp = append(reminderTermsLogicApp, app)
 }
 
 // reminderTermsTrigger reports whether name is a trigger of Reminder_Terms and

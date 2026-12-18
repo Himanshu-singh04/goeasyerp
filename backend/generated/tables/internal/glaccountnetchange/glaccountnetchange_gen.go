@@ -232,9 +232,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterGLAccountNetChangeLogic(logic any) {
+	app := extensions.Registering("logic of " + GLAccountNetChangeTableName)
 	shared.CheckLogic(GLAccountNetChangeTableName, "GLAccountNetChange", logic, gLAccountNetChangeTrigger)
 	gLAccountNetChangeLogic = append(gLAccountNetChangeLogic, logic)
-	gLAccountNetChangeLogicApp = append(gLAccountNetChangeLogicApp, extensions.Current())
+	gLAccountNetChangeLogicApp = append(gLAccountNetChangeLogicApp, app)
 }
 
 // gLAccountNetChangeTrigger reports whether name is a trigger of G_L_Account_Net_Change and

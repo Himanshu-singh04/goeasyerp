@@ -240,9 +240,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterBOMJournalBatchLogic(logic any) {
+	app := extensions.Registering("logic of " + BOMJournalBatchTableName)
 	shared.CheckLogic(BOMJournalBatchTableName, "BOMJournalBatch", logic, bOMJournalBatchTrigger)
 	bOMJournalBatchLogic = append(bOMJournalBatchLogic, logic)
-	bOMJournalBatchLogicApp = append(bOMJournalBatchLogicApp, extensions.Current())
+	bOMJournalBatchLogicApp = append(bOMJournalBatchLogicApp, app)
 }
 
 // bOMJournalBatchTrigger reports whether name is a trigger of BOM_Journal_Batch and

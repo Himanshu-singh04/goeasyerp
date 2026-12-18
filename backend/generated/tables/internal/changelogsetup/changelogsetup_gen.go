@@ -231,13 +231,14 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterChangeLogSetupLogic(logic any) {
-	if app := extensions.Current(); app != "" {
+	app := extensions.Registering("logic of " + ChangeLogSetupTableName)
+	if app != "" {
 		fmt.Printf("Error: app %s: its logic of Change_Log_Setup is not used (a table only the base application has logic for)\n", app)
 		return
 	}
 	shared.CheckLogic(ChangeLogSetupTableName, "ChangeLogSetup", logic, changeLogSetupTrigger)
 	changeLogSetupLogic = append(changeLogSetupLogic, logic)
-	changeLogSetupLogicApp = append(changeLogSetupLogicApp, extensions.Current())
+	changeLogSetupLogicApp = append(changeLogSetupLogicApp, app)
 }
 
 // changeLogSetupTrigger reports whether name is a trigger of Change_Log_Setup and

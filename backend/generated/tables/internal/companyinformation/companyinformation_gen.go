@@ -361,9 +361,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterCompanyInformationLogic(logic any) {
+	app := extensions.Registering("logic of " + CompanyInformationTableName)
 	shared.CheckLogic(CompanyInformationTableName, "CompanyInformation", logic, companyInformationTrigger)
 	companyInformationLogic = append(companyInformationLogic, logic)
-	companyInformationLogicApp = append(companyInformationLogicApp, extensions.Current())
+	companyInformationLogicApp = append(companyInformationLogicApp, app)
 }
 
 // companyInformationTrigger reports whether name is a trigger of Company_Information and

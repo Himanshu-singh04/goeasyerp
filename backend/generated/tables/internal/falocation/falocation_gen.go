@@ -216,9 +216,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterFALocationLogic(logic any) {
+	app := extensions.Registering("logic of " + FALocationTableName)
 	shared.CheckLogic(FALocationTableName, "FALocation", logic, fALocationTrigger)
 	fALocationLogic = append(fALocationLogic, logic)
-	fALocationLogicApp = append(fALocationLogicApp, extensions.Current())
+	fALocationLogicApp = append(fALocationLogicApp, app)
 }
 
 // fALocationTrigger reports whether name is a trigger of FA_Location and

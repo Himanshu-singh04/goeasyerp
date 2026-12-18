@@ -502,9 +502,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterUserPersonalizationLogic(logic any) {
+	app := extensions.Registering("logic of " + UserPersonalizationTableName)
 	shared.CheckLogic(UserPersonalizationTableName, "UserPersonalization", logic, userPersonalizationTrigger)
 	userPersonalizationLogic = append(userPersonalizationLogic, logic)
-	userPersonalizationLogicApp = append(userPersonalizationLogicApp, extensions.Current())
+	userPersonalizationLogicApp = append(userPersonalizationLogicApp, app)
 }
 
 // userPersonalizationTrigger reports whether name is a trigger of User_Personalization and

@@ -268,9 +268,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterPrinterSelectionLogic(logic any) {
+	app := extensions.Registering("logic of " + PrinterSelectionTableName)
 	shared.CheckLogic(PrinterSelectionTableName, "PrinterSelection", logic, printerSelectionTrigger)
 	printerSelectionLogic = append(printerSelectionLogic, logic)
-	printerSelectionLogicApp = append(printerSelectionLogicApp, extensions.Current())
+	printerSelectionLogicApp = append(printerSelectionLogicApp, app)
 }
 
 // printerSelectionTrigger reports whether name is a trigger of Printer_Selection and

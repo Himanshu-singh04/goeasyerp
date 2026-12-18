@@ -46,14 +46,34 @@ func CheckObjectNumbers(installed []*fapps.App) error {
 			outside = append(outside, fmt.Sprintf("page %d %s", id, page.Page.Name))
 		}
 	}
+	// routines and reports: in the series of the app that registered them (the base
+	// application's are its own — the first of installed), so an app cannot register a number
+	// another app or the base owns, and a disabled app's objects are known by their numbers
+	byID := map[string]*fapps.App{}
+	for _, a := range installed {
+		byID[a.ID] = a
+	}
+	registeredBy := func(app string) (*fapps.App, string) {
+		if app == "" {
+			if len(installed) == 0 {
+				return nil, ""
+			}
+			return installed[0], ""
+		}
+		return byID[app], fmt.Sprintf(" (registered by app %s)", app)
+	}
+	routineApps := codeunits.Apps()
 	for id, name := range codeunits.List() {
-		if !allowed(fapps.Codeunit, id) {
-			outside = append(outside, fmt.Sprintf("codeunit %d %s", id, name))
+		owner, by := registeredBy(routineApps[id])
+		if owner == nil || !owner.ObjectAllowed(fapps.Codeunit, id) {
+			outside = append(outside, fmt.Sprintf("codeunit %d %s%s", id, name, by))
 		}
 	}
+	reportApps := reports.Apps()
 	for id, name := range reports.List() {
-		if !allowed(fapps.Report, id) {
-			outside = append(outside, fmt.Sprintf("report %d %s", id, name))
+		owner, by := registeredBy(reportApps[id])
+		if owner == nil || !owner.ObjectAllowed(fapps.Report, id) {
+			outside = append(outside, fmt.Sprintf("report %d %s%s", id, name, by))
 		}
 	}
 	// the objects the business-logic packages declare (library codeunits)
@@ -64,7 +84,7 @@ func CheckObjectNumbers(installed []*fapps.App) error {
 	}
 	if len(outside) > 0 {
 		sort.Strings(outside)
-		return fmt.Errorf("objects outside the number series of the installed apps: %s", strings.Join(outside, "; "))
+		return fmt.Errorf("objects outside the number series of the installed apps (or of the app that registered them): %s", strings.Join(outside, "; "))
 	}
 	return nil
 }

@@ -216,9 +216,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterLocationLogic(logic any) {
+	app := extensions.Registering("logic of " + LocationTableName)
 	shared.CheckLogic(LocationTableName, "Location", logic, locationTrigger)
 	locationLogic = append(locationLogic, logic)
-	locationLogicApp = append(locationLogicApp, extensions.Current())
+	locationLogicApp = append(locationLogicApp, app)
 }
 
 // locationTrigger reports whether name is a trigger of Location and

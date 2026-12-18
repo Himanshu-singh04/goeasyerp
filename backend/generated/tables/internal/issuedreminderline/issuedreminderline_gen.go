@@ -408,13 +408,14 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterIssuedReminderLineLogic(logic any) {
-	if app := extensions.Current(); app != "" {
+	app := extensions.Registering("logic of " + IssuedReminderLineTableName)
+	if app != "" {
 		fmt.Printf("Error: app %s: its logic of Issued_Reminder_Line is not used (a table only the base application has logic for)\n", app)
 		return
 	}
 	shared.CheckLogic(IssuedReminderLineTableName, "IssuedReminderLine", logic, issuedReminderLineTrigger)
 	issuedReminderLineLogic = append(issuedReminderLineLogic, logic)
-	issuedReminderLineLogicApp = append(issuedReminderLineLogicApp, extensions.Current())
+	issuedReminderLineLogicApp = append(issuedReminderLineLogicApp, app)
 }
 
 // issuedReminderLineTrigger reports whether name is a trigger of Issued_Reminder_Line and

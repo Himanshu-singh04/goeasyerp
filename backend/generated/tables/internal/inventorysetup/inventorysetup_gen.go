@@ -232,9 +232,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterInventorySetupLogic(logic any) {
+	app := extensions.Registering("logic of " + InventorySetupTableName)
 	shared.CheckLogic(InventorySetupTableName, "InventorySetup", logic, inventorySetupTrigger)
 	inventorySetupLogic = append(inventorySetupLogic, logic)
-	inventorySetupLogicApp = append(inventorySetupLogicApp, extensions.Current())
+	inventorySetupLogicApp = append(inventorySetupLogicApp, app)
 }
 
 // inventorySetupTrigger reports whether name is a trigger of Inventory_Setup and

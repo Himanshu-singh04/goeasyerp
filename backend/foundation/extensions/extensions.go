@@ -8,8 +8,11 @@ package extensions
 
 import (
 	"fmt"
+	"runtime"
+	"strings"
 	"sync"
 	"sync/atomic"
+	"testing"
 )
 
 var (
@@ -47,6 +50,65 @@ func Current() string {
 	mu.Lock()
 	defer mu.Unlock()
 	return current
+}
+
+// Registering is the app a registration belongs to (Current) — what registers business logic,
+// functions, routines, reports, page triggers and event subscribers calls it. An app registers
+// only while its Register runs: code of an app that registers anything at another time (in an
+// init function, or later while the server runs) would be taken for the base application's —
+// running while the app is disabled, outside its number series. Registering panics then,
+// naming what was registered. An app's tests (a _test.go file in a test binary) may.
+func Registering(what string) string {
+	mu.Lock()
+	app := current
+	mu.Unlock()
+	if app == "" && calledFromApp() {
+		panic(fmt.Sprintf("%s is registered by an extension app outside its Register: an app registers its logic, functions, routines, reports, page triggers and event subscribers only in its Register", what))
+	}
+	return app
+}
+
+// baseModulePrefix: the base module's package paths ("github.com/…/goeasyerp/"), taken from
+// this package's own path
+var baseModulePrefix = func() string {
+	pc, _, _, _ := runtime.Caller(0)
+	module, _, _ := strings.Cut(runtime.FuncForPC(pc).Name(), "/backend/foundation/extensions.")
+	return module + "/"
+}()
+
+// calledFromApp reports whether code of a module other than the base is on the goroutine's
+// stack (appFrame)
+func calledFromApp() bool {
+	var pcs [64]uintptr
+	n := runtime.Callers(3, pcs[:])
+	frames := runtime.CallersFrames(pcs[:n])
+	for {
+		frame, more := frames.Next()
+		if appFrame(frame.Function, frame.File) {
+			return true
+		}
+		if !more {
+			return false
+		}
+	}
+}
+
+// appCodeForTests: functions with this prefix count as an app's code (this package's tests)
+var appCodeForTests string
+
+// appFrame reports whether a function on the stack is an extension app's: its package path
+// starts with a host name (every module but the standard library — and program main — has a
+// dot in its first element; an app's module path must) and it is not the base's. An app's
+// tests (a _test.go file in a test binary) are not counted.
+func appFrame(function, file string) bool {
+	if appCodeForTests != "" && strings.HasPrefix(function, appCodeForTests) {
+		return true
+	}
+	first, _, slash := strings.Cut(function, "/")
+	if !slash || !strings.Contains(first, ".") || strings.HasPrefix(function, baseModulePrefix) {
+		return false
+	}
+	return !(testing.Testing() && strings.HasSuffix(file, "_test.go"))
 }
 
 // Any reports whether an extension app's code is installed at all (cheap: checked on writes)

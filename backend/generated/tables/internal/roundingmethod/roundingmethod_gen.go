@@ -276,9 +276,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterRoundingMethodLogic(logic any) {
+	app := extensions.Registering("logic of " + RoundingMethodTableName)
 	shared.CheckLogic(RoundingMethodTableName, "RoundingMethod", logic, roundingMethodTrigger)
 	roundingMethodLogic = append(roundingMethodLogic, logic)
-	roundingMethodLogicApp = append(roundingMethodLogicApp, extensions.Current())
+	roundingMethodLogicApp = append(roundingMethodLogicApp, app)
 }
 
 // roundingMethodTrigger reports whether name is a trigger of Rounding_Method and

@@ -405,9 +405,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterCurrencyLogic(logic any) {
+	app := extensions.Registering("logic of " + CurrencyTableName)
 	shared.CheckLogic(CurrencyTableName, "Currency", logic, currencyTrigger)
 	currencyLogic = append(currencyLogic, logic)
-	currencyLogicApp = append(currencyLogicApp, extensions.Current())
+	currencyLogicApp = append(currencyLogicApp, app)
 }
 
 // currencyTrigger reports whether name is a trigger of Currency and

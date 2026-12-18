@@ -236,9 +236,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterAccountingPeriodLogic(logic any) {
+	app := extensions.Registering("logic of " + AccountingPeriodTableName)
 	shared.CheckLogic(AccountingPeriodTableName, "AccountingPeriod", logic, accountingPeriodTrigger)
 	accountingPeriodLogic = append(accountingPeriodLogic, logic)
-	accountingPeriodLogicApp = append(accountingPeriodLogicApp, extensions.Current())
+	accountingPeriodLogicApp = append(accountingPeriodLogicApp, app)
 }
 
 // accountingPeriodTrigger reports whether name is a trigger of Accounting_Period and

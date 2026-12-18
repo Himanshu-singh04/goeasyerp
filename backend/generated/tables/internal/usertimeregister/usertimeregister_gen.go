@@ -228,9 +228,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterUserTimeRegisterLogic(logic any) {
+	app := extensions.Registering("logic of " + UserTimeRegisterTableName)
 	shared.CheckLogic(UserTimeRegisterTableName, "UserTimeRegister", logic, userTimeRegisterTrigger)
 	userTimeRegisterLogic = append(userTimeRegisterLogic, logic)
-	userTimeRegisterLogicApp = append(userTimeRegisterLogicApp, extensions.Current())
+	userTimeRegisterLogicApp = append(userTimeRegisterLogicApp, app)
 }
 
 // userTimeRegisterTrigger reports whether name is a trigger of User_Time_Register and

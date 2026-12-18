@@ -308,9 +308,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterBankAccReconciliationLineLogic(logic any) {
+	app := extensions.Registering("logic of " + BankAccReconciliationLineTableName)
 	shared.CheckLogic(BankAccReconciliationLineTableName, "BankAccReconciliationLine", logic, bankAccReconciliationLineTrigger)
 	bankAccReconciliationLineLogic = append(bankAccReconciliationLineLogic, logic)
-	bankAccReconciliationLineLogicApp = append(bankAccReconciliationLineLogicApp, extensions.Current())
+	bankAccReconciliationLineLogicApp = append(bankAccReconciliationLineLogicApp, app)
 }
 
 // bankAccReconciliationLineTrigger reports whether name is a trigger of Bank_Acc_Reconciliation_Line and

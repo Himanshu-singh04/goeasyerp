@@ -228,9 +228,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterMainAssetComponentLogic(logic any) {
+	app := extensions.Registering("logic of " + MainAssetComponentTableName)
 	shared.CheckLogic(MainAssetComponentTableName, "MainAssetComponent", logic, mainAssetComponentTrigger)
 	mainAssetComponentLogic = append(mainAssetComponentLogic, logic)
-	mainAssetComponentLogicApp = append(mainAssetComponentLogicApp, extensions.Current())
+	mainAssetComponentLogicApp = append(mainAssetComponentLogicApp, app)
 }
 
 // mainAssetComponentTrigger reports whether name is a trigger of Main_Asset_Component and

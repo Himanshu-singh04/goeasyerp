@@ -279,6 +279,10 @@ func Execute(id int, db database.Executor, company string, dbType database.DBTyp
 	if !ok {
 		return Result{}, fmt.Errorf("report %d does not exist", id)
 	}
+	// a disabled app's report does not run, however it is started
+	if !Enabled(id) {
+		return Result{}, apperrors.AppDisabled()
+	}
 	def := factory().Definition()
 	layout, err := layoutOf(id)
 	if err != nil {

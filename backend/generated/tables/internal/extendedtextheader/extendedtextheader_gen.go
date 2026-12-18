@@ -322,9 +322,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterExtendedTextHeaderLogic(logic any) {
+	app := extensions.Registering("logic of " + ExtendedTextHeaderTableName)
 	shared.CheckLogic(ExtendedTextHeaderTableName, "ExtendedTextHeader", logic, extendedTextHeaderTrigger)
 	extendedTextHeaderLogic = append(extendedTextHeaderLogic, logic)
-	extendedTextHeaderLogicApp = append(extendedTextHeaderLogicApp, extensions.Current())
+	extendedTextHeaderLogicApp = append(extendedTextHeaderLogicApp, app)
 }
 
 // extendedTextHeaderTrigger reports whether name is a trigger of Extended_Text_Header and

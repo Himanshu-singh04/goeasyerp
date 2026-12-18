@@ -231,13 +231,14 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterAIAgentSkillLogic(logic any) {
-	if app := extensions.Current(); app != "" {
+	app := extensions.Registering("logic of " + AIAgentSkillTableName)
+	if app != "" {
 		fmt.Printf("Error: app %s: its logic of AI_Agent_Skill is not used (a table only the base application has logic for)\n", app)
 		return
 	}
 	shared.CheckLogic(AIAgentSkillTableName, "AIAgentSkill", logic, aIAgentSkillTrigger)
 	aIAgentSkillLogic = append(aIAgentSkillLogic, logic)
-	aIAgentSkillLogicApp = append(aIAgentSkillLogicApp, extensions.Current())
+	aIAgentSkillLogicApp = append(aIAgentSkillLogicApp, app)
 }
 
 // aIAgentSkillTrigger reports whether name is a trigger of AI_Agent_Skill and

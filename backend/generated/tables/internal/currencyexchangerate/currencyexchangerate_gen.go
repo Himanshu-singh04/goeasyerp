@@ -284,9 +284,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterCurrencyExchangeRateLogic(logic any) {
+	app := extensions.Registering("logic of " + CurrencyExchangeRateTableName)
 	shared.CheckLogic(CurrencyExchangeRateTableName, "CurrencyExchangeRate", logic, currencyExchangeRateTrigger)
 	currencyExchangeRateLogic = append(currencyExchangeRateLogic, logic)
-	currencyExchangeRateLogicApp = append(currencyExchangeRateLogicApp, extensions.Current())
+	currencyExchangeRateLogicApp = append(currencyExchangeRateLogicApp, app)
 }
 
 // currencyExchangeRateTrigger reports whether name is a trigger of Currency_Exchange_Rate and

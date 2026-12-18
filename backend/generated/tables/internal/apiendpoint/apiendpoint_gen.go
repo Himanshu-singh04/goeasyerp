@@ -288,9 +288,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterAPIEndpointLogic(logic any) {
+	app := extensions.Registering("logic of " + APIEndpointTableName)
 	shared.CheckLogic(APIEndpointTableName, "APIEndpoint", logic, aPIEndpointTrigger)
 	aPIEndpointLogic = append(aPIEndpointLogic, logic)
-	aPIEndpointLogicApp = append(aPIEndpointLogicApp, extensions.Current())
+	aPIEndpointLogicApp = append(aPIEndpointLogicApp, app)
 }
 
 // aPIEndpointTrigger reports whether name is a trigger of API_Endpoint and

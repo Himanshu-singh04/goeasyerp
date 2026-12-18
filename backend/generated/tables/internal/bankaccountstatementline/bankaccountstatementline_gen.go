@@ -304,13 +304,14 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterBankAccountStatementLineLogic(logic any) {
-	if app := extensions.Current(); app != "" {
+	app := extensions.Registering("logic of " + BankAccountStatementLineTableName)
+	if app != "" {
 		fmt.Printf("Error: app %s: its logic of Bank_Account_Statement_Line is not used (a table only the base application has logic for)\n", app)
 		return
 	}
 	shared.CheckLogic(BankAccountStatementLineTableName, "BankAccountStatementLine", logic, bankAccountStatementLineTrigger)
 	bankAccountStatementLineLogic = append(bankAccountStatementLineLogic, logic)
-	bankAccountStatementLineLogicApp = append(bankAccountStatementLineLogicApp, extensions.Current())
+	bankAccountStatementLineLogicApp = append(bankAccountStatementLineLogicApp, app)
 }
 
 // bankAccountStatementLineTrigger reports whether name is a trigger of Bank_Account_Statement_Line and

@@ -248,9 +248,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterCustomerPostingGroupLogic(logic any) {
+	app := extensions.Registering("logic of " + CustomerPostingGroupTableName)
 	shared.CheckLogic(CustomerPostingGroupTableName, "CustomerPostingGroup", logic, customerPostingGroupTrigger)
 	customerPostingGroupLogic = append(customerPostingGroupLogic, logic)
-	customerPostingGroupLogicApp = append(customerPostingGroupLogicApp, extensions.Current())
+	customerPostingGroupLogicApp = append(customerPostingGroupLogicApp, app)
 }
 
 // customerPostingGroupTrigger reports whether name is a trigger of Customer_Posting_Group and

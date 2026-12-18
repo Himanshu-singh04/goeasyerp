@@ -248,9 +248,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterNoSeriesLineLogic(logic any) {
+	app := extensions.Registering("logic of " + NoSeriesLineTableName)
 	shared.CheckLogic(NoSeriesLineTableName, "NoSeriesLine", logic, noSeriesLineTrigger)
 	noSeriesLineLogic = append(noSeriesLineLogic, logic)
-	noSeriesLineLogicApp = append(noSeriesLineLogicApp, extensions.Current())
+	noSeriesLineLogicApp = append(noSeriesLineLogicApp, app)
 }
 
 // noSeriesLineTrigger reports whether name is a trigger of No_Series_Line and

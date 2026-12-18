@@ -404,13 +404,14 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterJobQueueLogic(logic any) {
-	if app := extensions.Current(); app != "" {
+	app := extensions.Registering("logic of " + JobQueueTableName)
+	if app != "" {
 		fmt.Printf("Error: app %s: its logic of Job_Queue is not used (a table only the base application has logic for)\n", app)
 		return
 	}
 	shared.CheckLogic(JobQueueTableName, "JobQueue", logic, jobQueueTrigger)
 	jobQueueLogic = append(jobQueueLogic, logic)
-	jobQueueLogicApp = append(jobQueueLogicApp, extensions.Current())
+	jobQueueLogicApp = append(jobQueueLogicApp, app)
 }
 
 // jobQueueTrigger reports whether name is a trigger of Job_Queue and

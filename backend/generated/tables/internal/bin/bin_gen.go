@@ -220,9 +220,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterBinLogic(logic any) {
+	app := extensions.Registering("logic of " + BinTableName)
 	shared.CheckLogic(BinTableName, "Bin", logic, binTrigger)
 	binLogic = append(binLogic, logic)
-	binLogicApp = append(binLogicApp, extensions.Current())
+	binLogicApp = append(binLogicApp, app)
 }
 
 // binTrigger reports whether name is a trigger of Bin and

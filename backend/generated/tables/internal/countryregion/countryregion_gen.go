@@ -306,9 +306,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterCountryRegionLogic(logic any) {
+	app := extensions.Registering("logic of " + CountryRegionTableName)
 	shared.CheckLogic(CountryRegionTableName, "CountryRegion", logic, countryRegionTrigger)
 	countryRegionLogic = append(countryRegionLogic, logic)
-	countryRegionLogicApp = append(countryRegionLogicApp, extensions.Current())
+	countryRegionLogicApp = append(countryRegionLogicApp, app)
 }
 
 // countryRegionTrigger reports whether name is a trigger of Country_Region and

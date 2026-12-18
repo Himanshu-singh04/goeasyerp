@@ -285,13 +285,14 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterAIProviderLogic(logic any) {
-	if app := extensions.Current(); app != "" {
+	app := extensions.Registering("logic of " + AIProviderTableName)
+	if app != "" {
 		fmt.Printf("Error: app %s: its logic of AI_Provider is not used (a table only the base application has logic for)\n", app)
 		return
 	}
 	shared.CheckLogic(AIProviderTableName, "AIProvider", logic, aIProviderTrigger)
 	aIProviderLogic = append(aIProviderLogic, logic)
-	aIProviderLogicApp = append(aIProviderLogicApp, extensions.Current())
+	aIProviderLogicApp = append(aIProviderLogicApp, app)
 }
 
 // aIProviderTrigger reports whether name is a trigger of AI_Provider and

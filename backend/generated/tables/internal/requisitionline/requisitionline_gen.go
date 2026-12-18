@@ -464,9 +464,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterRequisitionLineLogic(logic any) {
+	app := extensions.Registering("logic of " + RequisitionLineTableName)
 	shared.CheckLogic(RequisitionLineTableName, "RequisitionLine", logic, requisitionLineTrigger)
 	requisitionLineLogic = append(requisitionLineLogic, logic)
-	requisitionLineLogicApp = append(requisitionLineLogicApp, extensions.Current())
+	requisitionLineLogicApp = append(requisitionLineLogicApp, app)
 }
 
 // requisitionLineTrigger reports whether name is a trigger of Requisition_Line and

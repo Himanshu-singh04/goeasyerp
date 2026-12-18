@@ -378,9 +378,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterGenJnlAllocationLogic(logic any) {
+	app := extensions.Registering("logic of " + GenJnlAllocationTableName)
 	shared.CheckLogic(GenJnlAllocationTableName, "GenJnlAllocation", logic, genJnlAllocationTrigger)
 	genJnlAllocationLogic = append(genJnlAllocationLogic, logic)
-	genJnlAllocationLogicApp = append(genJnlAllocationLogicApp, extensions.Current())
+	genJnlAllocationLogicApp = append(genJnlAllocationLogicApp, app)
 }
 
 // genJnlAllocationTrigger reports whether name is a trigger of Gen_Jnl_Allocation and

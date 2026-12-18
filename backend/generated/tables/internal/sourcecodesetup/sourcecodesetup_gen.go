@@ -388,9 +388,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterSourceCodeSetupLogic(logic any) {
+	app := extensions.Registering("logic of " + SourceCodeSetupTableName)
 	shared.CheckLogic(SourceCodeSetupTableName, "SourceCodeSetup", logic, sourceCodeSetupTrigger)
 	sourceCodeSetupLogic = append(sourceCodeSetupLogic, logic)
-	sourceCodeSetupLogicApp = append(sourceCodeSetupLogicApp, extensions.Current())
+	sourceCodeSetupLogicApp = append(sourceCodeSetupLogicApp, app)
 }
 
 // sourceCodeSetupTrigger reports whether name is a trigger of Source_Code_Setup and

@@ -220,9 +220,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterTariffNumberLogic(logic any) {
+	app := extensions.Registering("logic of " + TariffNumberTableName)
 	shared.CheckLogic(TariffNumberTableName, "TariffNumber", logic, tariffNumberTrigger)
 	tariffNumberLogic = append(tariffNumberLogic, logic)
-	tariffNumberLogicApp = append(tariffNumberLogicApp, extensions.Current())
+	tariffNumberLogicApp = append(tariffNumberLogicApp, app)
 }
 
 // tariffNumberTrigger reports whether name is a trigger of Tariff_Number and

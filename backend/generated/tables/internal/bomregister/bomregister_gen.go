@@ -236,13 +236,14 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterBOMRegisterLogic(logic any) {
-	if app := extensions.Current(); app != "" {
+	app := extensions.Registering("logic of " + BOMRegisterTableName)
+	if app != "" {
 		fmt.Printf("Error: app %s: its logic of BOM_Register is not used (a table only the base application has logic for)\n", app)
 		return
 	}
 	shared.CheckLogic(BOMRegisterTableName, "BOMRegister", logic, bOMRegisterTrigger)
 	bOMRegisterLogic = append(bOMRegisterLogic, logic)
-	bOMRegisterLogicApp = append(bOMRegisterLogicApp, extensions.Current())
+	bOMRegisterLogicApp = append(bOMRegisterLogicApp, app)
 }
 
 // bOMRegisterTrigger reports whether name is a trigger of BOM_Register and

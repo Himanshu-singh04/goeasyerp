@@ -224,9 +224,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterTransportMethodLogic(logic any) {
+	app := extensions.Registering("logic of " + TransportMethodTableName)
 	shared.CheckLogic(TransportMethodTableName, "TransportMethod", logic, transportMethodTrigger)
 	transportMethodLogic = append(transportMethodLogic, logic)
-	transportMethodLogicApp = append(transportMethodLogicApp, extensions.Current())
+	transportMethodLogicApp = append(transportMethodLogicApp, app)
 }
 
 // transportMethodTrigger reports whether name is a trigger of Transport_Method and

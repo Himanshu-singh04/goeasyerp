@@ -344,13 +344,14 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterSentEmailEntryLogic(logic any) {
-	if app := extensions.Current(); app != "" {
+	app := extensions.Registering("logic of " + SentEmailEntryTableName)
+	if app != "" {
 		fmt.Printf("Error: app %s: its logic of Sent_Email_Entry is not used (a table only the base application has logic for)\n", app)
 		return
 	}
 	shared.CheckLogic(SentEmailEntryTableName, "SentEmailEntry", logic, sentEmailEntryTrigger)
 	sentEmailEntryLogic = append(sentEmailEntryLogic, logic)
-	sentEmailEntryLogicApp = append(sentEmailEntryLogicApp, extensions.Current())
+	sentEmailEntryLogicApp = append(sentEmailEntryLogicApp, app)
 }
 
 // sentEmailEntryTrigger reports whether name is a trigger of Sent_Email_Entry and

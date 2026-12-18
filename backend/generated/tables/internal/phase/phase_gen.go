@@ -220,9 +220,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterPhaseLogic(logic any) {
+	app := extensions.Registering("logic of " + PhaseTableName)
 	shared.CheckLogic(PhaseTableName, "Phase", logic, phaseTrigger)
 	phaseLogic = append(phaseLogic, logic)
-	phaseLogicApp = append(phaseLogicApp, extensions.Current())
+	phaseLogicApp = append(phaseLogicApp, app)
 }
 
 // phaseTrigger reports whether name is a trigger of Phase and

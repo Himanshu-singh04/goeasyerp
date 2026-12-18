@@ -232,9 +232,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterItemPurchQtyDiscLogic(logic any) {
+	app := extensions.Registering("logic of " + ItemPurchQtyDiscTableName)
 	shared.CheckLogic(ItemPurchQtyDiscTableName, "ItemPurchQtyDisc", logic, itemPurchQtyDiscTrigger)
 	itemPurchQtyDiscLogic = append(itemPurchQtyDiscLogic, logic)
-	itemPurchQtyDiscLogicApp = append(itemPurchQtyDiscLogicApp, extensions.Current())
+	itemPurchQtyDiscLogicApp = append(itemPurchQtyDiscLogicApp, app)
 }
 
 // itemPurchQtyDiscTrigger reports whether name is a trigger of Item_Purch_Qty_Disc and

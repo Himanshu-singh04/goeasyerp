@@ -220,9 +220,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterUserThemeLogic(logic any) {
+	app := extensions.Registering("logic of " + UserThemeTableName)
 	shared.CheckLogic(UserThemeTableName, "UserTheme", logic, userThemeTrigger)
 	userThemeLogic = append(userThemeLogic, logic)
-	userThemeLogicApp = append(userThemeLogicApp, extensions.Current())
+	userThemeLogicApp = append(userThemeLogicApp, app)
 }
 
 // userThemeTrigger reports whether name is a trigger of User_Theme and

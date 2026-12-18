@@ -228,9 +228,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterRequisitionWkshNameLogic(logic any) {
+	app := extensions.Registering("logic of " + RequisitionWkshNameTableName)
 	shared.CheckLogic(RequisitionWkshNameTableName, "RequisitionWkshName", logic, requisitionWkshNameTrigger)
 	requisitionWkshNameLogic = append(requisitionWkshNameLogic, logic)
-	requisitionWkshNameLogicApp = append(requisitionWkshNameLogicApp, extensions.Current())
+	requisitionWkshNameLogicApp = append(requisitionWkshNameLogicApp, app)
 }
 
 // requisitionWkshNameTrigger reports whether name is a trigger of Requisition_Wksh_Name and

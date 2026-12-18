@@ -318,13 +318,14 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterDateComprRegisterLogic(logic any) {
-	if app := extensions.Current(); app != "" {
+	app := extensions.Registering("logic of " + DateComprRegisterTableName)
+	if app != "" {
 		fmt.Printf("Error: app %s: its logic of Date_Compr_Register is not used (a table only the base application has logic for)\n", app)
 		return
 	}
 	shared.CheckLogic(DateComprRegisterTableName, "DateComprRegister", logic, dateComprRegisterTrigger)
 	dateComprRegisterLogic = append(dateComprRegisterLogic, logic)
-	dateComprRegisterLogicApp = append(dateComprRegisterLogicApp, extensions.Current())
+	dateComprRegisterLogicApp = append(dateComprRegisterLogicApp, app)
 }
 
 // dateComprRegisterTrigger reports whether name is a trigger of Date_Compr_Register and

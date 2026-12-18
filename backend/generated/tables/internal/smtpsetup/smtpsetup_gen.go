@@ -245,13 +245,14 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterSMTPSetupLogic(logic any) {
-	if app := extensions.Current(); app != "" {
+	app := extensions.Registering("logic of " + SMTPSetupTableName)
+	if app != "" {
 		fmt.Printf("Error: app %s: its logic of SMTP_Setup is not used (a table only the base application has logic for)\n", app)
 		return
 	}
 	shared.CheckLogic(SMTPSetupTableName, "SMTPSetup", logic, sMTPSetupTrigger)
 	sMTPSetupLogic = append(sMTPSetupLogic, logic)
-	sMTPSetupLogicApp = append(sMTPSetupLogicApp, extensions.Current())
+	sMTPSetupLogicApp = append(sMTPSetupLogicApp, app)
 }
 
 // sMTPSetupTrigger reports whether name is a trigger of SMTP_Setup and

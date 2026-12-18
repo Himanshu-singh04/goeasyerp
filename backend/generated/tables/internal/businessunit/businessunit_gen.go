@@ -302,9 +302,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterBusinessUnitLogic(logic any) {
+	app := extensions.Registering("logic of " + BusinessUnitTableName)
 	shared.CheckLogic(BusinessUnitTableName, "BusinessUnit", logic, businessUnitTrigger)
 	businessUnitLogic = append(businessUnitLogic, logic)
-	businessUnitLogicApp = append(businessUnitLogicApp, extensions.Current())
+	businessUnitLogicApp = append(businessUnitLogicApp, app)
 }
 
 // businessUnitTrigger reports whether name is a trigger of Business_Unit and

@@ -296,9 +296,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterResourceCostLogic(logic any) {
+	app := extensions.Registering("logic of " + ResourceCostTableName)
 	shared.CheckLogic(ResourceCostTableName, "ResourceCost", logic, resourceCostTrigger)
 	resourceCostLogic = append(resourceCostLogic, logic)
-	resourceCostLogicApp = append(resourceCostLogicApp, extensions.Current())
+	resourceCostLogicApp = append(resourceCostLogicApp, app)
 }
 
 // resourceCostTrigger reports whether name is a trigger of Resource_Cost and

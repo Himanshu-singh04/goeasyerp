@@ -347,9 +347,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterProjectBudgetLineLogic(logic any) {
+	app := extensions.Registering("logic of " + ProjectBudgetLineTableName)
 	shared.CheckLogic(ProjectBudgetLineTableName, "ProjectBudgetLine", logic, projectBudgetLineTrigger)
 	projectBudgetLineLogic = append(projectBudgetLineLogic, logic)
-	projectBudgetLineLogicApp = append(projectBudgetLineLogicApp, extensions.Current())
+	projectBudgetLineLogicApp = append(projectBudgetLineLogicApp, app)
 }
 
 // projectBudgetLineTrigger reports whether name is a trigger of Project_Budget_Line and

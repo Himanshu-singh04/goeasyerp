@@ -381,9 +381,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterFAPostingGroupLogic(logic any) {
+	app := extensions.Registering("logic of " + FAPostingGroupTableName)
 	shared.CheckLogic(FAPostingGroupTableName, "FAPostingGroup", logic, fAPostingGroupTrigger)
 	fAPostingGroupLogic = append(fAPostingGroupLogic, logic)
-	fAPostingGroupLogicApp = append(fAPostingGroupLogicApp, extensions.Current())
+	fAPostingGroupLogicApp = append(fAPostingGroupLogicApp, app)
 }
 
 // fAPostingGroupTrigger reports whether name is a trigger of FA_Posting_Group and

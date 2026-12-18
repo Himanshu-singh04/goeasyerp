@@ -288,9 +288,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterGenJournalBatchLogic(logic any) {
+	app := extensions.Registering("logic of " + GenJournalBatchTableName)
 	shared.CheckLogic(GenJournalBatchTableName, "GenJournalBatch", logic, genJournalBatchTrigger)
 	genJournalBatchLogic = append(genJournalBatchLogic, logic)
-	genJournalBatchLogicApp = append(genJournalBatchLogicApp, extensions.Current())
+	genJournalBatchLogicApp = append(genJournalBatchLogicApp, app)
 }
 
 // genJournalBatchTrigger reports whether name is a trigger of Gen_Journal_Batch and

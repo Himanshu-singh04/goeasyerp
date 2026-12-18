@@ -216,9 +216,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterReasonCodeLogic(logic any) {
+	app := extensions.Registering("logic of " + ReasonCodeTableName)
 	shared.CheckLogic(ReasonCodeTableName, "ReasonCode", logic, reasonCodeTrigger)
 	reasonCodeLogic = append(reasonCodeLogic, logic)
-	reasonCodeLogicApp = append(reasonCodeLogicApp, extensions.Current())
+	reasonCodeLogicApp = append(reasonCodeLogicApp, app)
 }
 
 // reasonCodeTrigger reports whether name is a trigger of Reason_Code and

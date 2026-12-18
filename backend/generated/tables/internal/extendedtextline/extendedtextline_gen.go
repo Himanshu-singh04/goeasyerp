@@ -278,9 +278,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterExtendedTextLineLogic(logic any) {
+	app := extensions.Registering("logic of " + ExtendedTextLineTableName)
 	shared.CheckLogic(ExtendedTextLineTableName, "ExtendedTextLine", logic, extendedTextLineTrigger)
 	extendedTextLineLogic = append(extendedTextLineLogic, logic)
-	extendedTextLineLogicApp = append(extendedTextLineLogicApp, extensions.Current())
+	extendedTextLineLogicApp = append(extendedTextLineLogicApp, app)
 }
 
 // extendedTextLineTrigger reports whether name is a trigger of Extended_Text_Line and

@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.241](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.240...v0.1.241) (2026-12-18)
+
+
+### Bug Fixes
+
+* extension apps post journal lines only with the line check ([5925da5](https://github.com/hansjlachmann/goeasyerp/commit/5925da5680fbd424379c10991b5ac626e9c0e832))
+* stricter checks for app starts, setup records and administrator rights ([6129133](https://github.com/hansjlachmann/goeasyerp/commit/6129133438eb707ad23937efb94c607d98f12606))
+
 ## [0.1.240](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.239...v0.1.240) (2026-12-18)
 
 

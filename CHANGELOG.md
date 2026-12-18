@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.238](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.237...v0.1.238) (2026-12-18)
+
+
+### Bug Fixes
+
+* extension apps may use only the listed base functions ([45961d0](https://github.com/hansjlachmann/goeasyerp/commit/45961d0b102bd235edb7ed70eb84e6b32bb454c2))
+
 ## [0.1.237](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.236...v0.1.237) (2026-12-18)
 
 

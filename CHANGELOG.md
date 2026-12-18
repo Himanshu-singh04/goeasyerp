@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.240](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.239...v0.1.240) (2026-12-18)
+
+
+### Bug Fixes
+
+* a build of the apps that does not start no longer stops the server ([c2c1ff8](https://github.com/hansjlachmann/goeasyerp/commit/c2c1ff8d3b6dc96720bee18e5d8b399464c0add5))
+
 ## [0.1.239](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.238...v0.1.239) (2026-12-18)
 
 

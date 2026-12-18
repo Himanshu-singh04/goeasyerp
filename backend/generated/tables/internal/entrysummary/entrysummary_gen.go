@@ -583,6 +583,7 @@ func (t *EntrySummary) XRec() *EntrySummary {
 // NewEntrySummary returns a Entry_Summary record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewEntrySummary(from tables.Source) *EntrySummary {
+	tables.CheckSource(from, EntrySummaryTableName)
 	rec := &EntrySummary{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

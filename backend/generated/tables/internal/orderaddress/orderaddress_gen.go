@@ -699,6 +699,7 @@ func (t *OrderAddress) XRec() *OrderAddress {
 // NewOrderAddress returns a Order_Address record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewOrderAddress(from tables.Source) *OrderAddress {
+	tables.CheckSource(from, OrderAddressTableName)
 	rec := &OrderAddress{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

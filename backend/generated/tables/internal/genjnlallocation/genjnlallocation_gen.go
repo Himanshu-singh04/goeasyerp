@@ -809,6 +809,7 @@ func (t *GenJnlAllocation) XRec() *GenJnlAllocation {
 // NewGenJnlAllocation returns a Gen_Jnl_Allocation record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewGenJnlAllocation(from tables.Source) *GenJnlAllocation {
+	tables.CheckSource(from, GenJnlAllocationTableName)
 	rec := &GenJnlAllocation{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

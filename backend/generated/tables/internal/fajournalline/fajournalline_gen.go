@@ -963,6 +963,7 @@ func (t *FAJournalLine) XRec() *FAJournalLine {
 // NewFAJournalLine returns a FA_Journal_Line record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewFAJournalLine(from tables.Source) *FAJournalLine {
+	tables.CheckSource(from, FAJournalLineTableName)
 	rec := &FAJournalLine{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

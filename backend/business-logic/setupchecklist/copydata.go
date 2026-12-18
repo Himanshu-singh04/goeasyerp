@@ -35,13 +35,24 @@ func newTable(src ftables.Source, company string, tableID int) ftables.Table {
 	if !ok {
 		return nil
 	}
+	// another company's table: only when the user may read it there
+	if company != src.GetCompany() {
+		name, known := gtables.RegistryNameByID(tableID)
+		if !known {
+			return nil
+		}
+		readable := fcodeunits.CanReadInCompany(src.GetDB(), src.GetDBType(), company, name)
+		if !readable {
+			return nil
+		}
+	}
 	rec := reflect.New(t).Interface().(ftables.Table)
 	rec.InitWithDBType(src.GetDB(), company, src.GetDBType())
 	return rec
 }
 
 // NoOfRecords (No. of Records, classic Table Information): the records of the table in a
-// company
+// company (0 in another company whose table the user may not read)
 func NoOfRecords(src ftables.Source, company string, tableID int) int {
 	rec := newTable(src, company, tableID)
 	if rec == nil {

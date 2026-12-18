@@ -567,6 +567,7 @@ func (t *ApplicationAreaLine) XRec() *ApplicationAreaLine {
 // NewApplicationAreaLine returns a Application_Area_Line record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewApplicationAreaLine(from tables.Source) *ApplicationAreaLine {
+	tables.CheckSource(from, ApplicationAreaLineTableName)
 	rec := &ApplicationAreaLine{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

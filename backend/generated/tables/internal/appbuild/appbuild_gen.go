@@ -762,6 +762,7 @@ func (t *AppBuild) XRec() *AppBuild {
 // NewAppBuild returns a App_Build record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewAppBuild(from tables.Source) *AppBuild {
+	tables.CheckSource(from, AppBuildTableName)
 	rec := &AppBuild{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

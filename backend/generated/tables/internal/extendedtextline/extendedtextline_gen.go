@@ -631,6 +631,7 @@ func (t *ExtendedTextLine) XRec() *ExtendedTextLine {
 // NewExtendedTextLine returns a Extended_Text_Line record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewExtendedTextLine(from tables.Source) *ExtendedTextLine {
+	tables.CheckSource(from, ExtendedTextLineTableName)
 	rec := &ExtendedTextLine{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

@@ -620,6 +620,7 @@ func (t *MainMenuText) XRec() *MainMenuText {
 // NewMainMenuText returns a Main_Menu_Text record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewMainMenuText(from tables.Source) *MainMenuText {
+	tables.CheckSource(from, MainMenuTextTableName)
 	rec := &MainMenuText{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

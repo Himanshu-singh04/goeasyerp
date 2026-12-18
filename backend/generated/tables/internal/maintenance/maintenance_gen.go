@@ -553,6 +553,7 @@ func (t *Maintenance) XRec() *Maintenance {
 // NewMaintenance returns a Maintenance record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewMaintenance(from tables.Source) *Maintenance {
+	tables.CheckSource(from, MaintenanceTableName)
 	rec := &Maintenance{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

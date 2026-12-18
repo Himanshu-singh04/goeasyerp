@@ -627,6 +627,7 @@ func (t *FinChargeCommentLine) XRec() *FinChargeCommentLine {
 // NewFinChargeCommentLine returns a Fin_Charge_Comment_Line record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewFinChargeCommentLine(from tables.Source) *FinChargeCommentLine {
+	tables.CheckSource(from, FinChargeCommentLineTableName)
 	rec := &FinChargeCommentLine{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

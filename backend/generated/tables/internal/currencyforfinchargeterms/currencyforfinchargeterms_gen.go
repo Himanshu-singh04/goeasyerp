@@ -575,6 +575,7 @@ func (t *CurrencyForFinChargeTerms) XRec() *CurrencyForFinChargeTerms {
 // NewCurrencyForFinChargeTerms returns a Currency_for_Fin_Charge_Terms record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewCurrencyForFinChargeTerms(from tables.Source) *CurrencyForFinChargeTerms {
+	tables.CheckSource(from, CurrencyForFinChargeTermsTableName)
 	rec := &CurrencyForFinChargeTerms{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

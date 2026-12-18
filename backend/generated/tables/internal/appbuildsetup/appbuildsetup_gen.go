@@ -484,6 +484,7 @@ func (t *AppBuildSetup) IsSetupTable() bool {
 // and company of another record (from, e.g. the record a trigger works on) — a blank one, with
 // the definition's defaults, when it does not exist yet
 func GetAppBuildSetup(from tables.Source) *AppBuildSetup {
+	tables.CheckSource(from, AppBuildSetupTableName)
 	setup := &AppBuildSetup{}
 	setup.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	if !setup.Get("") {
@@ -660,6 +661,7 @@ func (t *AppBuildSetup) XRec() *AppBuildSetup {
 // NewAppBuildSetup returns a App_Build_Setup record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewAppBuildSetup(from tables.Source) *AppBuildSetup {
+	tables.CheckSource(from, AppBuildSetupTableName)
 	rec := &AppBuildSetup{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

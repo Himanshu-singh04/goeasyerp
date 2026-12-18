@@ -680,6 +680,7 @@ func (t *FAPostingTypeSetup) XRec() *FAPostingTypeSetup {
 // NewFAPostingTypeSetup returns a FA_Posting_Type_Setup record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewFAPostingTypeSetup(from tables.Source) *FAPostingTypeSetup {
+	tables.CheckSource(from, FAPostingTypeSetupTableName)
 	rec := &FAPostingTypeSetup{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

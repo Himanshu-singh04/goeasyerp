@@ -573,6 +573,7 @@ func (t *TaxStatementTemplate) XRec() *TaxStatementTemplate {
 // NewTaxStatementTemplate returns a Tax_Statement_Template record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewTaxStatementTemplate(from tables.Source) *TaxStatementTemplate {
+	tables.CheckSource(from, TaxStatementTemplateTableName)
 	rec := &TaxStatementTemplate{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

@@ -167,6 +167,34 @@ func (b *builder) checkVulnerabilities(ctx context.Context, src string, list fap
 	return nil
 }
 
+// typeCheck runs the app audit's type check on each app in the merged build tree src: every
+// name of the base an app uses must be part of the app API, no go statements, no record
+// sources of the app's own; a finding fails the build unless approved for the app's source
+func (b *builder) typeCheck(ctx context.Context, src string, list fapps.BuildList, log *buildLog) error {
+	// built as the server program is (-trimpath, no cgo), so its compile reuses the packages
+	env := append([]string{"CGO_ENABLED=0", "GOFLAGS=-trimpath"}, b.env...)
+	for _, app := range list.Apps {
+		opts := appaudit.Options{}
+		for _, e := range app.AuditExceptions {
+			opts.Exceptions = append(opts.Exceptions, appaudit.Exception{Rule: e.Rule, Key: e.Key})
+		}
+		report, err := appaudit.TypeCheck(ctx, app.Name+" "+app.Version, src, filepath.Join(src, "apps", app.ID), env, opts)
+		if err != nil {
+			return fmt.Errorf("%s %s: the app audit's type check: %w", app.Name, app.Version, err)
+		}
+		if report == nil {
+			continue // no Go code
+		}
+		log.addAudit(app, report)
+		log.Printf("%s   (type check; source %s; app id %s)", strings.TrimRight(report.Text(), "\n"), app.SourceID(), app.ID)
+		if !report.Passed() {
+			return fmt.Errorf("%s %s did not pass the app audit's type check: %d finding(s) refused (see the report in the log; a SUPER user can approve a finding for this source in App Audit Exceptions)",
+				app.Name, app.Version, len(report.Findings)-report.Excepted())
+		}
+	}
+	return nil
+}
+
 // builder builds bundles
 type builder struct {
 	baseSource string // the base release's source
@@ -236,6 +264,13 @@ func (b *builder) build(ctx context.Context, no int, list fapps.BuildList, log *
 		}
 		steps.start("generate", "Generating the table code")
 		err = b.run(ctx, src, log, "go", "generate", "./backend/generated/tables")
+		if err != nil {
+			return "", err
+		}
+		// what the apps' code uses of the base, with Go's type information (S67, S68): in the
+		// merged tree, where the apps' code compiles
+		steps.start("typecheck", "Checking the apps' code against the app API")
+		err = b.typeCheck(ctx, src, list, log)
 		if err != nil {
 			return "", err
 		}

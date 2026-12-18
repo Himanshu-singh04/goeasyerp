@@ -579,6 +579,7 @@ func (t *ShippingAgent) XRec() *ShippingAgent {
 // NewShippingAgent returns a Shipping_Agent record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewShippingAgent(from tables.Source) *ShippingAgent {
+	tables.CheckSource(from, ShippingAgentTableName)
 	rec := &ShippingAgent{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

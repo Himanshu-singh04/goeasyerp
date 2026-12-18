@@ -1173,6 +1173,7 @@ func (t *PurchCrMemoLine) XRec() *PurchCrMemoLine {
 // NewPurchCrMemoLine returns a Purch_Cr_Memo_Line record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewPurchCrMemoLine(from tables.Source) *PurchCrMemoLine {
+	tables.CheckSource(from, PurchCrMemoLineTableName)
 	rec := &PurchCrMemoLine{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

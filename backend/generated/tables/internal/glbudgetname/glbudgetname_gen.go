@@ -553,6 +553,7 @@ func (t *GLBudgetName) XRec() *GLBudgetName {
 // NewGLBudgetName returns a G_L_Budget_Name record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewGLBudgetName(from tables.Source) *GLBudgetName {
+	tables.CheckSource(from, GLBudgetNameTableName)
 	rec := &GLBudgetName{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

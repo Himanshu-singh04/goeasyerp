@@ -562,6 +562,7 @@ func (t *Menu) XRec() *Menu {
 // NewMenu returns a Menu record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewMenu(from tables.Source) *Menu {
+	tables.CheckSource(from, MenuTableName)
 	rec := &Menu{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

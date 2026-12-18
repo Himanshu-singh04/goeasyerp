@@ -862,6 +862,7 @@ func (t *FinanceChargeMemoHeader) XRec() *FinanceChargeMemoHeader {
 // NewFinanceChargeMemoHeader returns a Finance_Charge_Memo_Header record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewFinanceChargeMemoHeader(from tables.Source) *FinanceChargeMemoHeader {
+	tables.CheckSource(from, FinanceChargeMemoHeaderTableName)
 	rec := &FinanceChargeMemoHeader{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

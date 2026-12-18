@@ -744,6 +744,7 @@ func (t *ReminderFinChargeEntry) XRec() *ReminderFinChargeEntry {
 // NewReminderFinChargeEntry returns a Reminder_Fin_Charge_Entry record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewReminderFinChargeEntry(from tables.Source) *ReminderFinChargeEntry {
+	tables.CheckSource(from, ReminderFinChargeEntryTableName)
 	rec := &ReminderFinChargeEntry{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

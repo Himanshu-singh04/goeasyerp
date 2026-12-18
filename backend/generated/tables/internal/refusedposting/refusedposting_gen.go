@@ -635,6 +635,7 @@ func (t *RefusedPosting) XRec() *RefusedPosting {
 // NewRefusedPosting returns a Refused_Posting record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewRefusedPosting(from tables.Source) *RefusedPosting {
+	tables.CheckSource(from, RefusedPostingTableName)
 	rec := &RefusedPosting{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

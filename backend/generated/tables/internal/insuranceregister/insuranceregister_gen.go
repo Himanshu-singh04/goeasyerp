@@ -625,6 +625,7 @@ func (t *InsuranceRegister) XRec() *InsuranceRegister {
 // NewInsuranceRegister returns a Insurance_Register record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewInsuranceRegister(from tables.Source) *InsuranceRegister {
+	tables.CheckSource(from, InsuranceRegisterTableName)
 	rec := &InsuranceRegister{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

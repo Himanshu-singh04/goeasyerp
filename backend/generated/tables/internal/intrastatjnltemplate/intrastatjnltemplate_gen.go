@@ -573,6 +573,7 @@ func (t *IntrastatJnlTemplate) XRec() *IntrastatJnlTemplate {
 // NewIntrastatJnlTemplate returns a Intrastat_Jnl_Template record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewIntrastatJnlTemplate(from tables.Source) *IntrastatJnlTemplate {
+	tables.CheckSource(from, IntrastatJnlTemplateTableName)
 	rec := &IntrastatJnlTemplate{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

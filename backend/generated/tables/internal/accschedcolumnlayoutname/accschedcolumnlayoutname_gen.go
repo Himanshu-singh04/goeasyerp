@@ -561,6 +561,7 @@ func (t *AccSchedColumnLayoutName) XRec() *AccSchedColumnLayoutName {
 // NewAccSchedColumnLayoutName returns a Acc_Sched_Column_Layout_Name record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewAccSchedColumnLayoutName(from tables.Source) *AccSchedColumnLayoutName {
+	tables.CheckSource(from, AccSchedColumnLayoutNameTableName)
 	rec := &AccSchedColumnLayoutName{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

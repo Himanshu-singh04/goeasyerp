@@ -561,6 +561,7 @@ func (t *TransactionType) XRec() *TransactionType {
 // NewTransactionType returns a Transaction_Type record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewTransactionType(from tables.Source) *TransactionType {
+	tables.CheckSource(from, TransactionTypeTableName)
 	rec := &TransactionType{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

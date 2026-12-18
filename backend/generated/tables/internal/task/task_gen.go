@@ -568,6 +568,7 @@ func (t *Task) XRec() *Task {
 // NewTask returns a Task record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewTask(from tables.Source) *Task {
+	tables.CheckSource(from, TaskTableName)
 	rec := &Task{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

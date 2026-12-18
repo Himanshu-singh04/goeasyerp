@@ -599,6 +599,7 @@ func (t *ResCapacityEntry) XRec() *ResCapacityEntry {
 // NewResCapacityEntry returns a Res_Capacity_Entry record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewResCapacityEntry(from tables.Source) *ResCapacityEntry {
+	tables.CheckSource(from, ResCapacityEntryTableName)
 	rec := &ResCapacityEntry{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

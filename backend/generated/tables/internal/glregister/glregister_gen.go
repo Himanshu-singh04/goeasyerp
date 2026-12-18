@@ -629,6 +629,7 @@ func (t *GLRegister) XRec() *GLRegister {
 // NewGLRegister returns a G_L_Register record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewGLRegister(from tables.Source) *GLRegister {
+	tables.CheckSource(from, GLRegisterTableName)
 	rec := &GLRegister{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

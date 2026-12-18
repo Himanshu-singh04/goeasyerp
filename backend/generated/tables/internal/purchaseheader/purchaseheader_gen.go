@@ -1419,6 +1419,7 @@ func (t *PurchaseHeader) XRec() *PurchaseHeader {
 // NewPurchaseHeader returns a Purchase_Header record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewPurchaseHeader(from tables.Source) *PurchaseHeader {
+	tables.CheckSource(from, PurchaseHeaderTableName)
 	rec := &PurchaseHeader{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

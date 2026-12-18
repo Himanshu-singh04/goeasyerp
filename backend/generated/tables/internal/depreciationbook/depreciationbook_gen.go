@@ -833,6 +833,7 @@ func (t *DepreciationBook) XRec() *DepreciationBook {
 // NewDepreciationBook returns a Depreciation_Book record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewDepreciationBook(from tables.Source) *DepreciationBook {
+	tables.CheckSource(from, DepreciationBookTableName)
 	rec := &DepreciationBook{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

@@ -94,10 +94,12 @@ jobs:
           [ -n "$(ls apps 2>/dev/null)" ] || { echo "no apps"; exit 0; }
           go run ./cmd/app-audit -build-list ../installation/apps.yaml apps/*
 
-      # Known vulnerabilities in the modules the apps bring in (the apps whose go.mod requires
-      # modules besides the base; the base's own are its release's to fix). The apps' code
-      # compiles only merged into the base, so they are merged into a copy first, as the build does.
-      - name: Check the apps' modules for known vulnerabilities
+      # The apps' code with Go's type information (what it uses of the base must be part of the
+      # app API), and known vulnerabilities in the modules the apps bring in (the apps whose
+      # go.mod requires modules besides the base; the base's own are its release's to fix). The
+      # apps' code compiles only merged into the base, so they are merged into a copy first, as
+      # the build does.
+      - name: Type-check the apps and check their modules for known vulnerabilities
         working-directory: base
         run: |
           [ -n "$(ls apps 2>/dev/null)" ] || { echo "no apps"; exit 0; }
@@ -109,6 +111,7 @@ jobs:
           mv merged backend/definitions
           mv merged-translations translations
           go generate ./backend/generated/tables
+          go run ./cmd/app-audit -typecheck -build-list ../installation/apps.yaml apps/*
           go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
           go run ./cmd/app-audit -govulncheck -build-list ../installation/apps.yaml apps/*
 

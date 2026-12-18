@@ -432,6 +432,7 @@ func (t *ChangeLogSetup) IsSetupTable() bool {
 // and company of another record (from, e.g. the record a trigger works on) — a blank one, with
 // the definition's defaults, when it does not exist yet
 func GetChangeLogSetup(from tables.Source) *ChangeLogSetup {
+	tables.CheckSource(from, ChangeLogSetupTableName)
 	setup := &ChangeLogSetup{}
 	setup.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	if !setup.Get("") {
@@ -597,6 +598,7 @@ func (t *ChangeLogSetup) XRec() *ChangeLogSetup {
 // NewChangeLogSetup returns a Change_Log_Setup record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewChangeLogSetup(from tables.Source) *ChangeLogSetup {
+	tables.CheckSource(from, ChangeLogSetupTableName)
 	rec := &ChangeLogSetup{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

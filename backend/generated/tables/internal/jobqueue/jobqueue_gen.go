@@ -807,6 +807,7 @@ func (t *JobQueue) XRec() *JobQueue {
 // NewJobQueue returns a Job_Queue record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewJobQueue(from tables.Source) *JobQueue {
+	tables.CheckSource(from, JobQueueTableName)
 	rec := &JobQueue{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

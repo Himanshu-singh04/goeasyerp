@@ -725,6 +725,7 @@ func (t *TaxPostingSetup) XRec() *TaxPostingSetup {
 // NewTaxPostingSetup returns a Tax_Posting_Setup record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewTaxPostingSetup(from tables.Source) *TaxPostingSetup {
+	tables.CheckSource(from, TaxPostingSetupTableName)
 	rec := &TaxPostingSetup{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

@@ -585,6 +585,7 @@ func (t *AccountingPeriod) XRec() *AccountingPeriod {
 // NewAccountingPeriod returns a Accounting_Period record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewAccountingPeriod(from tables.Source) *AccountingPeriod {
+	tables.CheckSource(from, AccountingPeriodTableName)
 	rec := &AccountingPeriod{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

@@ -123,7 +123,11 @@ other, never both: a pipeline building an older list would drop an app uploaded 
 builder before it merges anything, by Upload App before the package is recorded, and in the CI
 pipeline before the image build (`cmd/app-audit`). An app that fails is not built; the report is
 in the build's log (App Builds → Show Log) or the upload's error, and Installed Apps → Build →
-Audit Report gives an app's latest report. An app that requires modules besides the base is also
+Audit Report gives an app's latest report. Once the apps are merged into the base, the builder
+and the CI pipeline also type-check each app's code (`app-audit -typecheck`): it may use only
+what the base lists for apps (the app API). Existing apps built again after an upgrade are
+checked the same way, so an app that uses something not on the list stops the build until a
+new version of it, or an approved exception, is there. An app that requires modules besides the base is also
 checked for known vulnerabilities its code calls there (`govulncheck` in the builder image and
 the CI pipeline; it reads the Go vulnerability database, `vuln.go.dev`). It refuses what would give an
 app the server's powers: the environment (`JWT_SECRET` and the other secrets), files, processes,

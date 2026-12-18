@@ -705,6 +705,7 @@ func (t *BOMComponent) XRec() *BOMComponent {
 // NewBOMComponent returns a BOM_Component record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewBOMComponent(from tables.Source) *BOMComponent {
+	tables.CheckSource(from, BOMComponentTableName)
 	rec := &BOMComponent{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

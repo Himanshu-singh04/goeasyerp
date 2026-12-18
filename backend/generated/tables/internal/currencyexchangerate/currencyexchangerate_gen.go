@@ -653,6 +653,7 @@ func (t *CurrencyExchangeRate) XRec() *CurrencyExchangeRate {
 // NewCurrencyExchangeRate returns a Currency_Exchange_Rate record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewCurrencyExchangeRate(from tables.Source) *CurrencyExchangeRate {
+	tables.CheckSource(from, CurrencyExchangeRateTableName)
 	rec := &CurrencyExchangeRate{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

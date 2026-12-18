@@ -643,6 +643,7 @@ func (t *AppAuditException) XRec() *AppAuditException {
 // NewAppAuditException returns a App_Audit_Exception record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewAppAuditException(from tables.Source) *AppAuditException {
+	tables.CheckSource(from, AppAuditExceptionTableName)
 	rec := &AppAuditException{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

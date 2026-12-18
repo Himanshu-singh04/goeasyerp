@@ -2,10 +2,12 @@ package tables
 
 import (
 	"bytes"
+	"reflect"
 	"runtime"
 	"strings"
 	"testing"
 
+	apperrors "github.com/hansjlachmann/goeasyerp/backend/foundation/errors"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/extensions"
 )
 
@@ -56,6 +58,29 @@ func CalledByApp() bool {
 			return false
 		}
 	}
+}
+
+// checkSourcesInTests: CheckSource also checks in a test binary (its own tests)
+var checkSourcesInTests = false
+
+// CheckSource panics when a record is opened (the generated New<Table>, Get<Setup>) from a
+// source that is not a type of the base application (S68): records are opened in the database
+// and company of what the code was given — a record, a run, an event's record — never of a
+// type an app made, which could name another company or database. The app audit's type check
+// refuses such types; this is the server's own check of it. Without any app installed, and in
+// tests (an app's tests set up their own sources), it does nothing.
+func CheckSource(from Source, table string) {
+	if !extensions.Any() || (testing.Testing() && !checkSourcesInTests) {
+		return
+	}
+	t := reflect.TypeOf(from)
+	for t != nil && t.Kind() == reflect.Pointer {
+		t = t.Elem()
+	}
+	if t != nil && t.Name() != "" && strings.HasPrefix(t.PkgPath(), basePrefix) {
+		return
+	}
+	panic(apperrors.RecordSourceApp(table))
 }
 
 // ChangedExcept reports whether a stored field other than those in allowed differs from its old

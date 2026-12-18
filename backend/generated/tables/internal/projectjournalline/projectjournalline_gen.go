@@ -1144,6 +1144,7 @@ func (t *ProjectJournalLine) XRec() *ProjectJournalLine {
 // NewProjectJournalLine returns a Project_Journal_Line record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewProjectJournalLine(from tables.Source) *ProjectJournalLine {
+	tables.CheckSource(from, ProjectJournalLineTableName)
 	rec := &ProjectJournalLine{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

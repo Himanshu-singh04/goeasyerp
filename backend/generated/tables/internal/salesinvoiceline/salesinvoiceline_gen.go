@@ -1129,6 +1129,7 @@ func (t *SalesInvoiceLine) XRec() *SalesInvoiceLine {
 // NewSalesInvoiceLine returns a Sales_Invoice_Line record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewSalesInvoiceLine(from tables.Source) *SalesInvoiceLine {
+	tables.CheckSource(from, SalesInvoiceLineTableName)
 	rec := &SalesInvoiceLine{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

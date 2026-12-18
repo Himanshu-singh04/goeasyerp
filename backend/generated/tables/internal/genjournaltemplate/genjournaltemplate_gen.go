@@ -737,6 +737,7 @@ func (t *GenJournalTemplate) XRec() *GenJournalTemplate {
 // NewGenJournalTemplate returns a Gen_Journal_Template record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewGenJournalTemplate(from tables.Source) *GenJournalTemplate {
+	tables.CheckSource(from, GenJournalTemplateTableName)
 	rec := &GenJournalTemplate{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

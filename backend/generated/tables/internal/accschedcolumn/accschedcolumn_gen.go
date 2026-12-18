@@ -818,6 +818,7 @@ func (t *AccSchedColumn) XRec() *AccSchedColumn {
 // NewAccSchedColumn returns a Acc_Sched_Column record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewAccSchedColumn(from tables.Source) *AccSchedColumn {
+	tables.CheckSource(from, AccSchedColumnTableName)
 	rec := &AccSchedColumn{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

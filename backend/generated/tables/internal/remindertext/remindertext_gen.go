@@ -613,6 +613,7 @@ func (t *ReminderText) XRec() *ReminderText {
 // NewReminderText returns a Reminder_Text record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewReminderText(from tables.Source) *ReminderText {
+	tables.CheckSource(from, ReminderTextTableName)
 	rec := &ReminderText{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

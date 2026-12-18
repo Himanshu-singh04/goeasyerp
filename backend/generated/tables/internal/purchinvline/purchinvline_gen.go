@@ -1180,6 +1180,7 @@ func (t *PurchInvLine) XRec() *PurchInvLine {
 // NewPurchInvLine returns a Purch_Inv_Line record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewPurchInvLine(from tables.Source) *PurchInvLine {
+	tables.CheckSource(from, PurchInvLineTableName)
 	rec := &PurchInvLine{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

@@ -648,6 +648,7 @@ func (t *BulkDeleteLog) XRec() *BulkDeleteLog {
 // NewBulkDeleteLog returns a Bulk_Delete_Log record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewBulkDeleteLog(from tables.Source) *BulkDeleteLog {
+	tables.CheckSource(from, BulkDeleteLogTableName)
 	rec := &BulkDeleteLog{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

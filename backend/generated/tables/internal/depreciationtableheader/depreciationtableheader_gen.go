@@ -620,6 +620,7 @@ func (t *DepreciationTableHeader) XRec() *DepreciationTableHeader {
 // NewDepreciationTableHeader returns a Depreciation_Table_Header record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewDepreciationTableHeader(from tables.Source) *DepreciationTableHeader {
+	tables.CheckSource(from, DepreciationTableHeaderTableName)
 	rec := &DepreciationTableHeader{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

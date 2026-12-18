@@ -561,6 +561,7 @@ func (t *TransportMethod) XRec() *TransportMethod {
 // NewTransportMethod returns a Transport_Method record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewTransportMethod(from tables.Source) *TransportMethod {
+	tables.CheckSource(from, TransportMethodTableName)
 	rec := &TransportMethod{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

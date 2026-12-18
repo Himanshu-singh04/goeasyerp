@@ -695,6 +695,7 @@ func (t *GeneralPostingSetup) XRec() *GeneralPostingSetup {
 // NewGeneralPostingSetup returns a General_Posting_Setup record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewGeneralPostingSetup(from tables.Source) *GeneralPostingSetup {
+	tables.CheckSource(from, GeneralPostingSetupTableName)
 	rec := &GeneralPostingSetup{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

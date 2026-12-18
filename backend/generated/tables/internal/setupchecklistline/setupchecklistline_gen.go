@@ -685,6 +685,7 @@ func (t *SetupChecklistLine) XRec() *SetupChecklistLine {
 // NewSetupChecklistLine returns a Setup_Checklist_Line record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewSetupChecklistLine(from tables.Source) *SetupChecklistLine {
+	tables.CheckSource(from, SetupChecklistLineTableName)
 	rec := &SetupChecklistLine{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

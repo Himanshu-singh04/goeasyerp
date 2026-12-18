@@ -561,6 +561,7 @@ func (t *CustomerDiscountGroup) XRec() *CustomerDiscountGroup {
 // NewCustomerDiscountGroup returns a Customer_Discount_Group record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewCustomerDiscountGroup(from tables.Source) *CustomerDiscountGroup {
+	tables.CheckSource(from, CustomerDiscountGroupTableName)
 	rec := &CustomerDiscountGroup{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

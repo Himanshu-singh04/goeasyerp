@@ -693,6 +693,7 @@ func (t *SourceCodeSetup) IsSetupTable() bool {
 // and company of another record (from, e.g. the record a trigger works on) — a blank one, with
 // the definition's defaults, when it does not exist yet
 func GetSourceCodeSetup(from tables.Source) *SourceCodeSetup {
+	tables.CheckSource(from, SourceCodeSetupTableName)
 	setup := &SourceCodeSetup{}
 	setup.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	if !setup.Get("") {
@@ -939,6 +940,7 @@ func (t *SourceCodeSetup) XRec() *SourceCodeSetup {
 // NewSourceCodeSetup returns a Source_Code_Setup record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewSourceCodeSetup(from tables.Source) *SourceCodeSetup {
+	tables.CheckSource(from, SourceCodeSetupTableName)
 	rec := &SourceCodeSetup{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

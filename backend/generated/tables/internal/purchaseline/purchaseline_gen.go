@@ -1432,6 +1432,7 @@ func (t *PurchaseLine) XRec() *PurchaseLine {
 // NewPurchaseLine returns a Purchase_Line record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewPurchaseLine(from tables.Source) *PurchaseLine {
+	tables.CheckSource(from, PurchaseLineTableName)
 	rec := &PurchaseLine{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

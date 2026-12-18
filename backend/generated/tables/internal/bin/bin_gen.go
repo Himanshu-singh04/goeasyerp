@@ -567,6 +567,7 @@ func (t *Bin) XRec() *Bin {
 // NewBin returns a Bin record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewBin(from tables.Source) *Bin {
+	tables.CheckSource(from, BinTableName)
 	rec := &Bin{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

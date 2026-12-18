@@ -561,6 +561,7 @@ func (t *TransactionSpecification) XRec() *TransactionSpecification {
 // NewTransactionSpecification returns a Transaction_Specification record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewTransactionSpecification(from tables.Source) *TransactionSpecification {
+	tables.CheckSource(from, TransactionSpecificationTableName)
 	rec := &TransactionSpecification{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

@@ -705,6 +705,7 @@ func (t *TaxJurisdiction) XRec() *TaxJurisdiction {
 // NewTaxJurisdiction returns a Tax_Jurisdiction record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewTaxJurisdiction(from tables.Source) *TaxJurisdiction {
+	tables.CheckSource(from, TaxJurisdictionTableName)
 	rec := &TaxJurisdiction{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

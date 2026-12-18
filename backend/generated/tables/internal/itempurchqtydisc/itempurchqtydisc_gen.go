@@ -584,6 +584,7 @@ func (t *ItemPurchQtyDisc) XRec() *ItemPurchQtyDisc {
 // NewItemPurchQtyDisc returns a Item_Purch_Qty_Disc record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewItemPurchQtyDisc(from tables.Source) *ItemPurchQtyDisc {
+	tables.CheckSource(from, ItemPurchQtyDiscTableName)
 	rec := &ItemPurchQtyDisc{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

@@ -578,6 +578,7 @@ func (t *UnitOfMeasureTranslation) XRec() *UnitOfMeasureTranslation {
 // NewUnitOfMeasureTranslation returns a Unit_of_Measure_Translation record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewUnitOfMeasureTranslation(from tables.Source) *UnitOfMeasureTranslation {
+	tables.CheckSource(from, UnitOfMeasureTranslationTableName)
 	rec := &UnitOfMeasureTranslation{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

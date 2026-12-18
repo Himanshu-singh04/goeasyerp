@@ -1108,6 +1108,7 @@ func (t *SalesCrMemoLine) XRec() *SalesCrMemoLine {
 // NewSalesCrMemoLine returns a Sales_Cr_Memo_Line record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewSalesCrMemoLine(from tables.Source) *SalesCrMemoLine {
+	tables.CheckSource(from, SalesCrMemoLineTableName)
 	rec := &SalesCrMemoLine{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

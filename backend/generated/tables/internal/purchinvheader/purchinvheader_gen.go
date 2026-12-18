@@ -1234,6 +1234,7 @@ func (t *PurchInvHeader) XRec() *PurchInvHeader {
 // NewPurchInvHeader returns a Purch_Inv_Header record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewPurchInvHeader(from tables.Source) *PurchInvHeader {
+	tables.CheckSource(from, PurchInvHeaderTableName)
 	rec := &PurchInvHeader{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

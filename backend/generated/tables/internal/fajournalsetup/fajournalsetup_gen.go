@@ -617,6 +617,7 @@ func (t *FAJournalSetup) XRec() *FAJournalSetup {
 // NewFAJournalSetup returns a FA_Journal_Setup record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewFAJournalSetup(from tables.Source) *FAJournalSetup {
+	tables.CheckSource(from, FAJournalSetupTableName)
 	rec := &FAJournalSetup{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

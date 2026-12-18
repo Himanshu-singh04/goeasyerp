@@ -678,6 +678,7 @@ func (t *ExchRateAdjmtReg) XRec() *ExchRateAdjmtReg {
 // NewExchRateAdjmtReg returns a Exch_Rate_Adjmt_Reg record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewExchRateAdjmtReg(from tables.Source) *ExchRateAdjmtReg {
+	tables.CheckSource(from, ExchRateAdjmtRegTableName)
 	rec := &ExchRateAdjmtReg{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

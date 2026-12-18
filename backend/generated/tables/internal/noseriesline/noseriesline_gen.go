@@ -629,6 +629,7 @@ func (t *NoSeriesLine) XRec() *NoSeriesLine {
 // NewNoSeriesLine returns a No_Series_Line record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewNoSeriesLine(from tables.Source) *NoSeriesLine {
+	tables.CheckSource(from, NoSeriesLineTableName)
 	rec := &NoSeriesLine{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

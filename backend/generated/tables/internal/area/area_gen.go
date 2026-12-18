@@ -553,6 +553,7 @@ func (t *Area) XRec() *Area {
 // NewArea returns a Area record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewArea(from tables.Source) *Area {
+	tables.CheckSource(from, AreaTableName)
 	rec := &Area{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

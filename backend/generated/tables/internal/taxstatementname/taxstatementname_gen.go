@@ -580,6 +580,7 @@ func (t *TaxStatementName) XRec() *TaxStatementName {
 // NewTaxStatementName returns a Tax_Statement_Name record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewTaxStatementName(from tables.Source) *TaxStatementName {
+	tables.CheckSource(from, TaxStatementNameTableName)
 	rec := &TaxStatementName{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

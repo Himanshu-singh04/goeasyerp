@@ -629,6 +629,7 @@ func (t *ItemRegister) XRec() *ItemRegister {
 // NewItemRegister returns a Item_Register record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewItemRegister(from tables.Source) *ItemRegister {
+	tables.CheckSource(from, ItemRegisterTableName)
 	rec := &ItemRegister{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

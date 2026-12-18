@@ -721,6 +721,7 @@ func (t *DateComprRegister) XRec() *DateComprRegister {
 // NewDateComprRegister returns a Date_Compr_Register record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewDateComprRegister(from tables.Source) *DateComprRegister {
+	tables.CheckSource(from, DateComprRegisterTableName)
 	rec := &DateComprRegister{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

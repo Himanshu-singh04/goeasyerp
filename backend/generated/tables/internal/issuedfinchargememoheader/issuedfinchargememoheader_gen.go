@@ -911,6 +911,7 @@ func (t *IssuedFinChargeMemoHeader) XRec() *IssuedFinChargeMemoHeader {
 // NewIssuedFinChargeMemoHeader returns a Issued_Fin_Charge_Memo_Header record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewIssuedFinChargeMemoHeader(from tables.Source) *IssuedFinChargeMemoHeader {
+	tables.CheckSource(from, IssuedFinChargeMemoHeaderTableName)
 	rec := &IssuedFinChargeMemoHeader{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

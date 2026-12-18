@@ -553,6 +553,7 @@ func (t *StandardText) XRec() *StandardText {
 // NewStandardText returns a Standard_Text record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewStandardText(from tables.Source) *StandardText {
+	tables.CheckSource(from, StandardTextTableName)
 	rec := &StandardText{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

@@ -872,6 +872,7 @@ func (t *AIAgentRun) XRec() *AIAgentRun {
 // NewAIAgentRun returns a AI_Agent_Run record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewAIAgentRun(from tables.Source) *AIAgentRun {
+	tables.CheckSource(from, AIAgentRunTableName)
 	rec := &AIAgentRun{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

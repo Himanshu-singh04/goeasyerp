@@ -553,6 +553,7 @@ func (t *FALocation) XRec() *FALocation {
 // NewFALocation returns a FA_Location record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewFALocation(from tables.Source) *FALocation {
+	tables.CheckSource(from, FALocationTableName)
 	rec := &FALocation{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

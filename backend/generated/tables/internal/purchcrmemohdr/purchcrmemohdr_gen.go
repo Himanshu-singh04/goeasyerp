@@ -1234,6 +1234,7 @@ func (t *PurchCrMemoHdr) XRec() *PurchCrMemoHdr {
 // NewPurchCrMemoHdr returns a Purch_Cr_Memo_Hdr record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewPurchCrMemoHdr(from tables.Source) *PurchCrMemoHdr {
+	tables.CheckSource(from, PurchCrMemoHdrTableName)
 	rec := &PurchCrMemoHdr{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

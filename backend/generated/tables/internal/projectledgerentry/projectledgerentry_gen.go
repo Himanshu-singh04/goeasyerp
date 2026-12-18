@@ -1179,6 +1179,7 @@ func (t *ProjectLedgerEntry) XRec() *ProjectLedgerEntry {
 // NewProjectLedgerEntry returns a Project_Ledger_Entry record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewProjectLedgerEntry(from tables.Source) *ProjectLedgerEntry {
+	tables.CheckSource(from, ProjectLedgerEntryTableName)
 	rec := &ProjectLedgerEntry{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

@@ -568,6 +568,7 @@ func (t *Step) XRec() *Step {
 // NewStep returns a Step record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewStep(from tables.Source) *Step {
+	tables.CheckSource(from, StepTableName)
 	rec := &Step{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

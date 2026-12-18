@@ -673,6 +673,7 @@ func (t *GeneralLedgerSetup) IsSetupTable() bool {
 // and company of another record (from, e.g. the record a trigger works on) — a blank one, with
 // the definition's defaults, when it does not exist yet
 func GetGeneralLedgerSetup(from tables.Source) *GeneralLedgerSetup {
+	tables.CheckSource(from, GeneralLedgerSetupTableName)
 	setup := &GeneralLedgerSetup{}
 	setup.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	if !setup.Get("") {
@@ -906,6 +907,7 @@ func (t *GeneralLedgerSetup) XRec() *GeneralLedgerSetup {
 // NewGeneralLedgerSetup returns a General_Ledger_Setup record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewGeneralLedgerSetup(from tables.Source) *GeneralLedgerSetup {
+	tables.CheckSource(from, GeneralLedgerSetupTableName)
 	rec := &GeneralLedgerSetup{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

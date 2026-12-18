@@ -651,6 +651,7 @@ func (t *AppPackage) XRec() *AppPackage {
 // NewAppPackage returns a App_Package record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewAppPackage(from tables.Source) *AppPackage {
+	tables.CheckSource(from, AppPackageTableName)
 	rec := &AppPackage{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

@@ -1443,6 +1443,7 @@ func (t *FALedgerEntry) XRec() *FALedgerEntry {
 // NewFALedgerEntry returns a FA_Ledger_Entry record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewFALedgerEntry(from tables.Source) *FALedgerEntry {
+	tables.CheckSource(from, FALedgerEntryTableName)
 	rec := &FALedgerEntry{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

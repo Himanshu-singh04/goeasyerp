@@ -627,6 +627,7 @@ func (t *AISkill) XRec() *AISkill {
 // NewAISkill returns a AI_Skill record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewAISkill(from tables.Source) *AISkill {
+	tables.CheckSource(from, AISkillTableName)
 	rec := &AISkill{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

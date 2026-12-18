@@ -844,6 +844,7 @@ func (t *IntrastatJnlLine) XRec() *IntrastatJnlLine {
 // NewIntrastatJnlLine returns a Intrastat_Jnl_Line record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewIntrastatJnlLine(from tables.Source) *IntrastatJnlLine {
+	tables.CheckSource(from, IntrastatJnlLineTableName)
 	rec := &IntrastatJnlLine{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

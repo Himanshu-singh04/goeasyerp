@@ -567,6 +567,7 @@ func (t *FAReclassJournalTemplate) XRec() *FAReclassJournalTemplate {
 // NewFAReclassJournalTemplate returns a FA_Reclass_Journal_Template record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewFAReclassJournalTemplate(from tables.Source) *FAReclassJournalTemplate {
+	tables.CheckSource(from, FAReclassJournalTemplateTableName)
 	rec := &FAReclassJournalTemplate{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

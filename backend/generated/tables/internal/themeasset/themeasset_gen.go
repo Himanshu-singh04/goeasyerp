@@ -595,6 +595,7 @@ func (t *ThemeAsset) XRec() *ThemeAsset {
 // NewThemeAsset returns a Theme_Asset record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewThemeAsset(from tables.Source) *ThemeAsset {
+	tables.CheckSource(from, ThemeAssetTableName)
 	rec := &ThemeAsset{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

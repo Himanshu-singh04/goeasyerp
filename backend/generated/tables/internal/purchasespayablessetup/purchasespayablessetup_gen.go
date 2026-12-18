@@ -564,6 +564,7 @@ func (t *PurchasesPayablesSetup) IsSetupTable() bool {
 // and company of another record (from, e.g. the record a trigger works on) — a blank one, with
 // the definition's defaults, when it does not exist yet
 func GetPurchasesPayablesSetup(from tables.Source) *PurchasesPayablesSetup {
+	tables.CheckSource(from, PurchasesPayablesSetupTableName)
 	setup := &PurchasesPayablesSetup{}
 	setup.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	if !setup.Get("") {
@@ -772,6 +773,7 @@ func (t *PurchasesPayablesSetup) XRec() *PurchasesPayablesSetup {
 // NewPurchasesPayablesSetup returns a Purchases_Payables_Setup record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewPurchasesPayablesSetup(from tables.Source) *PurchasesPayablesSetup {
+	tables.CheckSource(from, PurchasesPayablesSetupTableName)
 	rec := &PurchasesPayablesSetup{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

@@ -671,6 +671,7 @@ func (t *AIProvider) XRec() *AIProvider {
 // NewAIProvider returns a AI_Provider record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewAIProvider(from tables.Source) *AIProvider {
+	tables.CheckSource(from, AIProviderTableName)
 	rec := &AIProvider{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

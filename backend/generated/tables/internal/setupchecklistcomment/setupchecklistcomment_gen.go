@@ -584,6 +584,7 @@ func (t *SetupChecklistComment) XRec() *SetupChecklistComment {
 // NewSetupChecklistComment returns a Setup_Checklist_Comment record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewSetupChecklistComment(from tables.Source) *SetupChecklistComment {
+	tables.CheckSource(from, SetupChecklistCommentTableName)
 	rec := &SetupChecklistComment{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

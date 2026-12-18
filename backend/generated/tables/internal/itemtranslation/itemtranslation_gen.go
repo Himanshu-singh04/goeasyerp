@@ -593,6 +593,7 @@ func (t *ItemTranslation) XRec() *ItemTranslation {
 // NewItemTranslation returns a Item_Translation record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewItemTranslation(from tables.Source) *ItemTranslation {
+	tables.CheckSource(from, ItemTranslationTableName)
 	rec := &ItemTranslation{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

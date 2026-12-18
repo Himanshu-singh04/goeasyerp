@@ -627,6 +627,7 @@ func (t *ReminderCommentLine) XRec() *ReminderCommentLine {
 // NewReminderCommentLine returns a Reminder_Comment_Line record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewReminderCommentLine(from tables.Source) *ReminderCommentLine {
+	tables.CheckSource(from, ReminderCommentLineTableName)
 	rec := &ReminderCommentLine{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

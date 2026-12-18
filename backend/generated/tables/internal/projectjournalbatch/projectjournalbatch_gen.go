@@ -602,6 +602,7 @@ func (t *ProjectJournalBatch) XRec() *ProjectJournalBatch {
 // NewProjectJournalBatch returns a Project_Journal_Batch record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewProjectJournalBatch(from tables.Source) *ProjectJournalBatch {
+	tables.CheckSource(from, ProjectJournalBatchTableName)
 	rec := &ProjectJournalBatch{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

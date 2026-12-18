@@ -553,6 +553,7 @@ func (t *PostCode) XRec() *PostCode {
 // NewPostCode returns a Post_Code record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewPostCode(from tables.Source) *PostCode {
+	tables.CheckSource(from, PostCodeTableName)
 	rec := &PostCode{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

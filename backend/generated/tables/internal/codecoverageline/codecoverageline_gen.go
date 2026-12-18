@@ -669,6 +669,7 @@ func (t *CodeCoverageLine) XRec() *CodeCoverageLine {
 // NewCodeCoverageLine returns a Code_Coverage_Line record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewCodeCoverageLine(from tables.Source) *CodeCoverageLine {
+	tables.CheckSource(from, CodeCoverageLineTableName)
 	rec := &CodeCoverageLine{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

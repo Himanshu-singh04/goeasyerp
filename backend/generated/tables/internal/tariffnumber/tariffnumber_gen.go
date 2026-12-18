@@ -559,6 +559,7 @@ func (t *TariffNumber) XRec() *TariffNumber {
 // NewTariffNumber returns a Tariff_Number record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewTariffNumber(from tables.Source) *TariffNumber {
+	tables.CheckSource(from, TariffNumberTableName)
 	rec := &TariffNumber{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

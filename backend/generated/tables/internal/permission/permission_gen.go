@@ -671,6 +671,7 @@ func (t *Permission) XRec() *Permission {
 // NewPermission returns a Permission record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewPermission(from tables.Source) *Permission {
+	tables.CheckSource(from, PermissionTableName)
 	rec := &Permission{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

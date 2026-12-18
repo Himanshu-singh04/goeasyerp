@@ -841,6 +841,7 @@ func (t *FixedAsset) XRec() *FixedAsset {
 // NewFixedAsset returns a Fixed_Asset record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewFixedAsset(from tables.Source) *FixedAsset {
+	tables.CheckSource(from, FixedAssetTableName)
 	rec := &FixedAsset{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

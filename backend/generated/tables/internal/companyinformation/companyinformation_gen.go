@@ -639,6 +639,7 @@ func (t *CompanyInformation) IsSetupTable() bool {
 // and company of another record (from, e.g. the record a trigger works on) — a blank one, with
 // the definition's defaults, when it does not exist yet
 func GetCompanyInformation(from tables.Source) *CompanyInformation {
+	tables.CheckSource(from, CompanyInformationTableName)
 	setup := &CompanyInformation{}
 	setup.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	if !setup.Get("") {
@@ -871,6 +872,7 @@ func (t *CompanyInformation) XRec() *CompanyInformation {
 // NewCompanyInformation returns a Company_Information record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewCompanyInformation(from tables.Source) *CompanyInformation {
+	tables.CheckSource(from, CompanyInformationTableName)
 	rec := &CompanyInformation{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

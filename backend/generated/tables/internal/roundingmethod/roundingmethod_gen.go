@@ -632,6 +632,7 @@ func (t *RoundingMethod) XRec() *RoundingMethod {
 // NewRoundingMethod returns a Rounding_Method record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewRoundingMethod(from tables.Source) *RoundingMethod {
+	tables.CheckSource(from, RoundingMethodTableName)
 	rec := &RoundingMethod{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

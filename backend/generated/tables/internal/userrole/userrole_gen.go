@@ -582,6 +582,7 @@ func (t *UserRole) XRec() *UserRole {
 // NewUserRole returns a User_Role record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewUserRole(from tables.Source) *UserRole {
+	tables.CheckSource(from, UserRoleTableName)
 	rec := &UserRole{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

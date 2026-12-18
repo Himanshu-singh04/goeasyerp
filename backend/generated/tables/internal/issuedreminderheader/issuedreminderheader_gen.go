@@ -926,6 +926,7 @@ func (t *IssuedReminderHeader) XRec() *IssuedReminderHeader {
 // NewIssuedReminderHeader returns a Issued_Reminder_Header record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewIssuedReminderHeader(from tables.Source) *IssuedReminderHeader {
+	tables.CheckSource(from, IssuedReminderHeaderTableName)
 	rec := &IssuedReminderHeader{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

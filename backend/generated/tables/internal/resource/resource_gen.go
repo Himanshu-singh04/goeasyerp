@@ -980,6 +980,7 @@ func (t *Resource) XRec() *Resource {
 // NewResource returns a Resource record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewResource(from tables.Source) *Resource {
+	tables.CheckSource(from, ResourceTableName)
 	rec := &Resource{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

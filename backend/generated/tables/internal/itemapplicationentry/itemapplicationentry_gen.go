@@ -773,6 +773,7 @@ func (t *ItemApplicationEntry) XRec() *ItemApplicationEntry {
 // NewItemApplicationEntry returns a Item_Application_Entry record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewItemApplicationEntry(from tables.Source) *ItemApplicationEntry {
+	tables.CheckSource(from, ItemApplicationEntryTableName)
 	rec := &ItemApplicationEntry{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

@@ -733,6 +733,7 @@ func (t *SecurityEvent) XRec() *SecurityEvent {
 // NewSecurityEvent returns a Security_Event record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewSecurityEvent(from tables.Source) *SecurityEvent {
+	tables.CheckSource(from, SecurityEventTableName)
 	rec := &SecurityEvent{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

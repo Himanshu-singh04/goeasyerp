@@ -869,6 +869,7 @@ func (t *PhysInventoryLedgerEntry) XRec() *PhysInventoryLedgerEntry {
 // NewPhysInventoryLedgerEntry returns a Phys_Inventory_Ledger_Entry record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewPhysInventoryLedgerEntry(from tables.Source) *PhysInventoryLedgerEntry {
+	tables.CheckSource(from, PhysInventoryLedgerEntryTableName)
 	rec := &PhysInventoryLedgerEntry{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

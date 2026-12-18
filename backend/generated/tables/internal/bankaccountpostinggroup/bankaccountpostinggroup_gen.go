@@ -561,6 +561,7 @@ func (t *BankAccountPostingGroup) XRec() *BankAccountPostingGroup {
 // NewBankAccountPostingGroup returns a Bank_Account_Posting_Group record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewBankAccountPostingGroup(from tables.Source) *BankAccountPostingGroup {
+	tables.CheckSource(from, BankAccountPostingGroupTableName)
 	rec := &BankAccountPostingGroup{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

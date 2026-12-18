@@ -590,6 +590,7 @@ func (t *CustInvoiceDisc) XRec() *CustInvoiceDisc {
 // NewCustInvoiceDisc returns a Cust_Invoice_Disc record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewCustInvoiceDisc(from tables.Source) *CustInvoiceDisc {
+	tables.CheckSource(from, CustInvoiceDiscTableName)
 	rec := &CustInvoiceDisc{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

@@ -710,6 +710,7 @@ func (t *ExtendedTextHeader) XRec() *ExtendedTextHeader {
 // NewExtendedTextHeader returns a Extended_Text_Header record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewExtendedTextHeader(from tables.Source) *ExtendedTextHeader {
+	tables.CheckSource(from, ExtendedTextHeaderTableName)
 	rec := &ExtendedTextHeader{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

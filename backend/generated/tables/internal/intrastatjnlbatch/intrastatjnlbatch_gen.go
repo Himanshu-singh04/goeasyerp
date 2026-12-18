@@ -605,6 +605,7 @@ func (t *IntrastatJnlBatch) XRec() *IntrastatJnlBatch {
 // NewIntrastatJnlBatch returns a Intrastat_Jnl_Batch record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewIntrastatJnlBatch(from tables.Source) *IntrastatJnlBatch {
+	tables.CheckSource(from, IntrastatJnlBatchTableName)
 	rec := &IntrastatJnlBatch{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

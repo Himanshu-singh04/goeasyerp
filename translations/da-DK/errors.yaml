@@ -50,6 +50,7 @@ errors:
   ERR_INCONSISTENT: "Transaktionen kan ikke gennemføres, fordi den ville efterlade uoverensstemmelser i: %1. Intet blev gemt."
   ERR_POSTED_TABLE: "%1 skrives kun ved bogføring: posterne kan ikke indtastes, slettes eller omdøbes."
   ERR_POSTED_TABLE_APP: "En udvidelsesapp kan ikke selv skrive %1: posterne skrives ved bogføring, og en app bogfører gennem basisapplikationens bogføringsrutiner. Kun de felter, brugerne må ændre, kan ændres."
+  ERR_RECORD_SOURCE_APP: "En udvidelsesapp kan ikke åbne %1 fra en egen postkilde: poster åbnes i virksomheden for den post, kørsel eller hændelse, appen fik."
   ERR_NOT_IN_TRANSACTION: "%1 kan kun bogføres i en databasetransaktion, så en bogføring, der afvises, ikke efterlader noget."
   ERR_PROTECTED_TABLE: "Du har ikke tilladelse til at ændre %1."
   ERR_GL_NOT_BALANCED: "Transaktionen kan ikke gennemføres, fordi finansposterne ikke balancerer: bilag %1 den %2 afviger med %3. Intet blev gemt."

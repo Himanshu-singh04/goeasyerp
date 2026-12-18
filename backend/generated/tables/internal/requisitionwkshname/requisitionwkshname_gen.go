@@ -575,6 +575,7 @@ func (t *RequisitionWkshName) XRec() *RequisitionWkshName {
 // NewRequisitionWkshName returns a Requisition_Wksh_Name record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewRequisitionWkshName(from tables.Source) *RequisitionWkshName {
+	tables.CheckSource(from, RequisitionWkshNameTableName)
 	rec := &RequisitionWkshName{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

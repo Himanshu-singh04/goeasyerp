@@ -582,6 +582,7 @@ func (t *ReminderTerms) XRec() *ReminderTerms {
 // NewReminderTerms returns a Reminder_Terms record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewReminderTerms(from tables.Source) *ReminderTerms {
+	tables.CheckSource(from, ReminderTermsTableName)
 	rec := &ReminderTerms{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

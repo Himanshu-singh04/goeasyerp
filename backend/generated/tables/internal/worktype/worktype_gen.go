@@ -562,6 +562,7 @@ func (t *WorkType) XRec() *WorkType {
 // NewWorkType returns a Work_Type record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewWorkType(from tables.Source) *WorkType {
+	tables.CheckSource(from, WorkTypeTableName)
 	rec := &WorkType{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

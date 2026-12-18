@@ -579,6 +579,7 @@ func (t *ReqWkshTemplate) XRec() *ReqWkshTemplate {
 // NewReqWkshTemplate returns a Req_Wksh_Template record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewReqWkshTemplate(from tables.Source) *ReqWkshTemplate {
+	tables.CheckSource(from, ReqWkshTemplateTableName)
 	rec := &ReqWkshTemplate{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

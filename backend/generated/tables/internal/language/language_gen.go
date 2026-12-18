@@ -562,6 +562,7 @@ func (t *Language) XRec() *Language {
 // NewLanguage returns a Language record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewLanguage(from tables.Source) *Language {
+	tables.CheckSource(from, LanguageTableName)
 	rec := &Language{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

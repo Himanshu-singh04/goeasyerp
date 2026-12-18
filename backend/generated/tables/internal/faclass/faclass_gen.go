@@ -553,6 +553,7 @@ func (t *FAClass) XRec() *FAClass {
 // NewFAClass returns a FA_Class record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewFAClass(from tables.Source) *FAClass {
+	tables.CheckSource(from, FAClassTableName)
 	rec := &FAClass{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

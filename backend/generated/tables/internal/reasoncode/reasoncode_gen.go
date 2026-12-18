@@ -553,6 +553,7 @@ func (t *ReasonCode) XRec() *ReasonCode {
 // NewReasonCode returns a Reason_Code record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewReasonCode(from tables.Source) *ReasonCode {
+	tables.CheckSource(from, ReasonCodeTableName)
 	rec := &ReasonCode{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

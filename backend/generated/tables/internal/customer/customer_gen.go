@@ -1345,6 +1345,7 @@ func (t *Customer) XRec() *Customer {
 // NewCustomer returns a Customer record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewCustomer(from tables.Source) *Customer {
+	tables.CheckSource(from, CustomerTableName)
 	rec := &Customer{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

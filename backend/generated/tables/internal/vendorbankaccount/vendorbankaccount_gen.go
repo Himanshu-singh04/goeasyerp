@@ -746,6 +746,7 @@ func (t *VendorBankAccount) XRec() *VendorBankAccount {
 // NewVendorBankAccount returns a Vendor_Bank_Account record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewVendorBankAccount(from tables.Source) *VendorBankAccount {
+	tables.CheckSource(from, VendorBankAccountTableName)
 	rec := &VendorBankAccount{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

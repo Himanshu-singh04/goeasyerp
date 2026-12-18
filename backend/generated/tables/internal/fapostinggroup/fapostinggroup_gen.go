@@ -880,6 +880,7 @@ func (t *FAPostingGroup) XRec() *FAPostingGroup {
 // NewFAPostingGroup returns a FA_Posting_Group record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewFAPostingGroup(from tables.Source) *FAPostingGroup {
+	tables.CheckSource(from, FAPostingGroupTableName)
 	rec := &FAPostingGroup{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

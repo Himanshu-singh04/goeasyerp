@@ -455,6 +455,7 @@ func (t *SMTPSetup) IsSetupTable() bool {
 // and company of another record (from, e.g. the record a trigger works on) — a blank one, with
 // the definition's defaults, when it does not exist yet
 func GetSMTPSetup(from tables.Source) *SMTPSetup {
+	tables.CheckSource(from, SMTPSetupTableName)
 	setup := &SMTPSetup{}
 	setup.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	if !setup.Get("") {
@@ -625,6 +626,7 @@ func (t *SMTPSetup) XRec() *SMTPSetup {
 // NewSMTPSetup returns a SMTP_Setup record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewSMTPSetup(from tables.Source) *SMTPSetup {
+	tables.CheckSource(from, SMTPSetupTableName)
 	rec := &SMTPSetup{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

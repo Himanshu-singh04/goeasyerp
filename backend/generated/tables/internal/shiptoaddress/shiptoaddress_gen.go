@@ -758,6 +758,7 @@ func (t *ShipToAddress) XRec() *ShipToAddress {
 // NewShipToAddress returns a Ship_to_Address record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewShipToAddress(from tables.Source) *ShipToAddress {
+	tables.CheckSource(from, ShipToAddressTableName)
 	rec := &ShipToAddress{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

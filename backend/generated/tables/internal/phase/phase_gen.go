@@ -568,6 +568,7 @@ func (t *Phase) XRec() *Phase {
 // NewPhase returns a Phase record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewPhase(from tables.Source) *Phase {
+	tables.CheckSource(from, PhaseTableName)
 	rec := &Phase{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

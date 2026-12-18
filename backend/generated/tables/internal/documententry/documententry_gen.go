@@ -624,6 +624,7 @@ func (t *DocumentEntry) XRec() *DocumentEntry {
 // NewDocumentEntry returns a Document_Entry record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewDocumentEntry(from tables.Source) *DocumentEntry {
+	tables.CheckSource(from, DocumentEntryTableName)
 	rec := &DocumentEntry{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

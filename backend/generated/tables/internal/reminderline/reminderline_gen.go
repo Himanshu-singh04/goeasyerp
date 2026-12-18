@@ -805,6 +805,7 @@ func (t *ReminderLine) XRec() *ReminderLine {
 // NewReminderLine returns a Reminder_Line record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewReminderLine(from tables.Source) *ReminderLine {
+	tables.CheckSource(from, ReminderLineTableName)
 	rec := &ReminderLine{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

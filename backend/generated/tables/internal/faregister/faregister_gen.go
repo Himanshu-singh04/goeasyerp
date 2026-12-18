@@ -681,6 +681,7 @@ func (t *FARegister) XRec() *FARegister {
 // NewFARegister returns a FA_Register record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewFARegister(from tables.Source) *FARegister {
+	tables.CheckSource(from, FARegisterTableName)
 	rec := &FARegister{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

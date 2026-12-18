@@ -580,6 +580,7 @@ func (t *PriceGroup) XRec() *PriceGroup {
 // NewPriceGroup returns a Price_Group record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewPriceGroup(from tables.Source) *PriceGroup {
+	tables.CheckSource(from, PriceGroupTableName)
 	rec := &PriceGroup{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

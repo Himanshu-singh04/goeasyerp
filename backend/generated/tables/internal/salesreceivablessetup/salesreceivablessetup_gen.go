@@ -660,6 +660,7 @@ func (t *SalesReceivablesSetup) IsSetupTable() bool {
 // and company of another record (from, e.g. the record a trigger works on) — a blank one, with
 // the definition's defaults, when it does not exist yet
 func GetSalesReceivablesSetup(from tables.Source) *SalesReceivablesSetup {
+	tables.CheckSource(from, SalesReceivablesSetupTableName)
 	setup := &SalesReceivablesSetup{}
 	setup.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	if !setup.Get("") {
@@ -882,6 +883,7 @@ func (t *SalesReceivablesSetup) XRec() *SalesReceivablesSetup {
 // NewSalesReceivablesSetup returns a Sales_Receivables_Setup record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewSalesReceivablesSetup(from tables.Source) *SalesReceivablesSetup {
+	tables.CheckSource(from, SalesReceivablesSetupTableName)
 	rec := &SalesReceivablesSetup{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

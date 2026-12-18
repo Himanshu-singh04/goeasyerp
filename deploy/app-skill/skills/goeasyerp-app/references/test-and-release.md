@@ -79,6 +79,7 @@ go run ./tools/extmerge --core backend/definitions --extensions "$APP" --output 
 rm -r backend/definitions translations
 mv merged backend/definitions && mv merged-translations translations
 go generate ./backend/generated/tables
+go run ./cmd/app-audit -typecheck "$APP"
 go build ./...
 go test ./backend/api/handlers ./backend/business-logic/apps ./backend/foundation/apps ./cmd/api-server
 (cd "$APP" && GOWORK="$OLDPWD/go.work" CGO_ENABLED=0 go test ./... && gofmt -l .)
@@ -93,6 +94,7 @@ round start from a fresh copy. The template's CI workflow runs the same steps on
 | the merge names a page, section, field or menu | the `after:`/`in:`/`extends` name is not the base's |
 | `rec.Lx_… undefined` | not merged and generated, or the field name is misspelled |
 | REFUSED [import] / [name] | see "What an app may not use" in business-logic.md |
+| REFUSED [api] / [record-source] / [go-statement] | the type check: see "What an app may not use" in business-logic.md |
 | a test hangs | a posting, or code that writes inside a `FindSet` loop, outside a transaction |
 | the server stops at start naming a method | a trigger name the table does not have |
 

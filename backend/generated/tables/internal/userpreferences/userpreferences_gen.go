@@ -593,6 +593,7 @@ func (t *UserPreferences) XRec() *UserPreferences {
 // NewUserPreferences returns a User_Preferences record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewUserPreferences(from tables.Source) *UserPreferences {
+	tables.CheckSource(from, UserPreferencesTableName)
 	rec := &UserPreferences{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

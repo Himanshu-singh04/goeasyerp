@@ -553,6 +553,7 @@ func (t *SourceCode) XRec() *SourceCode {
 // NewSourceCode returns a Source_Code record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewSourceCode(from tables.Source) *SourceCode {
+	tables.CheckSource(from, SourceCodeTableName)
 	rec := &SourceCode{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

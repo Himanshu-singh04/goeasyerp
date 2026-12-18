@@ -656,6 +656,7 @@ func (t *APIEndpoint) XRec() *APIEndpoint {
 // NewAPIEndpoint returns a API_Endpoint record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewAPIEndpoint(from tables.Source) *APIEndpoint {
+	tables.CheckSource(from, APIEndpointTableName)
 	rec := &APIEndpoint{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

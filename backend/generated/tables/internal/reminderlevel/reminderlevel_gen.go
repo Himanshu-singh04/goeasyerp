@@ -602,6 +602,7 @@ func (t *ReminderLevel) XRec() *ReminderLevel {
 // NewReminderLevel returns a Reminder_Level record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewReminderLevel(from tables.Source) *ReminderLevel {
+	tables.CheckSource(from, ReminderLevelTableName)
 	rec := &ReminderLevel{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

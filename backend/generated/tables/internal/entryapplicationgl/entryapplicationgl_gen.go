@@ -609,6 +609,7 @@ func (t *EntryApplicationGL) XRec() *EntryApplicationGL {
 // NewEntryApplicationGL returns a Entry_Application_GL record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewEntryApplicationGL(from tables.Source) *EntryApplicationGL {
+	tables.CheckSource(from, EntryApplicationGLTableName)
 	rec := &EntryApplicationGL{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

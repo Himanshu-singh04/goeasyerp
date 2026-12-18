@@ -606,6 +606,7 @@ func (t *BankAccountStatement) XRec() *BankAccountStatement {
 // NewBankAccountStatement returns a Bank_Account_Statement record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewBankAccountStatement(from tables.Source) *BankAccountStatement {
+	tables.CheckSource(from, BankAccountStatementTableName)
 	rec := &BankAccountStatement{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

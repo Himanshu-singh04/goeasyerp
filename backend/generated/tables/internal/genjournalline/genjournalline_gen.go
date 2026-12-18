@@ -1813,6 +1813,7 @@ func (t *GenJournalLine) XRec() *GenJournalLine {
 // NewGenJournalLine returns a Gen_Journal_Line record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewGenJournalLine(from tables.Source) *GenJournalLine {
+	tables.CheckSource(from, GenJournalLineTableName)
 	rec := &GenJournalLine{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

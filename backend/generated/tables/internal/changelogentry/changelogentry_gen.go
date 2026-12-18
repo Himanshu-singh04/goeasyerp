@@ -734,6 +734,7 @@ func (t *ChangeLogEntry) XRec() *ChangeLogEntry {
 // NewChangeLogEntry returns a Change_Log_Entry record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewChangeLogEntry(from tables.Source) *ChangeLogEntry {
+	tables.CheckSource(from, ChangeLogEntryTableName)
 	rec := &ChangeLogEntry{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

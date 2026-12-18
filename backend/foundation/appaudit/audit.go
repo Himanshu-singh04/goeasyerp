@@ -276,33 +276,46 @@ func auditGoFile(r *Report, name string, src []byte, mod goMod) {
 				r.add(Finding{Rule: RuleForbidden, File: name, Line: fset.Position(fn.Name.Pos()).Line, Key: fn.Name.Name, Detail: reason})
 			}
 		}
-		if assign, ok := n.(*ast.AssignStmt); ok {
-			for _, lhs := range assign.Lhs {
-				target, ok := lhs.(*ast.SelectorExpr)
-				if !ok {
-					continue
-				}
-				pkg, ok := target.X.(*ast.Ident)
-				if ok && imported[pkg.Name] {
-					r.add(Finding{Rule: RuleAssign, File: name, Line: fset.Position(target.Pos()).Line, Key: pkg.Name + "." + target.Sel.Name,
-						Detail: "an app may not change another package's variables (it would take over the base's behaviour)"})
+		if iface, ok := n.(*ast.InterfaceType); ok {
+			for _, m := range iface.Methods.List {
+				for _, mname := range m.Names {
+					if reason, forbidden := forbiddenMethods[mname.Name]; forbidden {
+						r.add(Finding{Rule: RuleForbidden, File: name, Line: fset.Position(mname.Pos()).Line, Key: mname.Name, Detail: reason})
+					}
 				}
 			}
 		}
-		if inc, ok := n.(*ast.IncDecStmt); ok {
-			if target, ok := inc.X.(*ast.SelectorExpr); ok {
-				if pkg, ok := target.X.(*ast.Ident); ok && imported[pkg.Name] {
-					r.add(Finding{Rule: RuleAssign, File: name, Line: fset.Position(target.Pos()).Line, Key: pkg.Name + "." + target.Sel.Name,
-						Detail: "an app may not change another package's variables (it would take over the base's behaviour)"})
+		if goStmt, ok := n.(*ast.GoStmt); ok {
+			r.add(Finding{Rule: RuleGoStatement, File: name, Line: fset.Position(goStmt.Pos()).Line, Key: "go", Detail: goStatementDetail})
+		}
+		var written []ast.Expr
+		switch s := n.(type) {
+		case *ast.AssignStmt:
+			if s.Tok != token.DEFINE {
+				written = s.Lhs
+			}
+		case *ast.IncDecStmt:
+			written = []ast.Expr{s.X}
+		case *ast.RangeStmt:
+			if s.Tok == token.ASSIGN {
+				written = []ast.Expr{s.Key, s.Value}
+			}
+		case *ast.UnaryExpr:
+			if s.Op == token.AND {
+				written = []ast.Expr{s.X}
+			}
+		case *ast.CallExpr:
+			if id, ok := s.Fun.(*ast.Ident); ok && len(s.Args) > 0 {
+				switch id.Name {
+				case "copy", "clear", "delete", "append":
+					written = []ast.Expr{s.Args[0]}
 				}
 			}
 		}
-		if unary, ok := n.(*ast.UnaryExpr); ok && unary.Op == token.AND {
-			if target, ok := unary.X.(*ast.SelectorExpr); ok {
-				if pkg, ok := target.X.(*ast.Ident); ok && imported[pkg.Name] {
-					r.add(Finding{Rule: RuleAssign, File: name, Line: fset.Position(target.Pos()).Line, Key: pkg.Name + "." + target.Sel.Name,
-						Detail: "an app may not take the address of another package's variable (it could change it)"})
-				}
+		for _, w := range written {
+			if pkg, sel := packageRoot(w); pkg != "" && imported[pkg] {
+				r.add(Finding{Rule: RuleAssign, File: name, Line: fset.Position(w.Pos()).Line, Key: pkg + "." + sel,
+					Detail: "an app may not change another package's variables, or take their address (it would take over the base's behaviour)"})
 			}
 		}
 		sel, ok := n.(*ast.SelectorExpr)
@@ -319,6 +332,33 @@ func auditGoFile(r *Report, name string, src []byte, mod goMod) {
 		}
 		return true
 	})
+}
+
+// packageRoot: the package name and variable an expression written to belongs to — through
+// parentheses, fields, elements, slices and pointers ("" none): (pkg.X).f[i] is pkg.X
+func packageRoot(e ast.Expr) (string, string) {
+	for e != nil {
+		switch x := e.(type) {
+		case *ast.ParenExpr:
+			e = x.X
+		case *ast.IndexExpr:
+			e = x.X
+		case *ast.IndexListExpr:
+			e = x.X
+		case *ast.SliceExpr:
+			e = x.X
+		case *ast.StarExpr:
+			e = x.X
+		case *ast.SelectorExpr:
+			if pkg, ok := ast.Unparen(x.X).(*ast.Ident); ok {
+				return pkg.Name, x.Sel.Name
+			}
+			e = x.X
+		default:
+			return "", ""
+		}
+	}
+	return "", ""
 }
 
 // buildConstraint: the file's //go:build or // +build line ("" none)

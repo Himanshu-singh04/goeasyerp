@@ -13,6 +13,7 @@ import (
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/database"
 	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
+	"github.com/hansjlachmann/goeasyerp/internal/trusted/fortests"
 )
 
 func mustOK(t *testing.T, err error) {
@@ -52,6 +53,15 @@ func TestCopyTaxInfo(t *testing.T) {
 			t.Fatalf("the demo has no records of table %d", i)
 		}
 	}
+
+	// without a user who may read the other company's tables nothing is copied
+	t.Run("no user", func(t *testing.T) {
+		fortests.Strict(t)
+		copytaxsetup.CopyTaxInfo(dst, "demo", [4]bool{true, true, true, true}, nil)
+		if got := count(dst); got != [5]int{} {
+			t.Errorf("copied without a user who may read the company: %v", got)
+		}
+	})
 
 	var progressed [4]int
 	copytaxsetup.CopyTaxInfo(dst, "demo", [4]bool{true, false, true, false}, func(table, progress int) { progressed[table] = progress })

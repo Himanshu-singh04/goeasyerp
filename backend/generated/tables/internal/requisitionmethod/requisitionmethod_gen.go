@@ -661,6 +661,7 @@ func (t *RequisitionMethod) XRec() *RequisitionMethod {
 // NewRequisitionMethod returns a Requisition_Method record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewRequisitionMethod(from tables.Source) *RequisitionMethod {
+	tables.CheckSource(from, RequisitionMethodTableName)
 	rec := &RequisitionMethod{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

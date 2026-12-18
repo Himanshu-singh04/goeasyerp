@@ -581,6 +581,7 @@ func (t *CurrencyForReminderLevel) XRec() *CurrencyForReminderLevel {
 // NewCurrencyForReminderLevel returns a Currency_for_Reminder_Level record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewCurrencyForReminderLevel(from tables.Source) *CurrencyForReminderLevel {
+	tables.CheckSource(from, CurrencyForReminderLevelTableName)
 	rec := &CurrencyForReminderLevel{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

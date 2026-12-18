@@ -646,6 +646,7 @@ func (t *ResourceCost) XRec() *ResourceCost {
 // NewResourceCost returns a Resource_Cost record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewResourceCost(from tables.Source) *ResourceCost {
+	tables.CheckSource(from, ResourceCostTableName)
 	rec := &ResourceCost{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

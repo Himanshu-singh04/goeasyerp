@@ -115,6 +115,7 @@ const (
 	ErrPostedTable              ErrorCode = "ERR_POSTED_TABLE"
 	ErrNotInTransaction         ErrorCode = "ERR_NOT_IN_TRANSACTION"
 	ErrPostedTableApp           ErrorCode = "ERR_POSTED_TABLE_APP"
+	ErrRecordSourceApp          ErrorCode = "ERR_RECORD_SOURCE_APP"
 	ErrProtectedTable           ErrorCode = "ERR_PROTECTED_TABLE"
 	ErrGLNotBalanced            ErrorCode = "ERR_GL_NOT_BALANCED"
 	ErrGLCheckFailed            ErrorCode = "ERR_GL_CHECK_FAILED"
@@ -1062,6 +1063,12 @@ func PostedTable(tableCaption string) *AppError {
 // itself instead of posting (table: its name; the caption is shown)
 func PostedTableApp(table string) *AppError {
 	return raised(&AppError{Code: ErrPostedTableApp, Table: table, WithTableCaption: true})
+}
+
+// RecordSourceApp: an app opened a record from a record source of its own (S68; table: its
+// name, the caption is shown)
+func RecordSourceApp(table string) *AppError {
+	return raised(&AppError{Code: ErrRecordSourceApp, Table: table, WithTableCaption: true})
 }
 
 // NotInTransaction: a posting (or a table marked inconsistent) outside a database transaction,

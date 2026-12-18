@@ -570,6 +570,7 @@ func (t *GLAccountNetChange) XRec() *GLAccountNetChange {
 // NewGLAccountNetChange returns a G_L_Account_Net_Change record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewGLAccountNetChange(from tables.Source) *GLAccountNetChange {
+	tables.CheckSource(from, GLAccountNetChangeTableName)
 	rec := &GLAccountNetChange{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

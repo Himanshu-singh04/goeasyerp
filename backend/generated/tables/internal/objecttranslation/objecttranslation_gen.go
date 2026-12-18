@@ -642,6 +642,7 @@ func (t *ObjectTranslation) XRec() *ObjectTranslation {
 // NewObjectTranslation returns a Object Translation record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewObjectTranslation(from tables.Source) *ObjectTranslation {
+	tables.CheckSource(from, ObjectTranslationTableName)
 	rec := &ObjectTranslation{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

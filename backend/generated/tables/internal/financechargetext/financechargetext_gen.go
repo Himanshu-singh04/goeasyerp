@@ -615,6 +615,7 @@ func (t *FinanceChargeText) XRec() *FinanceChargeText {
 // NewFinanceChargeText returns a Finance_Charge_Text record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewFinanceChargeText(from tables.Source) *FinanceChargeText {
+	tables.CheckSource(from, FinanceChargeTextTableName)
 	rec := &FinanceChargeText{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

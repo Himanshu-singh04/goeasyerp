@@ -448,6 +448,7 @@ func (t *CodeCoverageRecording) IsSetupTable() bool {
 // and company of another record (from, e.g. the record a trigger works on) — a blank one, with
 // the definition's defaults, when it does not exist yet
 func GetCodeCoverageRecording(from tables.Source) *CodeCoverageRecording {
+	tables.CheckSource(from, CodeCoverageRecordingTableName)
 	setup := &CodeCoverageRecording{}
 	setup.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	if !setup.Get("") {
@@ -622,6 +623,7 @@ func (t *CodeCoverageRecording) XRec() *CodeCoverageRecording {
 // NewCodeCoverageRecording returns a Code_Coverage_Recording record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewCodeCoverageRecording(from tables.Source) *CodeCoverageRecording {
+	tables.CheckSource(from, CodeCoverageRecordingTableName)
 	rec := &CodeCoverageRecording{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

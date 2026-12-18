@@ -561,6 +561,7 @@ func (t *TaxBusinessPostingGroup) XRec() *TaxBusinessPostingGroup {
 // NewTaxBusinessPostingGroup returns a Tax_Business_Posting_Group record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewTaxBusinessPostingGroup(from tables.Source) *TaxBusinessPostingGroup {
+	tables.CheckSource(from, TaxBusinessPostingGroupTableName)
 	rec := &TaxBusinessPostingGroup{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

@@ -13,6 +13,8 @@ import (
 	_ "github.com/mattn/go-sqlite3"
 
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/database"
+	apperrors "github.com/hansjlachmann/goeasyerp/backend/foundation/errors"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/extensions"
 )
 
 func TestBeginTransaction(t *testing.T) {
@@ -245,4 +247,29 @@ func TestCompanyTable(t *testing.T) {
 	if got := CompanyTable(`x"; DROP TABLE "User`, "Customer"); got != `x""; DROP TABLE ""User$Customer` {
 		t.Errorf("%q", got)
 	}
+}
+
+// appSource is a record source of a type of its own that embeds a base source, as an app's
+// would (the test moves the base's package path, so that this package stands for the app)
+type appSource struct{ Source }
+
+// A record is opened only from a source of the base's types once an app is installed (S68):
+// a type of an app's own — also one embedding a base source — is refused
+func TestCheckSourceRefusesAppTypes(t *testing.T) {
+	extensions.Install("check-source-test", func() {})
+	checkSourcesInTests = true
+	savedPrefix := basePrefix
+	defer func() { checkSourcesInTests = false; basePrefix = savedPrefix }()
+	base := DBSource(nil, "main", "sqlite")
+	CheckSource(base, "Customer") // a base type: passes
+
+	// the test package stands for an app: only types below another path count as the base's
+	basePrefix = "example.com/not-this-module/"
+	defer func() {
+		err, _ := recover().(*apperrors.AppError)
+		if err == nil || err.Code != apperrors.ErrRecordSourceApp {
+			t.Fatalf("an app's record source is not refused: %v", err)
+		}
+	}()
+	CheckSource(appSource{base}, "Customer")
 }

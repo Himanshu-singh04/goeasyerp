@@ -588,6 +588,7 @@ func (t *PaymentTerms) XRec() *PaymentTerms {
 // NewPaymentTerms returns a Payment Terms record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewPaymentTerms(from tables.Source) *PaymentTerms {
+	tables.CheckSource(from, PaymentTermsTableName)
 	rec := &PaymentTerms{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

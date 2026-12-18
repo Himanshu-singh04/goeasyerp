@@ -1273,6 +1273,7 @@ func (t *ReservationSetup) IsSetupTable() bool {
 // and company of another record (from, e.g. the record a trigger works on) — a blank one, with
 // the definition's defaults, when it does not exist yet
 func GetReservationSetup(from tables.Source) *ReservationSetup {
+	tables.CheckSource(from, ReservationSetupTableName)
 	setup := &ReservationSetup{}
 	setup.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	if !setup.Get("") {
@@ -1589,6 +1590,7 @@ func (t *ReservationSetup) XRec() *ReservationSetup {
 // NewReservationSetup returns a Reservation_Setup record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewReservationSetup(from tables.Source) *ReservationSetup {
+	tables.CheckSource(from, ReservationSetupTableName)
 	rec := &ReservationSetup{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

@@ -685,6 +685,7 @@ func (t *DocumentAttachment) XRec() *DocumentAttachment {
 // NewDocumentAttachment returns a Document_Attachment record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewDocumentAttachment(from tables.Source) *DocumentAttachment {
+	tables.CheckSource(from, DocumentAttachmentTableName)
 	rec := &DocumentAttachment{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

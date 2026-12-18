@@ -721,6 +721,7 @@ func (t *FinanceChargeTerms) XRec() *FinanceChargeTerms {
 // NewFinanceChargeTerms returns a Finance_Charge_Terms record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewFinanceChargeTerms(from tables.Source) *FinanceChargeTerms {
+	tables.CheckSource(from, FinanceChargeTermsTableName)
 	rec := &FinanceChargeTerms{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

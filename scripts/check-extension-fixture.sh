@@ -44,6 +44,9 @@ fi
 ls backend/definitions/apps/*.yaml > /dev/null
 grep -q 'extensions.Install' backend/installedapps/apps_gen.go
 
+echo "Type-checking the app's code against the app API (the app audit, as the builder does)..."
+go run ./cmd/app-audit -typecheck "$app"
+
 echo "Building..."
 go build ./...
 

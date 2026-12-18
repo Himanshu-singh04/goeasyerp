@@ -968,6 +968,7 @@ func (t *RequisitionLine) XRec() *RequisitionLine {
 // NewRequisitionLine returns a Requisition_Line record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewRequisitionLine(from tables.Source) *RequisitionLine {
+	tables.CheckSource(from, RequisitionLineTableName)
 	rec := &RequisitionLine{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

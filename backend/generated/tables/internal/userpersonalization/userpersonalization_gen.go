@@ -883,6 +883,7 @@ func (t *UserPersonalization) XRec() *UserPersonalization {
 // NewUserPersonalization returns a User_Personalization record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewUserPersonalization(from tables.Source) *UserPersonalization {
+	tables.CheckSource(from, UserPersonalizationTableName)
 	rec := &UserPersonalization{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

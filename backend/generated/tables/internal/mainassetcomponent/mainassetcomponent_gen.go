@@ -581,6 +581,7 @@ func (t *MainAssetComponent) XRec() *MainAssetComponent {
 // NewMainAssetComponent returns a Main_Asset_Component record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewMainAssetComponent(from tables.Source) *MainAssetComponent {
+	tables.CheckSource(from, MainAssetComponentTableName)
 	rec := &MainAssetComponent{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

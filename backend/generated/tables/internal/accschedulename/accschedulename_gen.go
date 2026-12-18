@@ -570,6 +570,7 @@ func (t *AccScheduleName) XRec() *AccScheduleName {
 // NewAccScheduleName returns a Acc_Schedule_Name record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewAccScheduleName(from tables.Source) *AccScheduleName {
+	tables.CheckSource(from, AccScheduleNameTableName)
 	rec := &AccScheduleName{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

@@ -553,6 +553,7 @@ func (t *Territory) XRec() *Territory {
 // NewTerritory returns a Territory record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewTerritory(from tables.Source) *Territory {
+	tables.CheckSource(from, TerritoryTableName)
 	rec := &Territory{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

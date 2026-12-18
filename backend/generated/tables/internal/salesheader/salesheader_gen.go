@@ -1435,6 +1435,7 @@ func (t *SalesHeader) XRec() *SalesHeader {
 // NewSalesHeader returns a Sales_Header record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewSalesHeader(from tables.Source) *SalesHeader {
+	tables.CheckSource(from, SalesHeaderTableName)
 	rec := &SalesHeader{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

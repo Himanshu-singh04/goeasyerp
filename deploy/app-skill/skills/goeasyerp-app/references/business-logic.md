@@ -354,14 +354,30 @@ the message, so write the text to follow it ("must not be …"). Any other refus
   `events`, `codeunits`, `errors`, `i18n`, `format`, `dateformula`, `flowfilter`. From the
   standard library computation only: no `os`, `net`, `net/http`, `database/sql`, `reflect`,
   `log`, `unsafe`.
+- **Names outside the app API.** Of the base an app may use only the names its app API lists
+  (`backend/foundation/appaudit/api.go` in the base); the build refuses the rest with
+  `REFUSED [api]` and the name. Open: the records (`New…`, `Get…` of setups, `Register…Logic`,
+  the fields and the classic record functions), `types`, `system`, `format`, `errors`, translated
+  texts (`i18n.GetInstance().Message`), the run's user, language, dates and dialog
+  (`codeunits.CurrentUserID`, `Message`, `Confirm`, `RequestInput` …), registering functions,
+  routines, reports and page triggers, subscribing to the posting events, and posting through
+  `genjnl`, `salesposting`, `purchposting` and `itemjnl`. Not open: the session, context or
+  dialog themselves (`CurrentAccess`, `GetCurrentContext`), `TableFields`, `functions.Lookup`,
+  `reports.Layouts`, publishing an event, other companies. When a task needs a name that is not
+  open, stop and tell the user: the base adds names on request.
 - **Calls** such as `GetDB`, `Exec`, `Query`, `Begin`, `ChangeCompany`, `InitTemporary`,
   `Consistent`, `SetCurrentContext`. The name alone is refused, so do not name your own functions
-  like that either. Nor may a type of the app have a method `GetCompany`, `GetDB` or `GetDBType`.
+  like that either.
+- **Record sources of the app's own:** a type of the app with a method `GetCompany`, `GetDB` or
+  `GetDBType`, also through an embedded field (`struct{ *codeunits.RoutineRun }`) or an interface
+  naming one. Open records from what the code was given: `run`, `rec`, the event's record.
+- **`go` statements.**
 - **The security and system tables:** `gtables.User`, `UserMember`, `UserRole`, `Permission`,
   `Company`, `APIToken`, `InstalledApp`, `JobQueue`, `SMTPSetup`, the AI tables, the change log and
   security events, and their `New…`, `Get…` and `Register…Logic`. The user's ID is
   `system.UserId()`; `UserSetup` and `CompanyInformation` are open.
-- **Assigning to another package's variables.**
+- **Changing another package's variables**, in any form (`pkg.X = …`, `pkg.X[k] = …`,
+  `&pkg.X`, `*p = …` through a pointer to the base's type).
 - **Other modules** in `go.mod`, imports of a module it does not require, a module path that is
   the base's or a library's, a `vendor` folder, `replace`, build constraints, `//go:generate`, dot imports
   (`import . "…"`).

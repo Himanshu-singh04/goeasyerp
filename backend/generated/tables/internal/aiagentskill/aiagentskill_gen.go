@@ -593,6 +593,7 @@ func (t *AIAgentSkill) XRec() *AIAgentSkill {
 // NewAIAgentSkill returns a AI_Agent_Skill record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewAIAgentSkill(from tables.Source) *AIAgentSkill {
+	tables.CheckSource(from, AIAgentSkillTableName)
 	rec := &AIAgentSkill{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

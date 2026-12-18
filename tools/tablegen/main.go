@@ -2860,6 +2860,7 @@ func (t *{{ .StructName }}) IsSetupTable() bool {
 // and company of another record (from, e.g. the record a trigger works on) — a blank one, with
 // the definition's defaults, when it does not exist yet
 func Get{{ .StructName }}(from tables.Source) *{{ .StructName }} {
+	tables.CheckSource(from, {{ .StructName }}TableName)
 	setup := &{{ .StructName }}{}
 	setup.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	if !setup.Get("") {
@@ -3095,6 +3096,7 @@ func (t *{{ .StructName }}) XRec() *{{ .StructName }} {
 // New{{ .StructName }} returns a {{ .Table.Name }} record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func New{{ .StructName }}(from tables.Source) *{{ .StructName }} {
+	tables.CheckSource(from, {{ .StructName }}TableName)
 	rec := &{{ .StructName }}{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

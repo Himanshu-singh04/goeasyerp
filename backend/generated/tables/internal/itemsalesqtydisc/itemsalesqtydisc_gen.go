@@ -572,6 +572,7 @@ func (t *ItemSalesQtyDisc) XRec() *ItemSalesQtyDisc {
 // NewItemSalesQtyDisc returns a Item_Sales_Qty_Disc record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewItemSalesQtyDisc(from tables.Source) *ItemSalesQtyDisc {
+	tables.CheckSource(from, ItemSalesQtyDiscTableName)
 	rec := &ItemSalesQtyDisc{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

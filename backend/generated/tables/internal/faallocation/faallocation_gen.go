@@ -679,6 +679,7 @@ func (t *FAAllocation) XRec() *FAAllocation {
 // NewFAAllocation returns a FA_Allocation record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewFAAllocation(from tables.Source) *FAAllocation {
+	tables.CheckSource(from, FAAllocationTableName)
 	rec := &FAAllocation{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

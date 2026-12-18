@@ -597,6 +597,7 @@ func (t *VendorPostingGroup) XRec() *VendorPostingGroup {
 // NewVendorPostingGroup returns a Vendor_Posting_Group record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewVendorPostingGroup(from tables.Source) *VendorPostingGroup {
+	tables.CheckSource(from, VendorPostingGroupTableName)
 	rec := &VendorPostingGroup{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

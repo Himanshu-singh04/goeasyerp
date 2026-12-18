@@ -616,6 +616,7 @@ func (t *PaymentMethod) XRec() *PaymentMethod {
 // NewPaymentMethod returns a Payment_Method record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewPaymentMethod(from tables.Source) *PaymentMethod {
+	tables.CheckSource(from, PaymentMethodTableName)
 	rec := &PaymentMethod{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

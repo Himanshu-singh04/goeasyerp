@@ -561,6 +561,7 @@ func (t *EntryExitPoint) XRec() *EntryExitPoint {
 // NewEntryExitPoint returns a Entry_Exit_Point record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewEntryExitPoint(from tables.Source) *EntryExitPoint {
+	tables.CheckSource(from, EntryExitPointTableName)
 	rec := &EntryExitPoint{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

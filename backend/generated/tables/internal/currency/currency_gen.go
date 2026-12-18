@@ -876,6 +876,7 @@ func (t *Currency) XRec() *Currency {
 // NewCurrency returns a Currency record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewCurrency(from tables.Source) *Currency {
+	tables.CheckSource(from, CurrencyTableName)
 	rec := &Currency{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

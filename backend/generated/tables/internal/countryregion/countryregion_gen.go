@@ -677,6 +677,7 @@ func (t *CountryRegion) XRec() *CountryRegion {
 // NewCountryRegion returns a Country_Region record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewCountryRegion(from tables.Source) *CountryRegion {
+	tables.CheckSource(from, CountryRegionTableName)
 	rec := &CountryRegion{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

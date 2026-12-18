@@ -657,6 +657,7 @@ func (t *CodeCoverageObject) XRec() *CodeCoverageObject {
 // NewCodeCoverageObject returns a Code_Coverage_Object record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewCodeCoverageObject(from tables.Source) *CodeCoverageObject {
+	tables.CheckSource(from, CodeCoverageObjectTableName)
 	rec := &CodeCoverageObject{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

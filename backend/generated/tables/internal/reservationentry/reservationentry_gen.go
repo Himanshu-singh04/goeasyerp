@@ -937,6 +937,7 @@ func (t *ReservationEntry) XRec() *ReservationEntry {
 // NewReservationEntry returns a Reservation_Entry record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewReservationEntry(from tables.Source) *ReservationEntry {
+	tables.CheckSource(from, ReservationEntryTableName)
 	rec := &ReservationEntry{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

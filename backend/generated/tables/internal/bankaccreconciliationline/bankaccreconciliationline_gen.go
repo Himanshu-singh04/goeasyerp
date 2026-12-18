@@ -695,6 +695,7 @@ func (t *BankAccReconciliationLine) XRec() *BankAccReconciliationLine {
 // NewBankAccReconciliationLine returns a Bank_Acc_Reconciliation_Line record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewBankAccReconciliationLine(from tables.Source) *BankAccReconciliationLine {
+	tables.CheckSource(from, BankAccReconciliationLineTableName)
 	rec := &BankAccReconciliationLine{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

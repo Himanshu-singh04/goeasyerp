@@ -623,6 +623,7 @@ func (t *BOMRegister) XRec() *BOMRegister {
 // NewBOMRegister returns a BOM_Register record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewBOMRegister(from tables.Source) *BOMRegister {
+	tables.CheckSource(from, BOMRegisterTableName)
 	rec := &BOMRegister{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

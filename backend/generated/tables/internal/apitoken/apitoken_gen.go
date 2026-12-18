@@ -684,6 +684,7 @@ func (t *APIToken) XRec() *APIToken {
 // NewAPIToken returns a API_Token record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewAPIToken(from tables.Source) *APIToken {
+	tables.CheckSource(from, APITokenTableName)
 	rec := &APIToken{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

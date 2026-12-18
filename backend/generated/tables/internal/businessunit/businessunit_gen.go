@@ -706,6 +706,7 @@ func (t *BusinessUnit) XRec() *BusinessUnit {
 // NewBusinessUnit returns a Business_Unit record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewBusinessUnit(from tables.Source) *BusinessUnit {
+	tables.CheckSource(from, BusinessUnitTableName)
 	rec := &BusinessUnit{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

@@ -1090,6 +1090,7 @@ func (t *GLEntry) XRec() *GLEntry {
 // NewGLEntry returns a G_L_Entry record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewGLEntry(from tables.Source) *GLEntry {
+	tables.CheckSource(from, GLEntryTableName)
 	rec := &GLEntry{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

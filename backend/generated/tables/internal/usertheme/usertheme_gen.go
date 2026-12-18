@@ -558,6 +558,7 @@ func (t *UserTheme) XRec() *UserTheme {
 // NewUserTheme returns a User_Theme record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewUserTheme(from tables.Source) *UserTheme {
+	tables.CheckSource(from, UserThemeTableName)
 	rec := &UserTheme{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

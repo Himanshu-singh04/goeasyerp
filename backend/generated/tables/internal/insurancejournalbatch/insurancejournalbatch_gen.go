@@ -602,6 +602,7 @@ func (t *InsuranceJournalBatch) XRec() *InsuranceJournalBatch {
 // NewInsuranceJournalBatch returns a Insurance_Journal_Batch record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewInsuranceJournalBatch(from tables.Source) *InsuranceJournalBatch {
+	tables.CheckSource(from, InsuranceJournalBatchTableName)
 	rec := &InsuranceJournalBatch{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

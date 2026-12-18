@@ -5,6 +5,7 @@
 package copytaxsetup
 
 import (
+	fcodeunits "github.com/hansjlachmann/goeasyerp/backend/foundation/codeunits"
 	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
 )
@@ -24,10 +25,19 @@ var Tables = [4]string{gtables.TaxGroupTableName, gtables.TaxJurisdictionTableNa
 type Progress func(table, progress int)
 
 // CopyTaxInfo (CopyTaxInfo) copies the chosen tables of the source company into the company of
-// src
+// src — those the user may read there (the routine tells the user first)
 func CopyTaxInfo(src ftables.Source, sourceCompany string, copyTable [4]bool, progress Progress) {
 	if progress == nil {
 		progress = func(int, int) {}
+	}
+	for i := range copyTable {
+		if !copyTable[i] {
+			continue
+		}
+		readable := fcodeunits.CanReadInCompany(src.GetDB(), src.GetDBType(), sourceCompany, Tables[i])
+		if !readable {
+			copyTable[i] = false
+		}
 	}
 	if copyTable[TaxGroups] {
 		copyTaxGroup(src, sourceCompany, progress)

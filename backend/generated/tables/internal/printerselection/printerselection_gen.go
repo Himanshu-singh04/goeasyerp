@@ -611,6 +611,7 @@ func (t *PrinterSelection) XRec() *PrinterSelection {
 // NewPrinterSelection returns a Printer_Selection record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewPrinterSelection(from tables.Source) *PrinterSelection {
+	tables.CheckSource(from, PrinterSelectionTableName)
 	rec := &PrinterSelection{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

@@ -697,6 +697,7 @@ func (t *ChangeLogSetupTable) XRec() *ChangeLogSetupTable {
 // NewChangeLogSetupTable returns a Change_Log_Setup_Table record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewChangeLogSetupTable(from tables.Source) *ChangeLogSetupTable {
+	tables.CheckSource(from, ChangeLogSetupTableTableName)
 	rec := &ChangeLogSetupTable{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

@@ -519,12 +519,46 @@ no build takes them either. It refuses:
   hashing, `net/url` …); the environment, files, processes, the network and the database are not
   (`os`, `os/exec`, `syscall`, `net`, `net/http`, `database/sql`, `reflect`, `runtime`, `plugin`,
   `log` …).
-- **GoEasyERP packages outside the app API:** an app may use the records
-  (`backend/generated/tables`), `backend/business-logic` (its functions and events, but not
-  `apps`, `migrations`, `scheduler`, `jobqueue`, `docmail`, `demodata`, `themerepo`,
-  `refusedposting`), and from `backend/foundation` `types`, `system`, `functions`, `events`,
-  `codeunits`, `errors`, `i18n`, `format`, `dateformula` and `flowfilter` — not `database`,
-  `tables`, `secrets`, `session`, `mail` or the server's other internals.
+- **GoEasyERP outside the app API** (after 0.1.236: a list of allowed names). An app may import
+  the records (`backend/generated/tables`), `backend/business-logic` (not `apps`, `migrations`,
+  `scheduler`, `jobqueue`, `docmail`, `demodata`, `themerepo`, `refusedposting`) and from
+  `backend/foundation` `types`, `system`, `functions`, `events`, `codeunits`, `errors`, `i18n`,
+  `format`, `dateformula` and `flowfilter`. Of these it may *use* only the names the app API
+  lists (`backend/foundation/appaudit/api.go`) — everything else, also what the base adds later,
+  is refused until it is listed:
+  - the records of every table that is not a security or system table: `New<Table>`,
+    `Get<Setup>`, `Register<Table>Logic`, the record's fields, its constants, option values and
+    field numbers, and the classic record functions (`Get`, `FindSet`, `Next`, `SetRange`,
+    `SetFilter`, `Validate`, `TestField`, `CalcFields`, `Insert`, `Modify`, `Delete`, `Rename`,
+    `TransferFields`, `XRec` …) — not `TableFields`, `ToMap`, `GetDB`, `InitWithDBType`,
+    `ChangeCompany` or the `Plain…` functions of secrets;
+  - `types`, `system`, `format`, `dateformula` and `errors` whole; `flowfilter.Validate`;
+    translated texts (`i18n.GetInstance().Message`, `Translate`, `TableCaption`, `FieldCaption`
+    …, not `LoadDir`);
+  - the run (`codeunits`): `CurrentUserID`, `CurrentCompany`, `CurrentLanguage`, the dates and
+    the work date, `Message`, `Error`, `Confirm`, `RequestInput`, `Hyperlink`, `Notify`,
+    `CanExecute`, `CanRead`, `HasPermission`, `Result`, `PageLink` — not the session, the
+    context or the dialog themselves (`CurrentAccess`, `GetCurrentContext`,
+    `GetCurrentDialog`);
+  - registering: `functions.Register`, `For`, `ForArgs`, `ForAssistEdit`, `WithDialog`,
+    `WithAssistEdit`, `OnTable` (not `Lookup`, `Resolve`, `All`); routines
+    (`codeunits.RegisterRoutine` and the `RoutineRun`'s functions); reports (`reports.Register`,
+    `Definition`, `DataItem`, `Option`, `Trigger`, `Skip` … and the `Run`'s functions — not
+    `Layouts` or `Execute`); page triggers (`pages.OnAfterGetRecord`, `OnNewRecord`,
+    `OnOpenPage` and the `Control`'s and `Open`'s functions);
+  - the posting events (`salesposting.OnBeforePost`/`OnAfterPost`, `purchposting.…`:
+    `Subscribe`, not `Publish`) and posting through the base: `genjnl.NewGenJnlPostLine(…).Run`,
+    `salesposting.NewSalesPost(…).Run`, `purchposting.NewPurchPost(…).Run`,
+    `itemjnl.NewItemJnlPostLine(…).Run`.
+
+  An app that needs more asks for it with what it needs to do: the list grows in the base's
+  releases. This check needs Go's type information, so it runs where the app's code is compiled:
+  the installation's builder, the installation repository's CI, the app template's CI — and on
+  your machine, in a base checkout the app is merged into (as for `-govulncheck` below):
+  `go run ./cmd/app-audit -typecheck apps/your-app`. Upload App, which has no Go toolchain, runs
+  the rest of the audit; the build then runs the type check before anything is compiled. Of the
+  standard library's package variables an app may use only `io.EOF` and the other error values,
+  `time.UTC`/`time.Local` and the `base64` encodings.
 - **Functions that give the server's powers**, whatever their package: the record's database
   connection and SQL (`GetDB`, `SetDB`, `Exec`, `Query`, `QueryRow`, `Begin` …), other
   companies (`ChangeCompany`), other users' rights (`SetCurrentAccess`, `SetCurrentContext`),
@@ -540,10 +574,16 @@ no build takes them either. It refuses:
 - **Dot imports** (`import . "…"`), and `codeunits.Register`: an app's routines register with
   `codeunits.RegisterRoutine`.
 - **Record sources of its own:** a type of the app with a method `GetCompany`, `GetDB` or
-  `GetDBType`. Records are opened from what the app was given: a record, an event's record, or the
-  report's or routine's run.
-- **Changing another package's variables** (`pkg.X = …`, `&pkg.X`): an app does not take over
-  the base's behaviour.
+  `GetDBType` — declared, promoted from an embedded field (`struct{ *codeunits.RoutineRun }`) or
+  named by an interface. Records are opened from what the app was given: a record, an event's
+  record, or the report's or routine's run. The server checks it too: `New<Table>` and
+  `Get<Setup>` refuse a source that is not one of the base's types (`ERR_RECORD_SOURCE_APP`).
+- **Changing another package's variables** in any form (`pkg.X = …`, `(pkg.X) = …`,
+  `pkg.X[k] = …`, `delete(pkg.X, k)`, `&pkg.X`, a method with a pointer receiver on it, `*p = …`
+  through a pointer to another package's type): an app does not take over the base's or Go's
+  behaviour.
+- **`go` statements:** code started with `go` would run without the run's user, its
+  permissions and its transaction.
 - **Modules:** `go.mod` requires only the base (and the modules App Build Setup's *Allowed Go
   Modules* names), and has no `replace` or `exclude` directives. Its own module path is the app's
   alone (`example.com/my-app`): not the path of, or within or around, a module GoEasyERP is built

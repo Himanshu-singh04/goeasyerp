@@ -3,7 +3,7 @@
 // an installation repository runs it on every app before the build; app authors run it on their
 // app before they release it.
 //
-//	go run github.com/hansjlachmann/goeasyerp/cmd/app-audit [-build-list apps.yaml] [-allow-module path[@version]]... [-govulncheck] [-json] <app folder>...
+//	go run github.com/hansjlachmann/goeasyerp/cmd/app-audit [-build-list apps.yaml] [-allow-module path[@version]]... [-govulncheck | -typecheck] [-json] <app folder>...
 //
 // With -build-list (an installation's apps.yaml) it takes the allowed Go modules and each app's
 // approved exceptions from it, as the installation's builder does. It prints the report of each
@@ -13,6 +13,10 @@
 // vulnerabilities their code calls there (govulncheck on PATH). The apps must be merged into
 // the base being built — run it in the base folder after extmerge --go-root . and
 // go generate ./backend/generated/tables, as the installation's builder does.
+//
+// With -typecheck it checks instead the merged apps' code with Go's type information: every
+// name of the base the app uses must be part of the app API (foundation/appaudit, api.go),
+// no go statements, no record sources of the app's own. Run it where -govulncheck runs.
 package main
 
 import (
@@ -42,8 +46,9 @@ func main() {
 	asJSON := flag.Bool("json", false, "print the reports as JSON")
 	buildList := flag.String("build-list", "", "an installation's apps.yaml: its allowed Go modules and the apps' approved exceptions")
 	vulns := flag.Bool("govulncheck", false, "check the merged apps' modules for known vulnerabilities instead (run in the base folder after the merge)")
+	typeCheck := flag.Bool("typecheck", false, "check the merged apps' code with Go's type information against the app API instead (run in the base folder after the merge and go generate)")
 	flag.Usage = func() {
-		fmt.Fprintln(os.Stderr, "usage: app-audit [-build-list apps.yaml] [-allow-module path[@version]]... [-govulncheck] [-json] <app folder>...")
+		fmt.Fprintln(os.Stderr, "usage: app-audit [-build-list apps.yaml] [-allow-module path[@version]]... [-govulncheck | -typecheck] [-json] <app folder>...")
 		flag.PrintDefaults()
 	}
 	flag.Parse()
@@ -88,16 +93,23 @@ func main() {
 		}
 		var r *appaudit.Report
 		var err error
-		if *vulns {
+		switch {
+		case *vulns:
 			r, err = vulnerabilities(name, dir, opts)
-		} else {
+		case *typeCheck:
+			r, err = appaudit.TypeCheck(context.Background(), name, ".", dir, nil, opts)
+			if err == nil && r == nil {
+				fmt.Printf("%s has no Go code: nothing to type-check.\n", name)
+				continue
+			}
+		default:
 			r, err = appaudit.AuditDir(name, dir, opts)
 		}
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "app-audit: %s: %v\n", dir, err)
 			os.Exit(2)
 		}
-		if r == nil {
+		if r == nil && *vulns {
 			fmt.Printf("%s requires no module besides the base: no known vulnerabilities of its own to check.\n", name)
 			continue
 		}

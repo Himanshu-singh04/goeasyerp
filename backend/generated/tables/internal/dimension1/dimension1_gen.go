@@ -562,6 +562,7 @@ func (t *Dimension1) XRec() *Dimension1 {
 // NewDimension1 returns a Dimension_1 record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewDimension1(from tables.Source) *Dimension1 {
+	tables.CheckSource(from, Dimension1TableName)
 	rec := &Dimension1{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

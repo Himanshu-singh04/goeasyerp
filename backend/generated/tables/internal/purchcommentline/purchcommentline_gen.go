@@ -639,6 +639,7 @@ func (t *PurchCommentLine) XRec() *PurchCommentLine {
 // NewPurchCommentLine returns a Purch_Comment_Line record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewPurchCommentLine(from tables.Source) *PurchCommentLine {
+	tables.CheckSource(from, PurchCommentLineTableName)
 	rec := &PurchCommentLine{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

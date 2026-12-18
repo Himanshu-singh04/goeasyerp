@@ -406,6 +406,7 @@ func (t *ResourcesSetup) IsSetupTable() bool {
 // and company of another record (from, e.g. the record a trigger works on) — a blank one, with
 // the definition's defaults, when it does not exist yet
 func GetResourcesSetup(from tables.Source) *ResourcesSetup {
+	tables.CheckSource(from, ResourcesSetupTableName)
 	setup := &ResourcesSetup{}
 	setup.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	if !setup.Get("") {
@@ -570,6 +571,7 @@ func (t *ResourcesSetup) XRec() *ResourcesSetup {
 // NewResourcesSetup returns a Resources_Setup record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewResourcesSetup(from tables.Source) *ResourcesSetup {
+	tables.CheckSource(from, ResourcesSetupTableName)
 	rec := &ResourcesSetup{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

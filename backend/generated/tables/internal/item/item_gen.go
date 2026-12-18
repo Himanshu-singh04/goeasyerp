@@ -1381,6 +1381,7 @@ func (t *Item) XRec() *Item {
 // NewItem returns a Item record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewItem(from tables.Source) *Item {
+	tables.CheckSource(from, ItemTableName)
 	rec := &Item{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

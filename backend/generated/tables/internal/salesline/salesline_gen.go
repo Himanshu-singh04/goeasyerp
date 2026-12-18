@@ -1373,6 +1373,7 @@ func (t *SalesLine) XRec() *SalesLine {
 // NewSalesLine returns a Sales_Line record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewSalesLine(from tables.Source) *SalesLine {
+	tables.CheckSource(from, SalesLineTableName)
 	rec := &SalesLine{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

@@ -807,6 +807,7 @@ func (t *FinanceChargeMemoLine) XRec() *FinanceChargeMemoLine {
 // NewFinanceChargeMemoLine returns a Finance_Charge_Memo_Line record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewFinanceChargeMemoLine(from tables.Source) *FinanceChargeMemoLine {
+	tables.CheckSource(from, FinanceChargeMemoLineTableName)
 	rec := &FinanceChargeMemoLine{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

@@ -570,6 +570,7 @@ func (t *InventoryPostingGroup) XRec() *InventoryPostingGroup {
 // NewInventoryPostingGroup returns a Inventory_Posting_Group record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewInventoryPostingGroup(from tables.Source) *InventoryPostingGroup {
+	tables.CheckSource(from, InventoryPostingGroupTableName)
 	rec := &InventoryPostingGroup{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

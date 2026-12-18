@@ -992,6 +992,7 @@ func (t *CheckLedgerEntry) XRec() *CheckLedgerEntry {
 // NewCheckLedgerEntry returns a Check_Ledger_Entry record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewCheckLedgerEntry(from tables.Source) *CheckLedgerEntry {
+	tables.CheckSource(from, CheckLedgerEntryTableName)
 	rec := &CheckLedgerEntry{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

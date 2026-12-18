@@ -854,6 +854,7 @@ func (t *InstalledApp) XRec() *InstalledApp {
 // NewInstalledApp returns a Installed_App record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewInstalledApp(from tables.Source) *InstalledApp {
+	tables.CheckSource(from, InstalledAppTableName)
 	rec := &InstalledApp{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

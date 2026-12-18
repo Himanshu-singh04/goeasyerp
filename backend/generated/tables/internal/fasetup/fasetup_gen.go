@@ -435,6 +435,7 @@ func (t *FASetup) IsSetupTable() bool {
 // and company of another record (from, e.g. the record a trigger works on) — a blank one, with
 // the definition's defaults, when it does not exist yet
 func GetFASetup(from tables.Source) *FASetup {
+	tables.CheckSource(from, FASetupTableName)
 	setup := &FASetup{}
 	setup.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	if !setup.Get("") {
@@ -614,6 +615,7 @@ func (t *FASetup) XRec() *FASetup {
 // NewFASetup returns a FA_Setup record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewFASetup(from tables.Source) *FASetup {
+	tables.CheckSource(from, FASetupTableName)
 	rec := &FASetup{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

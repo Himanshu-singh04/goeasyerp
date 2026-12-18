@@ -574,6 +574,7 @@ func (t *UserSetup) XRec() *UserSetup {
 // NewUserSetup returns a User_Setup record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewUserSetup(from tables.Source) *UserSetup {
+	tables.CheckSource(from, UserSetupTableName)
 	rec := &UserSetup{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

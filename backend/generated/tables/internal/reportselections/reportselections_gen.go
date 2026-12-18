@@ -649,6 +649,7 @@ func (t *ReportSelections) XRec() *ReportSelections {
 // NewReportSelections returns a Report_Selections record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewReportSelections(from tables.Source) *ReportSelections {
+	tables.CheckSource(from, ReportSelectionsTableName)
 	rec := &ReportSelections{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

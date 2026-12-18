@@ -676,6 +676,7 @@ func (t *BOMLedgerEntry) XRec() *BOMLedgerEntry {
 // NewBOMLedgerEntry returns a BOM_Ledger_Entry record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewBOMLedgerEntry(from tables.Source) *BOMLedgerEntry {
+	tables.CheckSource(from, BOMLedgerEntryTableName)
 	rec := &BOMLedgerEntry{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

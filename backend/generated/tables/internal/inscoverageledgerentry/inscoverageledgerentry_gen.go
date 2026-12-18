@@ -857,6 +857,7 @@ func (t *InsCoverageLedgerEntry) XRec() *InsCoverageLedgerEntry {
 // NewInsCoverageLedgerEntry returns a Ins_Coverage_Ledger_Entry record in the database and company of another
 // record (from) — a classic Record variable: glAcc := gtables.NewGLAccount(rec)
 func NewInsCoverageLedgerEntry(from tables.Source) *InsCoverageLedgerEntry {
+	tables.CheckSource(from, InsCoverageLedgerEntryTableName)
 	rec := &InsCoverageLedgerEntry{}
 	rec.InitWithDBType(from.GetDB(), from.GetCompany(), from.GetDBType())
 	return rec

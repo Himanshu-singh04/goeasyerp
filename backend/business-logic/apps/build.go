@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
 	"strings"
 	"time"
 
@@ -96,7 +97,12 @@ func refusePending(src *gtables.InstalledApp) error {
 // installed (it waits in maintenance) — the apps as installed and chosen, read from their
 // application.yaml in Installed App, are built for this version (Base Upgrade). Nothing when a
 // build is already requested or running.
-func RequestUpgradeBuild(db database.Executor, dbType database.DBType) (*gtables.AppBuild, error) {
+//
+// leaveOut (the server setting APP_BUILD_LEAVE_OUT: app IDs or names) are left out of the build:
+// an app whose build fails, or whose program does not start, would keep the server in
+// maintenance. They become Pending Install — kept in Installed Apps, not built in — so a SUPER
+// user can uninstall them or build them again (another version) once the server runs.
+func RequestUpgradeBuild(db database.Executor, dbType database.DBType, leaveOut []string) (*gtables.AppBuild, error) {
 	var src gtables.InstalledApp
 	src.InitWithDBType(db, "", dbType)
 	if refusePending(&src) != nil {
@@ -107,9 +113,14 @@ func RequestUpgradeBuild(db database.Executor, dbType database.DBType) (*gtables
 		return nil, err
 	}
 	var planned []*fapps.App
+	var leaving []string
 	rec := gtables.NewInstalledApp(&src)
 	for found := rec.FindSet(); found; found = rec.Next() {
 		if rec.App_id.String() == base.ID || rec.Status == gtables.InstalledApp_Status.PendingRemoval {
+			continue
+		}
+		if leftOut(rec, leaveOut) {
+			leaving = append(leaving, rec.App_id.String())
 			continue
 		}
 		app, err := fapps.Parse(rec.Manifest)
@@ -125,10 +136,46 @@ func RequestUpgradeBuild(db database.Executor, dbType database.DBType) (*gtables
 	// the server itself asks for this build
 	var build *gtables.AppBuild
 	err = trusted.Run(func() error {
+		for _, id := range leaving {
+			app := gtables.NewInstalledApp(&src)
+			if app.Get(types.NewText(id)) && app.Status != gtables.InstalledApp_Status.PendingInstall {
+				app.Status = gtables.InstalledApp_Status.PendingInstall
+				err := app.ModifyOrError(false)
+				if err != nil {
+					return err
+				}
+			}
+		}
 		build, err = insertBuild(&src, list, gtables.AppBuild_Trigger.BaseUpgrade)
 		return err
 	})
 	return build, err
+}
+
+// EnvLeaveOut: the server setting naming the apps a build after an upgrade leaves out (app IDs
+// or names, separated by commas)
+const EnvLeaveOut = "APP_BUILD_LEAVE_OUT"
+
+// LeaveOut reads EnvLeaveOut
+func LeaveOut() []string {
+	var names []string
+	for _, part := range strings.Split(os.Getenv(EnvLeaveOut), ",") {
+		part = strings.TrimSpace(part)
+		if part != "" {
+			names = append(names, part)
+		}
+	}
+	return names
+}
+
+// leftOut: the app is named in leaveOut (its ID or its name, upper and lower case alike)
+func leftOut(rec *gtables.InstalledApp, leaveOut []string) bool {
+	for _, name := range leaveOut {
+		if strings.EqualFold(name, rec.App_id.String()) || strings.EqualFold(name, rec.Name.String()) {
+			return true
+		}
+	}
+	return false
 }
 
 // insertBuild records a build request of the build list

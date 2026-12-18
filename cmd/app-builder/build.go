@@ -359,6 +359,13 @@ func (b *builder) build(ctx context.Context, no int, list fapps.BuildList, log *
 	if err != nil {
 		return "", err
 	}
+	// the program starts (its apps' init and Register run): a build whose program stops while
+	// it starts fails here instead of in the server
+	steps.start("check-start", "Starting the program once")
+	err = checkStart(ctx, tmp, log)
+	if err != nil {
+		return "", err
+	}
 	_ = os.RemoveAll(final)
 	err = os.Rename(tmp, final)
 	if err != nil {
@@ -615,4 +622,34 @@ func roundDuration(d time.Duration) time.Duration {
 		return d.Round(100 * time.Millisecond)
 	}
 	return d.Round(time.Second)
+}
+
+// checkStartTimeout: how long the program may take for its check start
+const checkStartTimeout = 2 * time.Minute
+
+// checkStart starts the bundle's program once in its check mode (api-server check-start), in the
+// bundle's folder: it runs the apps' init and Register and reads the definitions, without a
+// database. It runs with an environment of its own — none of the builder's settings, tokens or
+// passwords reach the apps' code.
+func checkStart(ctx context.Context, dir string, log *buildLog) error {
+	ctx, cancel := context.WithTimeout(ctx, checkStartTimeout)
+	defer cancel()
+	home, err := os.MkdirTemp("", "check-start-")
+	if err != nil {
+		return err
+	}
+	defer func() { _ = os.RemoveAll(home) }()
+	cmd := exec.CommandContext(ctx, filepath.Join(dir, appbundle.BinaryName), "check-start")
+	cmd.Dir = dir
+	cmd.Env = []string{"PATH=/usr/local/bin:/usr/bin:/bin", "HOME=" + home, "TMPDIR=" + home}
+	cmd.Stdout = log
+	cmd.Stderr = log
+	err = cmd.Run()
+	if ctx.Err() == context.DeadlineExceeded {
+		return fmt.Errorf("the program did not start within %s", checkStartTimeout)
+	}
+	if err != nil {
+		return fmt.Errorf("the program does not start (%v): its output is above", err)
+	}
+	return nil
 }

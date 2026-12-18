@@ -256,7 +256,7 @@ func TestRequestUpgradeBuild(t *testing.T) {
 		t.Fatal(err)
 	}
 	db, dbType := src.GetDB(), src.GetDBType()
-	build, err := RequestUpgradeBuild(db, dbType)
+	build, err := RequestUpgradeBuild(db, dbType, nil)
 	if err != nil || build == nil {
 		t.Fatalf("%v %v", build, err)
 	}
@@ -267,8 +267,48 @@ func TestRequestUpgradeBuild(t *testing.T) {
 	if build.Trigger != gtables.AppBuild_Trigger.BaseUpgrade || len(list.Apps) != 1 || list.Apps[0].Name != "Keep" {
 		t.Errorf("build %+v, list %+v", build, list)
 	}
-	again, err := RequestUpgradeBuild(db, dbType)
+	again, err := RequestUpgradeBuild(db, dbType, nil)
 	if err != nil || again != nil {
 		t.Errorf("a second request while the first is pending: %v %v", again, err)
+	}
+}
+
+// APP_BUILD_LEAVE_OUT: the build after an upgrade leaves the named apps out (by ID or name, any
+// letter case); they become Pending Install — kept in Installed Apps, not built in
+func TestRequestUpgradeBuildLeavesOut(t *testing.T) {
+	src, base := buildTestDB(t)
+	setBuildSetup(t, src, true, true)
+	onBase := "{id: " + base.ID + "}"
+	for _, a := range []struct{ id, name, prefix, series string }{
+		{"aaaaaaaa-0000-4000-8000-000000000051", "Keep", "kp", "{from: 55000, to: 55099}"},
+		{"aaaaaaaa-0000-4000-8000-000000000052", "Failing", "fl", "{from: 56000, to: 56099}"},
+	} {
+		if _, err := uploadPackage(src, zipOf(t, map[string]string{"application.yaml": string(manifest(a.id, a.name, "1.0.0", a.prefix, a.series, onBase))})); err != nil {
+			t.Fatal(err)
+		}
+		app := gtables.NewInstalledApp(src)
+		if !app.Get(types.NewText(a.id)) {
+			t.Fatal(a.name)
+		}
+		app.Status = gtables.InstalledApp_Status.Installed
+		if err := app.ModifyOrError(false); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Setenv(EnvLeaveOut, " failing , someone-else")
+	build, err := RequestUpgradeBuild(src.GetDB(), src.GetDBType(), LeaveOut())
+	if err != nil || build == nil {
+		t.Fatalf("%v %v", build, err)
+	}
+	var list fapps.BuildList
+	if err := json.Unmarshal(build.Build_list, &list); err != nil {
+		t.Fatal(err)
+	}
+	if len(list.Apps) != 1 || list.Apps[0].Name != "Keep" {
+		t.Errorf("the build list: %+v", list.Apps)
+	}
+	failing := gtables.NewInstalledApp(src)
+	if !failing.Get(types.NewText("aaaaaaaa-0000-4000-8000-000000000052")) || failing.Status != gtables.InstalledApp_Status.PendingInstall {
+		t.Errorf("the app left out: %v", failing.Status)
 	}
 }

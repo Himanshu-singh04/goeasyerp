@@ -6,6 +6,7 @@ import (
 	"log"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -69,7 +70,11 @@ func launchAppBundle(starting *appbundle.Starting) *appbundle.Starting {
 		if err != nil {
 			log.Printf("app builds: database rights of the app builder: %v", err)
 		}
-		build, err := blapps.RequestUpgradeBuild(db, database.DBTypePostgres)
+		leaveOut := blapps.LeaveOut()
+		if len(leaveOut) > 0 {
+			log.Printf("app builds: %s — the build leaves out %s", blapps.EnvLeaveOut, strings.Join(leaveOut, ", "))
+		}
+		build, err := blapps.RequestUpgradeBuild(db, database.DBTypePostgres, leaveOut)
 		if err != nil {
 			log.Printf("app builds: requesting the build: %v", err)
 		} else if build != nil {
@@ -91,6 +96,26 @@ func launchAppBundle(starting *appbundle.Starting) *appbundle.Starting {
 	}
 	if d.Bundle == nil {
 		return starting
+	}
+	// a bundle whose program did not start several times in a row: marked Failed, and the
+	// launcher starts again on the previous successful build (or maintenance without one)
+	giveUp, err := appbundle.CountStart(db, database.DBTypePostgres, d.Bundle.No)
+	if err != nil {
+		log.Printf("app builds: counting the start of build %d: %v", d.Bundle.No, err)
+	}
+	if giveUp {
+		log.Printf("app builds: build %d did not start %d times in a row — marked Failed, starting again on the previous build", d.Bundle.No, appbundle.MaxStartAttempts)
+		err = appbundle.FailStart(db, database.DBTypePostgres, d.Bundle.No)
+		if err != nil {
+			log.Fatalf("app builds: marking build %d Failed: %v", d.Bundle.No, err)
+		}
+		_ = db.Close()
+		err = starting.HandOver()
+		if err != nil {
+			log.Printf("app builds: handing the socket over: %v", err)
+		}
+		err = appbundle.Restart()
+		log.Fatalf("app builds: restarting: %v", err)
 	}
 	if debugBundle(db, d.Dir) {
 		_ = db.Close() // the supervisor needs no database

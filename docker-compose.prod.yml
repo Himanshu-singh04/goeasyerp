@@ -105,6 +105,9 @@ services:
       # The builds of the extension apps by the installation's own builder (App Build Setup:
       # Builds By = Local Builder): the server runs the newest one of its version
       APP_BUILDS_DIR: /builds
+      # Apps the build after an upgrade leaves out (app IDs or names, commas): when an app's
+      # build fails or its program does not start, the server runs without it
+      APP_BUILD_LEAVE_OUT: ${APP_BUILD_LEAVE_OUT:-}
     volumes:
       - app_builds:/builds:ro
     depends_on:

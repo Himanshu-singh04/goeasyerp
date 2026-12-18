@@ -193,7 +193,15 @@ version. A server of a new version finds no build of its apps for that version. 
 and waits in **maintenance** until it is built: the login page says so, and `/health` answers.
 - If that build fails, the maintenance message says so without the reason (anyone who reaches
   the server reads it); `scripts/prod.sh logs builder` and `logs backend` show the error.
-- To recover, go back to the previous `APP_VERSION`, or restart the backend to try again.
+- To recover, go back to the previous `APP_VERSION`, or restart the backend to try again. When
+  one app's build fails, `APP_BUILD_LEAVE_OUT=<app ID or name>` in `prod.env` (several:
+  commas) and `scripts/prod.sh up -d` build the apps without it: it stays in Installed Apps as
+  Pending Install (not built in), and a SUPER user can uninstall it or build it again — another
+  version — once the server runs. Remove the setting afterwards.
+- Before a build counts as successful the builder starts its program once (a check without the
+  database): a program that stops while it starts fails the build. A built program that does not
+  start on the server three times in a row is marked Failed in App Builds and the server starts
+  the previous build instead (or waits in maintenance when there is none for this version).
 - The last three builds stay in the volume.
 - The volume also holds the builder's Go build cache (`.cache/`, about 1–1.5 GB), so allow
   about 2 GB plus 100 MB per kept build. With the cache, building the same apps again takes

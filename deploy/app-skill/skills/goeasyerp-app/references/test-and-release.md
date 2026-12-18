@@ -95,6 +95,7 @@ round start from a fresh copy. The template's CI workflow runs the same steps on
 | `rec.Lx_… undefined` | not merged and generated, or the field name is misspelled |
 | REFUSED [import] / [name] | see "What an app may not use" in business-logic.md |
 | REFUSED [api] / [record-source] / [go-statement] | the type check: see "What an app may not use" in business-logic.md |
+| the build fails with "the program does not start" | the app panics while the server starts (its `Register`, a registration outside it, a number taken): the panic is in the build log above |
 | a test hangs | a posting, or code that writes inside a `FindSet` loop, outside a transaction |
 | the server stops at start naming a method | a trigger name the table does not have |
 

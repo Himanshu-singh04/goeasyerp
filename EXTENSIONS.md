@@ -290,7 +290,10 @@ there: registering table logic, functions, routines, reports, page triggers or e
 subscribers from an `init` function or later, while the server runs, stops the program. An app
 never replaces what the base or another app registered (a report, routine or function of the
 same number or name stops the program), and its routines and reports must be in its own number
-series.
+series. Before a build counts as successful the builder starts its program once (a check
+without a database): an app that panics in its `init` or `Register` fails the build ("the
+program does not start"), and a built program that does not start on the server three times in
+a row is marked Failed — the server goes back to the previous build.
 
 ```go
 package loyaltypoints

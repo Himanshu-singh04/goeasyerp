@@ -59,6 +59,13 @@ func main() {
 		log.Fatalf("Refusing to start: %s", refusal)
 	}
 
+	// The builder's check of a new build: the program starts as far as it can without a
+	// database, then exits (checkstart.go) — before the checks of the server's settings, which
+	// the builder does not have
+	if len(os.Args) > 1 && os.Args[1] == commandCheckStart {
+		os.Exit(runCheckStart(os.Stdout))
+	}
+
 	// A production copy loaded into a development container: the safety step, then exit
 	// (devcopy.go) — in the base program, before any app bundle or server starts
 	if len(os.Args) > 1 && os.Args[1] == commandPrepareDevCopy {
@@ -294,6 +301,14 @@ func main() {
 	// Wait for interrupt signal
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, os.Interrupt, syscall.SIGTERM)
+
+	// a bundle's program that got here started: its start attempts begin again
+	if dbHost != "" && appbundle.Current() != 0 {
+		err = appbundle.MarkStarted(db.GetConnection(), database.DBTypePostgres, appbundle.Current())
+		if err != nil {
+			log.Printf("app builds: marking build %d started: %v", appbundle.Current(), err)
+		}
+	}
 
 	fmt.Println("\n✅ API Server is running!")
 	fmt.Printf("📡 Listening on port %s\n", port)

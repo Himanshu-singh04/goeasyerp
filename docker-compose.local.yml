@@ -96,6 +96,9 @@ services:
       SESSION_IDLE_TIMEOUT: ${SESSION_IDLE_TIMEOUT:-}
       # The builds of the extension apps (Installed Apps → Upload App / Build Apps)
       APP_BUILDS_DIR: /builds
+      # Apps the build after an upgrade leaves out (app IDs or names, commas): when an app's
+      # build fails or its program does not start, the server runs without it
+      APP_BUILD_LEAVE_OUT: ${APP_BUILD_LEAVE_OUT:-}
     volumes:
       - app_builds:/builds:ro
     depends_on:

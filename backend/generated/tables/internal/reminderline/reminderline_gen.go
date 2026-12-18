@@ -1392,9 +1392,13 @@ func (t *ReminderLine) IsTemporary() bool {
 
 // Consistent marks the table consistent or inconsistent in the record's transaction
 // (Consistent): tables.Commit refuses to commit while a table is inconsistent — e.g. G/L
-// entries while the posting does not balance yet
-func (t *ReminderLine) Consistent(ok bool) {
-	tables.SetConsistent(t.db, ReminderLineTableName, ok)
+// entries while the posting does not balance yet. Marking it inconsistent outside a transaction
+// is an error (no commit would read the mark).
+func (t *ReminderLine) Consistent(ok bool) error {
+	if t.temp != nil {
+		return nil
+	}
+	return tables.SetConsistent(t.db, ReminderLineTableName, ok)
 }
 
 // FilterExpressions returns the filters of all filter groups as field and expression

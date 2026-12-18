@@ -9,12 +9,14 @@ package extensions
 import (
 	"fmt"
 	"sync"
+	"sync/atomic"
 )
 
 var (
 	mu        sync.Mutex
 	current   string
 	installed []string
+	anyApp    atomic.Bool
 )
 
 // Install runs an app's Register with the app as the current one. An app is installed once.
@@ -33,6 +35,7 @@ func Install(appID string, register func()) {
 		mu.Lock()
 		current = ""
 		installed = append(installed, appID)
+		anyApp.Store(true)
 		mu.Unlock()
 	}()
 	register()
@@ -44,6 +47,11 @@ func Current() string {
 	mu.Lock()
 	defer mu.Unlock()
 	return current
+}
+
+// Any reports whether an extension app's code is installed at all (cheap: checked on writes)
+func Any() bool {
+	return anyApp.Load()
 }
 
 // Installed lists the apps whose Go code was installed, in the order it was

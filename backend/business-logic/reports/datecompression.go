@@ -245,7 +245,10 @@ func (g *glNumbered) insertGLEntry(run *Run) error {
 	if err != nil {
 		return err
 	}
-	glEntry.Consistent(glEntry.Amount.IsZero())
+	err = glEntry.Consistent(glEntry.Amount.IsZero())
+	if err != nil {
+		return err
+	}
 	g.glReg.To_entry_no = glEntry.Entry_no
 	return nil
 }

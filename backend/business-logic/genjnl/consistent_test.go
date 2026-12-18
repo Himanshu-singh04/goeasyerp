@@ -134,3 +134,32 @@ func TestConsistentPostgres(t *testing.T) {
 		t.Errorf("a balanced posting saved %d G/L entries", gl2-gl0)
 	}
 }
+
+// Codeunit 12 posts in a transaction only: outside one every entry would be saved at once and
+// the balance check could not refuse the posting — refused before anything is written
+func TestPostingOutsideATransactionRefused(t *testing.T) {
+	src := demoCompany(t)
+	gl0, _, _, reg0 := countEntries(src)
+	addLine(t, src, "GENERAL", "DEFAULT", lineSpec{lineNo: 10000, docNo: "G00001", accNo: "1210", amount: "1000"})
+	line := newJnlLine(src, "GENERAL", "DEFAULT", 10000)
+	must(t, line.GetOrError(map[string]interface{}{"journal_template_name": "GENERAL", "journal_batch_name": "DEFAULT", "line_no": 10000}))
+	for name, run := range map[string]func(*gtables.GenJournalLine) error{
+		"Run":             NewGenJnlPostLine(src).Run,
+		"RunWithoutCheck": NewGenJnlPostLine(src).RunWithoutCheck,
+	} {
+		err := run(line)
+		var appErr *apperrors.AppError
+		if !errors.As(err, &appErr) || appErr.Code != apperrors.ErrNotInTransaction {
+			t.Errorf("%s outside a transaction: %v", name, err)
+		}
+	}
+	_, err := UnapplyCustEntry(src, gtables.NewCustomerLedgerEntry(src))
+	var appErr *apperrors.AppError
+	if !errors.As(err, &appErr) || appErr.Code != apperrors.ErrNotInTransaction {
+		t.Errorf("Unapply outside a transaction: %v", err)
+	}
+	gl1, _, _, reg1 := countEntries(src)
+	if gl1 != gl0 || reg1 != reg0 {
+		t.Errorf("outside a transaction: %d G/L entries, %d registers saved", gl1-gl0, reg1-reg0)
+	}
+}

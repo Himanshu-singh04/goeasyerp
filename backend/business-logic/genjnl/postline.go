@@ -114,7 +114,18 @@ func (p *GenJnlPostLine) GetGLReg() *gtables.GLRegister {
 	return p.glReg
 }
 
+// requireTransaction: codeunit 12 posts in a database transaction only — the balance check
+// refuses a posting that does not balance when the transaction is committed (ftables.Commit),
+// which undoes all of it; on the database itself every entry would be saved at once
+func (p *GenJnlPostLine) requireTransaction() error {
+	return ftables.RequireTransaction(p.src.GetDB(), gtables.GLEntryTableName)
+}
+
 func (p *GenJnlPostLine) code() error {
+	err := p.requireTransaction()
+	if err != nil {
+		return err
+	}
 	genJnlLine := p.genJnlLine
 	if tables.GenJnlLineEmptyLine(genJnlLine) {
 		p.lastDocType = genJnlLine.Document_type
@@ -175,7 +186,7 @@ func (p *GenJnlPostLine) code() error {
 	if genJnlLine.Due_date.IsZero() {
 		genJnlLine.Due_date = genJnlLine.Posting_date
 	}
-	err := p.initCodeUnit()
+	err = p.initCodeUnit()
 	if err != nil {
 		return err
 	}
@@ -637,8 +648,7 @@ func (p *GenJnlPostLine) finishCodeunit() error {
 		return err
 	}
 	glEntry := gtables.NewGLEntry(p.src)
-	glEntry.Consistent(p.balance().balanced())
-	return nil
+	return glEntry.Consistent(p.balance().balanced())
 }
 
 // initGLEntry starts a G/L entry of the line on a G/L account (a posting account, not blocked,

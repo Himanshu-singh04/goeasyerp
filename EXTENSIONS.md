@@ -415,6 +415,20 @@ goes to Error.
 English text shown to users), and no posting that would leave the general ledger out of balance
 (the base refuses it).
 
+**Ledger entries only through posting.** The ledger entry and register tables, and the other
+tables marked `posted: true` in their definition (G/L, customer, vendor, bank, item entries …, the
+registers, issued reminders, bank statements, attachments, sent e-mails), are written by the base
+application's posting. An app posts through the base's routines (`genjnl.NewGenJnlPostLine(run)`,
+`salesposting`, the item journal posting …), which write them; the app's own code cannot insert,
+delete or rename their records (`Insert`, `InsertAll`, `Delete`, `DeleteAll`, `Rename`) and may
+change only the fields users may change on the entry pages (`editable: true` in the definition:
+On Hold, Due Date, Applies-to ID …; `ModifyAll` only on such a field). The server refuses the rest
+with `ERR_POSTED_TABLE_APP`, also without triggers. Logic an app registers for such a table
+(`gtables.RegisterGLEntryLogic` …) is not used. The G/L posting runs in a database transaction
+only: a routine posts inside `run.Transaction(…)`, a report with `Transaction: true` in its
+Definition; outside one it is refused with `ERR_NOT_IN_TRANSACTION` before anything is written, so
+that a posting that does not balance is undone as a whole.
+
 **Printed reports (after 0.1.232).** A report of the app prints when it has a layout,
 `custom/reports/<id>-<name>.yaml` — the form of the base's own layouts
 (`backend/definitions/reports/`; every key is described in `backend/foundation/reportlayout` and
@@ -463,6 +477,8 @@ func TestTierFollowsPoints(t *testing.T) {
 - Messages, captions and report layouts are the merged application's, with the app's own
   `translations/` and (after 0.1.232) `custom/reports/` over them (since 0.1.231; before, the base's messages appeared as their keys):
   a test can check a message's text, and post and print.
+- A test may write ledger entries itself to set up its data (code in a `_test.go` file); the
+  app's own code may not (see Ledger entries only through posting).
 - `c.RunRoutine(number, record)` runs a routine as a page does (a nil record: as the main menu
   does), `c.RunJob(number, parameter)` as a job of the Job Queue.
 - `c.PrintReport(number, options)` checks a printed report's layout and prints it;

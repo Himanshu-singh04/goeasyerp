@@ -15,13 +15,17 @@ import (
 // what the application gives — payment discount, application rounding, exchange-rate gains and
 // losses — is posted against the receivables account
 func (p *GenJnlPostLine) CustPostApplyCustLedgEntry(genJnlLinePostApply *gtables.GenJournalLine, custLedgEntryPostApply *gtables.CustomerLedgerEntry) error {
+	err := p.requireTransaction()
+	if err != nil {
+		return err
+	}
 	p.genJnlLine = gtables.NewGenJournalLine(p.src)
 	p.genJnlLine.Copy(genJnlLinePostApply)
 	genJnlLine := p.genJnlLine
 	genJnlLine.Source_currency_code = custLedgEntryPostApply.Currency_code
 	custLedgEntry := gtables.NewCustomerLedgerEntry(p.src)
 	custLedgEntry.Copy(custLedgEntryPostApply)
-	err := p.genJnlCheckLine.RunCheck(genJnlLine)
+	err = p.genJnlCheckLine.RunCheck(genJnlLine)
 	if err != nil {
 		return err
 	}
@@ -84,13 +88,17 @@ func (p *GenJnlPostLine) CustPostApplyCustLedgEntry(genJnlLinePostApply *gtables
 // VendPostApplyVendLedgEntry (codeunit 12 VendPostApplyVendLedgEntry) posts the application of a
 // posted vendor entry (Post Application, codeunit 227), against the payables account
 func (p *GenJnlPostLine) VendPostApplyVendLedgEntry(genJnlLinePostApply *gtables.GenJournalLine, vendLedgEntryPostApply *gtables.VendorLedgerEntry) error {
+	err := p.requireTransaction()
+	if err != nil {
+		return err
+	}
 	p.genJnlLine = gtables.NewGenJournalLine(p.src)
 	p.genJnlLine.Copy(genJnlLinePostApply)
 	genJnlLine := p.genJnlLine
 	genJnlLine.Source_currency_code = vendLedgEntryPostApply.Currency_code
 	vendLedgEntry := gtables.NewVendorLedgerEntry(p.src)
 	vendLedgEntry.Copy(vendLedgEntryPostApply)
-	err := p.genJnlCheckLine.RunCheck(genJnlLine)
+	err = p.genJnlCheckLine.RunCheck(genJnlLine)
 	if err != nil {
 		return err
 	}
@@ -226,6 +234,10 @@ func (p *GenJnlPostLine) postApplicationOnly(postingGroup interface {
 // that application unapplied first. newLine gives the journal line of the G/L postings for the
 // application's applying entry (its document); the application number is returned.
 func UnapplyEntries(src ftables.Source, accountType gtables.EntryApplicationAccount_type, ledgerEntryNo int, newLine func(applyingEntryNo int) (*gtables.GenJournalLine, error)) (int, error) {
+	err := ftables.RequireTransaction(src.GetDB(), gtables.GLEntryTableName)
+	if err != nil {
+		return 0, err
+	}
 	entryAppl := gtables.NewEntryApplication(src)
 	entryAppl.LockTable()
 	entryAppl.SetCurrentKey("account_type", "ledger_entry_no", "application_no")

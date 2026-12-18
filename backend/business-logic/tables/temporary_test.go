@@ -90,12 +90,16 @@ func TestConsistent(t *testing.T) {
 		var e gtables.CustomerLedgerEntry
 		e.InitWithDBType(tx, "c1", database.DBTypeSQLite)
 		e.Entry_no, e.Amount_lcy = no, types.MustDecimal("100")
-		e.Consistent(false) // not balanced yet
+		if err := e.Consistent(false); err != nil { // not balanced yet
+			t.Fatal(err)
+		}
 		if !e.Insert(false) {
 			t.Fatal("insert")
 		}
 		if balanced {
-			e.Consistent(true)
+			if err := e.Consistent(true); err != nil {
+				t.Fatal(err)
+			}
 		}
 		return ftables.Commit(tx)
 	}

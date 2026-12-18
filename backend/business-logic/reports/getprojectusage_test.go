@@ -5,6 +5,7 @@ import (
 
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/reports"
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/salesposting"
+	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
 )
@@ -65,7 +66,18 @@ func TestGetProjectUsage(t *testing.T) {
 
 	mustOK(t, invoice.GetOrError(map[string]interface{}{"document_type": invoice.Document_type, "no": invoice.No}))
 	invoice.Ship, invoice.Invoice = true, true
-	mustOK(t, salesposting.NewSalesPost(src).Run(invoice))
+	// posted in a transaction of its own, as Post does
+	tx, err := ftables.BeginTransaction(src.GetDB())
+	mustOK(t, err)
+	txSrc := ftables.DBSource(tx, src.GetCompany(), src.GetDBType())
+	txInvoice := gtables.NewSalesHeader(txSrc)
+	txInvoice.Copy(invoice)
+	err = salesposting.NewSalesPost(txSrc).Run(txInvoice)
+	if err != nil {
+		_ = ftables.Rollback(tx)
+		t.Fatal(err)
+	}
+	mustOK(t, ftables.Commit(tx))
 	// the resources' usage is closed; an item's is applied less the customer's line discount
 	// (validating the item gives the line its discount, as in the classic report)
 	usage.SetRange("open")

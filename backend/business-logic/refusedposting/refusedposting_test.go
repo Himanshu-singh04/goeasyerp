@@ -39,7 +39,9 @@ func TestRefusedCommitIsLogged(t *testing.T) {
 		ftables.OnInconsistent(tx, "G_L_Entry", func() error {
 			return apperrors.GLNotBalanced("SI000123", "11/03/2026", "100.00").WithDetails(details)
 		})
-		ftables.SetConsistent(tx, "G_L_Entry", false)
+		if err := ftables.SetConsistent(tx, "G_L_Entry", false); err != nil {
+			t.Fatal(err)
+		}
 		return ftables.Commit(tx)
 	}
 

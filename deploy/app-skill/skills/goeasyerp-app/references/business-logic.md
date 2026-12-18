@@ -370,6 +370,12 @@ Never work around the audit. When the task needs one of these, stop and tell the
 
 **Not possible for an app**, although the base does it. Say so instead of trying:
 
+- **Writing ledger entries or registers itself** (the tables marked `posted: true`: G/L,
+  customer, vendor, item entries …). The server refuses an app's `Insert`, `Delete`, `Rename`
+  and changes of their fields (except those users may change: On Hold, Due Date, Applies-to ID).
+  Post through the base's posting instead (`genjnl.NewGenJnlPostLine(run)`, the sales or item
+  journal posting), and inside `run.Transaction(…)` (a report: `Transaction: true`): the G/L
+  posting refuses to run outside a transaction. A test may write entries to set up its data.
 - **Temporary pages and matrix pages** (pages whose rows or columns the code makes).
 - **Changing the paper of a base report** (the invoice, the order confirmation): its layout cannot be
   replaced or extended. An app can print a report of its own.

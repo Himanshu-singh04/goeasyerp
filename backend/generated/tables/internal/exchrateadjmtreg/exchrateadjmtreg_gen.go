@@ -298,6 +298,10 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func RegisterExchRateAdjmtRegLogic(logic any) {
+	if app := extensions.Current(); app != "" {
+		fmt.Printf("Error: app %s: its logic of Exch_Rate_Adjmt_Reg is not used (a table only the base application has logic for)\n", app)
+		return
+	}
 	shared.CheckLogic(ExchRateAdjmtRegTableName, "ExchRateAdjmtReg", logic, exchRateAdjmtRegTrigger)
 	exchRateAdjmtRegLogic = append(exchRateAdjmtRegLogic, logic)
 	exchRateAdjmtRegLogicApp = append(exchRateAdjmtRegLogicApp, extensions.Current())
@@ -349,6 +353,24 @@ func (t *ExchRateAdjmtReg) registeredLogic() []any {
 		return t.logic
 	}
 	return extensions.EnabledLogic(exchRateAdjmtRegLogic, exchRateAdjmtRegLogicApp)
+}
+
+// exchRateAdjmtRegPostedEditable: the fields of the posted table users may change
+// (editable: true) — the only ones an extension app's code may change itself
+var exchRateAdjmtRegPostedEditable = map[string]bool{}
+
+// checkPosted: the table is posted (posted: true, ledger entries and registers) — its records
+// are written by the base application's posting; an extension app's own code may only change
+// the fields users may change (tables.CalledByApp). Temporary records are not checked.
+func (t *ExchRateAdjmtReg) checkPosted(change tables.ChangeType) error {
+	if t.temp != nil || !tables.CalledByApp() {
+		return nil
+	}
+	if change == tables.ChangeModification &&
+		!exchRateAdjmtRegFields.ChangedExcept(t.fieldRef, t.oldValues, exchRateAdjmtRegPostedEditable) {
+		return nil
+	}
+	return apperrors.PostedTableApp(ExchRateAdjmtRegTableName)
 }
 
 // runOnInsert runs the OnInsert triggers, then the field checks of the definition
@@ -710,6 +732,10 @@ func (t *ExchRateAdjmtReg) GetByPK(no int) bool {
 func (t *ExchRateAdjmtReg) Insert(runTrigger bool) bool {
 	// OnInsert trigger of the business logic, then the field checks of the definition
 	t.triggerErr = nil
+	if err := t.checkPosted(tables.ChangeInsertion); err != nil {
+		t.triggerErr = err
+		return false
+	}
 	if runTrigger {
 		if err := t.runOnInsert(); err != nil {
 			fmt.Printf("Error: OnInsert trigger failed: %v\n", err)
@@ -741,6 +767,11 @@ func (t *ExchRateAdjmtReg) Insert(runTrigger bool) bool {
 // *tables.BatchInsertError (Index = the record in records). Use it in a transaction: a
 // failed batch leaves the earlier batches written.
 func (t *ExchRateAdjmtReg) InsertAll(records []*ExchRateAdjmtReg, runTrigger bool) error {
+	if len(records) > 0 {
+		if err := t.checkPosted(tables.ChangeInsertion); err != nil {
+			return &tables.BatchInsertError{Index: 0, Trigger: true, Err: err}
+		}
+	}
 	rows := make([][]interface{}, 0, len(records))
 	for i, r := range records {
 		r.triggerErr = nil
@@ -760,6 +791,10 @@ func (t *ExchRateAdjmtReg) InsertAll(records []*ExchRateAdjmtReg, runTrigger boo
 func (t *ExchRateAdjmtReg) Modify(runTrigger bool) bool {
 	// OnModify trigger of the business logic, then the field checks of the definition
 	t.triggerErr = nil
+	if err := t.checkPosted(tables.ChangeModification); err != nil {
+		t.triggerErr = err
+		return false
+	}
 	if runTrigger {
 		if err := t.runOnModify(); err != nil {
 			fmt.Printf("Error: OnModify trigger failed: %v\n", err)
@@ -814,6 +849,10 @@ func (t *ExchRateAdjmtReg) SetDB(db database.Executor) {
 func (t *ExchRateAdjmtReg) Delete(runTrigger bool) bool {
 	// OnDelete trigger of the business logic
 	t.triggerErr = nil
+	if err := t.checkPosted(tables.ChangeDeletion); err != nil {
+		t.triggerErr = err
+		return false
+	}
 	if runTrigger {
 		if err := t.runOnDelete(); err != nil {
 			fmt.Printf("Error: OnDelete trigger failed: %v\n", err)
@@ -1042,12 +1081,23 @@ func (t *ExchRateAdjmtReg) IsEmpty() bool {
 // ModifyAll updates a field for all records matching current filters
 // Returns the number of records modified
 func (t *ExchRateAdjmtReg) ModifyAll(fieldName string, newValue interface{}) int {
+	// an extension app's code: only a field users may change
+	if t.temp == nil && !exchRateAdjmtRegPostedEditable[fieldName] && tables.CalledByApp() {
+		t.triggerErr = apperrors.PostedTableApp(ExchRateAdjmtRegTableName)
+		fmt.Printf("Error: ModifyAll of Exch_Rate_Adjmt_Reg: refused (posted table)\n")
+		return 0
+	}
 	return t.rec().ModifyAll(fieldName, newValue)
 }
 
 // DeleteAll deletes all records matching current filters
 // Returns the number of records deleted
 func (t *ExchRateAdjmtReg) DeleteAll() int {
+	if t.temp == nil && tables.CalledByApp() {
+		t.triggerErr = apperrors.PostedTableApp(ExchRateAdjmtRegTableName)
+		fmt.Printf("Error: DeleteAll of Exch_Rate_Adjmt_Reg: refused (posted table)\n")
+		return 0
+	}
 	return t.rec().DeleteAll()
 }
 
@@ -1246,9 +1296,13 @@ func (t *ExchRateAdjmtReg) IsTemporary() bool {
 
 // Consistent marks the table consistent or inconsistent in the record's transaction
 // (Consistent): tables.Commit refuses to commit while a table is inconsistent — e.g. G/L
-// entries while the posting does not balance yet
-func (t *ExchRateAdjmtReg) Consistent(ok bool) {
-	tables.SetConsistent(t.db, ExchRateAdjmtRegTableName, ok)
+// entries while the posting does not balance yet. Marking it inconsistent outside a transaction
+// is an error (no commit would read the mark).
+func (t *ExchRateAdjmtReg) Consistent(ok bool) error {
+	if t.temp != nil {
+		return nil
+	}
+	return tables.SetConsistent(t.db, ExchRateAdjmtRegTableName, ok)
 }
 
 // FilterExpressions returns the filters of all filter groups as field and expression

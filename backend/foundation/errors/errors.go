@@ -113,6 +113,8 @@ const (
 	ErrTooManyJobs              ErrorCode = "ERR_TOO_MANY_JOBS"
 	ErrInconsistent             ErrorCode = "ERR_INCONSISTENT"
 	ErrPostedTable              ErrorCode = "ERR_POSTED_TABLE"
+	ErrNotInTransaction         ErrorCode = "ERR_NOT_IN_TRANSACTION"
+	ErrPostedTableApp           ErrorCode = "ERR_POSTED_TABLE_APP"
 	ErrProtectedTable           ErrorCode = "ERR_PROTECTED_TABLE"
 	ErrGLNotBalanced            ErrorCode = "ERR_GL_NOT_BALANCED"
 	ErrGLCheckFailed            ErrorCode = "ERR_GL_CHECK_FAILED"
@@ -1054,6 +1056,18 @@ func ProtectedTable(table string) *AppError {
 // only — the table API cannot insert, delete or rename them (tableCaption: translated)
 func PostedTable(tableCaption string) *AppError {
 	return raised(&AppError{Code: ErrPostedTable, Params: []string{tableCaption}})
+}
+
+// PostedTableApp: an extension app's code wrote a posted table (ledger entries, registers)
+// itself instead of posting (table: its name; the caption is shown)
+func PostedTableApp(table string) *AppError {
+	return raised(&AppError{Code: ErrPostedTableApp, Table: table, WithTableCaption: true})
+}
+
+// NotInTransaction: a posting (or a table marked inconsistent) outside a database transaction,
+// where a refused posting could not be undone (table: its name; the caption is shown)
+func NotInTransaction(table string) *AppError {
+	return raised(&AppError{Code: ErrNotInTransaction, Table: table, WithTableCaption: true})
 }
 
 // SelectionTooMany: more records are selected than a codeunit may be run on (max)

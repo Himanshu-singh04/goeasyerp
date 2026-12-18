@@ -1162,9 +1162,13 @@ func (t *CurrencyForFinChargeTerms) IsTemporary() bool {
 
 // Consistent marks the table consistent or inconsistent in the record's transaction
 // (Consistent): tables.Commit refuses to commit while a table is inconsistent — e.g. G/L
-// entries while the posting does not balance yet
-func (t *CurrencyForFinChargeTerms) Consistent(ok bool) {
-	tables.SetConsistent(t.db, CurrencyForFinChargeTermsTableName, ok)
+// entries while the posting does not balance yet. Marking it inconsistent outside a transaction
+// is an error (no commit would read the mark).
+func (t *CurrencyForFinChargeTerms) Consistent(ok bool) error {
+	if t.temp != nil {
+		return nil
+	}
+	return tables.SetConsistent(t.db, CurrencyForFinChargeTermsTableName, ok)
 }
 
 // FilterExpressions returns the filters of all filter groups as field and expression

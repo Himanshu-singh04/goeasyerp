@@ -338,6 +338,24 @@ func (t *APIToken) checkWrite(change tables.ChangeType) error {
 	return apperrors.ProtectedTable(APITokenTableName)
 }
 
+// aPITokenPostedEditable: the fields of the posted table users may change
+// (editable: true) — the only ones an extension app's code may change itself
+var aPITokenPostedEditable = map[string]bool{}
+
+// checkPosted: the table is posted (posted: true, ledger entries and registers) — its records
+// are written by the base application's posting; an extension app's own code may only change
+// the fields users may change (tables.CalledByApp). Temporary records are not checked.
+func (t *APIToken) checkPosted(change tables.ChangeType) error {
+	if t.temp != nil || !tables.CalledByApp() {
+		return nil
+	}
+	if change == tables.ChangeModification &&
+		!aPITokenFields.ChangedExcept(t.fieldRef, t.oldValues, aPITokenPostedEditable) {
+		return nil
+	}
+	return apperrors.PostedTableApp(APITokenTableName)
+}
+
 // runOnInsert runs the OnInsert triggers, then the field checks of the definition
 func (t *APIToken) runOnInsert() error {
 	logic := t.registeredLogic()
@@ -724,6 +742,10 @@ func (t *APIToken) Insert(runTrigger bool) bool {
 		t.triggerErr = err
 		return false
 	}
+	if err := t.checkPosted(tables.ChangeInsertion); err != nil {
+		t.triggerErr = err
+		return false
+	}
 	if runTrigger {
 		if err := t.runOnInsert(); err != nil {
 			fmt.Printf("Error: OnInsert trigger failed: %v\n", err)
@@ -761,6 +783,11 @@ func (t *APIToken) Insert(runTrigger bool) bool {
 // *tables.BatchInsertError (Index = the record in records). Use it in a transaction: a
 // failed batch leaves the earlier batches written.
 func (t *APIToken) InsertAll(records []*APIToken, runTrigger bool) error {
+	if len(records) > 0 {
+		if err := t.checkPosted(tables.ChangeInsertion); err != nil {
+			return &tables.BatchInsertError{Index: 0, Trigger: true, Err: err}
+		}
+	}
 	rows := make([][]interface{}, 0, len(records))
 	for i, r := range records {
 		r.triggerErr = nil
@@ -790,6 +817,10 @@ func (t *APIToken) Modify(runTrigger bool) bool {
 	// OnModify trigger of the business logic, then the field checks of the definition
 	t.triggerErr = nil
 	if err := t.checkWrite(tables.ChangeModification); err != nil {
+		t.triggerErr = err
+		return false
+	}
+	if err := t.checkPosted(tables.ChangeModification); err != nil {
 		t.triggerErr = err
 		return false
 	}
@@ -854,6 +885,10 @@ func (t *APIToken) Delete(runTrigger bool) bool {
 	// OnDelete trigger of the business logic
 	t.triggerErr = nil
 	if err := t.checkWrite(tables.ChangeDeletion); err != nil {
+		t.triggerErr = err
+		return false
+	}
+	if err := t.checkPosted(tables.ChangeDeletion); err != nil {
 		t.triggerErr = err
 		return false
 	}
@@ -1085,6 +1120,12 @@ func (t *APIToken) IsEmpty() bool {
 // ModifyAll updates a field for all records matching current filters
 // Returns the number of records modified
 func (t *APIToken) ModifyAll(fieldName string, newValue interface{}) int {
+	// an extension app's code: only a field users may change
+	if t.temp == nil && !aPITokenPostedEditable[fieldName] && tables.CalledByApp() {
+		t.triggerErr = apperrors.PostedTableApp(APITokenTableName)
+		fmt.Printf("Error: ModifyAll of API_Token: refused (posted table)\n")
+		return 0
+	}
 	// many records at once cannot be checked one by one: internal work only
 	if t.temp == nil && !trusted.WithoutUser() {
 		t.triggerErr = apperrors.ProtectedTable(APITokenTableName)
@@ -1097,6 +1138,11 @@ func (t *APIToken) ModifyAll(fieldName string, newValue interface{}) int {
 // DeleteAll deletes all records matching current filters
 // Returns the number of records deleted
 func (t *APIToken) DeleteAll() int {
+	if t.temp == nil && tables.CalledByApp() {
+		t.triggerErr = apperrors.PostedTableApp(APITokenTableName)
+		fmt.Printf("Error: DeleteAll of API_Token: refused (posted table)\n")
+		return 0
+	}
 	// many records at once cannot be checked one by one: internal work only
 	if t.temp == nil && !trusted.WithoutUser() {
 		t.triggerErr = apperrors.ProtectedTable(APITokenTableName)
@@ -1301,9 +1347,13 @@ func (t *APIToken) IsTemporary() bool {
 
 // Consistent marks the table consistent or inconsistent in the record's transaction
 // (Consistent): tables.Commit refuses to commit while a table is inconsistent — e.g. G/L
-// entries while the posting does not balance yet
-func (t *APIToken) Consistent(ok bool) {
-	tables.SetConsistent(t.db, APITokenTableName, ok)
+// entries while the posting does not balance yet. Marking it inconsistent outside a transaction
+// is an error (no commit would read the mark).
+func (t *APIToken) Consistent(ok bool) error {
+	if t.temp != nil {
+		return nil
+	}
+	return tables.SetConsistent(t.db, APITokenTableName, ok)
 }
 
 // FilterExpressions returns the filters of all filter groups as field and expression

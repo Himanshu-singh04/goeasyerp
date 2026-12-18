@@ -61,8 +61,29 @@ func TransactionState(exec database.Executor, key string, newValue func() any) a
 	return value
 }
 
-// SetConsistent marks a table consistent or inconsistent in the transaction (or database) exec
-func SetConsistent(exec database.Executor, table string, ok bool) {
+// InTransaction reports whether exec is a database transaction (not the database itself)
+func InTransaction(exec database.Executor) bool {
+	_, ok := exec.(*sql.Tx)
+	return ok
+}
+
+// RequireTransaction refuses work on table outside a transaction: a posting writes its entries
+// in one, so that Commit can refuse it as a whole (the balance check) — on the database itself
+// every entry would be saved at once
+func RequireTransaction(exec database.Executor, table string) error {
+	if InTransaction(exec) {
+		return nil
+	}
+	return apperrors.NotInTransaction(table)
+}
+
+// SetConsistent marks a table consistent or inconsistent in the transaction exec. Marking it
+// inconsistent outside a transaction is an error: no Commit would read the mark, and what was
+// written is saved already.
+func SetConsistent(exec database.Executor, table string, ok bool) error {
+	if !ok && !InTransaction(exec) {
+		return apperrors.NotInTransaction(table)
+	}
 	inconsistentMu.Lock()
 	defer inconsistentMu.Unlock()
 	if ok {
@@ -70,12 +91,13 @@ func SetConsistent(exec database.Executor, table string, ok bool) {
 		if len(inconsistent[exec]) == 0 {
 			delete(inconsistent, exec)
 		}
-		return
+		return nil
 	}
 	if inconsistent[exec] == nil {
 		inconsistent[exec] = map[string]bool{}
 	}
 	inconsistent[exec][table] = true
+	return nil
 }
 
 // Commit commits a transaction unless a table was left inconsistent in it (Consistent(false)):

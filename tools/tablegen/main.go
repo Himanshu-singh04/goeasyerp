@@ -2002,8 +2002,9 @@ func templateFuncs() template.FuncMap {
 			return f.App != "" && !f.FlowField && !f.Encrypted &&
 				((f.Required && text) || (f.Length > 0 && text) || f.DateFormula || f.Validation != nil)
 		},
-		"sqlRangeCheck": sqlRangeCheck,
-		"readOnly":      func(f Field) bool { return f.Editable != nil && !*f.Editable },
+		"sqlRangeCheck":  sqlRangeCheck,
+		"readOnly":       func(f Field) bool { return f.Editable != nil && !*f.Editable },
+		"postedEditable": func(f Field) bool { return f.Editable != nil && *f.Editable && !f.FlowField },
 		"dbFieldName": func(fields []Field, name string) string {
 			for _, f := range fields {
 				if f.Name == name {
@@ -2316,7 +2317,7 @@ var (
 // misspelled trigger, or a field renamed or removed in the definition), so the program
 // does not start with a trigger that would never run.
 func Register{{ .StructName }}Logic(logic any) {
-{{- if .Table.Protected }}
+{{- if or .Table.Protected .Table.Posted }}
 	if app := extensions.Current(); app != "" {
 		fmt.Printf("Error: app %s: its logic of {{ .Table.Name }} is not used (a table only the base application has logic for)\n", app)
 		return
@@ -2393,6 +2394,31 @@ func (t *{{ .StructName }}) checkWrite(change tables.ChangeType) error {
 		return nil
 	}
 	return apperrors.ProtectedTable({{ .StructName }}TableName)
+}
+{{- end }}
+
+{{- if .Table.Posted }}
+
+// {{ lowerFirst .StructName }}PostedEditable: the fields of the posted table users may change
+// (editable: true) — the only ones an extension app's code may change itself
+var {{ lowerFirst .StructName }}PostedEditable = map[string]bool{
+{{- range .Table.Fields }}{{ if postedEditable . }}
+	{{ quote .DBName }}: true,
+{{- end }}{{ end }}
+}
+
+// checkPosted: the table is posted (posted: true, ledger entries and registers) — its records
+// are written by the base application's posting; an extension app's own code may only change
+// the fields users may change (tables.CalledByApp). Temporary records are not checked.
+func (t *{{ .StructName }}) checkPosted(change tables.ChangeType) error {
+	if t.temp != nil || !tables.CalledByApp() {
+		return nil
+	}
+	if change == tables.ChangeModification &&
+		!{{ lowerFirst .StructName }}Fields.ChangedExcept(t.fieldRef, t.oldValues, {{ lowerFirst .StructName }}PostedEditable) {
+		return nil
+	}
+	return apperrors.PostedTableApp({{ .StructName }}TableName)
 }
 {{- end }}
 
@@ -3133,6 +3159,12 @@ func (t *{{ .StructName }}) Insert(runTrigger bool) bool {
 		return false
 	}
 {{- end }}
+{{- if .Table.Posted }}
+	if err := t.checkPosted(tables.ChangeInsertion); err != nil {
+		t.triggerErr = err
+		return false
+	}
+{{- end }}
 	if runTrigger {
 		if err := t.runOnInsert(); err != nil {
 			fmt.Printf("Error: OnInsert trigger failed: %v\n", err)
@@ -3179,6 +3211,13 @@ func (t *{{ .StructName }}) Insert(runTrigger bool) bool {
 // *tables.BatchInsertError (Index = the record in records). Use it in a transaction: a
 // failed batch leaves the earlier batches written.
 func (t *{{ .StructName }}) InsertAll(records []*{{ .StructName }}, runTrigger bool) error {
+{{- if .Table.Posted }}
+	if len(records) > 0 {
+		if err := t.checkPosted(tables.ChangeInsertion); err != nil {
+			return &tables.BatchInsertError{Index: 0, Trigger: true, Err: err}
+		}
+	}
+{{- end }}
 	rows := make([][]interface{}, 0, len(records))
 	for i, r := range records {
 		r.triggerErr = nil
@@ -3325,6 +3364,12 @@ func (t *{{ .StructName }}) Modify(runTrigger bool) bool {
 	t.triggerErr = nil
 {{- if .Table.Protected }}
 	if err := t.checkWrite(tables.ChangeModification); err != nil {
+		t.triggerErr = err
+		return false
+	}
+{{- end }}
+{{- if .Table.Posted }}
+	if err := t.checkPosted(tables.ChangeModification); err != nil {
 		t.triggerErr = err
 		return false
 	}
@@ -3514,6 +3559,12 @@ func (t *{{ .StructName }}) Delete(runTrigger bool) bool {
 	t.triggerErr = nil
 {{- if .Table.Protected }}
 	if err := t.checkWrite(tables.ChangeDeletion); err != nil {
+		t.triggerErr = err
+		return false
+	}
+{{- end }}
+{{- if .Table.Posted }}
+	if err := t.checkPosted(tables.ChangeDeletion); err != nil {
 		t.triggerErr = err
 		return false
 	}
@@ -3819,6 +3870,14 @@ func (t *{{ .StructName }}) IsEmpty() bool {
 // ModifyAll updates a field for all records matching current filters
 // Returns the number of records modified
 func (t *{{ .StructName }}) ModifyAll(fieldName string, newValue interface{}) int {
+{{- if .Table.Posted }}
+	// an extension app's code: only a field users may change
+	if t.temp == nil && !{{ lowerFirst .StructName }}PostedEditable[fieldName] && tables.CalledByApp() {
+		t.triggerErr = apperrors.PostedTableApp({{ .StructName }}TableName)
+		fmt.Printf("Error: ModifyAll of {{ .Table.Name }}: refused (posted table)\n")
+		return 0
+	}
+{{- end }}
 {{- if .Table.Protected }}
 	// many records at once cannot be checked one by one: internal work only
 	if t.temp == nil && !trusted.WithoutUser() {
@@ -3833,6 +3892,13 @@ func (t *{{ .StructName }}) ModifyAll(fieldName string, newValue interface{}) in
 // DeleteAll deletes all records matching current filters
 // Returns the number of records deleted
 func (t *{{ .StructName }}) DeleteAll() int {
+{{- if .Table.Posted }}
+	if t.temp == nil && tables.CalledByApp() {
+		t.triggerErr = apperrors.PostedTableApp({{ .StructName }}TableName)
+		fmt.Printf("Error: DeleteAll of {{ .Table.Name }}: refused (posted table)\n")
+		return 0
+	}
+{{- end }}
 {{- if .Table.Protected }}
 	// many records at once cannot be checked one by one: internal work only
 	if t.temp == nil && !trusted.WithoutUser() {
@@ -4041,9 +4107,13 @@ func (t *{{ .StructName }}) IsTemporary() bool {
 
 // Consistent marks the table consistent or inconsistent in the record's transaction
 // (Consistent): tables.Commit refuses to commit while a table is inconsistent — e.g. G/L
-// entries while the posting does not balance yet
-func (t *{{ .StructName }}) Consistent(ok bool) {
-	tables.SetConsistent(t.db, {{ .StructName }}TableName, ok)
+// entries while the posting does not balance yet. Marking it inconsistent outside a transaction
+// is an error (no commit would read the mark).
+func (t *{{ .StructName }}) Consistent(ok bool) error {
+	if t.temp != nil {
+		return nil
+	}
+	return tables.SetConsistent(t.db, {{ .StructName }}TableName, ok)
 }
 
 // FilterExpressions returns the filters of all filter groups as field and expression

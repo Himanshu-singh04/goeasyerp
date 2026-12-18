@@ -245,8 +245,13 @@ func (c *vatCheck) purchaseInvoice(vendorNo types.Code, account types.Code, cost
 	c.must(purchLine.Validate("quantity", vd("1")))
 	c.must(purchLine.Validate("direct_unit_cost", vd(cost)))
 	c.must(purchLine.InsertOrError(true))
-	purchPost := purchposting.NewPurchPost(purchHeader)
-	c.must(purchPost.Run(purchHeader))
+	var purchPost *purchposting.PurchPost
+	c.inTransaction(func(src ftables.Source) error {
+		txHeader := gtables.NewPurchaseHeader(src)
+		txHeader.Copy(purchHeader)
+		purchPost = purchposting.NewPurchPost(txHeader)
+		return purchPost.Run(txHeader)
+	})
 	if purchPost.InvoiceNo == "" {
 		c.t.Fatal("no posted purchase invoice")
 	}
@@ -416,8 +421,13 @@ func (c *vatCheck) eu3PartyTrade() {
 	c.must(salesLine.InsertOrError(true))
 	salesHeader.Ship = true
 	salesHeader.Invoice = true
-	salesPost := salesposting.NewSalesPost(salesHeader)
-	c.must(salesPost.Run(salesHeader))
+	var salesPost *salesposting.SalesPost
+	c.inTransaction(func(src ftables.Source) error {
+		txHeader := gtables.NewSalesHeader(src)
+		txHeader.Copy(salesHeader)
+		salesPost = salesposting.NewSalesPost(txHeader)
+		return salesPost.Run(txHeader)
+	})
 	posted := gtables.NewSalesInvoiceHeader(c.src)
 	c.must(posted.GetOrError(salesPost.InvoiceNo))
 	if !posted.Eu_3_party_trade {
@@ -1009,4 +1019,17 @@ func (c *vatCheck) paymentDiscountVAT() {
 	if err := glSetup.Validate("adjust_for_payment_disc", false); err == nil {
 		c.t.Error("Adjust for Payment Disc. turned off while a setup uses it")
 	}
+}
+
+// inTransaction runs a posting in a transaction of its own, as the posting routines do
+func (c *vatCheck) inTransaction(post func(src ftables.Source) error) {
+	c.t.Helper()
+	tx, err := ftables.BeginTransaction(c.src.GetDB())
+	c.must(err)
+	err = post(ftables.DBSource(tx, c.src.GetCompany(), c.src.GetDBType()))
+	if err != nil {
+		_ = ftables.Rollback(tx)
+		c.must(err)
+	}
+	c.must(ftables.Commit(tx))
 }

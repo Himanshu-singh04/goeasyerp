@@ -100,7 +100,7 @@ func TestPostProjectJournal(t *testing.T) {
 
 	line := gtables.NewProjectJournalLine(src)
 	line.Journal_template_name, line.Journal_batch_name = "PROJECT", "DEFAULT"
-	posted, err := projectjnl.NewProjectJnlPostBatch(src).Run(line)
+	posted, err := postBatch(t, src, line)
 	must(t, err)
 	if posted.RegisterNo == 0 {
 		t.Fatal("nothing posted")
@@ -150,7 +150,7 @@ func TestProjectSaleAppliesToUsage(t *testing.T) {
 	newLine(t, src, 10000, project.No, gtables.ProjectJournalLine_Type.Resource, "R0010", "4")
 	line := gtables.NewProjectJournalLine(src)
 	line.Journal_template_name, line.Journal_batch_name = "PROJECT", "DEFAULT"
-	_, err := projectjnl.NewProjectJnlPostBatch(src).Run(line)
+	_, err := postBatch(t, src, line)
 	must(t, err)
 	usage := gtables.NewProjectLedgerEntry(src)
 	usage.SetRange("project_no", project.No)
@@ -221,7 +221,7 @@ func TestProjectEntriesReconcile(t *testing.T) {
 	newLine(t, src, 20000, project.No, gtables.ProjectJournalLine_Type.Resource, "R0010", "2")
 	line := gtables.NewProjectJournalLine(src)
 	line.Journal_template_name, line.Journal_batch_name = "PROJECT", "DEFAULT"
-	_, err := projectjnl.NewProjectJnlPostBatch(src).Run(line)
+	_, err := postBatch(t, src, line)
 	must(t, err)
 
 	usage := gtables.NewProjectLedgerEntry(src)
@@ -257,4 +257,20 @@ func TestProjectEntriesReconcile(t *testing.T) {
 	if _, err := tables.ProjectLedgEntryReconcile(usage); err == nil {
 		t.Error("Reconcile without a calling line was allowed")
 	}
+}
+
+// postBatch posts the line's batch in a transaction of its own, as Post (codeunit 281) does
+func postBatch(t *testing.T, src ftables.Source, line *gtables.ProjectJournalLine) (projectjnl.PostBatchResult, error) {
+	t.Helper()
+	tx, err := ftables.BeginTransaction(src.GetDB())
+	must(t, err)
+	txSrc := ftables.DBSource(tx, src.GetCompany(), src.GetDBType())
+	txLine := gtables.NewProjectJournalLine(txSrc)
+	txLine.Copy(line)
+	posted, err := projectjnl.NewProjectJnlPostBatch(txSrc).Run(txLine)
+	if err != nil {
+		_ = ftables.Rollback(tx)
+		return posted, err
+	}
+	return posted, ftables.Commit(tx)
 }

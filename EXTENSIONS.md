@@ -295,7 +295,9 @@ without a database): an app that panics in its `init` or `Register` fails the bu
 program does not start"), and a built program that does not start on the server three times in
 a row is marked Failed — the server goes back to the previous build. A start counts as failed
 also when the program has not got past its apps' `init` and `Register` within two minutes (an
-endless loop there): the server ends it.
+endless loop there): the server ends it. So does a crash within five minutes of the start (an
+app that fails on the first requests): a start counts as good only after five minutes of
+running or a clean stop.
 
 ```go
 package loyaltypoints

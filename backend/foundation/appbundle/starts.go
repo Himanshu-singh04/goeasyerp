@@ -3,7 +3,10 @@ package appbundle
 import (
 	"database/sql"
 	"fmt"
+	"log"
 	"strings"
+	"sync"
+	"time"
 
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/database"
 )
@@ -11,7 +14,9 @@ import (
 // Start attempts: a bundle whose program never starts (it stops while it starts — an app that
 // panics in its init or Register, from a date on) would be started again with every restart of
 // the container, and the server would never answer again. The launcher counts each start of a
-// bundle (CountStart) and the program resets the count once it runs (MarkStarted); a bundle
+// bundle (CountStart) and the program resets the count once it has run for StartedAfter or
+// stops cleanly (WatchStarted → MarkStarted) — a program that crashes soon after it got ready
+// is counted like one that never got there; a bundle
 // that did not start MaxStartAttempts times in a row is marked Failed in App Build, and the
 // launcher takes the previous successful build — or, without one, waits in maintenance.
 
@@ -65,6 +70,31 @@ func MarkStarted(db *sql.DB, dbType database.DBType, no int) error {
 	}
 	_, err = db.Exec(rebind(dbType, `UPDATE "_app_build_start" SET attempts = 0 WHERE build_no = ?`), no)
 	return err
+}
+
+// StartedAfter: how long the program of a bundle runs before its start counts as good. A
+// crash before that (an app that fails on its first requests, a job that panics at once) is
+// counted as a failed start, so a build that keeps crashing is given up on too.
+const StartedAfter = 5 * time.Minute
+
+// WatchStarted resets the start count of build no once its program has run for after. The
+// function it returns is for a clean stop (a signal, a switch to another build): a program that
+// stops cleanly did not crash, so the count is reset then too — at once, the timer stopped.
+func WatchStarted(db *sql.DB, dbType database.DBType, no int, after time.Duration) (stopped func()) {
+	var once sync.Once
+	mark := func() {
+		once.Do(func() {
+			err := MarkStarted(db, dbType, no)
+			if err != nil {
+				log.Printf("app builds: marking build %d started: %v", no, err)
+			}
+		})
+	}
+	timer := time.AfterFunc(after, mark)
+	return func() {
+		timer.Stop()
+		mark()
+	}
 }
 
 // FailStart marks build no Failed in App Build: its program did not start, so it is not

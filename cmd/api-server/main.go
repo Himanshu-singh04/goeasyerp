@@ -310,12 +310,11 @@ func main() {
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, os.Interrupt, syscall.SIGTERM)
 
-	// a bundle's program that got here started: its start attempts begin again
+	// a bundle's program that runs for a while, or stops cleanly, started: its start attempts
+	// begin again (a crash before that counts as a start that failed)
+	startedCleanly := func() {}
 	if dbHost != "" && appbundle.Current() != 0 {
-		err = appbundle.MarkStarted(db.GetConnection(), database.DBTypePostgres, appbundle.Current())
-		if err != nil {
-			log.Printf("app builds: marking build %d started: %v", appbundle.Current(), err)
-		}
+		startedCleanly = appbundle.WatchStarted(db.GetConnection(), database.DBTypePostgres, appbundle.Current(), appbundle.StartedAfter)
 	}
 
 	fmt.Println("\n✅ API Server is running!")
@@ -339,6 +338,7 @@ func main() {
 		switching = true
 	}
 	fmt.Println("\n🛑 Shutting down server...")
+	startedCleanly()
 
 	sched.Stop()
 

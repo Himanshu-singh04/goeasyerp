@@ -203,7 +203,9 @@ and waits in **maintenance** until it is built: the login page says so, and `/he
   start on the server three times in a row is marked Failed in App Builds and the server starts
   the previous build instead (or waits in maintenance when there is none for this version). A
   program that has not got past its apps' start code within two minutes is ended and counts as
-  such a start ("did not register its extension apps" in `scripts/prod.sh logs backend`).
+  such a start ("did not register its extension apps" in `scripts/prod.sh logs backend`). So does
+  a program that crashes within five minutes of starting: a start counts as good only after five
+  minutes of running or a clean stop (a restart or an upgrade).
 - The last three builds stay in the volume.
 - The volume also holds the builder's Go build cache (`.cache/`, about 1–1.5 GB), so allow
   about 2 GB plus 100 MB per kept build. With the cache, building the same apps again takes

@@ -142,3 +142,50 @@ func TestStartAttemptsPostgres(t *testing.T) {
 		t.Errorf("build 7: %v", b.Status)
 	}
 }
+
+// A start counts as good only after the program has run for a while or stopped cleanly: a
+// program that crashes soon after it got ready keeps its count, so the launcher gives up on it.
+func TestWatchStarted(t *testing.T) {
+	db, _ := launchDB(t)
+	attempts := func(no int) int {
+		t.Helper()
+		var n int
+		if err := db.QueryRow(`SELECT attempts FROM "_app_build_start" WHERE build_no = ?`, no).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		return n
+	}
+	for _, no := range []int{3, 4, 5} {
+		for range 2 {
+			if _, err := CountStart(db, database.DBTypeSQLite, no); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+
+	// build 3 crashes before StartedAfter: never marked, its count stays
+	_ = WatchStarted(db, database.DBTypeSQLite, 3, time.Hour)
+	// build 4 runs long enough
+	_ = WatchStarted(db, database.DBTypeSQLite, 4, 20*time.Millisecond)
+	// build 5 stops cleanly before StartedAfter
+	stopped := WatchStarted(db, database.DBTypeSQLite, 5, time.Hour)
+	stopped()
+	stopped() // twice is harmless
+
+	deadline := time.Now().Add(5 * time.Second)
+	for attempts(4) != 0 && time.Now().Before(deadline) {
+		time.Sleep(10 * time.Millisecond)
+	}
+	if n := attempts(3); n != 2 {
+		t.Errorf("build 3 crashed early: attempts %d, want 2", n)
+	}
+	if n := attempts(4); n != 0 {
+		t.Errorf("build 4 ran past the time: attempts %d, want 0", n)
+	}
+	if n := attempts(5); n != 0 {
+		t.Errorf("build 5 stopped cleanly: attempts %d, want 0", n)
+	}
+	if StartedAfter < time.Minute {
+		t.Errorf("StartedAfter %v: a crash on the first requests must still count", StartedAfter)
+	}
+}

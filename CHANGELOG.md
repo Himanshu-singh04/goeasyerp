@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.237](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.236...v0.1.237) (2026-12-18)
+
+
+### Bug Fixes
+
+* ledger entries are written by posting only ([cb50c42](https://github.com/hansjlachmann/goeasyerp/commit/cb50c42c7fb1a28bff46327023424a483f1dc0f4))
+
 ## [0.1.236](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.235...v0.1.236) (2026-12-17)
 
 

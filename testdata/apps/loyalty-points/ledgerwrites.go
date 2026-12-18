@@ -46,5 +46,5 @@ func postGLLine(src *gtables.Customer) error {
 	genJnlLine.Account_no = "9999"
 	genJnlLine.Document_no = "X1"
 	genJnlLine.Amount = types.MustDecimal("100")
-	return genjnl.NewGenJnlPostLine(src).RunWithoutCheck(genJnlLine)
+	return genjnl.NewGenJnlPostLine(src).Run(genJnlLine)
 }

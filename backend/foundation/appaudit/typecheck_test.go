@@ -43,6 +43,7 @@ func TestTypeCheckRefusesAttacks(t *testing.T) {
 		RuleRecordSource + " source.GetCompany",    // promoted from both
 		RuleAPI + " backend/generated/tables/internal/customer.Customer.TableFields",
 		RuleAPI + " backend/generated/tables/internal/language.Language.Rename",
+		RuleAPI + " backend/business-logic/genjnl.GenJnlPostLine.RunWithoutCheck",
 		RuleAPI + " backend/foundation/codeunits.CurrentAccess",
 		RuleAPI + " backend/foundation/codeunits.GetCurrentContext",
 		RuleAPI + " backend/generated/tables.GetSMTPSetup",
@@ -71,7 +72,7 @@ func TestTypeCheckRefusesAttacks(t *testing.T) {
 		t.Error("the overwrite through a pointer (*ev = *ev) is not refused")
 	}
 	for _, f := range r.Findings {
-		for _, ok := range []string{"customer.Customer.FindSet", "tables.NewCustomer", "language.Language.FindFirst", "tables.NewLanguage", "codeunits.RoutineRun\x00"} {
+		for _, ok := range []string{"customer.Customer.FindSet", "tables.NewCustomer", "language.Language.FindFirst", "tables.NewLanguage", "genjnl.GenJnlPostLine.Run\x00", "genjnl.NewGenJnlPostLine", "codeunits.RoutineRun\x00"} {
 			if strings.HasSuffix(f.Key+"\x00", ok) {
 				t.Errorf("refused what the app API allows: %s", f)
 			}

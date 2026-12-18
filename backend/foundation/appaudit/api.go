@@ -84,7 +84,7 @@ var apiPackages = map[string]apiPackage{
 		"AfterSalesPost.*", "BeforePurchPost", "BeforePurchPost.*", "AfterPurchPost", "AfterPurchPost.*"}},
 	// posting through the base's routines (the G/L and the item journal), in the run's company
 	// and transaction
-	"backend/business-logic/genjnl":  {names: []string{"NewGenJnlPostLine", "GenJnlPostLine", "GenJnlPostLine.Run", "GenJnlPostLine.RunWithoutCheck"}},
+	"backend/business-logic/genjnl":  {names: []string{"NewGenJnlPostLine", "GenJnlPostLine", "GenJnlPostLine.Run"}}, // not RunWithoutCheck: an app's line is always checked (codeunit 11)
 	"backend/business-logic/itemjnl": {names: []string{"NewItemJnlPostLine", "ItemJnlPostLine", "ItemJnlPostLine.Run"}},
 }
 

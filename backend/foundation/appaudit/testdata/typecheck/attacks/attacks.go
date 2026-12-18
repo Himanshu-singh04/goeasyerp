@@ -8,6 +8,7 @@ import (
 
 	blcodeunits "github.com/hansjlachmann/goeasyerp/backend/business-logic/codeunits"
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/copytaxsetup"
+	"github.com/hansjlachmann/goeasyerp/backend/business-logic/genjnl"
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/pages"
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/reports"
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/salesposting"
@@ -39,6 +40,9 @@ func run(r *blcodeunits.RoutineRun, page *pages.Control) error {
 	lang := gtables.NewLanguage(r)              // allowed: reading the languages
 	_ = lang.FindFirst()                        // allowed
 	_ = lang.Rename("XX")                       // the users' language codes follow a rename
+	post := genjnl.NewGenJnlPostLine(r)         // allowed
+	_ = post.Run(gtables.NewGenJournalLine(r))  // allowed: the line is checked
+	_ = post.RunWithoutCheck(nil)               // posting a line nobody checked
 	_ = cust.TableFields()                      // the shared field metadata
 	_ = fcodeunits.CurrentAccess()              // the live session
 	_ = fcodeunits.GetCurrentContext()          // the live run context

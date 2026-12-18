@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.239](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.238...v0.1.239) (2026-12-18)
+
+
+### Bug Fixes
+
+* extension apps register only in their Register ([56b8dd7](https://github.com/hansjlachmann/goeasyerp/commit/56b8dd7c7e9d55d41bf9eea99622f0bc6a84d204))
+
 ## [0.1.238](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.237...v0.1.238) (2026-12-18)
 
 

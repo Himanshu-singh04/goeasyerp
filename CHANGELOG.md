@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.242](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.241...v0.1.242) (2026-12-18)
+
+
+### Bug Fixes
+
+* a build of the apps that crashes soon after it starts is given up on ([784be41](https://github.com/hansjlachmann/goeasyerp/commit/784be41cc2a3aa346fabf43c2035b77cac81c334))
+
 ## [0.1.241](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.240...v0.1.241) (2026-12-18)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.243](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.242...v0.1.243) (2026-12-19)
+
+
+### CI/CD
+
+* the running-app scan ignores ZAP's note on the login request ([666c318](https://github.com/hansjlachmann/goeasyerp/commit/666c3186c010132ac6ee558a34a75102004315c3))
+
 ## [0.1.242](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.241...v0.1.242) (2026-12-18)
 
 

@@ -4,4 +4,5 @@
 10055	IGNORE	(CSP style-src unsafe-inline: Svelte's style attributes and transitions need inline styles; scripts are nonce-only)
 10099	IGNORE	(Source Code Disclosure - SQL: a false alarm on /api/translations, whose texts contain words like SELECT and FROM)
 10109	IGNORE	(Modern Web Application: informational)
+10111	IGNORE	(Authentication Request Identified: informational; ZAP marks /api/auth/init as a login request — it needs the setup token and answers 401 without it)
 90004	IGNORE	(Cross-Origin-Embedder-Policy: not set — the app needs no cross-origin isolation, and it would block the PDF preview frames; CORP and COOP are set, checked by the unit tests of the backend and frontend headers)

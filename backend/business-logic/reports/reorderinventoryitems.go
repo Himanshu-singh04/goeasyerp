@@ -114,6 +114,10 @@ func (r *reorderInventoryItems) itemOnAfterGetRecord(item *gtables.Item, run *Ru
 		if err != nil {
 			return err
 		}
+		// a cycle that does not move the date on (0D, -1M) gives one period, not an endless loop
+		if !periodEndingDate.AddDays(-1).After(r.periodEndingDate) {
+			break
+		}
 		r.periodEndingDate = periodEndingDate.AddDays(-1)
 	}
 	return nil

@@ -317,7 +317,11 @@ func storedDefinitions(db database.Executor, dbType database.DBType, company, ta
 func rebuild(db database.Executor, dbType database.DBType, company, table string, key Key, previousDrop []string) error {
 	return inTx(db, func(tx database.Executor) error {
 		if dbType == database.DBTypePostgres {
-			// Serialize with other instances starting at the same time, then re-check
+			// Serialize with other instances starting at the same time (as long as their
+			// build takes: no lock timeout in this transaction), then re-check
+			if _, err := tx.Exec(`SET LOCAL lock_timeout = 0`); err != nil {
+				return err
+			}
 			if _, err := tx.Exec(`SELECT pg_advisory_xact_lock(hashtext($1))`, company+"$"+table+"$SIFT$"+key.Name); err != nil {
 				return err
 			}

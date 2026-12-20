@@ -12,11 +12,19 @@ import (
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/database"
 	apperrors "github.com/hansjlachmann/goeasyerp/backend/foundation/errors"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/i18n"
+	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 )
 
 // maxPreferenceData: the most a preference may hold (JSON bytes)
 const maxPreferenceData = 64 * 1024
+
+// maxPreferences: the most preferences a user keeps of one page and kind (layouts, filter
+// presets, favorites …); maxUserPreferences of all pages together
+const (
+	maxPreferences     = 100
+	maxUserPreferences = 2000
+)
 
 // PreferencesHandler handles user preferences API requests
 type PreferencesHandler struct {
@@ -67,6 +75,7 @@ func (h *PreferencesHandler) GetPreferences(c *fiber.Ctx) error {
 
 	var results []map[string]interface{}
 
+	prefs.SetPage(maxPreferences, 0) // never more than may be saved
 	if prefs.FindSet() {
 		for {
 			results = append(results, map[string]interface{}{
@@ -149,6 +158,15 @@ func (h *PreferencesHandler) SavePreference(c *fiber.Ctx) error {
 			return c.Status(500).JSON(apitypes.NewErrorResponse(apperrors.PreferenceUpdateFailed().Message(language)))
 		}
 	} else {
+		// A new one: a user keeps a limited number (the global table stays small)
+		mine := gtables.NewUserPreferences(ftables.DBSource(h.db, "", h.dbType))
+		mine.SetRange("user_id", types.NewCode(userID))
+		userCount := mine.Count()
+		mine.SetRange("page_id", pageIDInt)
+		mine.SetRange("preference_type", types.NewCode(preferenceType))
+		if mine.Count() >= maxPreferences || userCount >= maxUserPreferences {
+			return c.Status(400).JSON(apitypes.NewErrorResponse(apperrors.TooManyPreferences(maxPreferences).Message(language)))
+		}
 		// Insert new preference (GetByPK found nothing, so the key fields are set here)
 		pref.InitRecord()
 		pref.User_id = types.NewCode(userID)

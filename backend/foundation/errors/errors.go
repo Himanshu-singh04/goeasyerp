@@ -107,6 +107,9 @@ const (
 	ErrDeleteRecordFailed       ErrorCode = "ERR_DELETE_RECORD_FAILED"
 	ErrCopyTooMany              ErrorCode = "ERR_COPY_TOO_MANY"
 	ErrExportTooMany            ErrorCode = "ERR_EXPORT_TOO_MANY"
+	ErrExportTooLarge           ErrorCode = "ERR_EXPORT_TOO_LARGE"
+	ErrTooManyPreferences       ErrorCode = "ERR_TOO_MANY_PREFERENCES"
+	ErrDatabaseLocked           ErrorCode = "ERR_DATABASE_LOCKED"
 	ErrSelectionTooMany         ErrorCode = "ERR_SELECTION_TOO_MANY"
 	ErrTooManyRequests          ErrorCode = "ERR_TOO_MANY_REQUESTS"
 	ErrCrossSiteRequest         ErrorCode = "ERR_CROSS_SITE_REQUEST"
@@ -1090,6 +1093,22 @@ func CopyTooMany(max int) *AppError {
 // ExportTooMany: a list export of more records than may be exported at once (filter the list)
 func ExportTooMany(count, max int) *AppError {
 	return raised(&AppError{Code: ErrExportTooMany, Params: []string{strconv.Itoa(count), strconv.Itoa(max)}})
+}
+
+// ExportTooLarge: a list export whose file grew over the limit (megabytes): fewer columns or
+// records
+func ExportTooLarge(maxMB int) *AppError {
+	return raised(&AppError{Code: ErrExportTooLarge, Params: []string{strconv.Itoa(maxMB)}})
+}
+
+// TooManyPreferences: a user saving more layouts or presets of one kind than are kept
+func TooManyPreferences(max int) *AppError {
+	return raised(&AppError{Code: ErrTooManyPreferences, Params: []string{strconv.Itoa(max)}})
+}
+
+// DatabaseLocked: the database waited too long for records another user's work holds
+func DatabaseLocked() *AppError {
+	return raised(&AppError{Code: ErrDatabaseLocked})
 }
 
 // PasteRecordFailed: record n of total of a paste could not be inserted (reason: the

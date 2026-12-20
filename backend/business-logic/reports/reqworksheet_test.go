@@ -3,6 +3,7 @@ package reports_test
 import (
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/reports"
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/reqwksh"
@@ -214,5 +215,25 @@ func TestReorderInventoryItems(t *testing.T) {
 	// 1000: 5 below the point, by 4 → 8; 1020: up to the maximum, 30
 	if got["1000"] != "8" || got["1020"] != "30" {
 		t.Errorf("reorder lines (base quantities) = %v, want 1000: 8, 1020: 30", got)
+	}
+}
+
+// A reorder cycle that does not move the date on gives one period, not an endless run
+func TestReorderCycleThatDoesNotMove(t *testing.T) {
+	src := listCompany(t)
+	worksheet := openWorksheet(t, src, false)
+	item := gtables.NewItem(src)
+	mustOK(t, item.GetOrError("1000"))
+	item.Reorder_cycle, item.Reorder_point, item.Reorder_quantity = "0D", types.MustDecimal("1000000"), types.MustDecimal("1")
+	mustOK(t, item.ModifyOrError(false))
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		runOnWorksheet(t, src, reports.ReorderInventoryItemsID, worksheet, map[string]string{"ending_date": "2027-12-31"})
+	}()
+	select {
+	case <-done:
+	case <-time.After(60 * time.Second):
+		t.Fatal("the report does not end")
 	}
 }

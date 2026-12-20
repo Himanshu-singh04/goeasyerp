@@ -531,6 +531,12 @@ PostgreSQL's `max_connections` only for many users at once. The same goes for ro
 reports: a user runs at most 4 at once (a fifth is refused with a message), the server at most 16
 (more wait for a free one).
 
+**Lock timeout.** A statement that waits for records another transaction holds (a posting, a
+long report) gives up after 60 seconds (`DB_LOCK_TIMEOUT` in `prod.env`, in seconds; 0: no
+limit). The user sees "Another user's work holds the same records" and nothing of the request
+is saved, so one long transaction cannot make every request wait until all connections are
+taken. An upgrade's migrations wait as long too: upgrade when no long report or posting runs.
+
 ## Backups
 
 `scripts/backup.sh` dumps the database through the `db` container (`pg_dump -Fc`) into

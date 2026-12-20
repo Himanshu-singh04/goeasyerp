@@ -167,6 +167,9 @@ func (h *TablesHandler) PutBlob(c *fiber.Ctx) error {
 		return h.modifyBlob(c, table, language)
 	}
 	img, err := themes.ProcessImage(c.Body(), PictureWidth)
+	if errors.Is(err, themes.ErrImageBusy) {
+		return c.Status(fiber.StatusServiceUnavailable).JSON(apitypes.NewErrorResponse(apperrors.TooManyRequests().Message(language)))
+	}
 	if err != nil {
 		return c.Status(400).JSON(apitypes.NewErrorResponse(apperrors.PictureInvalid().Message(language)))
 	}

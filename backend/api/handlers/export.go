@@ -3,6 +3,7 @@ package handlers
 import (
 	"bufio"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -30,7 +31,10 @@ import (
 // first). exportBatch is how many records are read (and their FlowFields calculated) at a time.
 var (
 	maxExportRows = 100000
-	exportBatch   = 1000
+	// maxExportBytes: the largest export file (written to the temporary folder, in memory in
+	// production); far above 100,000 rows of a list's columns
+	maxExportBytes = 256 << 20
+	exportBatch    = 1000
 )
 
 // exportColumn is a column of the export as the list shows it: the field, its caption as shown
@@ -105,7 +109,7 @@ func (h *TablesHandler) ExportRecords(c *fiber.Ctx) error {
 		}
 		total = table.Count()
 	} else {
-		keys = req.Keys
+		keys = uniqueKeys(req.Keys)
 	}
 	if err := applyFlowFilters(c, table); err != nil {
 		return c.Status(400).JSON(apitypes.NewErrorResponse(err.Error()))
@@ -148,7 +152,7 @@ func (h *TablesHandler) ExportRecords(c *fiber.Ctx) error {
 		return c.Status(500).JSON(apitypes.NewErrorResponse(errorMessage(err, language)))
 	}
 	_ = os.Remove(file.Name())
-	out := newExportWriter(req.Format, file, sheetTitle(req.FileName, tableCaption), fields, language)
+	out := newExportWriter(req.Format, &limitedWriter{w: file, left: int64(maxExportBytes)}, sheetTitle(req.FileName, tableCaption), fields, language)
 	if err := out.heading(); err != nil {
 		file.Close()
 		return c.Status(500).JSON(apitypes.NewErrorResponse(errorMessage(err, language)))
@@ -205,6 +209,10 @@ func (h *TablesHandler) ExportRecords(c *fiber.Ctx) error {
 	if err == nil {
 		err = out.close()
 	}
+	if errors.Is(err, errExportTooLarge) {
+		file.Close()
+		return c.Status(400).JSON(apitypes.NewErrorResponse(apperrors.ExportTooLarge(maxExportBytes >> 20).Message(language)))
+	}
 	if err != nil {
 		file.Close()
 		return c.Status(500).JSON(apitypes.NewErrorResponse(errorMessage(err, language)))
@@ -232,6 +240,24 @@ func (h *TablesHandler) ExportRecords(c *fiber.Ctx) error {
 	return c.SendStream(file, int(size)) // the file is closed when it has been sent
 }
 
+// errExportTooLarge: the export file reached maxExportBytes
+var errExportTooLarge = errors.New("export too large")
+
+// limitedWriter writes until left bytes are written, then refuses with errExportTooLarge
+type limitedWriter struct {
+	w    io.Writer
+	left int64
+}
+
+func (l *limitedWriter) Write(p []byte) (int, error) {
+	if int64(len(p)) > l.left {
+		return 0, errExportTooLarge
+	}
+	n, err := l.w.Write(p)
+	l.left -= int64(n)
+	return n, err
+}
+
 // exportFields checks the columns: a field of the table that the API may send, or a calculated
 // field of the page; sensitive, masked and picture fields are left out
 func exportFields(tableName string, table ftables.Table, pageID int, columns []exportColumn, language string) ([]exportField, *apperrors.AppError) {
@@ -250,7 +276,12 @@ func exportFields(tableName string, table ftables.Table, pageID int, columns []e
 	}
 	options := optionCaptions(tableName, table, language)
 	var fields []exportField
+	seen := map[string]bool{}
 	for _, col := range columns {
+		if seen[col.Field] {
+			continue // a column once
+		}
+		seen[col.Field] = true
 		pf, onPage := pageFields[col.Field]
 		f, inTable := info[col.Field]
 		var ef exportField

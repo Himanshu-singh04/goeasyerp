@@ -1346,11 +1346,12 @@ func (h *TablesHandler) insertOne(exec database.Executor, tableName, company, la
 const maxCopyRecords = 1000
 
 // copyableMap is a record as copied (list copy/paste): its stored fields without
-// FlowFields, FlowFilter fields and secrets (sensitive, masked/encrypted)
+// FlowFields, FlowFilter fields, pictures and files (the paste drops them anyway) and secrets
+// (sensitive, masked/encrypted)
 func copyableMap(table ftables.Table) map[string]interface{} {
 	m := table.ToMap()
 	for _, f := range table.GetFields() {
-		if f.Sensitive || f.Masked || f.FlowField {
+		if f.Sensitive || f.Masked || f.FlowField || f.Type == ftables.FieldTypeBlob {
 			delete(m, f.Name)
 		}
 	}
@@ -1358,6 +1359,19 @@ func copyableMap(table ftables.Table) map[string]interface{} {
 		delete(m, ff.Name)
 	}
 	return m
+}
+
+// uniqueKeys: the keys in their order, each once
+func uniqueKeys(keys []string) []string {
+	seen := make(map[string]bool, len(keys))
+	out := make([]string, 0, len(keys))
+	for _, k := range keys {
+		if !seen[k] {
+			seen[k] = true
+			out = append(out, k)
+		}
+	}
+	return out
 }
 
 // selectedKeys returns the record keys of a multi-select request: the given keys, or with
@@ -1411,7 +1425,7 @@ func (h *TablesHandler) CopyRecords(c *fiber.Ctx) error {
 	if err != nil {
 		return c.Status(404).JSON(apitypes.NewErrorResponse(apperrors.TableNotFound(tableName).Message(language)))
 	}
-	keys, err := selectedKeys(c, table, language, req.Keys, req.All, maxCopyRecords)
+	keys, err := selectedKeys(c, table, language, uniqueKeys(req.Keys), req.All, maxCopyRecords)
 	if err != nil {
 		return c.Status(400).JSON(apitypes.NewErrorResponse(err.Error()))
 	}
@@ -2057,6 +2071,9 @@ func errorMessage(err error, language string) string {
 	var appErr *apperrors.AppError
 	if errors.As(err, &appErr) {
 		return appErr.Message(language)
+	}
+	if database.IsLockTimeout(err) {
+		return apperrors.DatabaseLocked().Message(language)
 	}
 	return err.Error()
 }

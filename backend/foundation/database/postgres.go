@@ -2,13 +2,14 @@ package database
 
 import (
 	"database/sql"
+	"errors"
 	"fmt"
 	"os"
 	"strconv"
 	"strings"
 	"time"
 
-	_ "github.com/lib/pq"
+	"github.com/lib/pq"
 )
 
 // The server's connection pool (S31): at most DefaultMaxConns connections at once (DB_MAX_CONNS),
@@ -21,6 +22,35 @@ const (
 	DefaultIdleConns = 10
 	IdleConnTime     = 5 * time.Minute
 )
+
+// DefaultLockTimeout: how long a statement of the server waits for a lock another transaction
+// holds (a record, a table locked by a posting) before it fails, so one long transaction cannot
+// make every request wait until all connections of the pool are taken. DB_LOCK_TIMEOUT sets it
+// in seconds, 0 waits without a limit.
+const DefaultLockTimeout = 60 * time.Second
+
+// LockTimeoutFromEnv: DB_LOCK_TIMEOUT in seconds when it is a whole number from 0 up, else
+// DefaultLockTimeout
+func LockTimeoutFromEnv() time.Duration {
+	n, err := strconv.Atoi(os.Getenv("DB_LOCK_TIMEOUT"))
+	if err != nil || n < 0 {
+		return DefaultLockTimeout
+	}
+	return time.Duration(n) * time.Second
+}
+
+// serverConnectionString is the connection string of the server's pool: with the lock timeout
+// (a setting of every session the pool opens)
+func (c *PostgresConfig) serverConnectionString() string {
+	return fmt.Sprintf("%s lock_timeout=%d", c.ConnectionString(), LockTimeoutFromEnv().Milliseconds())
+}
+
+// IsLockTimeout reports whether a statement failed because it waited longer than the lock
+// timeout (PostgreSQL lock_not_available)
+func IsLockTimeout(err error) bool {
+	var pqErr *pq.Error
+	return errors.As(err, &pqErr) && pqErr.Code == "55P03"
+}
 
 // MaxConnsFromEnv: DB_MAX_CONNS when it is a whole number from 2 up, else DefaultMaxConns (a
 // pool of one connection would hang a request that opens a transaction and reads beside it)
@@ -97,7 +127,7 @@ func (c *PostgresConfig) ConnectionString() string {
 
 // CreatePostgresDatabase creates a new PostgreSQL database connection and initializes schema
 func CreatePostgresDatabase(config *PostgresConfig) (*Database, error) {
-	connString := config.ConnectionString()
+	connString := config.serverConnectionString()
 	conn, err := sql.Open("postgres", connString)
 	if err != nil {
 		return nil, fmt.Errorf("failed to connect to PostgreSQL: %w", err)
@@ -137,7 +167,7 @@ func CreatePostgresDatabase(config *PostgresConfig) (*Database, error) {
 
 // OpenPostgresDatabase opens an existing PostgreSQL database connection
 func OpenPostgresDatabase(config *PostgresConfig) (*Database, error) {
-	connString := config.ConnectionString()
+	connString := config.serverConnectionString()
 	conn, err := sql.Open("postgres", connString)
 	if err != nil {
 		return nil, fmt.Errorf("failed to connect to PostgreSQL: %w", err)

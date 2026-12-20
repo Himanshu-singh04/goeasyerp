@@ -34,8 +34,9 @@ func (h *AuthHandler) ChangePassword(c *fiber.Ctx) error {
 	}
 
 	userID := sess.GetUserID()
-	address := middleware.ClientKey(c) // as the login guard counts it (an IPv6 /64)
-	if logins.locked(userID, address) {
+	address := middleware.ClientKey(c)    // as the login guard counts it (an IPv6 /64)
+	attempts := passwordChangeKey(userID) // counted apart from the logins
+	if logins.lockedKey(attempts, address) {
 		recordSecurity(c, securitylog.PasswordChangeFailed, userID, sess.GetCompany(), "address locked")
 		return c.Status(fiber.StatusTooManyRequests).JSON(apitypes.NewErrorResponse(apperrors.TooManyRequests().Message(language)))
 	}
@@ -49,7 +50,8 @@ func (h *AuthHandler) ChangePassword(c *fiber.Ctx) error {
 	}
 	checkedHash := user.Password_hash
 	if !tables.CheckPassword(&user, requestBody.CurrentPassword) {
-		failedLogin(c, securitylog.PasswordChangeFailed, userID, sess.GetCompany(), "wrong current password")
+		recordSecurity(c, securitylog.PasswordChangeFailed, userID, sess.GetCompany(), "wrong current password")
+		noteLock(c, logins.failedKey(attempts, address, true), userID, sess.GetCompany(), "")
 		return c.Status(fiber.StatusBadRequest).JSON(apitypes.NewErrorResponse(apperrors.PasswordCurrentInvalid().Message(language)))
 	}
 	if err := tables.SetPassword(&user, requestBody.NewPassword); err != nil {
@@ -72,6 +74,7 @@ func (h *AuthHandler) ChangePassword(c *fiber.Ctx) error {
 	if trusted.Run(func() error { return user.ModifyOrError(false) }) != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(apitypes.NewErrorResponse(apperrors.TableModifyFailed(gtables.UserTableName, userID).Message(language)))
 	}
+	logins.clear(attempts, address)
 	logins.succeeded(userID, address)
 	recordSecurity(c, securitylog.PasswordChanged, userID, sess.GetCompany(), "other sessions ended")
 	session.SecurityChanged()

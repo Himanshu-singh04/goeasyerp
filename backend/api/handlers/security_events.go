@@ -17,7 +17,12 @@ func recordSecurity(c *fiber.Ctx, kind securitylog.Kind, userID, company, detail
 // failedLogin notes a failed login (and the lockout when it locks the address)
 func failedLogin(c *fiber.Ctx, kind securitylog.Kind, userID, company, details string) {
 	recordSecurity(c, kind, userID, company, details)
-	if logins.failed(userID, middleware.ClientKey(c)) {
-		recordSecurity(c, securitylog.LoginLocked, userID, company, "")
+	noteLock(c, logins.failed(userID, middleware.ClientKey(c)), userID, company, "")
+}
+
+// noteLock notes the lockout when the failure just counted locked the address
+func noteLock(c *fiber.Ctx, locked bool, userID, company, details string) {
+	if locked {
+		recordSecurity(c, securitylog.LoginLocked, userID, company, details)
 	}
 }

@@ -102,7 +102,8 @@ func (h *AuthHandler) Login(c *fiber.Ctx) error {
 	// only the right password learns that a user is not active
 	if !user.Get(types.NewCode(requestBody.UserID)) {
 		checkDummyPassword(requestBody.Password)
-		failedLogin(c, securitylog.LoginFailed, requestBody.UserID, company, "unknown user ID")
+		recordSecurity(c, securitylog.LoginFailed, requestBody.UserID, company, "unknown user ID")
+		noteLock(c, logins.failedUnknown(requestBody.UserID, address), requestBody.UserID, company, "")
 		return c.Status(401).JSON(apitypes.NewErrorResponse(apperrors.InvalidCredentials().Message("en-US")))
 	}
 	if !tables.CheckPassword(&user, requestBody.Password) {
@@ -350,17 +351,16 @@ func (h *AuthHandler) CreateInitialUser(c *fiber.Ctx) error {
 		return c.Status(403).JSON(apitypes.NewErrorResponse(apperrors.UsersExist().Message("en-US")))
 	}
 	// (after the check above: the login page asks with an empty body whether users exist)
-	// (wrong tokens count as failed logins of the blank user ID: 10 lock the address)
-	if logins.locked("", middleware.ClientKey(c)) {
+	// (wrong tokens count per address, on their own: 10 lock the address)
+	address := middleware.ClientKey(c)
+	if setupTokenGuard().Locked(address) {
 		recordSecurity(c, securitylog.SetupTokenRefused, requestBody.UserID, "", "address locked")
 		return c.Status(fiber.StatusTooManyRequests).JSON(apitypes.NewErrorResponse(apperrors.TooManyRequests().Message("en-US")))
 	}
 	if !setupTokenValid(requestBody.SetupToken) {
 		if strings.TrimSpace(requestBody.SetupToken) != "" { // the login page's empty question is no guess
 			recordSecurity(c, securitylog.SetupTokenRefused, requestBody.UserID, "", "wrong setup token")
-			if logins.failed("", middleware.ClientKey(c)) { // counted for the blank user ID, as the lock above checks
-				recordSecurity(c, securitylog.LoginLocked, requestBody.UserID, "", "setup token")
-			}
+			noteLock(c, setupTokenGuard().failed(address), requestBody.UserID, "", "setup token")
 		}
 		return c.Status(fiber.StatusUnauthorized).JSON(apitypes.NewErrorResponse(apperrors.SetupTokenInvalid().Message("en-US")))
 	}

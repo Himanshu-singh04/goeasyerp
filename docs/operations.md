@@ -406,7 +406,9 @@ take a new address for every request. The backend also limits login attempts per
 ID: 10 failed logins of a user ID from one address within 15 minutes lock that address for that
 user ID for 15 minutes; after 10 failed logins of a user ID from anywhere, each further attempt
 waits a little longer (1, 2, 4 … up to 60 seconds) — except from an address the user has logged in
-from before, so others' guessing never locks a user out of their usual place. It takes the client's
+within the last 90 days, so others' guessing never locks a user out of their usual place (after a
+restart the backend reads these addresses from the security events). Changing the password while
+logged in has limits of its own, which failed logins do not touch. The backend takes the client's
 address from `X-Forwarded-For` only on connections from a trusted proxy — `TRUSTED_PROXIES` in
 prod.env (addresses or CIDR ranges; empty: loopback and the private ranges, where the compose
 file's nginx runs). nginx overwrites the header with the address it sees, so a client cannot send

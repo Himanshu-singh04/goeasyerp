@@ -1,11 +1,19 @@
 package handlers
 
 import (
+	"crypto/sha256"
+	"database/sql"
 	"strings"
 	"sync"
 	"time"
 
 	"golang.org/x/crypto/bcrypt"
+
+	"github.com/hansjlachmann/goeasyerp/backend/api/middleware"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/database"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/securitylog"
+	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
+	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
 )
 
 // Failed logins, so a password is not guessed — and so nobody can lock another user out (S20,
@@ -22,6 +30,11 @@ import (
 //
 // A successful login clears the address's failures and the user ID's brake. User IDs that do
 // not exist count as well, so the answer does not tell which exist.
+//
+// The memory is bounded (S81): a key has a limited length, entries that are over are dropped
+// every loginPruneEvery, and a full map makes room by dropping the entry that matters least —
+// never by not counting. After a restart the known addresses are read from the security events
+// (RememberLogins).
 const (
 	loginMaxFailures      = 10
 	loginFailureWindow    = 15 * time.Minute
@@ -32,11 +45,14 @@ const (
 	loginKnownPerUser     = 20    // known addresses kept per user ID
 	loginGuardMaxEntries  = 10000 // entries per map at most (typed IDs and addresses count too)
 	loginBrakeQuietPeriod = loginFailureWindow
+	loginPruneEvery       = time.Minute
+	loginKeyMaxBytes      = 200 // a User ID has 50 characters of at most 4 bytes
 )
 
 // loginFailures: the failures of a user ID from one address
 type loginFailures struct {
 	count       int
+	exists      bool      // the user exists (or the entry is the server's own, e.g. the API tokens')
 	first       time.Time // the first failure of the window
 	lockedUntil time.Time
 }
@@ -44,6 +60,7 @@ type loginFailures struct {
 // loginBrake: the failures of a user ID from every address
 type loginBrake struct {
 	count     int
+	exists    bool      // the user exists
 	last      time.Time // the last failure
 	notBefore time.Time // no attempt before
 }
@@ -53,6 +70,7 @@ type loginGuard struct {
 	failures  map[string]*loginFailures       // user ID + address
 	brakes    map[string]*loginBrake          // user ID
 	addresses map[string]map[string]time.Time // user ID → address → last successful login
+	pruned    time.Time                       // when prune ran last
 	now       func() time.Time
 }
 
@@ -68,76 +86,165 @@ func newLoginGuard() *loginGuard {
 // logins is the server's login guard
 var logins = newLoginGuard()
 
-// loginKey is a user ID as the guard's maps hold it: a copy, as the typed ID may point into the
+// loginKey is a typed user ID as the guard's maps hold it: a copy, as the ID may point into the
 // request's buffer, which the next request reuses
 func loginKey(userID string) string {
-	return strings.Clone(strings.ToUpper(strings.TrimSpace(userID)))
+	return boundedKey(strings.ToUpper(strings.TrimSpace(userID)))
 }
 
-func loginAddressKey(userID, address string) string {
-	return loginKey(userID) + "\x00" + address
+// boundedKey is a copy of a short text and a hash of a long one, so a typed text takes little
+// memory whatever its length. A text with a zero byte is hashed too: it can be neither a hash
+// nor one of the server's own keys (apiTokenKey …), which start with one.
+func boundedKey(text string) string {
+	if len(text) <= loginKeyMaxBytes && !strings.Contains(text, "\x00") {
+		return strings.Clone(text)
+	}
+	hash := sha256.Sum256([]byte(text))
+	return "\x00#" + string(hash[:])
+}
+
+// The keys of what the guard counts besides the logins of a typed user ID
+const (
+	apiTokenKey   = "\x00API TOKEN"
+	setupTokenKey = "\x00SETUP TOKEN"
+)
+
+// passwordChangeKey: the wrong current passwords of a logged-in user count on their own, so
+// nobody without a session can stop the user from changing the password
+func passwordChangeKey(userID string) string {
+	return "\x00PASSWORD " + loginKey(userID)
+}
+
+func failureKey(key, address string) string {
+	return key + "\x00" + boundedKey(address)
 }
 
 // locked reports whether the user ID may not log in from the address now
 func (g *loginGuard) locked(userID, address string) bool {
+	return g.lockedKey(loginKey(userID), address)
+}
+
+func (g *loginGuard) lockedKey(key, address string) bool {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	now := g.now()
-	f := g.failures[loginAddressKey(userID, address)]
-	if f != nil && now.Before(f.lockedUntil) {
+	if g.addressLocked(key, address, now) {
 		return true
 	}
-	if g.knownAddress(userID, address, now) {
+	if g.knownAddress(key, address, now) {
 		return false
 	}
-	b := g.brakes[loginKey(userID)]
+	b := g.brakes[key]
 	return b != nil && now.Before(b.notBefore)
 }
 
+// addressLocked: the address has too many failures for the key (g.mu held)
+func (g *loginGuard) addressLocked(key, address string, now time.Time) bool {
+	f := g.failures[failureKey(key, address)]
+	return f != nil && now.Before(f.lockedUntil)
+}
+
 // knownAddress: the user ID logged in from the address within loginKnownAddressTTL
-func (g *loginGuard) knownAddress(userID, address string, now time.Time) bool {
-	last, ok := g.addresses[loginKey(userID)][address]
+func (g *loginGuard) knownAddress(key, address string, now time.Time) bool {
+	last, ok := g.addresses[key][address]
 	return ok && now.Sub(last) < loginKnownAddressTTL
 }
 
-// failed counts a failed login of the user ID from the address; true when this failure locks
-// the address for the user ID
+// failed counts a failed login of an existing user from the address; true when this failure
+// locks the address for the user ID
 func (g *loginGuard) failed(userID, address string) bool {
+	return g.failedKey(loginKey(userID), address, true)
+}
+
+// failedUnknown counts a failed login of a user ID that does not exist, as failed does; in a
+// full guard it gives way to the existing users' entries
+func (g *loginGuard) failedUnknown(userID, address string) bool {
+	return g.failedKey(loginKey(userID), address, false)
+}
+
+func (g *loginGuard) failedKey(key, address string, exists bool) bool {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	now := g.now()
+	g.pruneNowAndThen(now)
+	lockedNow := g.countAddress(key, address, exists, now)
+	g.countUser(key, exists, now)
+	return lockedNow
+}
 
-	key := loginAddressKey(userID, address)
-	f := g.failures[key]
+// countAddress counts a failure of the key from the address; true when it locks the address
+// (g.mu held)
+func (g *loginGuard) countAddress(key, address string, exists bool, now time.Time) bool {
+	entry := failureKey(key, address)
+	f := g.failures[entry]
 	if f == nil || now.Sub(f.first) > loginFailureWindow && !now.Before(f.lockedUntil) {
-		if f == nil && !g.room(len(g.failures), now) {
-			return false
+		if f == nil {
+			makeRoom(g.failures, func(f *loginFailures) rank { return rank{f.exists, f.count, f.first} })
 		}
-		f = &loginFailures{first: now}
-		g.failures[key] = f
+		f = &loginFailures{first: now, exists: exists}
+		g.failures[entry] = f
 	}
 	f.count++
-	lockedNow := false
-	if f.count >= loginMaxFailures {
-		lockedNow = !now.Before(f.lockedUntil) // not locked already
-		f.lockedUntil = now.Add(loginLockout)
+	if f.count < loginMaxFailures {
+		return false
 	}
+	lockedNow := !now.Before(f.lockedUntil) // not locked already
+	f.lockedUntil = now.Add(loginLockout)
+	return lockedNow
+}
 
-	user := loginKey(userID)
-	b := g.brakes[user]
+// countUser counts a failure of the key from anywhere, which brakes the key after
+// loginBrakeAfter of them (g.mu held)
+func (g *loginGuard) countUser(key string, exists bool, now time.Time) {
+	b := g.brakes[key]
 	if b == nil || now.Sub(b.last) > loginBrakeQuietPeriod {
-		if b == nil && !g.room(len(g.brakes), now) {
-			return lockedNow
+		if b == nil {
+			makeRoom(g.brakes, func(b *loginBrake) rank { return rank{b.exists, b.count, b.last} })
 		}
-		b = &loginBrake{}
-		g.brakes[user] = b
+		b = &loginBrake{exists: exists}
+		g.brakes[key] = b
 	}
 	b.count++
 	b.last = now
 	if b.count > loginBrakeAfter {
 		b.notBefore = now.Add(brakeDelay(b.count - loginBrakeAfter))
 	}
-	return lockedNow
+}
+
+// rank orders the entries of a full map: the first to go are those of user IDs that do not
+// exist, then those with the fewest failures, then the oldest — so typing many made-up user
+// IDs does not push out the failures of a user someone guesses at
+type rank struct {
+	exists bool
+	count  int
+	at     time.Time
+}
+
+func (r rank) before(other rank) bool {
+	if r.exists != other.exists {
+		return !r.exists
+	}
+	if r.count != other.count {
+		return r.count < other.count
+	}
+	return r.at.Before(other.at)
+}
+
+// makeRoom drops the entry with the lowest rank when the map is full
+func makeRoom[E any](entries map[string]E, rankOf func(E) rank) {
+	if len(entries) < loginGuardMaxEntries {
+		return
+	}
+	lowestKey := ""
+	var lowest rank
+	found := false
+	for key, entry := range entries {
+		r := rankOf(entry)
+		if !found || r.before(lowest) {
+			lowestKey, lowest, found = key, r, true
+		}
+	}
+	delete(entries, lowestKey)
 }
 
 // brakeDelay: the wait after the n-th failure beyond loginBrakeAfter (1 s, 2 s, 4 s …,
@@ -152,22 +259,42 @@ func brakeDelay(n int) time.Duration {
 
 // succeeded clears the address's failures and the user ID's brake, and remembers the address
 func (g *loginGuard) succeeded(userID, address string) {
+	key := loginKey(userID)
+	g.clear(key, address)
 	g.mu.Lock()
 	defer g.mu.Unlock()
-	now := g.now()
-	user := loginKey(userID)
-	delete(g.failures, loginAddressKey(userID, address))
-	delete(g.brakes, user)
+	g.remember(key, address, g.now())
+}
 
-	known := g.addresses[user]
+// clear forgets the key's failures from the address and its brake
+func (g *loginGuard) clear(key, address string) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	delete(g.failures, failureKey(key, address))
+	delete(g.brakes, key)
+}
+
+// remember notes that the user ID logged in from the address (g.mu held)
+func (g *loginGuard) remember(key, address string, at time.Time) {
+	known := g.addresses[key]
 	if known == nil {
-		if !g.room(len(g.addresses), now) {
-			return
-		}
+		makeRoom(g.addresses, func(known map[string]time.Time) rank {
+			var last time.Time
+			for _, t := range known {
+				if t.After(last) {
+					last = t
+				}
+			}
+			return rank{at: last}
+		})
 		known = map[string]time.Time{}
-		g.addresses[user] = known
+		g.addresses[key] = known
 	}
-	if _, ok := known[address]; !ok && len(known) >= loginKnownPerUser {
+	last, ok := known[address]
+	if ok && !at.After(last) {
+		return
+	}
+	if !ok && len(known) >= loginKnownPerUser {
 		oldest := ""
 		for a, t := range known {
 			if oldest == "" || t.Before(known[oldest]) {
@@ -176,17 +303,35 @@ func (g *loginGuard) succeeded(userID, address string) {
 		}
 		delete(known, oldest)
 	}
-	known[address] = now
+	known[strings.Clone(address)] = at
 }
 
-// room: whether a map holding n entries may take another one, after dropping what is over
-func (g *loginGuard) room(n int, now time.Time) bool {
-	if n < loginGuardMaxEntries {
-		return true
+// RememberLogins reads the addresses the users logged in from within loginKnownAddressTTL from
+// the security events, so a restart does not brake users at their usual place
+func RememberLogins(db *sql.DB, dbType database.DBType) {
+	logins.readKnown(db, dbType)
+}
+
+func (g *loginGuard) readKnown(db *sql.DB, dbType database.DBType) {
+	securityEvent := gtables.NewSecurityEvent(ftables.DBSource(db, "", dbType))
+	from := g.now().Add(-loginKnownAddressTTL).UTC().Format("2006-01-02T15:04:05")
+	securityEvent.SetRange("event", int(securitylog.Login))
+	securityEvent.SetFilter("occurred_at", from+"..")
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	for found := securityEvent.FindSet(); found; found = securityEvent.Next() {
+		if securityEvent.Address != "" {
+			g.remember(loginKey(securityEvent.User_id.String()), middleware.AddressKey(securityEvent.Address.String()), securityEvent.Occurred_at.Time)
+		}
 	}
-	g.prune(now)
-	return len(g.failures) < loginGuardMaxEntries && len(g.brakes) < loginGuardMaxEntries &&
-		len(g.addresses) < loginGuardMaxEntries
+}
+
+// pruneNowAndThen prunes when the last time is loginPruneEvery ago (g.mu held)
+func (g *loginGuard) pruneNowAndThen(now time.Time) {
+	if now.Sub(g.pruned) >= loginPruneEvery {
+		g.prune(now)
+		g.pruned = now
+	}
 }
 
 // prune drops the entries whose window, lockout or brake is over and the addresses not used
@@ -228,35 +373,44 @@ func checkDummyPassword(password string) {
 	_ = bcrypt.CompareHashAndPassword(dummyHash(), []byte(password))
 }
 
-// apiTokenGuardID: the guard counts failed API token attempts under this ID (not a user ID:
-// a user ID has no control characters)
-const apiTokenGuardID = "\x00API TOKEN"
+// addressGuard counts the failures of a secret that belongs to no user ID (API tokens, the
+// setup token) per address in the login guard: an address with loginMaxFailures failures within
+// loginFailureWindow is locked for loginLockout. Only the address's own lock applies — the brake
+// over every address would let a guesser stop the integrations, or the installer, elsewhere.
+type addressGuard struct {
+	guard *loginGuard
+	key   string
+}
 
-// APITokenGuard counts failed API token attempts per address in the login guard: an address
-// with loginMaxFailures failures within loginFailureWindow is locked for loginLockout. Only the
-// address's own lock applies — the brake over every address would let a guesser stop the
-// integrations elsewhere.
-type APITokenGuard struct{ guard *loginGuard }
+// APITokenGuard counts failed API token attempts (addressGuard)
+type APITokenGuard = addressGuard
 
 // NewAPITokenGuard: the server's guard for API tokens
-func NewAPITokenGuard() APITokenGuard { return APITokenGuard{guard: logins} }
+func NewAPITokenGuard() APITokenGuard { return addressGuard{guard: logins, key: apiTokenKey} }
 
-// Locked: the address is locked for API tokens
-func (t APITokenGuard) Locked(address string) bool {
-	g := t.guard
+// setupTokenGuard: the server's guard for the setup token of the first user
+func setupTokenGuard() addressGuard { return addressGuard{guard: logins, key: setupTokenKey} }
+
+// Locked: the address is locked
+func (a addressGuard) Locked(address string) bool {
+	g := a.guard
 	g.mu.Lock()
 	defer g.mu.Unlock()
-	f := g.failures[loginAddressKey(apiTokenGuardID, address)]
-	return f != nil && g.now().Before(f.lockedUntil)
+	return g.addressLocked(a.key, address, g.now())
 }
 
-// Failed counts a refused token from the address
-func (t APITokenGuard) Failed(address string) { t.guard.failed(apiTokenGuardID, address) }
+// Failed counts a refused attempt from the address
+func (a addressGuard) Failed(address string) { a.failed(address) }
+
+// failed: as Failed; true when this failure locks the address
+func (a addressGuard) failed(address string) bool {
+	g := a.guard
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	now := g.now()
+	g.pruneNowAndThen(now)
+	return g.countAddress(a.key, address, true, now)
+}
 
 // Succeeded clears the address's failures (a valid token)
-func (t APITokenGuard) Succeeded(address string) {
-	g := t.guard
-	g.mu.Lock()
-	defer g.mu.Unlock()
-	delete(g.failures, loginAddressKey(apiTokenGuardID, address))
-}
+func (a addressGuard) Succeeded(address string) { a.guard.clear(a.key, address) }

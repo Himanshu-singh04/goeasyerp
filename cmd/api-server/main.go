@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/hansjlachmann/goeasyerp/backend/api"
+	"github.com/hansjlachmann/goeasyerp/backend/api/handlers"
 	"github.com/hansjlachmann/goeasyerp/backend/api/middleware"
 	blapps "github.com/hansjlachmann/goeasyerp/backend/business-logic/apps"
 	blcodeunits "github.com/hansjlachmann/goeasyerp/backend/business-logic/codeunits"
@@ -273,6 +274,8 @@ func main() {
 	server.Setup()
 	// Security events (logins, lockouts, refusals …) go into table 2000000158 in batches (S48)
 	stopSecurityLog := securitylog.Start(bltables.SecurityEventWriter(db.GetConnection(), db.GetDBType()))
+	// Where the users logged in from before: others' failed logins do not brake them there
+	handlers.RememberLogins(db.GetConnection(), db.GetDBType())
 	// The change log (S47): who changed which field of the tables Change Log Setup names
 	if err := bltables.EnsureChangeLogSequence(db.GetConnection(), db.GetDBType()); err != nil {
 		log.Fatalf("change log: %v", err)

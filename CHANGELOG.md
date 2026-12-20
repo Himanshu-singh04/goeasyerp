@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.245](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.244...v0.1.245) (2026-12-20)
+
+
+### Bug Fixes
+
+* the limits on failed logins use bounded memory and keep counting ([ac93267](https://github.com/hansjlachmann/goeasyerp/commit/ac932676e11af4fc53409a7b1fede9eecc810992))
+
 ## [0.1.244](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.243...v0.1.244) (2026-12-20)
 
 

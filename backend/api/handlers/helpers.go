@@ -29,18 +29,25 @@ func NewCompanyAccess(db *sql.DB, dbType database.DBType) middleware.CompanyAcce
 }
 
 // NewUserCheck returns the auth middleware's check of a token's user: the user exists, is
-// active, and the token was issued at or after the user's Sessions Valid From (seconds, as the
+// active, and from when the user's tokens are good (Sessions Valid From, seconds, as the
 // token's time)
 func NewUserCheck(db *sql.DB, dbType database.DBType) middleware.UserCheck {
-	return func(userID string, issuedAt time.Time) bool {
+	return func(userID string) (time.Time, bool) {
 		var user gtables.User
 		user.InitWithDBType(db, "", dbType)
 		if !user.Get(userID) || !user.Active {
-			return false
+			return time.Time{}, false
 		}
-		validFrom := user.Sessions_valid_from.Truncate(time.Second)
-		return user.Sessions_valid_from.IsZero() || !issuedAt.Before(validFrom)
+		return sessionsValidFrom(&user), true
 	}
+}
+
+// sessionsValidFrom is the user's Sessions Valid From in whole seconds (zero: not set)
+func sessionsValidFrom(user *gtables.User) time.Time {
+	if user.Sessions_valid_from.IsZero() {
+		return time.Time{}
+	}
+	return user.Sessions_valid_from.Truncate(time.Second)
 }
 
 // NewPermissionLoader returns a PermissionLoader that uses the same logic as AuthHandler.loadUserPermissions.

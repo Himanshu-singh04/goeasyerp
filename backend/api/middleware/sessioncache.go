@@ -1,7 +1,6 @@
 package middleware
 
 import (
-	"strings"
 	"sync"
 	"time"
 
@@ -12,8 +11,33 @@ import (
 type CachedSession struct {
 	Session   *session.Session
 	ExpiresAt time.Time
-	CheckedAt time.Time // when the user and the permissions were read
+	Check     SessionCheck
+}
+
+// SessionCheck is what a session's check was based on: taken before the user and the
+// permissions are read (StartCheck, Check), so a change made while they are read makes the
+// session stale — never the other way round, old rights kept as newly checked.
+type SessionCheck struct {
+	At        time.Time // when the check began
 	Version   int64     // session.SecurityVersion() then
+	ValidFrom time.Time // the user's Sessions Valid From: a token issued earlier is refused
+}
+
+// IssueTime is the issue time of a token given after the check: when the check began — a
+// revocation after that refuses the token — but not before the user's Sessions Valid From,
+// which is up to a second ahead (tables.EndSessionsNow)
+func (check SessionCheck) IssueTime() time.Time {
+	if check.At.Before(check.ValidFrom) {
+		return check.ValidFrom
+	}
+	return check.At
+}
+
+// cacheKey: a user's session in a company; the requests of API tokens have their own (no
+// Sessions Valid From was read for them)
+type cacheKey struct {
+	userID, company string
+	apiToken        bool
 }
 
 // RevalidateAfter: a cached session's user and permissions are read again after this long, so
@@ -23,17 +47,23 @@ var RevalidateAfter = 30 * time.Second
 
 // stale reports whether the session must be checked again before it is used
 func (e *CachedSession) stale() bool {
-	return time.Since(e.CheckedAt) > RevalidateAfter || e.Version != session.SecurityVersion()
+	return time.Since(e.Check.At) > RevalidateAfter || e.Check.Version != session.SecurityVersion()
 }
 
-// UserCheck reports whether a token of the user issued at issuedAt is still good: the user
-// exists, is active and the token is not older than the user's Sessions Valid From
-type UserCheck func(userID string, issuedAt time.Time) bool
+// accepts reports whether a token issued at issuedAt may use the session: the session is
+// shared by all the user's tokens, so each one is compared with Sessions Valid From
+func (e *CachedSession) accepts(issuedAt time.Time) bool {
+	return !issuedAt.Before(e.Check.ValidFrom)
+}
+
+// UserCheck reads whether the user exists and is active (ok), and from when the user's tokens
+// are good (Sessions Valid From, whole seconds; zero: all)
+type UserCheck func(userID string) (validFrom time.Time, ok bool)
 
 // SessionCache is a thread-safe in-memory cache for sessions
 type SessionCache struct {
 	mu        sync.RWMutex
-	entries   map[string]*CachedSession
+	entries   map[cacheKey]*CachedSession
 	stop      chan struct{}
 	userCheck UserCheck
 }
@@ -45,16 +75,40 @@ func (sc *SessionCache) SetUserCheck(check UserCheck) {
 	sc.userCheck = check
 }
 
-// checkUser runs the user check (true without one)
-func (sc *SessionCache) checkUser(userID string, issuedAt time.Time) bool {
+// StartCheck begins a check: call it before the user and the permissions are read
+func (sc *SessionCache) StartCheck() SessionCheck {
+	return SessionCheck{At: time.Now(), Version: session.SecurityVersion()}
+}
+
+// Check reads the user and reports whether a token of the user issued at issuedAt is still good
+// (without a user check — tests — every token is). Read the permissions after it.
+func (sc *SessionCache) Check(userID string, issuedAt time.Time) (SessionCheck, bool) {
 	sc.mu.RLock()
-	check := sc.userCheck
+	userCheck := sc.userCheck
 	sc.mu.RUnlock()
-	return check == nil || check(userID, issuedAt)
+	check := sc.StartCheck()
+	if userCheck == nil {
+		return check, true
+	}
+	validFrom, ok := userCheck(userID)
+	check.ValidFrom = validFrom
+	return check, ok && !issuedAt.Before(validFrom)
+}
+
+// active reports whether the user exists and is active (an AI agent's session has no token)
+func (sc *SessionCache) active(userID string) bool {
+	sc.mu.RLock()
+	userCheck := sc.userCheck
+	sc.mu.RUnlock()
+	if userCheck == nil {
+		return true
+	}
+	_, ok := userCheck(userID)
+	return ok
 }
 
 // entry returns a cached entry, or nil if not found/expired
-func (sc *SessionCache) entry(key string) *CachedSession {
+func (sc *SessionCache) entry(key cacheKey) *CachedSession {
 	sc.mu.RLock()
 	defer sc.mu.RUnlock()
 
@@ -68,40 +122,32 @@ func (sc *SessionCache) entry(key string) *CachedSession {
 // NewSessionCache creates a new session cache and starts a background cleanup goroutine
 func NewSessionCache() *SessionCache {
 	sc := &SessionCache{
-		entries: make(map[string]*CachedSession),
+		entries: make(map[cacheKey]*CachedSession),
 		stop:    make(chan struct{}),
 	}
 	go sc.cleanup()
 	return sc
 }
 
-// Get returns a cached session, or nil if not found/expired
-func (sc *SessionCache) Get(key string) *session.Session {
-	sc.mu.RLock()
-	defer sc.mu.RUnlock()
-
-	entry, ok := sc.entries[key]
-	if !ok || time.Now().After(entry.ExpiresAt) {
-		return nil
-	}
-	return entry.Session
+// Set stores a browser session (under its user and company) with a TTL; check is from before
+// its permissions were read
+func (sc *SessionCache) Set(sess *session.Session, ttl time.Duration, check SessionCheck) {
+	sc.set(cacheKey{userID: sess.GetUserID(), company: sess.GetCompany()}, sess, ttl, check)
 }
 
-// Set stores a session in the cache with a TTL
-func (sc *SessionCache) Set(key string, sess *session.Session, ttl time.Duration) {
+func (sc *SessionCache) set(key cacheKey, sess *session.Session, ttl time.Duration, check SessionCheck) {
 	sc.mu.Lock()
 	defer sc.mu.Unlock()
 
-	sc.entries[key] = &CachedSession{
-		Session:   sess,
-		ExpiresAt: time.Now().Add(ttl),
-		CheckedAt: time.Now(),
-		Version:   session.SecurityVersion(),
-	}
+	sc.entries[key] = &CachedSession{Session: sess, ExpiresAt: time.Now().Add(ttl), Check: check}
 }
 
-// Remove removes a specific entry from the cache
-func (sc *SessionCache) Remove(key string) {
+// Remove removes a user's browser session in a company from the cache
+func (sc *SessionCache) Remove(userID, company string) {
+	sc.remove(cacheKey{userID: userID, company: company})
+}
+
+func (sc *SessionCache) remove(key cacheKey) {
 	sc.mu.Lock()
 	defer sc.mu.Unlock()
 
@@ -114,8 +160,7 @@ func (sc *SessionCache) RemoveByUser(userID string) {
 	defer sc.mu.Unlock()
 
 	for key := range sc.entries {
-		// Keys are "userID:company"
-		if strings.HasPrefix(key, userID+":") {
+		if key.userID == userID {
 			delete(sc.entries, key)
 		}
 	}
@@ -127,8 +172,7 @@ func (sc *SessionCache) RemoveByCompany(company string) {
 	defer sc.mu.Unlock()
 
 	for key := range sc.entries {
-		// Keys are "userID:company"; user IDs contain no ':'
-		if _, c, ok := strings.Cut(key, ":"); ok && c == company {
+		if key.company == company {
 			delete(sc.entries, key)
 		}
 	}

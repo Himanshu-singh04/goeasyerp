@@ -72,7 +72,7 @@ func limitedRequest(t *testing.T, app *fiber.App, address, cookie string) int {
 func TestRateLimitPerUserAndNetwork(t *testing.T) {
 	config := JWTConfig{SecretKey: []byte("a test secret of some length"), CookieName: "openerp_session", TokenExpiry: time.Hour}
 	cookieOf := func(user string) string {
-		token, err := GenerateToken(config, user, user, "main", "en-US", "", time.Now())
+		token, err := testToken(config, user, user, "main", "en-US", "", time.Now())
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -30,6 +30,10 @@ type Claims struct {
 	// LoginAt: when the user logged in to the company (Unix seconds) — kept when the token is
 	// re-issued for the same company, for the user time register at log out
 	LoginAt int64 `json:"login_at,omitempty"`
+	// AuthAt: when the user logged in with the password (Unix seconds) — the start of the
+	// absolute limit, copied unchanged into every token that continues the session (another
+	// company, another language, a renewal)
+	AuthAt int64 `json:"auth_at,omitempty"`
 	jwt.RegisteredClaims
 }
 
@@ -51,6 +55,35 @@ func (c *Claims) LoginTime() time.Time {
 		return c.IssuedAt.Time
 	}
 	return time.Time{}
+}
+
+// AuthTime is when the user logged in with the password (tokens without auth_at: LoginTime)
+func (c *Claims) AuthTime() time.Time {
+	if c.AuthAt != 0 {
+		return time.Unix(c.AuthAt, 0)
+	}
+	return c.LoginTime()
+}
+
+// claimsLocal holds the token the request's session comes from (c.Locals)
+const claimsLocal = "session_token"
+
+// PresentedToken is the token of the request's session cookie (nil: the request has none)
+func PresentedToken(c *fiber.Ctx) *Claims {
+	claims, _ := c.Locals(claimsLocal).(*Claims)
+	return claims
+}
+
+// CheckPresented checks the request's token again, for a handler that goes on to give the
+// browser a new one: the user exists, is active and did not end the session meanwhile. authAt is
+// the password login the new token continues.
+func (sc *SessionCache) CheckPresented(c *fiber.Ctx, userID string) (check SessionCheck, authAt time.Time, ok bool) {
+	issuedAt, authAt := time.Now(), time.Now()
+	if claims := PresentedToken(c); claims != nil {
+		issuedAt, authAt = claims.issuedAt(), claims.AuthTime()
+	}
+	check, ok = sc.Check(userID, issuedAt)
+	return check, authAt, ok
 }
 
 // PermissionLoader loads permissions for a user in a company.
@@ -93,10 +126,10 @@ func idleTimeoutFromEnv() time.Duration {
 	return d
 }
 
-// expiry is when a token issued at now for a login at loginAt ends: the idle limit from now,
-// never after the absolute limit from the login
-func (config JWTConfig) expiry(now, loginAt time.Time) time.Time {
-	end := loginAt.Add(config.TokenExpiry)
+// expiry is when a token issued at now for a password login at authAt ends: the idle limit
+// from now, never after the absolute limit from the login
+func (config JWTConfig) expiry(now, authAt time.Time) time.Time {
+	end := authAt.Add(config.TokenExpiry)
 	if config.IdleTimeout > 0 && now.Add(config.IdleTimeout).Before(end) {
 		return now.Add(config.IdleTimeout)
 	}
@@ -128,23 +161,26 @@ func DefaultJWTConfig() JWTConfig {
 	}
 }
 
-// GenerateToken creates a signed JWT with user claims; loginAt is when the user logged in to the
-// company (zero: now)
-func GenerateToken(config JWTConfig, userID, userName, company, language, menu string, loginAt time.Time) (string, error) {
-	now := time.Now()
+// GenerateToken creates the signed JWT of a session. authAt is when the user logged in with the
+// password; check is the user's check from before the session was made: the token counts as
+// issued then, so whatever ends the user's sessions after it ends this one too.
+func GenerateToken(config JWTConfig, sess *session.Session, authAt time.Time, check SessionCheck) (string, error) {
+	issuedAt := check.IssueTime()
+	loginAt := sess.GetLoginTime()
 	if loginAt.IsZero() {
-		loginAt = now
+		loginAt = issuedAt
 	}
 	claims := &Claims{
-		UserID:   userID,
-		UserName: userName,
-		Company:  company,
-		Language: language,
-		Menu:     menu,
+		UserID:   sess.GetUserID(),
+		UserName: sess.GetUserName(),
+		Company:  sess.GetCompany(),
+		Language: sess.GetLanguage(),
+		Menu:     sess.GetMenu(),
 		LoginAt:  loginAt.Unix(),
+		AuthAt:   authAt.Unix(),
 		RegisteredClaims: jwt.RegisteredClaims{
-			ExpiresAt: jwt.NewNumericDate(config.expiry(now, loginAt)),
-			IssuedAt:  jwt.NewNumericDate(now),
+			ExpiresAt: jwt.NewNumericDate(config.expiry(issuedAt, authAt)),
+			IssuedAt:  jwt.NewNumericDate(issuedAt),
 		},
 	}
 
@@ -207,8 +243,9 @@ func setCookie(c *fiber.Ctx, config JWTConfig, token string) {
 // renewToken gives a token that is a while old a new idle limit (S39): a session ends only
 // after IdleTimeout without requests, or at the absolute limit after its login. A token is
 // renewed only after the user check — a token revoked on another server within the session
-// cache's 30 seconds is never renewed past its revocation.
-func renewToken(c *fiber.Ctx, config JWTConfig, cache *SessionCache, claims *Claims) {
+// cache's 30 seconds is never renewed past its revocation. checked is the user check when the
+// request made one already (nil: renewToken makes it).
+func renewToken(c *fiber.Ctx, config JWTConfig, cache *SessionCache, claims *Claims, checked *SessionCheck) {
 	if config.IdleTimeout <= 0 || claims.ExpiresAt == nil {
 		return
 	}
@@ -220,15 +257,20 @@ func renewToken(c *fiber.Ctx, config JWTConfig, cache *SessionCache, claims *Cla
 	if now.Sub(claims.issuedAt()) < every {
 		return
 	}
-	expires := config.expiry(now, claims.LoginTime())
+	expires := config.expiry(now, claims.AuthTime())
 	if !expires.After(claims.ExpiresAt.Time) {
 		return // at the absolute limit: no longer
 	}
-	if !cache.checkUser(claims.UserID, claims.issuedAt()) {
-		return
+	if checked == nil {
+		check, ok := cache.Check(claims.UserID, claims.issuedAt())
+		if !ok {
+			return
+		}
+		checked = &check
 	}
 	renewed := *claims
-	renewed.IssuedAt = jwt.NewNumericDate(now)
+	renewed.AuthAt = claims.AuthTime().Unix()
+	renewed.IssuedAt = jwt.NewNumericDate(checked.IssueTime())
 	renewed.ExpiresAt = jwt.NewNumericDate(expires)
 	token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, &renewed).SignedString(config.SecretKey)
 	if err != nil {
@@ -330,6 +372,12 @@ func AuthMiddleware(config JWTConfig, db *sql.DB, dbType database.DBType, cache 
 			c.Locals("session", (*session.Session)(nil))
 			return c.Next()
 		}
+		refuse := func() error { // the token is no longer good
+			ClearAuthCookie(c, config)
+			c.Locals("session", (*session.Session)(nil))
+			return c.Next()
+		}
+		c.Locals(claimsLocal, claims)
 
 		company, loginTime := claims.Company, claims.LoginTime()
 		tab := tabCompany(c)
@@ -341,22 +389,26 @@ func AuthMiddleware(config JWTConfig, db *sql.DB, dbType database.DBType, cache 
 		// Try cache first (a cached session's company was checked when it was made); a session
 		// checked too long ago, or before a change to users, roles or permissions, is made again
 		// below — the user, the company access and the permissions read anew
-		cacheKey := claims.UserID + ":" + company
-		if entry := cache.entry(cacheKey); entry != nil {
+		// (the cached session is the user's, whatever token it was made for: this one may have been
+		// ended by a log out or a password change)
+		key := cacheKey{userID: claims.UserID, company: company}
+		if entry := cache.entry(key); entry != nil {
 			if !entry.stale() {
-				renewToken(c, config, cache, claims)
+				if !entry.accepts(claims.issuedAt()) {
+					return refuse()
+				}
+				renewToken(c, config, cache, claims, nil)
 				c.Locals("session", entry.Session)
 				return c.Next()
 			}
 			loginTime = entry.Session.GetLoginTime()
-			cache.Remove(cacheKey)
+			cache.remove(key)
 		}
 		// The user must still exist and be active, and the token must not be older than the
 		// user's Sessions Valid From (log out, deactivated, password set by an administrator)
-		if !cache.checkUser(claims.UserID, claims.issuedAt()) {
-			ClearAuthCookie(c, config)
-			c.Locals("session", (*session.Session)(nil))
-			return c.Next()
+		check, ok := cache.Check(claims.UserID, claims.issuedAt())
+		if !ok {
+			return refuse()
 		}
 		if company != claims.Company {
 			if !companyExists(db, company) || access != nil && !access(claims.UserID, company) {
@@ -369,9 +421,7 @@ func AuthMiddleware(config JWTConfig, db *sql.DB, dbType database.DBType, cache 
 		} else if company != "" && !companyExists(db, company) {
 			// The token's company no longer exists (renamed or deleted by someone else): the
 			// session would read tables that are gone — continue unauthenticated (log in again)
-			ClearAuthCookie(c, config)
-			c.Locals("session", (*session.Session)(nil))
-			return c.Next()
+			return refuse()
 		}
 
 		// Build session from claims + DB reference
@@ -387,8 +437,8 @@ func AuthMiddleware(config JWTConfig, db *sql.DB, dbType database.DBType, cache 
 		}
 
 		// Cache it
-		cache.Set(cacheKey, sess, config.TokenExpiry)
-		renewToken(c, config, cache, claims)
+		cache.set(key, sess, config.TokenExpiry, check)
+		renewToken(c, config, cache, claims, &check)
 
 		c.Locals("session", sess)
 		return c.Next()

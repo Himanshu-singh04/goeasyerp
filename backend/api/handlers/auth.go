@@ -91,6 +91,9 @@ func (h *AuthHandler) Login(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusTooManyRequests).JSON(apitypes.NewErrorResponse(apperrors.TooManyRequests().Message("en-US")))
 	}
 
+	// the check begins before the user is read: a password set or a log out while the password is
+	// checked below ends the session this login makes
+	check := h.sessionCache.StartCheck()
 	var user gtables.User
 	user.InitWithDBType(h.db, company, h.dbType)
 
@@ -121,6 +124,7 @@ func (h *AuthHandler) Login(c *fiber.Ctx) error {
 		return c.Status(401).JSON(apitypes.NewErrorResponse(apperrors.UserInactive().Message("en-US")))
 	}
 	logins.succeeded(requestBody.UserID, address)
+	check.ValidFrom = sessionsValidFrom(&user) // as read with the password that was checked
 
 	if company == "" {
 		companies, listErr := h.companiesFor(user.User_id.String())
@@ -181,7 +185,7 @@ func (h *AuthHandler) Login(c *fiber.Ctx) error {
 	ResetWorkDate(h.db, h.dbType, user.User_id.String())
 
 	// Generate JWT and set cookie
-	token, tokenErr := middleware.GenerateToken(h.jwtConfig, user.User_id.String(), user.User_name.String(), company, user.Language.String(), userMenu, loginTime)
+	token, tokenErr := middleware.GenerateToken(h.jwtConfig, sess, loginTime, check)
 	if tokenErr != nil {
 		return c.Status(500).JSON(apitypes.NewErrorResponse("Failed to create session token"))
 	}
@@ -189,8 +193,7 @@ func (h *AuthHandler) Login(c *fiber.Ctx) error {
 	recordSecurity(c, securitylog.Login, user.User_id.String(), company, "")
 
 	// Cache the session
-	cacheKey := user.User_id.String() + ":" + company
-	h.sessionCache.Set(cacheKey, sess, h.jwtConfig.TokenExpiry)
+	h.sessionCache.Set(sess, h.jwtConfig.TokenExpiry, check)
 
 	ts := i18n.GetInstance()
 	userLang := user.Language.String()
@@ -229,7 +232,7 @@ func (h *AuthHandler) revokeSessions(userID string) {
 	if !user.Get(userID) {
 		return
 	}
-	user.Sessions_valid_from = types.NewDateTimeFromTime(time.Now().Truncate(time.Second))
+	tables.EndSessions(&user)
 	_ = trusted.Run(func() error { return user.ModifyOrError(false) })
 	session.SecurityChanged()
 }
@@ -511,19 +514,25 @@ func (h *AuthHandler) SetLanguage(c *fiber.Ctx) error {
 		}
 	}
 
+	// the new token continues the one the request presented: checked again, and the permissions
+	// read anew (the cached ones may be older than the session they would be kept in)
+	check, authAt, ok := h.sessionCache.CheckPresented(c, userID)
+	if !ok {
+		return c.Status(401).JSON(apitypes.NewErrorResponse(apperrors.NoActiveSession().Message("en-US")))
+	}
+
 	// Create new session with updated language (avoid mutating cached session)
 	dbWrapper := database.WrapConnection(h.db, h.dbType)
 	newSess := session.NewSession(dbWrapper, company, nil)
 	newSess.SetUser(userID, userName, requestBody.Language, menu)
-	newSess.SetPermissions(sess.HasRoles, sess.IsSuper, sess.Permissions)
+	newSess.SetPermissions(h.loadUserPermissions(userID, company))
 	newSess.SetLoginTime(sess.GetLoginTime())
 
 	// Re-issue JWT with updated language
-	token, tokenErr := middleware.GenerateToken(h.jwtConfig, userID, userName, company, requestBody.Language, menu, sess.GetLoginTime())
+	token, tokenErr := middleware.GenerateToken(h.jwtConfig, newSess, authAt, check)
 	if tokenErr == nil {
 		middleware.SetAuthCookie(c, h.jwtConfig, token)
-		cacheKey := userID + ":" + company
-		h.sessionCache.Set(cacheKey, newSess, h.jwtConfig.TokenExpiry)
+		h.sessionCache.Set(newSess, h.jwtConfig.TokenExpiry, check)
 	}
 
 	ts := i18n.GetInstance()
@@ -575,13 +584,17 @@ func (h *AuthHandler) SetCompany(c *fiber.Ctx) error {
 		}
 	}
 
+	check, authAt, ok := h.sessionCache.CheckPresented(c, userID)
+	if !ok {
+		return c.Status(401).JSON(apitypes.NewErrorResponse(apperrors.NoActiveSession().Message("en-US")))
+	}
+
 	// Leaving the company ends the time registered in it; the new company's starts now
 	h.registerTime(sess)
 	loginTime := time.Now()
 
 	// Remove old cache entry
-	oldCacheKey := userID + ":" + sess.GetCompany()
-	h.sessionCache.Remove(oldCacheKey)
+	h.sessionCache.Remove(userID, sess.GetCompany())
 
 	// Capture current values
 	userName := sess.GetUserName()
@@ -600,12 +613,11 @@ func (h *AuthHandler) SetCompany(c *fiber.Ctx) error {
 		newSess.SetPermissions(hasRoles, isSuper, perms)
 	}
 
-	// Re-issue JWT with updated company
-	token, tokenErr := middleware.GenerateToken(h.jwtConfig, userID, userName, requestBody.Company, language, menu, loginTime)
+	// Re-issue JWT with updated company: the same login, so the absolute limit stays
+	token, tokenErr := middleware.GenerateToken(h.jwtConfig, newSess, authAt, check)
 	if tokenErr == nil {
 		middleware.SetAuthCookie(c, h.jwtConfig, token)
-		newCacheKey := userID + ":" + requestBody.Company
-		h.sessionCache.Set(newCacheKey, newSess, h.jwtConfig.TokenExpiry)
+		h.sessionCache.Set(newSess, h.jwtConfig.TokenExpiry, check)
 	}
 
 	ts := i18n.GetInstance()
@@ -650,17 +662,21 @@ func (h *AuthHandler) CompanyChanged(c *fiber.Ctx, oldName, newName string) {
 		return
 	}
 	userID, userName, language, menu := sess.GetUserID(), sess.GetUserName(), sess.GetLanguage(), sess.GetMenu()
+	check, authAt, ok := h.sessionCache.CheckPresented(c, userID)
+	if !ok {
+		return
+	}
 	newSess := session.NewSession(database.WrapConnection(h.db, h.dbType), newName, nil)
 	newSess.SetUser(userID, userName, language, menu)
 	newSess.SetLoginTime(sess.GetLoginTime())
 	hasRoles, isSuper, perms := h.loadUserPermissions(userID, newName)
 	newSess.SetPermissions(hasRoles, isSuper, perms)
-	token, err := middleware.GenerateToken(h.jwtConfig, userID, userName, newName, language, menu, sess.GetLoginTime())
+	token, err := middleware.GenerateToken(h.jwtConfig, newSess, authAt, check)
 	if err != nil {
 		return
 	}
 	middleware.SetAuthCookie(c, h.jwtConfig, token)
-	h.sessionCache.Set(userID+":"+newName, newSess, h.jwtConfig.TokenExpiry)
+	h.sessionCache.Set(newSess, h.jwtConfig.TokenExpiry, check)
 }
 
 // CreateCompany creates a new company

@@ -70,11 +70,26 @@ func revokeUserSessions(rec, xRec *gtables.User) {
 	deactivated := xRec.Active && !rec.Active
 	passwordSet := rec.Password_hash != xRec.Password_hash && !isCurrentUser(xRec.User_id.String())
 	if deactivated || passwordSet {
-		rec.Sessions_valid_from = types.NewDateTimeFromTime(time.Now().Truncate(time.Second))
+		EndSessions(rec)
 	}
 	if rec.Active != xRec.Active || deactivated || passwordSet {
 		session.SecurityChanged()
 	}
+}
+
+// EndSessions ends every session of the user: the tokens issued so far are refused from now on
+// (the record must be written). Tokens count in whole seconds, so Sessions Valid From becomes
+// the next one — a token issued earlier in this second ends too — and always later than it was;
+// a token given after this counts from then (middleware.SessionCheck.IssueTime).
+func EndSessions(user *gtables.User) {
+	validFrom := time.Now().Truncate(time.Second).Add(time.Second)
+	if !user.Sessions_valid_from.IsZero() {
+		previous := user.Sessions_valid_from.Truncate(time.Second)
+		if !validFrom.After(previous) {
+			validFrom = previous.Add(time.Second)
+		}
+	}
+	user.Sessions_valid_from = types.NewDateTimeFromTime(validFrom)
 }
 
 // OnValidate_Kind: an AI agent's user stays one while its AI Agent record exists; a user

@@ -39,7 +39,7 @@ func TestAuthMiddlewareRevalidates(t *testing.T) {
 	config := JWTConfig{SecretKey: []byte("test-secret"), CookieName: "openerp_session", TokenExpiry: time.Hour}
 	cache := NewSessionCache()
 	defer cache.Stop()
-	cache.SetUserCheck(func(string, time.Time) bool { return userOK.Load() })
+	cache.SetUserCheck(activeWhile(userOK.Load))
 	app := fiber.New()
 	app.Use(AuthMiddleware(config, db, database.DBTypeSQLite, cache, permLoader, nil, nil))
 	app.Get("/", func(c *fiber.Ctx) error {
@@ -52,7 +52,7 @@ func TestAuthMiddlewareRevalidates(t *testing.T) {
 		}
 		return c.SendString("read")
 	})
-	token, err := GenerateToken(config, "HANS", "Hans", "alpha", "en-US", "", time.Time{})
+	token, err := testToken(config, "HANS", "Hans", "alpha", "en-US", "", time.Time{})
 	if err != nil {
 		t.Fatal(err)
 	}

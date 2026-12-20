@@ -261,7 +261,7 @@ func TestAPITokenOtherCompany(t *testing.T) {
 func TestAPITokenCookieWins(t *testing.T) {
 	tt := newTokenTest(t)
 	_, token := tt.newToken("N8N", "alpha")
-	cookie, err := GenerateToken(tt.config, "HANS", "Hans", "beta", "en-US", "", time.Time{})
+	cookie, err := testToken(tt.config, "HANS", "Hans", "beta", "en-US", "", time.Time{})
 	if err != nil {
 		t.Fatal(err)
 	}

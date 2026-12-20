@@ -1,8 +1,6 @@
 package handlers
 
 import (
-	"time"
-
 	"github.com/gofiber/fiber/v2"
 	"github.com/hansjlachmann/goeasyerp/backend/api/middleware"
 	apitypes "github.com/hansjlachmann/goeasyerp/backend/api/types"
@@ -46,6 +44,10 @@ func (h *AuthHandler) ChangePassword(c *fiber.Ctx) error {
 	if !user.Get(types.NewCode(userID)) {
 		return c.Status(fiber.StatusNotFound).JSON(apitypes.NewErrorResponse(apperrors.UserNotFound().Message(language)))
 	}
+	if !user.Active {
+		return c.Status(fiber.StatusUnauthorized).JSON(apitypes.NewErrorResponse(apperrors.UserInactive().Message(language)))
+	}
+	checkedHash := user.Password_hash
 	if !tables.CheckPassword(&user, requestBody.CurrentPassword) {
 		failedLogin(c, securitylog.PasswordChangeFailed, userID, sess.GetCompany(), "wrong current password")
 		return c.Status(fiber.StatusBadRequest).JSON(apitypes.NewErrorResponse(apperrors.PasswordCurrentInvalid().Message(language)))
@@ -53,9 +55,19 @@ func (h *AuthHandler) ChangePassword(c *fiber.Ctx) error {
 	if err := tables.SetPassword(&user, requestBody.NewPassword); err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(apitypes.NewErrorResponse(errorMessage(err, language)))
 	}
-	// every token issued so far ends (other browsers, a copied cookie); this one is issued anew
-	// below, in this second or later, so it stays good
-	user.Sessions_valid_from = types.NewDateTimeFromTime(time.Now().Truncate(time.Second))
+	// the checks above take a while: a password an administrator set meanwhile stays
+	var current gtables.User
+	current.InitWithDBType(h.db, "", h.dbType)
+	if !current.Get(types.NewCode(userID)) || !current.Active || current.Password_hash != checkedHash {
+		return c.Status(fiber.StatusBadRequest).JSON(apitypes.NewErrorResponse(apperrors.PasswordCurrentInvalid().Message(language)))
+	}
+	// every token issued so far ends (other browsers, a copied cookie); this browser gets a new
+	// one below that counts from then
+	_, authAt, ok := h.sessionCache.CheckPresented(c, userID)
+	if !ok {
+		return c.Status(fiber.StatusUnauthorized).JSON(apitypes.NewErrorResponse(apperrors.NoActiveSession().Message(language)))
+	}
+	tables.EndSessions(&user)
 	// the user proved the current password
 	if trusted.Run(func() error { return user.ModifyOrError(false) }) != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(apitypes.NewErrorResponse(apperrors.TableModifyFailed(gtables.UserTableName, userID).Message(language)))
@@ -65,16 +77,18 @@ func (h *AuthHandler) ChangePassword(c *fiber.Ctx) error {
 	session.SecurityChanged()
 	h.sessionCache.RemoveByUser(userID)
 
+	check := h.sessionCache.StartCheck()
+	check.ValidFrom = sessionsValidFrom(&user)
 	company := sess.GetCompany()
 	newSess := session.NewSession(database.WrapConnection(h.db, h.dbType), company, nil)
 	newSess.SetUser(userID, sess.GetUserName(), sess.GetLanguage(), sess.GetMenu())
-	newSess.SetPermissions(sess.HasRoles, sess.IsSuper, sess.Permissions)
+	newSess.SetPermissions(h.loadUserPermissions(userID, company))
 	newSess.SetLoginTime(sess.GetLoginTime())
-	token, err := middleware.GenerateToken(h.jwtConfig, userID, sess.GetUserName(), company, sess.GetLanguage(), sess.GetMenu(), sess.GetLoginTime())
+	token, err := middleware.GenerateToken(h.jwtConfig, newSess, authAt, check)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(apitypes.NewErrorResponse("Failed to create session token"))
 	}
 	middleware.SetAuthCookie(c, h.jwtConfig, token)
-	h.sessionCache.Set(userID+":"+company, newSess, h.jwtConfig.TokenExpiry)
+	h.sessionCache.Set(newSess, h.jwtConfig.TokenExpiry, check)
 	return c.JSON(apitypes.NewSuccessResponse(map[string]interface{}{"user_id": userID}))
 }

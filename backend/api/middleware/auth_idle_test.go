@@ -31,7 +31,7 @@ func TestTokenIdleLimitAndRenewal(t *testing.T) {
 	userOK.Store(true)
 	cache := NewSessionCache()
 	defer cache.Stop()
-	cache.SetUserCheck(func(string, time.Time) bool { return userOK.Load() })
+	cache.SetUserCheck(activeWhile(userOK.Load))
 	app := fiber.New()
 	app.Use(AuthMiddleware(config, db, database.DBTypeSQLite, cache, nil, nil, nil))
 	app.Get("/", func(c *fiber.Ctx) error {
@@ -80,7 +80,7 @@ func TestTokenIdleLimitAndRenewal(t *testing.T) {
 	near := func(a, b time.Time) bool { return a.Sub(b).Abs() < 5*time.Second }
 
 	// a new token lasts the idle limit
-	fresh, err := GenerateToken(config, "HANS", "Hans", "alpha", "en-US", "", now)
+	fresh, err := testToken(config, "HANS", "Hans", "alpha", "en-US", "", now)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -89,7 +89,7 @@ func TestTokenIdleLimitAndRenewal(t *testing.T) {
 		t.Errorf("a new token ends %s, want in an hour", claims.ExpiresAt.Time)
 	}
 	// ... and near the absolute limit at that limit
-	late, _ := GenerateToken(config, "HANS", "Hans", "alpha", "en-US", "", now.Add(-23*time.Hour-30*time.Minute))
+	late, _ := testToken(config, "HANS", "Hans", "alpha", "en-US", "", now.Add(-23*time.Hour-30*time.Minute))
 	claims, _ = ParseToken(config, late)
 	if !near(claims.ExpiresAt.Time, now.Add(30*time.Minute)) {
 		t.Errorf("a token 23.5 h after the login ends %s, want in 30 minutes", claims.ExpiresAt.Time)

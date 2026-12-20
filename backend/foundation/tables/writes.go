@@ -91,6 +91,7 @@ func (r *Rec) Insert() InsertResult {
 		return KeyTaken
 	}
 	r.logChange(ChangeInsertion, nil)
+	r.written(ChangeInsertion, nil)
 	return Inserted
 }
 
@@ -151,6 +152,7 @@ func (r *Rec) Modify(old map[string]any) ModifyResult {
 		return ModifyFailed
 	}
 	r.logChange(ChangeModification, old)
+	r.written(ChangeModification, old)
 	return Modified
 }
 
@@ -172,6 +174,7 @@ func (r *Rec) Delete() bool {
 	}
 	if n, err := result.RowsAffected(); err != nil || n > 0 {
 		r.logChange(ChangeDeletion, nil)
+		r.written(ChangeDeletion, nil)
 	}
 	return true
 }
@@ -193,6 +196,9 @@ func (r *Rec) ModifyAll(fieldName string, newValue any) int {
 		return 0
 	}
 	n, _ := result.RowsAffected()
+	if n > 0 {
+		r.written(ChangeModification, nil)
+	}
 	return int(n)
 }
 
@@ -207,5 +213,8 @@ func (r *Rec) DeleteAll() int {
 		return 0
 	}
 	n, _ := result.RowsAffected()
+	if n > 0 {
+		r.written(ChangeDeletion, nil)
+	}
 	return int(n)
 }

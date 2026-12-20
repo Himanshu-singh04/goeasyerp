@@ -38,7 +38,7 @@ func TestAuthMiddlewareCompanyGone(t *testing.T) {
 	})
 
 	request := func(companyName string) (string, string) {
-		token, err := GenerateToken(config, "HANS", "Hans", companyName, "en-US", "", time.Time{})
+		token, err := testToken(config, "HANS", "Hans", companyName, "en-US", "", time.Time{})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -65,10 +65,16 @@ func TestAuthMiddlewareCompanyGone(t *testing.T) {
 	}
 
 	// A cached session of a renamed company is dropped with RemoveByCompany
-	cache.Set("HANS:alpha", session.NewSession(nil, "alpha", nil), time.Hour)
-	cache.Set("KARI:beta", session.NewSession(nil, "beta", nil), time.Hour)
+	cached := func(userID, company string) *CachedSession {
+		return cache.entry(cacheKey{userID: userID, company: company})
+	}
+	for userID, company := range map[string]string{"HANS": "alpha", "KARI": "beta"} {
+		sess := session.NewSession(nil, company, nil)
+		sess.SetUser(userID, userID, "en-US", "")
+		cache.Set(sess, time.Hour, cache.StartCheck())
+	}
 	cache.RemoveByCompany("alpha")
-	if cache.Get("HANS:alpha") != nil || cache.Get("KARI:beta") == nil {
+	if cached("HANS", "alpha") != nil || cached("KARI", "beta") == nil {
 		t.Error("RemoveByCompany removed the wrong entries")
 	}
 }
@@ -124,7 +130,7 @@ func TestAuthMiddlewareTabCompany(t *testing.T) {
 		}
 		return c.SendString("-")
 	})
-	token, err := GenerateToken(config, "HANS", "Hans", "alpha", "en-US", "", time.Time{})
+	token, err := testToken(config, "HANS", "Hans", "alpha", "en-US", "", time.Time{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -166,7 +172,7 @@ func TestAuthMiddlewareTabCompany(t *testing.T) {
 			t.Errorf("tab %q: %d %q marker %q", tab, code, body, marker)
 		}
 	}
-	if cache.Get("HANS:secret") != nil {
+	if cache.entry(cacheKey{userID: "HANS", company: "secret"}) != nil {
 		t.Error("a refused company got a session")
 	}
 }

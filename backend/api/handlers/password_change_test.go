@@ -90,7 +90,7 @@ func TestChangeOwnPassword(t *testing.T) {
 	if !tables.CheckPassword(stored(), "brand-new-secret") {
 		t.Error("the new password was not stored")
 	}
-	check := NewUserCheck(db, sqlite)
+	check := tokenCheck(NewUserCheck(db, sqlite))
 	if check("KARI", before) {
 		t.Error("a token issued before the change was accepted")
 	}

@@ -164,6 +164,7 @@ func authenticateAPIToken(c *fiber.Ctx, token string, config JWTConfig, db *sql.
 	if row.ExpiresAt.IsZero() || today.After(expires) {
 		return apiTokenRefused(c, tokens, "expired", tokenID, row.UserID, row.Company)
 	}
+	check := cache.StartCheck()
 	user, found := tokens.User(row.UserID)
 	if !found || !user.Active {
 		return apiTokenRefused(c, tokens, "inactive user", tokenID, row.UserID, row.Company)
@@ -186,11 +187,12 @@ func authenticateAPIToken(c *fiber.Ctx, token string, config JWTConfig, db *sql.
 		})
 	}
 
-	cacheKey := user.UserID + ":" + company
-	sess := cache.Get(cacheKey)
-	entry := cache.entry(cacheKey)
-	if entry == nil || entry.stale() {
-		cache.Remove(cacheKey)
+	key := cacheKey{userID: user.UserID, company: company, apiToken: true}
+	var sess *session.Session
+	entry := cache.entry(key)
+	if entry != nil && !entry.stale() {
+		sess = entry.Session
+	} else {
 		menu := user.Menu
 		if menu == "" {
 			menu = "admin"
@@ -202,7 +204,7 @@ func authenticateAPIToken(c *fiber.Ctx, token string, config JWTConfig, db *sql.
 			hasRoles, isSuper, perms := permLoader(db, dbType, user.UserID, company)
 			sess.SetPermissions(hasRoles, isSuper, perms)
 		}
-		cache.Set(cacheKey, sess, config.TokenExpiry)
+		cache.set(key, sess, config.TokenExpiry, check)
 	}
 	// a token is for an integration, never for administration: a user who became SUPER in the
 	// token's company is refused (routine 910 makes no token for a SUPER user)

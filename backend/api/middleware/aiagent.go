@@ -1,8 +1,6 @@
 package middleware
 
 import (
-	"time"
-
 	"github.com/gofiber/fiber/v2"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/session"
 )
@@ -31,7 +29,7 @@ func IsAIAgentRequest(c *fiber.Ctx) bool {
 // session (its user's permissions in the agent's company); the user must still exist and be
 // active, as for every session
 func authenticateAIAgent(c *fiber.Ctx, sess *session.Session, cache *SessionCache) error {
-	if !cache.checkUser(sess.UserID, time.Now()) {
+	if !cache.active(sess.UserID) {
 		c.Locals("session", (*session.Session)(nil))
 		return c.Next()
 	}

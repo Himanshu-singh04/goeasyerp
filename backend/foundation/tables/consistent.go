@@ -109,19 +109,55 @@ func Commit(tx *sql.Tx) error {
 	if guard != nil {
 		err := guard()
 		if err != nil {
-			clearConsistency(tx)
-			_ = tx.Rollback()
+			_ = Rollback(tx)
 			return err
 		}
 	}
 	tables, explain := clearConsistency(tx)
 	if len(tables) > 0 {
 		err := inconsistencyError(tables, explain)
-		_ = tx.Rollback()
+		_ = Rollback(tx)
 		refused(err)
 		return err
 	}
-	return tx.Commit()
+	run := takeAfterCommit(tx)
+	err := tx.Commit()
+	if err == nil {
+		for _, fn := range run {
+			fn()
+		}
+	}
+	return err
+}
+
+var (
+	afterCommitMu sync.Mutex
+	afterCommit   = map[database.Executor]map[string]func(){}
+)
+
+// AfterCommit runs fn once the transaction exec is committed — when others can read what it
+// wrote —, once per key however often it is registered, and never after a rollback. Outside a
+// transaction the write is visible already: fn runs at once.
+func AfterCommit(exec database.Executor, key string, fn func()) {
+	if !InTransaction(exec) {
+		fn()
+		return
+	}
+	afterCommitMu.Lock()
+	defer afterCommitMu.Unlock()
+	if afterCommit[exec] == nil {
+		afterCommit[exec] = map[string]func(){}
+	}
+	afterCommit[exec][key] = fn
+}
+
+// takeAfterCommit returns the functions registered for the transaction and forgets them
+func takeAfterCommit(exec database.Executor) map[string]func() {
+	afterCommitMu.Lock()
+	defer afterCommitMu.Unlock()
+	run := afterCommit[exec]
+	delete(afterCommit, exec)
+	return run
 }
 
 // commitGuard refuses every commit while it returns an error: an API request with a question the
@@ -200,6 +236,7 @@ func inconsistencyError(tables []string, explain map[string]func() error) error 
 // Rollback rolls a transaction back and forgets its inconsistent tables
 func Rollback(tx *sql.Tx) error {
 	clearConsistency(tx)
+	takeAfterCommit(tx)
 	return tx.Rollback()
 }
 

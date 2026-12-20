@@ -5,6 +5,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/hansjlachmann/goeasyerp/backend/business-logic/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/database"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/session"
 	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
@@ -285,7 +286,6 @@ func devCopyRevokeTokens(src ftables.Source) (int, error) {
 // API-only or AI agent user; the SUPER users keep their production passwords
 func devCopyDeactivateUsers(src ftables.Source) (int, int, error) {
 	super := devCopySuperUsers(src)
-	now := types.NewDateTimeFromTime(time.Now().Truncate(time.Second))
 	var ids []string
 	superUsers := 0
 	user := gtables.NewUser(src)
@@ -306,7 +306,7 @@ func devCopyDeactivateUsers(src ftables.Source) (int, int, error) {
 			return 0, 0, err
 		}
 		user.Active = false
-		user.Sessions_valid_from = now
+		tables.EndSessions(user)
 		err = user.ModifyOrError(false)
 		if err != nil {
 			return 0, 0, err

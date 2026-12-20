@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.1.244](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.243...v0.1.244) (2026-12-20)
+
+
+### Bug Fixes
+
+* a session that was ended stays ended ([9666e70](https://github.com/hansjlachmann/goeasyerp/commit/9666e700cd548464534c69ab027005bf969a7fcc))
+* field names in requests are checked the same way whatever their letter case ([ec9d7ce](https://github.com/hansjlachmann/goeasyerp/commit/ec9d7cee17e10e2d5f6f635784db29adda00b843))
+* roles and API tokens end when their user or company is deleted ([40147ab](https://github.com/hansjlachmann/goeasyerp/commit/40147ab211949924f52dfb2440def4ea432054b9))
+* sessions, security events and login limits keep their own copies of request texts ([313e093](https://github.com/hansjlachmann/goeasyerp/commit/313e093c6bdcb96cd730b6c752346b49e0fd1c74))
+
 ## [0.1.243](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.242...v0.1.243) (2026-12-19)
 
 

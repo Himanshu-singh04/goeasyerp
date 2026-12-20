@@ -1112,6 +1112,10 @@ func (h *TablesHandler) ModifyRecord(c *fiber.Ctx) error {
 		return c.Status(400).JSON(apitypes.NewErrorResponse(apperrors.InvalidRequestBody().Message(language)))
 	}
 
+	if err := ftables.CanonicalFieldNames(table, data); err != nil {
+		return c.Status(400).JSON(apitypes.NewErrorResponse(errorMessage(err, language)))
+	}
+
 	// Sensitive fields (e.g. password_hash) cannot be set through the API; a masked field
 	// sent back as its placeholder keeps its stored value
 	ftables.DropMaskedPlaceholders(table, data)
@@ -1274,6 +1278,10 @@ func (h *TablesHandler) insertOne(exec database.Executor, tableName, company, la
 	}
 	if msg := refusePosted(tableName, language); msg != "" {
 		return nil, 403, msg
+	}
+
+	if err := ftables.CanonicalFieldNames(table, data); err != nil {
+		return nil, 400, errorMessage(err, language)
 	}
 
 	// Sensitive fields (e.g. password_hash) cannot be set through the API; a masked field
@@ -1445,11 +1453,18 @@ func (h *TablesHandler) InsertRecords(c *fiber.Ctx) error {
 	if err := c.BodyParser(&req); err != nil || tableName == "Company" {
 		return c.Status(400).JSON(apitypes.NewErrorResponse(apperrors.InvalidRequestBody().Message(language)))
 	}
-	if _, err := h.getTable(tableName, company); err != nil {
+	fieldsOf, err := h.getTable(tableName, company)
+	if err != nil {
 		return c.Status(404).JSON(apitypes.NewErrorResponse(apperrors.TableNotFound(tableName).Message(language)))
 	}
 	if len(req.Records) > maxCopyRecords {
 		return c.Status(400).JSON(apitypes.NewErrorResponse(apperrors.CopyTooMany(maxCopyRecords).Message(language)))
+	}
+	for i, data := range req.Records { // before existingRecord reads the key fields
+		if err := ftables.CanonicalFieldNames(fieldsOf, data); err != nil {
+			return c.Status(400).JSON(apitypes.NewErrorResponse(
+				apperrors.PasteRecordFailed(i+1, len(req.Records), errorMessage(err, language)).Message(language)))
+		}
 	}
 	keys := make([]string, 0, len(req.Records))
 	if len(req.Records) == 0 {
@@ -1872,6 +1887,11 @@ func (h *TablesHandler) InitRecord(c *fiber.Ctx) error {
 			return c.Status(400).JSON(apitypes.NewErrorResponse(apperrors.InvalidRequestBody().Message(language)))
 		}
 	}
+	for _, record := range []map[string]interface{}{req.XRec, req.Values} {
+		if err := ftables.CanonicalFieldNames(table, record); err != nil {
+			return c.Status(400).JSON(apitypes.NewErrorResponse(errorMessage(err, language)))
+		}
+	}
 	if req.PageID != 0 && pages.HasNewRecordTriggers(req.PageID) {
 		xRec, err := h.getTable(tableName, company)
 		if err != nil {
@@ -1922,6 +1942,10 @@ func (h *TablesHandler) ValidateField(c *fiber.Ctx) error {
 	table, err := h.getTable(tableName, company)
 	if err != nil {
 		return c.Status(404).JSON(apitypes.NewErrorResponse(apperrors.TableNotFound(tableName).Message(language)))
+	}
+
+	if err := ftables.CanonicalFieldNames(table, req.Record); err != nil {
+		return c.Status(400).JSON(apitypes.NewErrorResponse(errorMessage(err, language)))
 	}
 
 	// Sensitive fields can neither be validated (set) nor hydrated through the API

@@ -3,6 +3,8 @@ package tables
 import (
 	"fmt"
 	"strings"
+
+	apperrors "github.com/hansjlachmann/goeasyerp/backend/foundation/errors"
 )
 
 // Sensitive fields (YAML `sensitive: true`, e.g. User.password_hash) never leave the server
@@ -17,10 +19,48 @@ import (
 // MaskedValue stands for the value of a masked field that has one (eight bullets).
 const MaskedValue = "••••••••"
 
+// sameFieldName reports whether a name from outside means the field name: the rule of
+// TableFields.Index, which finds the column (lower case, not strings.EqualFold — the two differ
+// for a few letters outside ASCII). Every check of a field by its name uses it, so that a name
+// the column lookup accepts never passes a check.
+func sameFieldName(name, given string) bool {
+	return name == given || strings.ToLower(name) == strings.ToLower(given) //nolint:staticcheck // not EqualFold: see above
+}
+
+// CanonicalFieldNames gives the keys of data (a record from a client) that name a field of table
+// in another spelling ("User_Name") the field's own name, so that everything after it can look
+// fields up by their exact names. Two spellings of one field are refused: nobody can say which
+// value counts. Keys that are no field are left alone.
+func CanonicalFieldNames(table Table, data map[string]interface{}) error {
+	if len(data) == 0 {
+		return nil
+	}
+	fields := table.GetFields()
+	names := make(map[string]string, len(fields))
+	for _, f := range fields {
+		names[strings.ToLower(f.Name)] = f.Name
+	}
+	var renamed []string
+	for key := range data {
+		if name, ok := names[strings.ToLower(key)]; ok && name != key {
+			renamed = append(renamed, key)
+		}
+	}
+	for _, key := range renamed {
+		name := names[strings.ToLower(key)]
+		if _, twice := data[name]; twice {
+			return apperrors.InvalidRequestBody()
+		}
+		data[name] = data[key]
+		delete(data, key)
+	}
+	return nil
+}
+
 // IsSensitive reports whether field is a sensitive field of table.
 func IsSensitive(table Table, field string) bool {
 	for _, f := range table.GetFields() {
-		if f.Name == field {
+		if sameFieldName(f.Name, field) {
 			return f.Sensitive
 		}
 	}
@@ -30,7 +70,7 @@ func IsSensitive(table Table, field string) bool {
 // IsMasked reports whether field is a masked field of table.
 func IsMasked(table Table, field string) bool {
 	for _, f := range table.GetFields() {
-		if f.Name == field {
+		if sameFieldName(f.Name, field) {
 			return f.Masked
 		}
 	}
@@ -80,7 +120,7 @@ func PublicMap(table Table) map[string]interface{} {
 // classic Editable=No)
 func IsReadOnly(table Table, field string) bool {
 	for _, f := range table.GetFields() {
-		if strings.EqualFold(f.Name, field) {
+		if sameFieldName(f.Name, field) {
 			return f.ReadOnly
 		}
 	}

@@ -62,6 +62,12 @@ func companySuperOnly() error {
 	return nil
 }
 
+// OnDelete: the roles and API tokens given for the company end with it (the API then drops the
+// company's tables in the same transaction)
+func (companyLogic) OnDelete(rec *gtables.Company) error {
+	return endAccess(rec, "company", rec.Name)
+}
+
 // OnRename (CheckWrite checked the user and the name): the name prefixes every table of the company ("name$Customer"), so the
 // company's data moves with it: its tables, indexes and sequences are renamed and its
 // indexes and SIFT totals built for the new name, in the transaction of the Modify (the

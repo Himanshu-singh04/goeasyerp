@@ -49,9 +49,17 @@ func (userLogic) CheckWrite(rec *gtables.User, change ftables.ChangeType) error 
 	return nil
 }
 
-// OnInsert keeps Kind and API Only in step
+// OnInsert keeps Kind and API Only in step. The sessions of an earlier user with the same ID are
+// not this user's: tokens issued before now are refused.
 func (userLogic) OnInsert(rec *gtables.User) error {
 	syncUserKind(rec)
+	EndSessions(rec)
+	return nil
+}
+
+// OnRename: as OnInsert, for an earlier user with the new ID
+func (userLogic) OnRename(rec *gtables.User) error {
+	EndSessions(rec)
 	return nil
 }
 
@@ -157,12 +165,16 @@ func checkUserAdmin(rec *gtables.User, userID string) error {
 	return nil
 }
 
-// OnDelete deletes the user's preferences, appearance and theme list so they don't
-// remain orphaned. They are global tables (company ""), deleted regardless of the
+// OnDelete ends the user's access — roles, API tokens, AI agent (endAccess) — and deletes the
+// user's preferences, appearance and theme list so they don't remain orphaned. They are global tables (company ""), deleted regardless of the
 // session's company. SetRange is an exact match, so a user ID containing filter
 // characters (*, |, ..) cannot widen the delete. An installed theme nobody has any more
 // stays until it is deleted on the Themes page.
 func (userLogic) OnDelete(rec *gtables.User) error {
+	err := endAccess(rec, "user_id", rec.User_id)
+	if err != nil {
+		return err
+	}
 	db, dbType, userID := rec.GetDB(), rec.GetDBType(), rec.User_id.String()
 
 	var prefs gtables.UserPreferences

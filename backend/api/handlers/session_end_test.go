@@ -203,6 +203,9 @@ func TestNewTokensKeepTheLoginTime(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if _, err := s.db.Exec(`UPDATE "User" SET sessions_valid_from = NULL`); err != nil { // created long ago
+		t.Fatal(err)
+	}
 	s.login("long-secret-1") // a newer login: its session is the cached one
 	end := loginAt.Add(24 * time.Hour)
 	token := old

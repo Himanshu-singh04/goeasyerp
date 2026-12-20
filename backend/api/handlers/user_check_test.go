@@ -57,6 +57,13 @@ func TestUserCheckRevokesTokens(t *testing.T) {
 	}
 
 	check := tokenCheck(NewUserCheck(db, sqlite))
+	// a new user accepts no token from before: it would be an earlier user's with the same ID
+	if check("KARI", time.Now().Add(-time.Minute)) {
+		t.Error("a token from before the user was created was accepted")
+	}
+	if _, err := db.Exec(`UPDATE "User" SET sessions_valid_from = NULL`); err != nil {
+		t.Fatal(err)
+	}
 	issued := time.Now().Add(-time.Minute).Truncate(time.Second)
 	if !check("KARI", issued) {
 		t.Fatal("a token of an active user was refused")

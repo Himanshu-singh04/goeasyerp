@@ -63,11 +63,12 @@ func ClientKey(c *fiber.Ctx) string {
 	return AddressKey(c.IP())
 }
 
-// AddressKey: see ClientKey (an address that does not parse is returned as it is)
+// AddressKey: see ClientKey (an address that does not parse is returned as it is). Always a
+// copy: the limiter and the login guard keep it after the request, whose buffer is reused.
 func AddressKey(address string) string {
 	ip := net.ParseIP(address)
 	if ip == nil {
-		return address
+		return strings.Clone(address)
 	}
 	if v4 := ip.To4(); v4 != nil {
 		return v4.String()

@@ -62,11 +62,12 @@ type Session struct {
 // Global current session (like SESSION global variable)
 var currentSession *Session
 
-// NewSession creates a new session instance
+// NewSession creates a new session instance. A session lives longer than the request it is made
+// in: its texts are copies (a request's strings point into a buffer the next request reuses).
 func NewSession(db *database.Database, company string, scanner *bufio.Scanner) *Session {
 	return &Session{
 		DB:      db,
-		Company: company,
+		Company: strings.Clone(company),
 		Scanner: scanner,
 	}
 }
@@ -119,10 +120,10 @@ func (s *Session) GetMenu() string {
 // SetUser sets the current user information
 // Language is normalized to BCP-47 format (e.g., "NB-NO" → "nb-NO")
 func (s *Session) SetUser(userID, userName, language, menu string) {
-	s.UserID = userID
-	s.UserName = userName
-	s.Language = normalizeLanguage(language)
-	s.Menu = menu
+	s.UserID = strings.Clone(userID)
+	s.UserName = strings.Clone(userName)
+	s.Language = strings.Clone(normalizeLanguage(language))
+	s.Menu = strings.Clone(menu)
 }
 
 // SetLoginTime sets when the user logged in to the session's company

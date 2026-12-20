@@ -233,12 +233,13 @@ func (r *recorder) pruneWindows(now time.Time) {
 	}
 }
 
-// clip cuts s to n characters
+// clip cuts s to n characters; always a copy, as an event waits in the queue after the request
+// whose buffer s may point into
 func clip(s string, n int) string {
 	s = strings.TrimSpace(s)
 	runes := []rune(s)
 	if len(runes) <= n {
-		return s
+		return strings.Clone(s)
 	}
 	return string(runes[:n])
 }

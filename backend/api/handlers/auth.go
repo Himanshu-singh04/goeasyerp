@@ -156,6 +156,8 @@ func (h *AuthHandler) Login(c *fiber.Ctx) error {
 		return c.Status(500).JSON(apitypes.NewErrorResponse(apperrors.CompanyVerifyFailed().Message("en-US")))
 	}
 
+	company = companyCheck // the stored name, not the request's text (which lasts only as long as the request)
+
 	// Check company access before proceeding (use canonical user ID from DB, not raw input)
 	allowed, _ := h.userHasCompanyAccess(user.User_id.String(), company)
 	if !allowed {
@@ -567,6 +569,8 @@ func (h *AuthHandler) SetCompany(c *fiber.Ctx) error {
 	if err != nil {
 		return c.Status(500).JSON(apitypes.NewErrorResponse(apperrors.CompanyVerifyFailed().Message("en-US")))
 	}
+
+	requestBody.Company = companyCheck // the stored name, not the request's text (as Login)
 
 	sess := getSession(c)
 	if sess == nil {

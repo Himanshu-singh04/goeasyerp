@@ -68,7 +68,11 @@ func newLoginGuard() *loginGuard {
 // logins is the server's login guard
 var logins = newLoginGuard()
 
-func loginKey(userID string) string { return strings.ToUpper(strings.TrimSpace(userID)) }
+// loginKey is a user ID as the guard's maps hold it: a copy, as the typed ID may point into the
+// request's buffer, which the next request reuses
+func loginKey(userID string) string {
+	return strings.Clone(strings.ToUpper(strings.TrimSpace(userID)))
+}
 
 func loginAddressKey(userID, address string) string {
 	return loginKey(userID) + "\x00" + address

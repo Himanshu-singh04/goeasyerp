@@ -64,14 +64,24 @@ func NewDateFromString(value string) (Date, error) {
 	if value == "" {
 		return Date{}, nil
 	}
-	if rest, ok := strings.CutPrefix(strings.ToUpper(value), closingPrefix); ok {
-		d, err := NewDateFromString(rest)
+	if len(value) > maxDateLength {
+		return Date{}, fmt.Errorf("invalid date format, expected YYYY-MM-DD")
+	}
+	if value[0] == 'C' || value[0] == 'c' { // closingPrefix
+		d, err := parseDate(value[1:])
 		if err != nil || d.IsZero() {
 			return Date{}, fmt.Errorf("invalid closing date %q, expected CYYYY-MM-DD", value)
 		}
 		return d.Closing(), nil
 	}
+	return parseDate(value)
+}
 
+// maxDateLength: the longest text a date is read from is a time stamp with its zone
+const maxDateLength = 64
+
+// parseDate parses a date without the closing prefix
+func parseDate(value string) (Date, error) {
 	datePart, timePart := value, ""
 	if len(value) > 10 && (value[10] == 'T' || value[10] == ' ') {
 		// Stored with a time: a TIMESTAMP column read into a string on PostgreSQL

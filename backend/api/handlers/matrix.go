@@ -134,7 +134,9 @@ func (m *matrixContext) rowRecord(db ftables.Source) (ftables.Table, error) {
 	rec := factory()
 	rec.InitWithDBType(db.GetDB(), db.GetCompany(), db.GetDBType())
 	for rowField, recordField := range m.matrix.RowFilters {
-		rec.SetFilter(rowField, fmt.Sprint(m.req.Record[recordField]))
+		if !ftables.SetExactFilter(rec, rowField, fmt.Sprint(m.req.Record[recordField])) {
+			return nil, apperrors.InvalidFilters()
+		}
 	}
 	for rowField, recordField := range m.matrix.RecordFilters {
 		value := fmt.Sprint(m.req.Record[recordField])

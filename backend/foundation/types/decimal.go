@@ -21,11 +21,31 @@ func NewDecimal(value float64) Decimal {
 // NewDecimalFromString creates a new Decimal from a string
 // Returns error if the string is not a valid decimal
 func NewDecimalFromString(value string) (Decimal, error) {
-	d, err := decimal.NewFromString(value)
+	d, err := parseDecimal(value)
 	if err != nil {
 		return Decimal{}, err
 	}
 	return Decimal{d}, nil
+}
+
+// maxDecimalDigits limits a decimal read from a text, its digits and its exponent (a short text
+// like "1e-10000" writes out long). No amount comes near it. Stored values (Scan) are read as they
+// are.
+const maxDecimalDigits = 1000
+
+// parseDecimal reads a decimal from text
+func parseDecimal(value string) (decimal.Decimal, error) {
+	if len(value) > maxDecimalDigits {
+		return decimal.Decimal{}, fmt.Errorf("a decimal has at most %d digits", maxDecimalDigits)
+	}
+	d, err := decimal.NewFromString(value)
+	if err != nil {
+		return decimal.Decimal{}, err
+	}
+	if d.Exponent() > maxDecimalDigits || d.Exponent() < -maxDecimalDigits {
+		return decimal.Decimal{}, fmt.Errorf("the exponent of %q is out of range", value)
+	}
+	return d, nil
 }
 
 // NewDecimalFromInt creates a new Decimal from an integer
@@ -36,7 +56,7 @@ func NewDecimalFromInt(value int64) Decimal {
 // MustDecimal creates a Decimal from a string, panics on error
 // Use for constants where you know the value is valid
 func MustDecimal(value string) Decimal {
-	d, err := decimal.NewFromString(value)
+	d, err := parseDecimal(value)
 	if err != nil {
 		panic(fmt.Sprintf("invalid decimal value: %s", value))
 	}
@@ -82,7 +102,7 @@ func (d Decimal) IsNegative() bool {
 
 // UnmarshalText implements encoding.TextUnmarshaler for JSON/form input
 func (d *Decimal) UnmarshalText(text []byte) error {
-	dec, err := decimal.NewFromString(string(text))
+	dec, err := parseDecimal(string(text))
 	if err != nil {
 		return err
 	}

@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/flowfilter"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 )
 
 // Field filters as the list pages apply them (the filter pane), shared with the request pages
@@ -47,8 +48,38 @@ func ApplyFilter(table Table, f FieldFilter) error {
 	if !IsQueryableColumn(table, f.Field) {
 		return ErrFilterField
 	}
+	if flowfilter.CheckSize(f.Expression) != nil {
+		return ErrFilterExpression
+	}
 	table.SetFilter(f.Field, f.Expression)
 	return nil
+}
+
+// SetExactFilter limits a table to the records whose field has the value, taken as it is: what
+// looks like filter syntax in it ("A*", "A|B", "1..9") is part of the value. For values from a
+// request; false when the field is unknown.
+func SetExactFilter(table Table, field, value string) bool {
+	ranged, ok := table.(interface {
+		SetRange(field string, values ...interface{})
+	})
+	if !ok {
+		return false
+	}
+	for _, f := range table.GetFields() {
+		if f.Name != field || f.FlowField {
+			continue
+		}
+		switch f.Type {
+		case FieldTypeBoolean:
+			ranged.SetRange(field, FilterBool(value))
+		case FieldTypeDate:
+			ranged.SetRange(field, types.FilterArg(value))
+		default:
+			ranged.SetRange(field, value)
+		}
+		return true
+	}
+	return false
 }
 
 // FilterableFields returns the fields a list or request page can filter on: stored fields

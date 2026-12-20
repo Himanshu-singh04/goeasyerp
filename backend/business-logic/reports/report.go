@@ -85,6 +85,9 @@ type Option struct {
 	Default  string   // initial value ("option": the number, 1-based)
 	Options  []string // the choices of an "option" field: text keys of the report (reports.<id>.texts.<key>)
 	Required bool
+	// Max: the largest number the report takes (0: no limit), for a number the report loops to
+	// (copies, periods); the smallest is -Max
+	Max int
 	// Relation: a "text" option picked from a table (classic request page control with a
 	// TableRelation, e.g. Currency) — the dropdown shows its rows, Columns the key field
 	// first and the columns shown; the report checks the value itself (classic FIND)
@@ -170,6 +173,8 @@ var (
 	errSkip  = errors.New("report: skip")
 	errBreak = errors.New("report: break")
 	errQuit  = errors.New("report: quit")
+	// errCancelled: the user cancelled the job (nobody reads it: the dialog is closed)
+	errCancelled = errors.New("report: cancelled")
 )
 
 // Skip leaves the current record (CurrReport.Skip): the next record follows, nested data

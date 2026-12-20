@@ -402,6 +402,10 @@ func (qt QueryTable) CmpParam(column string) string {
 	return "?"
 }
 
+// maxFilterParts: the most alternatives a filter expression built by code has (PostgreSQL takes
+// 65535 arguments); one a user sets has fewer (flowfilter.CheckSize)
+const maxFilterParts = 65535
+
 // filterClause turns a filter expression on a column into SQL: "100..200" (range), "..200",
 // "100..", "100|200" (or), two single quotes (blank), "<3000", "<>0", "A*" (wildcard), else
 // equal
@@ -420,6 +424,10 @@ func (q *Query) filterClause(qt QueryTable, fieldName, expr string) (string, []i
 	// a decimal on SQLite compares as a number
 	col, param := qt.CmpColumn(fieldName), qt.CmpParam(fieldName)
 
+	if strings.Count(expr, "|") >= maxFilterParts {
+		fmt.Printf("Error: a filter on %s of %s has more than %d values\n", fieldName, qt.Fields.Table, maxFilterParts)
+		return "1=0", nil
+	}
 	for _, part := range strings.Split(expr, "|") {
 		part = strings.TrimSpace(part)
 

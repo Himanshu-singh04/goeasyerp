@@ -47,11 +47,15 @@ func CheckRelation(rec Table, db database.Executor, company string, dbType datab
 	if len(relInfo.Filters) > 0 {
 		// A relation to part of a composite key: the related record with this value among those
 		// matching the relation's filters (e.g. a level of the record's reminder terms)
-		related.SetFilter(relInfo.Field, value)
+		found = SetExactFilter(related, relInfo.Field, value)
 		for _, f := range relInfo.Filters {
-			related.SetFilter(f.Column, relationFilterValue(f, record))
+			if f.Field == "" {
+				related.SetFilter(f.Column, f.Const) // the definition's filter
+			} else if !SetExactFilter(related, f.Column, relationFilterValue(f, record)) {
+				found = false
+			}
 		}
-		found = related.Count() > 0
+		found = found && related.Count() > 0
 	} else {
 		found = related.Get(value)
 	}

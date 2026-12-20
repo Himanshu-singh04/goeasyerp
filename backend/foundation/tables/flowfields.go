@@ -88,10 +88,7 @@ func (r *FlowRec) placeholders(query string, count int) string {
 	if !r.Postgres {
 		return query
 	}
-	for i := 1; i <= count; i++ {
-		query = strings.Replace(query, "?", fmt.Sprintf("$%d", i), 1)
-	}
-	return query
+	return numberPlaceholders(query, count)
 }
 
 // flowFilter returns the value of a FlowFilter field of the record
@@ -202,7 +199,10 @@ func (r *FlowRec) where(ff *FlowFieldMeta, mode whereMode) ([]string, []any) {
 		if f.UpperLimit {
 			value = flowfilter.UpperLimit(f.Kind, value)
 		}
-		if clause, filterArgs, _ := flowfilter.Clause(f.Column, f.Kind, value); clause != "" {
+		clause, filterArgs, err := flowfilter.Clause(f.Column, f.Kind, value)
+		if err != nil {
+			clauses = append(clauses, "1=0") // never the unfiltered total
+		} else if clause != "" {
 			clauses = append(clauses, clause)
 			args = append(args, filterArgs...)
 		}

@@ -51,6 +51,9 @@ type Run struct {
 
 	// language: the language a document prints in (SetLanguage), "" the user's
 	language string
+
+	// cancelled reports whether the user cancelled the job the report runs in (nil: no job)
+	cancelled func() bool
 }
 
 // SetValue sets a value the layout prints (value, lines, image elements; print_if) — the
@@ -139,7 +142,10 @@ func (r *Run) Option(name string) string { return r.options[name] }
 
 // OptionInt returns a number option (0 when blank or not a number)
 func (r *Run) OptionInt(name string) int {
-	n, _ := strconv.Atoi(strings.TrimSpace(r.options[name]))
+	n, err := strconv.Atoi(strings.TrimSpace(r.options[name]))
+	if err != nil {
+		return 0
+	}
 	return n
 }
 
@@ -344,7 +350,19 @@ func Execute(id int, db database.Executor, company string, dbType database.DBTyp
 		if !requestPage(run, def, layout != nil) {
 			return Result{Cancelled: true}, nil
 		}
+		err = checkNumbers(run, def)
+		if err != nil {
+			return Result{}, err
+		}
 		saveValues(run, def, opts.Options, callerFiltered, saved)
+	}
+	err = checkNumbers(run, def)
+	if err != nil {
+		return Result{}, err
+	}
+	dialog := fcodeunits.GetCurrentDialog()
+	if dialog != nil {
+		run.cancelled = dialog.Cancelled
 	}
 	if layout != nil {
 		run.printer, err = newPrinter(run, layout)
@@ -547,6 +565,23 @@ func requestPage(run *Run, def *Definition, printed bool) bool {
 	return true
 }
 
+// checkNumbers refuses a number option over its limit (Option.Max)
+func checkNumbers(run *Run, def *Definition) error {
+	for _, o := range def.Options {
+		value := strings.TrimSpace(run.options[o.Name])
+		if o.Max == 0 || value == "" {
+			continue
+		}
+		n, err := strconv.Atoi(value)
+		if errors.Is(err, strconv.ErrRange) || n > o.Max || n < -o.Max {
+			language := fcodeunits.CurrentLanguage()
+			template := i18n.GetInstance().Translate("errors."+string(apperrors.ErrFieldAboveMax), language)
+			return system.Error(template, translate(run.ID, "options."+o.Name, language), o.Max)
+		}
+	}
+	return nil
+}
+
 // indented is a data item with its level (0 top level)
 type indented struct {
 	item   *DataItem
@@ -691,6 +726,10 @@ func runIntegerDataItem(run *Run, item *DataItem) error {
 // runRecord runs a data item's record: OnAfterGetRecord, its printout, the nested data items;
 // false when the loop ends (Break)
 func runRecord(run *Run, item *DataItem, rec interface{}, frame *frame) (bool, error) {
+	// a cancelled job ends here, with an error: nothing of it is committed
+	if run.cancelled != nil && run.cancelled() {
+		return false, errCancelled
+	}
 	undoNewPage := func() {}
 	if run.printer != nil {
 		undoNewPage = run.printer.beforeRecord(frame)

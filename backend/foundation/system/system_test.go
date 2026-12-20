@@ -448,7 +448,15 @@ func TestTryPowerLimits(t *testing.T) {
 		base, exponent string
 		ok             bool
 	}{{"10", "999999999", false}, {"1.0000001", "999999999", true}, {"-8", "0.5", false}, {"2", "-999999999", true}, {"1e5000", "1.5", false}, {"9", "300", true}} {
-		result, ok := TryPower(dec(p.base), dec(p.exponent))
+		base := dec("1")
+		if p.base == "1e5000" { // text that long is refused: made by multiplying
+			for range 5 {
+				base = base.Mul(dec("1e1000"))
+			}
+		} else {
+			base = dec(p.base)
+		}
+		result, ok := TryPower(base, dec(p.exponent))
 		if ok != p.ok || Digits(result) > maxPowerDigits {
 			t.Errorf("%s^%s: ok %v, %d digits", p.base, p.exponent, ok, Digits(result))
 		}

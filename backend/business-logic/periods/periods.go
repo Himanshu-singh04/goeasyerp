@@ -82,9 +82,14 @@ func FindDate(src ftables.Source, searchString string, date types.Date, periodTy
 	return Period{}, false
 }
 
+// MaxSteps is how far NextDate moves at once: a step sent by a browser is not trusted
+const MaxSteps = 1000
+
 // NextDate (NextDate): the period steps after (negative: before) a period; it returns the
-// period reached and how many steps were taken (fewer at the end of the accounting periods)
+// period reached and how many steps were taken (fewer at the end of the accounting periods, at
+// most MaxSteps)
 func NextDate(src ftables.Source, nextStep int, period Period, periodType PeriodType) (Period, int) {
+	nextStep = max(-MaxSteps, min(nextStep, MaxSteps))
 	if periodType == AccountingPeriod {
 		accountingPeriod := gtables.NewAccountingPeriod(src)
 		if !accountingPeriod.Get(period.Start) {

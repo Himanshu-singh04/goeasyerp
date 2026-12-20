@@ -18,12 +18,15 @@ func init() {
 
 type createFiscalYear struct{}
 
+// maxPeriods: the most periods a report makes at once (a year of days)
+const maxPeriods = 400
+
 func (r *createFiscalYear) Definition() *Definition {
 	return &Definition{
 		OptionsCaption: "OPTIONS",
 		Options: []Option{
 			{Name: "starting_date", Type: "date", Required: true},
-			{Name: "no_of_periods", Type: "number", Default: "12", Required: true},
+			{Name: "no_of_periods", Type: "number", Default: "12", Required: true, Max: maxPeriods},
 			{Name: "period_length", Type: "text", Default: "1M", Required: true},
 		},
 		OnInitReport: r.onInitReport,

@@ -32,7 +32,7 @@ type salesDocument struct {
 func (r *salesDocument) Definition() *Definition {
 	return &Definition{
 		Options: []Option{
-			{Name: "no_of_copies", Type: "number", Default: "0"},
+			{Name: "no_of_copies", Type: "number", Default: "0", Max: maxCopies},
 			{Name: "print_company_address", Type: "bool", Default: "true"},
 			{Name: "print_comments", Type: "bool", Default: "true"},
 		},
@@ -297,6 +297,9 @@ func setCurrencyValue(run *Run, src ftables.Source, currencyCode types.Code) {
 		run.SetValue("currency", currencyCode.String())
 	}
 }
+
+// maxCopies: the most copies a document printout makes at once
+const maxCopies = 100
 
 // noOfLoops: the original and the No. of Copies (NoLoops := 1 + ABS(NoCopies))
 func noOfLoops(run *Run) int {

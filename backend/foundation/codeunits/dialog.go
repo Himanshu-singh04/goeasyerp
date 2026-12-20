@@ -107,6 +107,7 @@ type RequestFilter struct {
 //	    dialog.Update(1, i)
 //	}
 type Dialog struct {
+	cancelled      atomic.Bool // the user cancelled the job
 	jobID          string
 	template       string
 	events         chan ProgressEvent
@@ -329,6 +330,7 @@ func (d *Dialog) Cancel() {
 		return
 	}
 	d.closed = true
+	d.cancelled.Store(true)
 
 	select {
 	case d.events <- ProgressEvent{
@@ -346,6 +348,9 @@ func (d *Dialog) Cancel() {
 	d.cancel()
 	jobRegistry.Remove(d.jobID)
 }
+
+// Cancelled reports whether the user cancelled the job (not one that ended by itself)
+func (d *Dialog) Cancelled() bool { return d.cancelled.Load() }
 
 // Events returns the channel for progress events (used by SSE handler)
 func (d *Dialog) Events() <-chan ProgressEvent {

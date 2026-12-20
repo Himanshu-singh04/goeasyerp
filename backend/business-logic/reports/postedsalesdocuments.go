@@ -29,7 +29,7 @@ func init() {
 // postedDocumentOptions: the options of the posted documents' printouts
 func postedDocumentOptions() []Option {
 	return []Option{
-		{Name: "no_of_copies", Type: "number", Default: "0"},
+		{Name: "no_of_copies", Type: "number", Default: "0", Max: maxCopies},
 		{Name: "print_company_address", Type: "bool", Default: "true"},
 	}
 }

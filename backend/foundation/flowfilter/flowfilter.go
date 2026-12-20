@@ -38,6 +38,24 @@ const (
 	KindDecimal Kind = "decimal"
 )
 
+// The limits of a filter expression a user sets, far above what anybody types: the database
+// compares every row with every alternative
+const (
+	MaxAlternatives = 1000
+	MaxLength       = 50000 // bytes
+	// maxClauseArgs: the arguments of one condition — a FlowField's filter repeats the
+	// arguments of its FlowFilters in every alternative
+	maxClauseArgs = 5000
+)
+
+// CheckSize refuses an expression over the limits
+func CheckSize(expr string) error {
+	if len(expr) > MaxLength || strings.Count(expr, "|") >= MaxAlternatives {
+		return fmt.Errorf("a filter has at most %d values and %d characters", MaxAlternatives, MaxLength)
+	}
+	return nil
+}
+
 // Clause returns the SQL condition (with ? placeholders) and its arguments that apply expr
 // to column. An empty expression means no filter: "" and no arguments.
 func Clause(column string, kind Kind, expr string) (string, []interface{}, error) {
@@ -51,6 +69,10 @@ func ClauseFor(column string, columnArgs []interface{}, kind Kind, expr string) 
 	expr = strings.TrimSpace(expr)
 	if expr == "" {
 		return "", nil, nil
+	}
+	err := CheckSize(expr)
+	if err != nil {
+		return "", nil, err
 	}
 	var ors []string
 	var args []interface{}
@@ -66,6 +88,9 @@ func ClauseFor(column string, columnArgs []interface{}, kind Kind, expr string) 
 		ors = append(ors, cond)
 		args = append(args, columnArgs...)
 		args = append(args, a...)
+		if len(args) > maxClauseArgs {
+			return "", nil, fmt.Errorf("the filters have too many values together")
+		}
 	}
 	if len(ors) == 1 {
 		return ors[0], args, nil

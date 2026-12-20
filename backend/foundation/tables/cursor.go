@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"fmt"
 	"reflect"
+	"strconv"
 	"strings"
 
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/database"
@@ -58,11 +59,26 @@ func (r *Rec) Placeholders(sql string, count int) string {
 	if !r.Postgres {
 		return sql
 	}
-	result := sql
+	return numberPlaceholders(sql, count)
+}
+
+// numberPlaceholders turns the first count ? of a statement into $1, $2 …, in one pass: the time
+// grows with the statement, not with the statement times its arguments
+func numberPlaceholders(sql string, count int) string {
+	var b strings.Builder
+	b.Grow(len(sql) + 4*count)
 	for i := 1; i <= count; i++ {
-		result = strings.Replace(result, "?", fmt.Sprintf("$%d", i), 1)
+		at := strings.IndexByte(sql, '?')
+		if at < 0 {
+			break
+		}
+		b.WriteString(sql[:at])
+		b.WriteByte('$')
+		b.WriteString(strconv.Itoa(i))
+		sql = sql[at+1:]
 	}
-	return result
+	b.WriteString(sql)
+	return b.String()
 }
 
 // SetPage sets the paging window of FindSet/FindSetBuffered: at most limit rows after the

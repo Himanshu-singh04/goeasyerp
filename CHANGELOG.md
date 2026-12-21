@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.248](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.247...v0.1.248) (2026-12-21)
+
+
+### Bug Fixes
+
+* read rights on more routes ([2918145](https://github.com/hansjlachmann/goeasyerp/commit/29181452a82c2aac76654495e45d73511bf1f0f6))
+
 ## [0.1.247](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.246...v0.1.247) (2026-12-21)
 
 

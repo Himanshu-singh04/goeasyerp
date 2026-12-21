@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.247](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.246...v0.1.247) (2026-12-21)
+
+
+### Bug Fixes
+
+* users, sessions and jobs follow changes to users and rights ([88e2edd](https://github.com/hansjlachmann/goeasyerp/commit/88e2edd77edf48a7ce909922de59ab5c216d0ed5))
+
 ## [0.1.246](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.245...v0.1.246) (2026-12-20)
 
 

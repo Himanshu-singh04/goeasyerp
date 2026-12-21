@@ -52,17 +52,26 @@ table:
       type: types.DateTime
       db_name: end_date_time
 
-    # A scheduled report's printout (the PDF) and its file name: Show Printout on the log
+    # A scheduled report's printout (the PDF) and its file name: Show Printout on the log, which
+    # needs Execute on the report that printed it (never served as a field: sensitive)
     - name: printout
       no: 9
       type: "[]byte"
       db_name: printout
+      sensitive: true
 
     - name: printout_file_name
       no: 10
       type: types.Text
       db_name: printout_file_name
       length: 250
+
+    # the report that printed the printout (Show Printout checks Execute on it)
+    - name: printout_report_id
+      no: 11
+      type: int
+      db_name: printout_report_id
+      editable: false
 
   keys:
     - name: job_queue

@@ -376,6 +376,7 @@ tables:
       end_date_time: "Slutdato/-tidspunkt"
       printout: "Udskrift"
       printout_file_name: "Filnavn for udskrift"
+      printout_report_id: "Udskriftens rapport-id"
 
     # Option field values
     options:

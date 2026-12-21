@@ -49,6 +49,13 @@ func PermissionCheck() fiber.Handler {
 		if sess.HasPermission(tableName, op) {
 			return c.Next()
 		}
+		// /validate prepares a save: Insert or Modify (its triggers copy values from other tables)
+		if op == permInsertOrModify && (sess.HasPermission(tableName, session.PermInsert) || sess.HasPermission(tableName, session.PermModify)) {
+			return c.Next()
+		}
+		if op == permInsertOrModify {
+			op = session.PermModify
+		}
 
 		language := sess.GetLanguage()
 		opName := string(op)
@@ -56,6 +63,10 @@ func PermissionCheck() fiber.Handler {
 		return c.Status(403).JSON(apitypes.NewErrorResponse(appErr.Message(language)))
 	}
 }
+
+// permInsertOrModify: the route needs Insert or Modify on the table (no stored permission has
+// this name: HasPermission never grants it)
+const permInsertOrModify session.PermissionOperation = "insert or modify"
 
 // mapRouteToOperation maps the HTTP method and path to a permission operation.
 func mapRouteToOperation(c *fiber.Ctx) session.PermissionOperation {
@@ -71,8 +82,12 @@ func mapRouteToOperation(c *fiber.Ctx) session.PermissionOperation {
 		if strings.HasSuffix(path, "/insert") || strings.HasSuffix(path, "/init") || strings.HasSuffix(path, "/insert-many") {
 			return session.PermInsert
 		}
+		// /validate: a field of a record being inserted or modified
+		if strings.HasSuffix(path, "/validate") {
+			return permInsertOrModify
+		}
 		// /copy, /export: a list copy or export reads records
-		if strings.HasSuffix(path, "/validate") || strings.HasSuffix(path, "/copy") || strings.HasSuffix(path, "/export") {
+		if strings.HasSuffix(path, "/copy") || strings.HasSuffix(path, "/export") {
 			return session.PermRead
 		}
 		return ""

@@ -348,6 +348,7 @@ func (s *Scheduler) executeReport(company string, job *gtables.JobQueue) (*jobqu
 	if printout != nil {
 		entry.Printout = printout.PDF
 		entry.Printout_file_name = types.Text(system.CopyStr(printout.FileName, 1, 250))
+		entry.Printout_report_id = job.Object_id_to_run
 	}
 	err = entry.InsertOrError(true)
 	if err != nil {

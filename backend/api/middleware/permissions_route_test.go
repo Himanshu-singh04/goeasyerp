@@ -48,3 +48,32 @@ func TestPermissionCheckRefusesUnknownRoute(t *testing.T) {
 		t.Errorf("an unknown route answered %d, want 403", resp.StatusCode)
 	}
 }
+
+// /validate prepares a save: a user who may only read the table may not run its field triggers
+// (they copy values of other tables into the answer)
+func TestValidateNeedsInsertOrModify(t *testing.T) {
+	for _, tc := range []struct {
+		perm session.TablePermission
+		want int
+	}{
+		{session.TablePermission{Read: true}, 403},
+		{session.TablePermission{Read: true, Modify: true}, 200},
+		{session.TablePermission{Read: true, Insert: true}, 200},
+	} {
+		app := fiber.New()
+		perm := tc.perm
+		app.Use(func(c *fiber.Ctx) error {
+			c.Locals("session", &session.Session{UserID: "CLERK", HasRoles: true,
+				Permissions: map[string]session.TablePermission{"ITEM_JOURNAL_LINE": perm}})
+			return c.Next()
+		})
+		app.Post("/api/tables/:table/validate", PermissionCheck(), func(c *fiber.Ctx) error { return c.SendStatus(200) })
+		resp, err := app.Test(httptest.NewRequest("POST", "/api/tables/Item_Journal_Line/validate", nil))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if resp.StatusCode != tc.want {
+			t.Errorf("%+v: %d, want %d", tc.perm, resp.StatusCode, tc.want)
+		}
+	}
+}

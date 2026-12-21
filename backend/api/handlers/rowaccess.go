@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"fmt"
 	"strconv"
 	"strings"
 	"sync"
@@ -17,8 +18,8 @@ import (
 // single record (card, modify, delete) outside it is not found.
 
 // RowRestriction gives the field and its allowed values for the user; restricted false: every
-// row
-type RowRestriction func(sess *session.Session) (field string, allowed []int, restricted bool)
+// row. The values are whole numbers (any number of them), or one text, matched exactly.
+type RowRestriction func(sess *session.Session) (field string, allowed []any, restricted bool)
 
 // rowAccessFilterGroup is the filter group of a restriction (below the groups code uses and
 // FindKeyFilterGroup)
@@ -36,7 +37,7 @@ func RestrictRows(table string, fn RowRestriction) {
 	rowRestrictions[strings.ToUpper(table)] = fn
 }
 
-func rowRestriction(table string, sess *session.Session) (string, []int, bool) {
+func rowRestriction(table string, sess *session.Session) (string, []any, bool) {
 	rowMu.RLock()
 	fn := rowRestrictions[strings.ToUpper(table)]
 	rowMu.RUnlock()
@@ -56,17 +57,30 @@ func applyRowRestriction(table ftables.Table, tableName string, sess *session.Se
 	if !ok {
 		return
 	}
+	previous := grouped.FilterGroup(rowAccessFilterGroup)
+	defer grouped.FilterGroup(previous)
+	if len(allowed) == 1 {
+		text, isText := allowed[0].(string)
+		if isText {
+			// a text is matched exactly, never read as filter syntax; no such field: no row
+			if !ftables.SetExactFilter(table, field, text) {
+				table.SetFilter(field, "-2147483648")
+			}
+			return
+		}
+	}
 	parts := make([]string, 0, len(allowed))
 	for _, v := range allowed {
-		parts = append(parts, strconv.Itoa(v))
+		n, isInt := v.(int)
+		if isInt {
+			parts = append(parts, strconv.Itoa(n))
+		}
 	}
 	filter := strings.Join(parts, "|")
 	if filter == "" {
 		filter = "-2147483648" // no table: no row
 	}
-	previous := grouped.FilterGroup(rowAccessFilterGroup)
 	table.SetFilter(field, filter)
-	grouped.FilterGroup(previous)
 }
 
 // rowAllowed reports whether the user may see the record the table holds
@@ -84,12 +98,8 @@ func rowAllowed(table ftables.Table, tableName string, sess *session.Session) bo
 			continue
 		}
 		value, _ := rec.FieldValue(f.No)
-		n, isInt := value.(int)
-		if !isInt {
-			return false
-		}
 		for _, a := range allowed {
-			if a == n {
+			if sameRowValue(value, a) {
 				return true
 			}
 		}
@@ -98,13 +108,59 @@ func rowAllowed(table ftables.Table, tableName string, sess *session.Session) bo
 	return false
 }
 
+// sameRowValue: a record's value equals an allowed one (a whole number, or a text exactly)
+func sameRowValue(value, allowed any) bool {
+	n, isInt := allowed.(int)
+	if isInt {
+		v, ok := value.(int)
+		return ok && v == n
+	}
+	text, isText := allowed.(string)
+	if !isText {
+		return false
+	}
+	stringer, ok := value.(fmt.Stringer)
+	if ok {
+		return stringer.String() == text
+	}
+	v, ok := value.(string)
+	return ok && v == text
+}
+
+// companyRows restricts a global log that names the company of each row (Change Log Entry,
+// Bulk Delete Log, Security Event): a user sees the rows of the session's company, and every
+// row only with the right in all companies — SUPER, or Read on the table, from a membership
+// for all companies. A role in one company never shows other companies' rows.
+func companyRows(table string) RowRestriction {
+	return func(sess *session.Session) (string, []any, bool) {
+		if sess.DB != nil && sess.UserID != "" {
+			db := sess.DB.GetConnection()
+			if db != nil {
+				hasRoles, isSuper, perms := session.LoadPermissionsInAllCompanies(db, sess.DB.GetDBType(), strings.ToUpper(sess.UserID))
+				if isSuper && !sess.OneCompany {
+					return "", nil, false
+				}
+				all := &session.Session{}
+				all.SetPermissions(hasRoles, isSuper, perms)
+				if hasRoles && !sess.OneCompany && all.HasPermission(table, session.PermRead) {
+					return "", nil, false
+				}
+			}
+		}
+		return "company", []any{sess.Company}, true
+	}
+}
+
 func init() {
+	for _, table := range []string{gtables.ChangeLogEntryTableName, gtables.BulkDeleteLogTableName, gtables.SecurityEventTableName} {
+		RestrictRows(table, companyRows(table))
+	}
 	// Document Attachment: the attachments of the tables the user may read
-	RestrictRows(gtables.DocumentAttachmentTableName, func(sess *session.Session) (string, []int, bool) {
+	RestrictRows(gtables.DocumentAttachmentTableName, func(sess *session.Session) (string, []any, bool) {
 		if sess.IsSuper {
 			return "", nil, false
 		}
-		var allowed []int
+		var allowed []any
 		for id := range gtables.NewRecords() {
 			name, ok := gtables.RegistryNameByID(id)
 			if ok && sess.HasPermission(name, session.PermRead) {

@@ -445,8 +445,8 @@ that a posting that does not balance is undone as a whole.
 `custom/reports/<id>-<name>.yaml` — the form of the base's own layouts
 (`backend/definitions/reports/`; every key is described in `backend/foundation/reportlayout` and
 the schema `report-layout.schema.json`). The request page then offers Preview, Print and PDF, the
-Job Queue keeps the PDF with the job's log entry and attaches it to its e-mail, and the report
-can be chosen in Report Selections and Printer Selections.
+Job Queue keeps the PDF with the job's log entry (Show Printout shows it to users who may run the
+report) and attaches it to its e-mail, and the report can be chosen in Report Selections and Printer Selections.
 
 - The merge reads each layout as the server does and refuses a mistake in it, and a number
   outside the app's `objects` series: a layout of the base or another app is not replaced.

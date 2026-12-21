@@ -15,13 +15,26 @@ const SuperRole = "SUPER"
 // roles, merged with OR across roles. It returns (hasRoles, isSuper, permissions): without roles
 // the user may do nothing in the company; SUPER needs no rows.
 func LoadPermissions(db database.Executor, dbType database.DBType, userID, company string) (bool, bool, map[string]TablePermission) {
-	permissions := make(map[string]TablePermission)
-
 	query := `SELECT role_id FROM "User_Member" WHERE user_id = ? AND (company = ? OR company = '')`
 	if dbType == database.DBTypePostgres {
 		query = `SELECT role_id FROM "User_Member" WHERE user_id = $1 AND (company = $2 OR company = '')`
 	}
-	rows, err := db.Query(query, userID, company)
+	return loadPermissions(db, dbType, userID, company, query, userID, company)
+}
+
+// LoadPermissionsInAllCompanies loads a user's permissions that hold in every company: those of
+// the memberships for all companies (blank company) only
+func LoadPermissionsInAllCompanies(db database.Executor, dbType database.DBType, userID string) (bool, bool, map[string]TablePermission) {
+	query := `SELECT role_id FROM "User_Member" WHERE user_id = ? AND company = ''`
+	if dbType == database.DBTypePostgres {
+		query = `SELECT role_id FROM "User_Member" WHERE user_id = $1 AND company = ''`
+	}
+	return loadPermissions(db, dbType, userID, "", query, userID)
+}
+
+func loadPermissions(db database.Executor, dbType database.DBType, userID, company, query string, queryArgs ...interface{}) (bool, bool, map[string]TablePermission) {
+	permissions := make(map[string]TablePermission)
+	rows, err := db.Query(query, queryArgs...)
 	if err != nil {
 		fmt.Printf("Warning: Failed to load user roles of %s in company %q (the user gets no permissions): %v\n", userID, company, err)
 		return false, false, permissions

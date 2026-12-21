@@ -830,7 +830,9 @@ Keep what shows what happened: do not delete logs or the database first. The rec
 Security Events (Administration; logins, refusals, app and company changes — Security events
 above), the Change Log Entries (who changed which record in the security and money tables), Bulk
 Deletes, Refused Postings, and the logs (`scripts/prod.sh logs backend`, `… logs nginx`; Docker
-keeps 50 MB per container). Write down the times as you go.
+keeps 50 MB per container). Write down the times as you go. Security Events, Change Log Entries
+and Bulk Deletes show a user the rows of the company they work in; all companies' rows only to a
+user who is SUPER, or may read the table, through a role for all companies.
 
 **A secret leaked** (in a chat, a commit, a screenshot, a lost laptop): rotate it (above). A
 secret in a public repository must be treated as known even after it is deleted there.

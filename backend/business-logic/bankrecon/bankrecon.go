@@ -14,6 +14,7 @@ import (
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/functions"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/i18n"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/pages"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/session"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/system"
 	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
@@ -46,9 +47,13 @@ func init() {
 	})
 }
 
-// paramStmtLine: the statement line of the page's parameters (as stored)
+// paramStmtLine: the statement line of the page's parameters (as stored). The parameters come
+// from the browser: a user who may not read the reconciliation lines gets a blank line.
 func paramStmtLine(src ftables.Source) *gtables.BankAccReconciliationLine {
 	line := gtables.NewBankAccReconciliationLine(src)
+	if !fcodeunits.CanRead(gtables.BankAccReconciliationLineTableName) {
+		return line
+	}
 	lineNo, _ := strconv.Atoi(system.PageParam("statement_line_no"))
 	line.Get(map[string]interface{}{"bank_account_no": types.Code(system.PageParam("bank_account_no")),
 		"statement_no": types.Code(system.PageParam("statement_no")), "statement_line_no": lineNo})
@@ -103,7 +108,6 @@ func ApplyEntries(rec *gtables.BankAccReconciliationLine) (fcodeunits.Result, er
 	page.SetParam("bank_account_no", bankAccReconLine.Bank_account_no.String())
 	page.SetParam("statement_no", bankAccReconLine.Statement_no.String())
 	page.SetParam("statement_line_no", itoa(bankAccReconLine.Statement_line_no))
-	page.SetParam("change_amount", boolText(bankAccReconLine.Statement_amount.IsZero()))
 	page.SetTableView(view)
 	page.RunModal()
 	return fcodeunits.Result{Success: true, Refresh: true}, nil
@@ -112,8 +116,14 @@ func ApplyEntries(rec *gtables.BankAccReconciliationLine) (fcodeunits.Result, er
 // toggleBankAccReconNo: F9 on page 381 — the selected entries applied to the page's statement
 // line or taken off (codeunit 375 ToggleReconNo)
 func toggleBankAccReconNo(rec *gtables.BankAccountLedgerEntry) (fcodeunits.Result, error) {
+	// the line changes: Modify on its table (the function's own table is checked by the API). Its
+	// statement amount follows the applied amount when it did so far (the page opened for a line
+	// without a statement amount), never because a parameter says so
+	if !fcodeunits.HasPermission(gtables.BankAccReconciliationLineTableName, session.PermModify) {
+		return fcodeunits.Result{}, apperrors.PermissionDenied(string(session.PermModify), gtables.BankAccReconciliationLineTableName)
+	}
 	line := paramStmtLine(rec)
-	changeAmount := system.PageParam("change_amount") == "true"
+	changeAmount := line.Statement_amount.Equal(line.Applied_amount)
 	rec.SetSelectionFilter()
 	rec.LockTable()
 	for found := rec.FindSetBuffered(); found; found = rec.Next() {
@@ -127,8 +137,14 @@ func toggleBankAccReconNo(rec *gtables.BankAccountLedgerEntry) (fcodeunits.Resul
 
 // toggleCheckReconNo: F9 on page 382 (codeunit 376 ToggleReconNo)
 func toggleCheckReconNo(rec *gtables.CheckLedgerEntry) (fcodeunits.Result, error) {
+	// the line changes: Modify on its table (the function's own table is checked by the API). Its
+	// statement amount follows the applied amount when it did so far (the page opened for a line
+	// without a statement amount), never because a parameter says so
+	if !fcodeunits.HasPermission(gtables.BankAccReconciliationLineTableName, session.PermModify) {
+		return fcodeunits.Result{}, apperrors.PermissionDenied(string(session.PermModify), gtables.BankAccReconciliationLineTableName)
+	}
 	line := paramStmtLine(rec)
-	changeAmount := system.PageParam("change_amount") == "true"
+	changeAmount := line.Statement_amount.Equal(line.Applied_amount)
 	rec.SetSelectionFilter()
 	rec.LockTable()
 	for found := rec.FindSetBuffered(); found; found = rec.Next() {
@@ -358,11 +374,4 @@ func closeCheckLedgEntries(line *gtables.BankAccReconciliationLine) (types.Decim
 
 func itoa(i int) string {
 	return strconv.Itoa(i)
-}
-
-func boolText(b bool) string {
-	if b {
-		return "true"
-	}
-	return "false"
 }

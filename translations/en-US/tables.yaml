@@ -376,6 +376,7 @@ tables:
       end_date_time: "End Date/Time"
       printout: "Printout"
       printout_file_name: "Printout File Name"
+      printout_report_id: "Printout Report ID"
 
     # Option field values
     options:

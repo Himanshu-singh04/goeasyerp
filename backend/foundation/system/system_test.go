@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/codeunits"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/session"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 )
@@ -428,7 +429,8 @@ type pageRecord struct {
 func (r *pageRecord) FilterExpressions() []tables.FieldFilter {
 	return []tables.FieldFilter{{Field: "city", Expression: "Oslo"}}
 }
-func (r *pageRecord) KeyText() string { return r.key }
+func (r *pageRecord) KeyText() string      { return r.key }
+func (r *pageRecord) GetTableName() string { return "Customer" }
 func (r *pageRecord) GetFields() []tables.FieldInfo {
 	return []tables.FieldInfo{{Name: "no", PrimaryKey: true}, {Name: "name"}}
 }
@@ -481,6 +483,12 @@ func TestRunModal(t *testing.T) {
 	d := codeunits.OpenDialogWithID("", "runmodal-test")
 	codeunits.SetCurrentDialog(d)
 	defer codeunits.ClearCurrentDialog()
+	// the user may read the page's table (GetRecord reads only such a record)
+	codeunits.SetCurrentContext("KARI", "KARI", "main", "en-US")
+	defer codeunits.ClearCurrentContext()
+	reader := &session.Session{UserID: "KARI", Company: "main", HasRoles: true,
+		Permissions: map[string]session.TablePermission{"CUSTOMER": {Read: true}}}
+	codeunits.SetCurrentAccess(reader)
 
 	answer := func(values map[string]string) {
 		go func() {
@@ -543,6 +551,16 @@ func TestRunModal(t *testing.T) {
 	if page.RunModal() != ActionLookupCancel || page.GetRecord(rec) {
 		t.Error("LookupCancel: GetRecord has nothing")
 	}
+
+	// a user without Read on the table gets no record, whatever key the browser sends
+	codeunits.SetCurrentAccess(&session.Session{UserID: "KARI", Company: "main", HasRoles: true,
+		Permissions: map[string]session.TablePermission{"SALES_LINE": {Read: true, Modify: true}}})
+	rec.key, rec.read = "C01", ""
+	answer(map[string]string{"action": "LookupOK", "key": "C08"})
+	if RunModal(22, rec, true) == ActionLookupOK && rec.read == "C08" {
+		t.Error("a record of a table the user may not read was read")
+	}
+	codeunits.SetCurrentAccess(reader)
 }
 
 // groupRecord tells its filters per filter group (as generated records do)

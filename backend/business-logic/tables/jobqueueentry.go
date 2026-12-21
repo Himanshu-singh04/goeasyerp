@@ -2,10 +2,13 @@ package tables
 
 import (
 	"encoding/base64"
+	"fmt"
 
 	fcodeunits "github.com/hansjlachmann/goeasyerp/backend/foundation/codeunits"
+	apperrors "github.com/hansjlachmann/goeasyerp/backend/foundation/errors"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/functions"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/i18n"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/session"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/system"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
 )
@@ -30,6 +33,20 @@ func JobQueueEntryShowPrintout(rec *gtables.JobQueueEntry) (fcodeunits.Result, e
 	entry := gtables.NewJobQueueEntry(rec)
 	if !entry.Get(rec.Entry_no) || len(entry.Printout) == 0 {
 		return fcodeunits.Result{}, system.Error(i18n.GetInstance().Message("JOBQUEUE_NO_PRINTOUT", fcodeunits.CurrentLanguage()), rec.Entry_no)
+	}
+	// the printout shows what the report printed: the user must be allowed to run that report
+	// (a printout from before the report was recorded: SUPER only)
+	allowed := fcodeunits.IsSuper()
+	if entry.Printout_report_id != 0 {
+		allowed = fcodeunits.CanExecute(session.ObjectReport, entry.Printout_report_id)
+	}
+	if !allowed {
+		key := fmt.Sprintf("reports.%d.caption", entry.Printout_report_id)
+		caption := i18n.GetInstance().Translate(key, fcodeunits.CurrentLanguage())
+		if caption == key {
+			caption = ""
+		}
+		return fcodeunits.Result{}, apperrors.NoPermissionReport(entry.Printout_report_id, caption)
 	}
 	return fcodeunits.Result{Success: true, Data: map[string]interface{}{
 		"pdf":      base64.StdEncoding.EncodeToString(entry.Printout),

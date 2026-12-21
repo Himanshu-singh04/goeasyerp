@@ -178,6 +178,10 @@ func (h *PageTriggersHandler) PeriodGrid(c *fiber.Ctx) error {
 		if err := rec.SetFlowFilter(grid.DateFilter, dateFilter(period)); err != nil {
 			return c.Status(fiber.StatusBadRequest).JSON(apitypes.NewErrorResponse(errorMessage(err, language)))
 		}
+		// the rows' own records (locations, bins, variants) need Read on their table too
+		if !sess.IsSuper && !sess.HasPermission(grid.Rows.Table, session.PermRead) {
+			return c.Status(fiber.StatusForbidden).JSON(apitypes.NewErrorResponse(apperrors.PermissionDenied(string(session.PermRead), grid.Rows.Table).Message(language)))
+		}
 		rowFactory, ok := gtables.GetTableFactory(grid.Rows.Table)
 		if !ok {
 			return c.Status(fiber.StatusNotFound).JSON(apitypes.NewErrorResponse(apperrors.TableNotFound(grid.Rows.Table).Message(language)))

@@ -55,11 +55,21 @@ func TestPeriodGrid(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	current := &session.Session{IsSuper: true, HasRoles: true, Company: "TEST", Language: "en-US"}
 	app := fiber.New()
 	app.Use(func(c *fiber.Ctx) error {
-		c.Locals("session", &session.Session{IsSuper: true, HasRoles: true, Company: "TEST", Language: "en-US"})
+		c.Locals("session", current)
 		return c.Next()
 	})
+	// a user who may read items but not locations does not get the locations' rows
+	defer func() {
+		current = &session.Session{HasRoles: true, Company: "TEST", Language: "en-US",
+			Permissions: map[string]session.TablePermission{"ITEM": {Read: true}}}
+		status, out := sendJSON(t, app, "POST", "/api/pages/492/period-grid", `{"section":"Locations","record":{"no":"1000"},"view_by":4,"view_as":0,"date":"2026-06-01"}`)
+		if status != fiber.StatusForbidden {
+			t.Errorf("rows of a table the user may not read: %d %v, want 403", status, out)
+		}
+	}()
 	app.Post("/api/pages/:id/period-grid", NewPageTriggersHandler(db, database.DBTypeSQLite).PeriodGrid)
 
 	grid := func(page int, body string) []map[string]interface{} {

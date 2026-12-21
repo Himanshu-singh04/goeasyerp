@@ -22,6 +22,7 @@
 //	OnValidate_End_date_time(rec *gtables.JobQueueEntry) error
 //	OnValidate_Printout(rec *gtables.JobQueueEntry) error
 //	OnValidate_Printout_file_name(rec *gtables.JobQueueEntry) error
+//	OnValidate_Printout_report_id(rec *gtables.JobQueueEntry) error
 package jobqueueentry
 
 import (
@@ -77,6 +78,7 @@ type JobQueueEntry struct {
 	End_date_time      types.DateTime      `db:"end_date_time"`
 	Printout           []byte              `db:"printout"`
 	Printout_file_name types.Text          `db:"printout_file_name"`
+	Printout_report_id int                 `db:"printout_report_id"`
 
 	// Internal context (set by Init)
 	db      database.Executor
@@ -144,6 +146,7 @@ var JobQueueEntry_FieldNo = struct {
 	End_date_time      int
 	Printout           int
 	Printout_file_name int
+	Printout_report_id int
 }{
 	Entry_no:           1,
 	Job_queue_no:       2,
@@ -155,6 +158,7 @@ var JobQueueEntry_FieldNo = struct {
 	End_date_time:      8,
 	Printout:           9,
 	Printout_file_name: 10,
+	Printout_report_id: 11,
 }
 
 // FieldNo returns the number of a field (FieldNo), 0 for an unknown field
@@ -493,7 +497,8 @@ func GetJobQueueEntryTableSchema() string {
 		start_date_time TEXT,
 		end_date_time TEXT,
 		printout BLOB,
-		printout_file_name TEXT(250)
+		printout_file_name TEXT(250),
+		printout_report_id INTEGER
 	`
 }
 
@@ -509,7 +514,8 @@ func GetJobQueueEntryPostgresTableSchema() string {
 		start_date_time TIMESTAMP,
 		end_date_time TIMESTAMP,
 		printout BYTEA,
-		printout_file_name VARCHAR(250)
+		printout_file_name VARCHAR(250),
+		printout_report_id INTEGER
 	`
 }
 
@@ -1485,6 +1491,7 @@ func (t *JobQueueEntry) Init() {
 	t.End_date_time = *new(types.DateTime)
 	t.Printout = *new([]byte)
 	t.Printout_file_name = *new(types.Text)
+	t.Printout_report_id = *new(int)
 	t.applyDefaults()
 }
 
@@ -1567,6 +1574,8 @@ func (t *JobQueueEntry) fieldRef(i int) any {
 		return &t.Printout
 	case 9:
 		return &t.Printout_file_name
+	case 10:
+		return &t.Printout_report_id
 	}
 	return nil
 }
@@ -1700,6 +1709,7 @@ var jobQueueEntryFields = &tables.TableFields{
 				Editable:   true,
 				PrimaryKey: false,
 				FlowField:  false,
+				Sensitive:  true,
 			},
 			Kind:    tables.KindBlob,
 			Trigger: "OnValidate_Printout",
@@ -1717,6 +1727,21 @@ var jobQueueEntryFields = &tables.TableFields{
 			},
 			Kind:    tables.KindText,
 			Trigger: "OnValidate_Printout_file_name",
+		},
+		{
+			Info: tables.FieldInfo{
+				No:         11,
+				Name:       "printout_report_id",
+				Type:       tables.FieldTypeInteger,
+				Length:     0,
+				Required:   false,
+				Editable:   true,
+				PrimaryKey: false,
+				FlowField:  false,
+				ReadOnly:   true,
+			},
+			Kind:    tables.KindInt,
+			Trigger: "OnValidate_Printout_report_id",
 		},
 	},
 }

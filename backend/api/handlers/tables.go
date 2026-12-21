@@ -1461,7 +1461,8 @@ func (h *TablesHandler) CopyRecords(c *fiber.Ctx) error {
 	records := make([]map[string]interface{}, 0, len(keys))
 	for _, id := range keys {
 		record, _ := h.getTable(tableName, company)
-		if !record.Get(parseRecordKey(id, record)) {
+		// a row the user may not see is answered as one that does not exist (as GetRecord)
+		if !record.Get(parseRecordKey(id, record)) || !rowAllowed(record, tableName, sess) {
 			return c.Status(404).JSON(apitypes.NewErrorResponse(apperrors.RecordNotFound(tableCaption, id).Message(language)))
 		}
 		records = append(records, copyableMap(record))
@@ -1724,7 +1725,7 @@ func (h *TablesHandler) DeleteRecords(c *fiber.Ctx) error {
 			return c.Status(500).JSON(apitypes.NewErrorResponse(apperrors.DeleteFailed(tableCaption, id).Message(language)))
 		}
 		setter.SetDB(tx)
-		if (id == "" && !record.IsSetupTable()) || !record.Get(parseRecordKey(id, record)) {
+		if (id == "" && !record.IsSetupTable()) || !record.Get(parseRecordKey(id, record)) || !rowAllowed(record, tableName, sess) {
 			_ = ftables.Rollback(tx)
 			return c.Status(404).JSON(apitypes.NewErrorResponse(apperrors.RecordNotFound(tableCaption, id).Message(language)))
 		}

@@ -140,9 +140,19 @@ func (p *Page) RunModal() Action {
 // GetRecord reads the record the user picked (the page's current record when it was closed)
 // into rec (GetRecord); false when no record was picked, it no longer exists or it is outside
 // the page's fixed filters. The key comes from the browser, so the filters the user must keep
-// (filter group 2) are checked here; those of group 0 are the user's to change
+// (filter group 2) are checked here; those of group 0 are the user's to change. A record of a
+// table the user may not read is never read (the routine's own rights do not show its records).
 func (p *Page) GetRecord(rec PageRecord) bool {
-	return p.picked && p.withinFixedFilters(rec) && getByKeyText(rec, p.pickedKey)
+	return p.picked && canReadPicked(rec) && p.withinFixedFilters(rec) && getByKeyText(rec, p.pickedKey)
+}
+
+// canReadPicked reports whether the user may read the table of the record picked
+func canReadPicked(rec PageRecord) bool {
+	named, ok := rec.(interface{ GetTableName() string })
+	if !ok {
+		return false
+	}
+	return codeunits.CanRead(named.GetTableName())
 }
 
 // withinFixedFilters reports whether the picked record is one the page could show: within its

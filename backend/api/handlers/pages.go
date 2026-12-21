@@ -410,11 +410,12 @@ func normalizeLanguageCode(code string) string {
 // GET /api/menu
 func (h *PagesHandler) GetMenu(c *fiber.Ctx) error {
 	// Get current session to determine user's menu
+	// the menu names the installation's modules and apps: never without a login
 	sess := getSession(c)
-	menuName := ""
-	if sess != nil {
-		menuName = sess.GetMenu()
+	if sess == nil {
+		return c.Status(fiber.StatusUnauthorized).JSON(apitypes.NewErrorResponse(apperrors.NoActiveSession().Message("en-US")))
 	}
+	menuName := sess.GetMenu()
 
 	// Default to admin if no menu assigned
 	if menuName == "" {

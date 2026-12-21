@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.246](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.245...v0.1.246) (2026-12-20)
+
+
+### Bug Fixes
+
+* limits on copy, export, saved preferences, images and database locks ([769888b](https://github.com/hansjlachmann/goeasyerp/commit/769888bf8c1789d1a8a2cad98750349786a4f14e))
+* limits on period steps, filters, numbers and report options ([43d1de5](https://github.com/hansjlachmann/goeasyerp/commit/43d1de5676fc086edada8e9ad2460a98bcea16d4))
+
 ## [0.1.245](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.244...v0.1.245) (2026-12-20)
 
 

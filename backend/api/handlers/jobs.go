@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/gofiber/fiber/v2"
+	"github.com/hansjlachmann/goeasyerp/backend/api/middleware"
 	apitypes "github.com/hansjlachmann/goeasyerp/backend/api/types"
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/codeunits"
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/reports"
@@ -361,6 +362,9 @@ func (h *JobsHandler) GetJobEvents(c *fiber.Ctx) error {
 	c.Set("Transfer-Encoding", "chunked")
 
 	// Stream events
+	// the stream checks again that the session or token it was opened with has not ended (log
+	// out, deactivation, revocation) before it sends a result
+	stillValid := middleware.StillValid(c)
 	c.Context().SetBodyStreamWriter(func(w *bufio.Writer) {
 		events := dialog.Events()
 		ctx := dialog.Context()
@@ -378,6 +382,11 @@ func (h *JobsHandler) GetJobEvents(c *fiber.Ctx) error {
 			case event, ok := <-events:
 				if !ok {
 					// Channel closed
+					fmt.Fprintf(w, "event: close\ndata: {}\n\n")
+					w.Flush()
+					return
+				}
+				if event.Completed && !stillValid() {
 					fmt.Fprintf(w, "event: close\ndata: {}\n\n")
 					w.Flush()
 					return
@@ -410,6 +419,12 @@ func (h *JobsHandler) GetJobEvents(c *fiber.Ctx) error {
 				}
 
 			case <-ticker.C:
+				if !stillValid() {
+					dialog.Cancel() // nobody may follow it any more
+					fmt.Fprintf(w, "event: close\ndata: {}\n\n")
+					w.Flush()
+					return
+				}
 				// Send keep-alive
 				fmt.Fprintf(w, ": keepalive\n\n")
 				w.Flush()

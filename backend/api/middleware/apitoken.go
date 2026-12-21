@@ -217,7 +217,26 @@ func authenticateAPIToken(c *fiber.Ctx, token string, config JWTConfig, db *sql.
 	tokens.touch(tokenID, now)
 	c.Locals(apiTokenLocal, strings.Clone(tokenID))
 	c.Locals("session", sess)
+	c.Locals(stillValidLocal, tokenStillValid(tokens, strings.Clone(tokenID)))
 	return c.Next()
+}
+
+// tokenStillValid: the check of an API token — not revoked or expired, its user active
+func tokenStillValid(tokens *APITokens, tokenID string) func() bool {
+	return func() bool {
+		row, found := tokens.Lookup(tokenID)
+		if !found || row.Revoked || row.ExpiresAt.IsZero() {
+			return false
+		}
+		now := tokens.now()
+		today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC)
+		expires := time.Date(row.ExpiresAt.Year(), row.ExpiresAt.Month(), row.ExpiresAt.Day(), 0, 0, 0, 0, time.UTC)
+		if today.After(expires) {
+			return false
+		}
+		user, found := tokens.User(row.UserID)
+		return found && user.Active
+	}
 }
 
 // NoAPIToken refuses a request authenticated by an API token (403): a token works in its own

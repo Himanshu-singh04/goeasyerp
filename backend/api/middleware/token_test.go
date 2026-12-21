@@ -19,5 +19,5 @@ func testToken(config JWTConfig, userID, userName, company, language, menu strin
 
 // activeWhile is a user check that answers ok() and no Sessions Valid From
 func activeWhile(ok func() bool) UserCheck {
-	return func(string) (time.Time, bool) { return time.Time{}, ok() }
+	return func(string) (time.Time, bool, bool) { return time.Time{}, true, ok() }
 }

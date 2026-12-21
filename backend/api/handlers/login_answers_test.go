@@ -43,6 +43,14 @@ func TestLoginDoesNotRevealUsers(t *testing.T) {
 	if !kari.Insert(false) {
 		t.Fatal(kari.TriggerError())
 	}
+	// a user without a password (an AI agent's user has none)
+	var agent gtables.User
+	agent.InitWithDBType(db, "", sqlite)
+	agent.User_id = types.NewCode("AGENT")
+	agent.Active = true
+	if !agent.Insert(false) {
+		t.Fatal(agent.TriggerError())
+	}
 
 	config := middleware.JWTConfig{SecretKey: []byte("test-secret"), CookieName: "openerp_session", TokenExpiry: time.Hour}
 	h := NewAuthHandlerFull(db, sqlite, nil, config, middleware.NewSessionCache())
@@ -64,6 +72,7 @@ func TestLoginDoesNotRevealUsers(t *testing.T) {
 	}
 
 	checkDummyPassword("") // the dummy hash is made once, before the timing
+	login("WARMUP", "x")   // the first answer loads the texts
 	unknown, unknownTook := login("NOBODY", "long-secret-1")
 	wrong, wrongTook := login("KARI", "wrong-pw")
 	if unknown != wrong {
@@ -71,6 +80,14 @@ func TestLoginDoesNotRevealUsers(t *testing.T) {
 	}
 	if unknownTook < wrongTook/3 {
 		t.Errorf("an unknown user is answered in %v, a wrong password in %v: the time tells them apart", unknownTook, wrongTook)
+	}
+	noPassword, noPasswordTook := login("AGENT", "long-secret-1")
+	t.Logf("unknown %v, wrong %v, no password %v", unknownTook, wrongTook, noPasswordTook)
+	if noPassword != wrong {
+		t.Errorf("user without a password %q, wrong password %q: want the same answer", noPassword, wrong)
+	}
+	if noPasswordTook < unknownTook/3 {
+		t.Errorf("a user without a password is answered in %v, an unknown user in %v: the time tells that the user exists", noPasswordTook, unknownTook)
 	}
 	if inactive, _ := login("KARI", "long-secret-1"); inactive == wrong {
 		t.Errorf("the right password of an inactive user: %q, want the inactive message", inactive)

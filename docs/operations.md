@@ -394,7 +394,9 @@ after the login. Set the idle limit with `SESSION_IDLE_TIMEOUT` in prod.env, e.g
 `0` leaves only the 24 hours. While the user works, the browser's token is renewed every few
 minutes. A password has at least 10 characters, is not one of the commonly used passwords and does
 not contain the user ID. Users change their own password from the user menu (Change Password).
-That needs the current password and logs the user out everywhere else. An administrator setting a
+That needs the current password and logs the user out everywhere else. On the User card, users
+cannot change their own password, Kind, API Only or Active, unless they are SUPER wherever they
+have roles. An administrator setting a
 user's password on the User card also logs that user out everywhere. Existing passwords keep
 working; the rules apply when a password is set.
 
@@ -683,7 +685,7 @@ Set one up through the existing pages (Administration):
    and `Purchase_Line`.
 3. **User** (Users → User Card): create the user `N8N` and set **Kind** to **API Only**. An API-only user
    cannot log in on the login page (it gets the wrong-password answer, and a Login Failed
-   security event says "API-only user").
+   security event says "API-only user"); a browser session it had before it became API Only ends.
 4. **Membership** (User Members): user `N8N`, role `INTEGRATION`, company `<company>`.
 5. **Token** (API Tokens → Create API Token, SUPER users of the token's company — or of all
    companies — only): pick the user and the company,

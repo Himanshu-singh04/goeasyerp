@@ -110,6 +110,8 @@ const (
 	ErrExportTooLarge           ErrorCode = "ERR_EXPORT_TOO_LARGE"
 	ErrTooManyPreferences       ErrorCode = "ERR_TOO_MANY_PREFERENCES"
 	ErrDatabaseLocked           ErrorCode = "ERR_DATABASE_LOCKED"
+	ErrUserOwnSecurityFields    ErrorCode = "ERR_USER_OWN_SECURITY_FIELDS"
+	ErrJobUserInactive          ErrorCode = "ERR_JOB_USER_INACTIVE"
 	ErrSelectionTooMany         ErrorCode = "ERR_SELECTION_TOO_MANY"
 	ErrTooManyRequests          ErrorCode = "ERR_TOO_MANY_REQUESTS"
 	ErrCrossSiteRequest         ErrorCode = "ERR_CROSS_SITE_REQUEST"
@@ -1104,6 +1106,17 @@ func ExportTooLarge(maxMB int) *AppError {
 // TooManyPreferences: a user saving more layouts or presets of one kind than are kept
 func TooManyPreferences(max int) *AppError {
 	return raised(&AppError{Code: ErrTooManyPreferences, Params: []string{strconv.Itoa(max)}})
+}
+
+// UserOwnSecurityFields: a user changing their own Kind, API Only, Active or password through
+// the record
+func UserOwnSecurityFields() *AppError {
+	return raised(&AppError{Code: ErrUserOwnSecurityFields})
+}
+
+// JobUserInactive: a scheduled job whose user no longer exists or is not active
+func JobUserInactive(userID string) *AppError {
+	return raised(&AppError{Code: ErrJobUserInactive, Params: []string{userID}})
 }
 
 // DatabaseLocked: the database waited too long for records another user's work holds

@@ -46,6 +46,8 @@ errors:
   ERR_EXPORT_TOO_LARGE: "Eksporten ble større enn %1 MB: eksporter færre kolonner eller filtrer listen først."
   ERR_TOO_MANY_PREFERENCES: "Høyst %1 kan lagres her: slett først en du ikke bruker lenger."
   ERR_DATABASE_LOCKED: "En annen brukers arbeid holder de samme postene. Ingenting ble lagret: prøv igjen om et øyeblikk."
+  ERR_JOB_USER_INACTIVE: "Jobbens bruker %1 finnes ikke lenger eller er ikke aktiv. En aktiv bruker må åpne og lagre jobben for å kjøre den."
+  ERR_USER_OWN_SECURITY_FIELDS: "Du kan ikke endre din egen type, Bare API, Aktiv eller passord her. Endre passordet med Endre passord i brukermenyen; be en brukeradministrator om resten."
   ERR_SELECTION_TOO_MANY: "Mer enn %1 poster er merket: merk færre (filtrer listen først)."
   ERR_TOO_MANY_REQUESTS: "For mange forespørsler. Vent litt og prøv igjen."
   ERR_CROSS_SITE_REQUEST: "Forespørselen kom fra et annet nettsted og ble avvist. Åpne GoEasyERP direkte og prøv igjen."

@@ -56,9 +56,10 @@ func (e *CachedSession) accepts(issuedAt time.Time) bool {
 	return !issuedAt.Before(e.Check.ValidFrom)
 }
 
-// UserCheck reads whether the user exists and is active (ok), and from when the user's tokens
-// are good (Sessions Valid From, whole seconds; zero: all)
-type UserCheck func(userID string) (validFrom time.Time, ok bool)
+// UserCheck reads whether the user exists and is active (ok), from when the user's tokens are
+// good (Sessions Valid From, whole seconds; zero: all), and whether the user may work in a
+// browser (not an API Only or AI agent user)
+type UserCheck func(userID string) (validFrom time.Time, browser, ok bool)
 
 // SessionCache is a thread-safe in-memory cache for sessions
 type SessionCache struct {
@@ -80,8 +81,8 @@ func (sc *SessionCache) StartCheck() SessionCheck {
 	return SessionCheck{At: time.Now(), Version: session.SecurityVersion()}
 }
 
-// Check reads the user and reports whether a token of the user issued at issuedAt is still good
-// (without a user check — tests — every token is). Read the permissions after it.
+// Check reads the user and reports whether a browser token of the user issued at issuedAt is
+// still good (without a user check — tests — every token is). Read the permissions after it.
 func (sc *SessionCache) Check(userID string, issuedAt time.Time) (SessionCheck, bool) {
 	sc.mu.RLock()
 	userCheck := sc.userCheck
@@ -90,9 +91,9 @@ func (sc *SessionCache) Check(userID string, issuedAt time.Time) (SessionCheck, 
 	if userCheck == nil {
 		return check, true
 	}
-	validFrom, ok := userCheck(userID)
+	validFrom, browser, ok := userCheck(userID)
 	check.ValidFrom = validFrom
-	return check, ok && !issuedAt.Before(validFrom)
+	return check, ok && browser && !issuedAt.Before(validFrom)
 }
 
 // active reports whether the user exists and is active (an AI agent's session has no token)
@@ -103,7 +104,7 @@ func (sc *SessionCache) active(userID string) bool {
 	if userCheck == nil {
 		return true
 	}
-	_, ok := userCheck(userID)
+	_, _, ok := userCheck(userID)
 	return ok
 }
 

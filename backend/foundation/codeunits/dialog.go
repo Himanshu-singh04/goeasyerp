@@ -411,12 +411,25 @@ func (d *Dialog) Confirm(message string) bool {
 	// Wait for response
 	select {
 	case response := <-responseChan:
+		if !d.stillAllowed() {
+			return false
+		}
 		return response
 	case <-d.ctx.Done():
 		return false
 	case <-time.After(confirmWait):
 		return false
 	}
+}
+
+// stillAllowed: after waiting for the user, the job goes on with the user's rights as they are
+// now (readAccessAgain); a user deactivated or deleted meanwhile ends the job
+func (d *Dialog) stillAllowed() bool {
+	if readAccessAgain() {
+		return true
+	}
+	d.Cancel()
+	return false
 }
 
 // Hyperlink asks the frontend to open a URL in the user's browser (a new tab); it does not
@@ -568,7 +581,7 @@ func (d *Dialog) requestInput(title string, fields []InputField, dataItems []Req
 	// "_ok" when there are none), so every caller's "nil on cancel" holds
 	select {
 	case values := <-responseChan:
-		if len(values) == 0 {
+		if len(values) == 0 || !d.stillAllowed() {
 			return nil
 		}
 		return values
@@ -629,6 +642,9 @@ func (d *Dialog) runPage(pageID int, filters interface{}, fixedFilters []ftables
 	// The user works in the page: wait longer than for a question
 	select {
 	case values := <-responseChan:
+		if !d.stillAllowed() {
+			return nil
+		}
 		return values
 	case <-d.ctx.Done():
 		return nil

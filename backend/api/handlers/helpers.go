@@ -29,16 +29,32 @@ func NewCompanyAccess(db *sql.DB, dbType database.DBType) middleware.CompanyAcce
 }
 
 // NewUserCheck returns the auth middleware's check of a token's user: the user exists, is
-// active, and from when the user's tokens are good (Sessions Valid From, seconds, as the
-// token's time)
+// active, from when the user's tokens are good (Sessions Valid From, seconds, as the token's
+// time), and whether the user works in a browser (an API Only or AI agent user does not: such a
+// user's browser token is refused, also one issued before the user became one)
 func NewUserCheck(db *sql.DB, dbType database.DBType) middleware.UserCheck {
-	return func(userID string) (time.Time, bool) {
+	return func(userID string) (time.Time, bool, bool) {
 		var user gtables.User
 		user.InitWithDBType(db, "", dbType)
 		if !user.Get(userID) || !user.Active {
-			return time.Time{}, false
+			return time.Time{}, false, false
 		}
-		return sessionsValidFrom(&user), true
+		browser := !user.Api_only && user.Kind == gtables.User_Kind.Person
+		return sessionsValidFrom(&user), browser, true
+	}
+}
+
+// NewAccessReader returns how a running job reads its user's permissions again (after it waited
+// for the user): false when the user no longer exists or is not active
+func NewAccessReader(db *sql.DB, dbType database.DBType) func(userID, company string) (bool, bool, map[string]session.TablePermission, bool) {
+	return func(userID, company string) (bool, bool, map[string]session.TablePermission, bool) {
+		var user gtables.User
+		user.InitWithDBType(db, "", dbType)
+		if !user.Get(userID) || !user.Active {
+			return false, false, nil, false
+		}
+		hasRoles, isSuper, perms := session.LoadPermissions(db, dbType, userID, company)
+		return hasRoles, isSuper, perms, true
 	}
 }
 

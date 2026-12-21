@@ -1130,6 +1130,28 @@ func (h *TablesHandler) ModifyRecord(c *fiber.Ctx) error {
 		return c.Status(500).JSON(apitypes.NewErrorResponse(errorMessage(err, language)))
 	}
 
+	// One transaction from the first field trigger to the save: what a trigger wrote (lines
+	// deleted and entered again, entries freed) is undone when a later field, the save or an
+	// open question refuses the request. A renamed key and the fields of other tables that refer
+	// to it (Rename, done by the generated Modify) change together or not at all.
+	tx, err := h.db.Begin()
+	if err != nil {
+		return c.Status(500).JSON(apitypes.NewErrorResponse(apperrors.ModifyFailed(tableCaption, id).Message(language)))
+	}
+	committed := false
+	setter, hasDB := table.(interface{ SetDB(database.Executor) })
+	if hasDB {
+		setter.SetDB(tx)
+	}
+	defer func() {
+		if !committed {
+			_ = ftables.Rollback(tx)
+		}
+		if hasDB {
+			setter.SetDB(h.db) // the transaction is over
+		}
+	}()
+
 	// Validate and set each changed field (runs OnValidate triggers for table relations, etc.)
 	if err := validateChangedFields(table, tableName, data); err != nil {
 		return c.Status(400).JSON(apitypes.NewErrorResponse(errorMessage(err, language)))
@@ -1149,22 +1171,26 @@ func (h *TablesHandler) ModifyRecord(c *fiber.Ctx) error {
 	// A rename to a key that another record already has ("The record already exists"); a
 	// posted record is never renamed (dropPostedFields keeps its key fields out)
 	if newLookup, newKey := fullPrimaryKey(table); newKey != oldKey {
-		if existing, err := h.getTable(tableName, company); err == nil && existing.Get(newLookup) {
-			return c.Status(409).JSON(apitypes.NewErrorResponse(apperrors.DuplicateRecord(tableCaption, newKey).Message(language)))
+		if existing, err := h.getTable(tableName, company); err == nil {
+			if other, ok := existing.(interface{ SetDB(database.Executor) }); ok {
+				other.SetDB(tx) // read in the transaction (one connection on SQLite)
+			}
+			if existing.Get(newLookup) {
+				return c.Status(409).JSON(apitypes.NewErrorResponse(apperrors.DuplicateRecord(tableCaption, newKey).Message(language)))
+			}
 		}
 	}
 
-	// Modify record — in a transaction, so a renamed key and the fields of other tables that
-	// refer to it (Rename, done by the generated Modify) change together or not at all
-	if ok, err := h.modifyInTransaction(table); !ok {
-		if err != nil {
-			return c.Status(500).JSON(apitypes.NewErrorResponse(err.Error()))
-		}
+	if !table.Modify(true) {
 		// A failed OnModify trigger is a business rule the user broke: show its message
 		if trigErr := table.TriggerError(); trigErr != nil {
 			return c.Status(400).JSON(apitypes.NewErrorResponse(errorMessage(trigErr, language)))
 		}
 		return c.Status(500).JSON(apitypes.NewErrorResponse(apperrors.ModifyFailed(tableCaption, id).Message(language)))
+	}
+	committed = true // Commit ends the transaction also when it refuses (and rolls back)
+	if err := ftables.Commit(tx); err != nil {
+		return c.Status(500).JSON(apitypes.NewErrorResponse(err.Error()))
 	}
 
 	// A renamed company: sessions working in it must follow (cookie, session cache)
@@ -2009,30 +2035,6 @@ func (h *TablesHandler) ValidateField(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(apitypes.NewSuccessResponse(ftables.PublicMap(table)))
-}
-
-// modifyInTransaction runs table.Modify(true) in a database transaction (committed when it
-// succeeds, rolled back otherwise) and then points the record back at the handler's
-// connection. err is set only when the transaction itself fails.
-func (h *TablesHandler) modifyInTransaction(table ftables.Table) (bool, error) {
-	setter, ok := table.(interface{ SetDB(database.Executor) })
-	if !ok {
-		return table.Modify(true), nil
-	}
-	tx, err := h.db.Begin()
-	if err != nil {
-		return false, err
-	}
-	setter.SetDB(tx)
-	defer setter.SetDB(h.db)
-	if !table.Modify(true) {
-		_ = ftables.Rollback(tx)
-		return false, nil
-	}
-	if err := ftables.Commit(tx); err != nil {
-		return false, err
-	}
-	return true, nil
 }
 
 // deleteInTransaction deletes the record like table.Delete(true), in one transaction: what

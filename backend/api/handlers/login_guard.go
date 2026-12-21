@@ -69,6 +69,7 @@ type loginGuard struct {
 	mu        sync.Mutex
 	failures  map[string]*loginFailures       // user ID + address
 	brakes    map[string]*loginBrake          // user ID
+	checking  map[string]bool                 // keys whose password is being checked (begin)
 	addresses map[string]map[string]time.Time // user ID → address → last successful login
 	pruned    time.Time                       // when prune ran last
 	now       func() time.Time
@@ -78,6 +79,7 @@ func newLoginGuard() *loginGuard {
 	return &loginGuard{
 		failures:  map[string]*loginFailures{},
 		brakes:    map[string]*loginBrake{},
+		checking:  map[string]bool{},
 		addresses: map[string]map[string]time.Time{},
 		now:       time.Now,
 	}
@@ -135,7 +137,35 @@ func (g *loginGuard) lockedKey(key, address string) bool {
 		return false
 	}
 	b := g.brakes[key]
-	return b != nil && now.Before(b.notBefore)
+	if b == nil || b.notBefore.IsZero() {
+		return false
+	}
+	if now.Before(b.notBefore) {
+		return true
+	}
+	// the attempt is reserved as it is admitted: others arriving while its password is checked
+	// wait for the next delay, not only for the failure counted afterwards (a success clears it)
+	b.notBefore = now.Add(brakeDelay(b.count - loginBrakeAfter))
+	return false
+}
+
+// begin starts the check of a key's password; false while another check of it runs (end
+// finishes it)
+func (g *loginGuard) begin(key string) bool {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if g.checking[key] {
+		return false
+	}
+	g.checking[key] = true
+	return true
+}
+
+// end finishes the check begin started
+func (g *loginGuard) end(key string) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	delete(g.checking, key)
 }
 
 // addressLocked: the address has too many failures for the key (g.mu held)

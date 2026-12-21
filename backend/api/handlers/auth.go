@@ -106,6 +106,10 @@ func (h *AuthHandler) Login(c *fiber.Ctx) error {
 		noteLock(c, logins.failedUnknown(requestBody.UserID, address), requestBody.UserID, company, "")
 		return c.Status(401).JSON(apitypes.NewErrorResponse(apperrors.InvalidCredentials().Message("en-US")))
 	}
+	if user.Password_hash == "" {
+		// a user without a password (an AI agent's) takes as long as a wrong password
+		checkDummyPassword(requestBody.Password)
+	}
 	if !tables.CheckPassword(&user, requestBody.Password) {
 		failedLogin(c, securitylog.LoginFailed, requestBody.UserID, company, "wrong password")
 		return c.Status(401).JSON(apitypes.NewErrorResponse(apperrors.InvalidCredentials().Message("en-US")))

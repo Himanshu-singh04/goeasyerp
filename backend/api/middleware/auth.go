@@ -68,6 +68,30 @@ func (c *Claims) AuthTime() time.Time {
 // claimsLocal holds the token the request's session comes from (c.Locals)
 const claimsLocal = "session_token"
 
+// stillValidLocal holds how a long request (a job's event stream) checks again that the
+// session or API token it was made with has not ended
+const stillValidLocal = "still_valid"
+
+// StillValid returns the check whether the request's session cookie or API token is still good:
+// its user exists and is active and did not end the session, the token is not revoked (a
+// request without one: always true)
+func StillValid(c *fiber.Ctx) func() bool {
+	check, ok := c.Locals(stillValidLocal).(func() bool)
+	if !ok {
+		return func() bool { return true }
+	}
+	return check
+}
+
+// cookieStillValid: the check of a session cookie's token
+func cookieStillValid(cache *SessionCache, claims *Claims) func() bool {
+	userID, issuedAt := strings.Clone(claims.UserID), claims.issuedAt()
+	return func() bool {
+		_, ok := cache.Check(userID, issuedAt)
+		return ok
+	}
+}
+
 // PresentedToken is the token of the request's session cookie (nil: the request has none)
 func PresentedToken(c *fiber.Ctx) *Claims {
 	claims, _ := c.Locals(claimsLocal).(*Claims)
@@ -399,6 +423,7 @@ func AuthMiddleware(config JWTConfig, db *sql.DB, dbType database.DBType, cache 
 				}
 				renewToken(c, config, cache, claims, nil)
 				c.Locals("session", entry.Session)
+				c.Locals(stillValidLocal, cookieStillValid(cache, claims))
 				return c.Next()
 			}
 			loginTime = entry.Session.GetLoginTime()
@@ -418,9 +443,9 @@ func AuthMiddleware(config JWTConfig, db *sql.DB, dbType database.DBType, cache 
 					"error":   apperrors.CompanyAccessDenied(company).Message(claims.Language),
 				})
 			}
-		} else if company != "" && !companyExists(db, company) {
-			// The token's company no longer exists (renamed or deleted by someone else): the
-			// session would read tables that are gone — continue unauthenticated (log in again)
+		} else if company != "" && (!companyExists(db, company) || access != nil && !access(claims.UserID, company)) {
+			// The token's company no longer exists (renamed or deleted by someone else), or the
+			// user's roles in it were removed: continue unauthenticated (log in again)
 			return refuse()
 		}
 
@@ -441,6 +466,7 @@ func AuthMiddleware(config JWTConfig, db *sql.DB, dbType database.DBType, cache 
 		renewToken(c, config, cache, claims, &check)
 
 		c.Locals("session", sess)
+		c.Locals(stillValidLocal, cookieStillValid(cache, claims))
 		return c.Next()
 	}
 }

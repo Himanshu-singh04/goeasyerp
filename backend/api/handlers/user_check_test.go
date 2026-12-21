@@ -15,8 +15,8 @@ import (
 // tokenCheck is the check of a token issued at a time, as the session cache makes it
 func tokenCheck(userCheck middleware.UserCheck) func(userID string, issuedAt time.Time) bool {
 	return func(userID string, issuedAt time.Time) bool {
-		validFrom, ok := userCheck(userID)
-		return ok && !issuedAt.Before(validFrom)
+		validFrom, browser, ok := userCheck(userID)
+		return ok && browser && !issuedAt.Before(validFrom)
 	}
 }
 
@@ -103,6 +103,33 @@ func TestUserCheckRevokesTokens(t *testing.T) {
 	}
 	if check("KARI", issued) {
 		t.Error("a token issued before an administrator set the password was accepted")
+	}
+
+	// an API Only or AI agent user works without a browser: a browser token is refused, also one
+	// issued before the user became one; the agent engine's check (ok) still holds
+	later := time.Now().Add(time.Minute)
+	if !check("KARI", later) {
+		t.Fatal("a token of a person was refused")
+	}
+	for _, change := range []func(u *gtables.User){
+		func(u *gtables.User) { u.Api_only = true },
+		func(u *gtables.User) { u.Kind = gtables.User_Kind.AIAgent },
+	} {
+		u = user()
+		change(u)
+		if !u.Modify(false) {
+			t.Fatal(u.TriggerError())
+		}
+		if check("KARI", later) {
+			t.Errorf("a browser token of an API Only / AI agent user was accepted (API Only %v, kind %v)", u.Api_only, u.Kind)
+		}
+		if _, _, ok := NewUserCheck(db, sqlite)("KARI"); !ok {
+			t.Error("an active API Only / AI agent user is taken for gone")
+		}
+		u.Api_only, u.Kind = false, gtables.User_Kind.Person
+		if !u.Modify(false) {
+			t.Fatal(u.TriggerError())
+		}
 	}
 
 	// deactivated: no token is accepted

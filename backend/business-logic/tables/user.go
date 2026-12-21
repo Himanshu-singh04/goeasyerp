@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/passwords"
+	"github.com/hansjlachmann/goeasyerp/internal/trusted"
 
 	"golang.org/x/crypto/bcrypt"
 
@@ -43,10 +44,37 @@ func (userLogic) CheckWrite(rec *gtables.User, change ftables.ChangeType) error 
 	if err != nil {
 		return err
 	}
+	err = checkOwnSecurityFields(rec, change)
+	if err != nil {
+		return err
+	}
 	if change == ftables.ChangeDeletion {
 		session.SecurityChanged()
 	}
 	return nil
+}
+
+// checkOwnSecurityFields: users change their own record, but not what decides how they log in —
+// Kind, API Only, Active, the password — unless they may administer themselves like another user
+// (SUPER wherever they have roles). Their password they change with Change Password, which
+// asks for the current one (the server's own write).
+func checkOwnSecurityFields(rec *gtables.User, change ftables.ChangeType) error {
+	if change != ftables.ChangeModification || trusted.Is() {
+		return nil
+	}
+	xRec := rec.XRec()
+	if !isCurrentUser(xRec.User_id.String()) {
+		return nil
+	}
+	changed := rec.Kind != xRec.Kind || rec.Api_only != xRec.Api_only || rec.Active != xRec.Active ||
+		rec.Password_hash != xRec.Password_hash
+	if !changed {
+		return nil
+	}
+	if canAdministerUser(rec, xRec.User_id.String()) {
+		return nil
+	}
+	return apperrors.UserOwnSecurityFields()
 }
 
 // OnInsert keeps Kind and API Only in step. The sessions of an earlier user with the same ID are

@@ -25,8 +25,8 @@ func (c userCodeunit) Run(interface{}) (fcodeunits.Result, error) {
 }
 
 // A scheduled job runs as its user and checks that user's Execute permission at every run: a
-// user without it gets the job set to Error; a job without a user (saved before jobs had one)
-// runs as SCHEDULER
+// user without it, or a user deactivated or deleted (roles may still be stored), gets the job
+// set to Error; a job without a user (saved before jobs had one) runs as SCHEDULER
 func TestRunJobChecksTheJobUser(t *testing.T) {
 	db := newTestDB(t)
 	db.SetMaxOpenConns(1)
@@ -40,22 +40,39 @@ func TestRunJobChecksTheJobUser(t *testing.T) {
 	if err := (&gtables.Permission{}).CreateTableWithDBType(db, "", database.DBTypeSQLite); err != nil {
 		t.Fatal(err)
 	}
-	for _, user := range []string{"CLERK1", "CLERK2"} {
+	if err := (&gtables.User{}).CreateTableWithDBType(db, "", database.DBTypeSQLite); err != nil {
+		t.Fatal(err)
+	}
+	// CLERK1 may run the routine, CLERK2 may not; INACTIVE and GONE could, but INACTIVE was
+	// deactivated and GONE deleted (their roles stay stored)
+	for _, user := range []string{"CLERK1", "CLERK2", "INACTIVE", "GONE"} {
 		member := &gtables.UserMember{}
 		member.InitWithDBType(db, "", database.DBTypeSQLite)
 		member.User_id, member.Role_id = types.NewCode(user), types.NewCode(user+"-ROLE")
 		if !member.Insert(false) {
 			t.Fatalf("insert member %s", user)
 		}
+		if user == "GONE" {
+			continue
+		}
+		rec := &gtables.User{}
+		rec.InitWithDBType(db, "", database.DBTypeSQLite)
+		rec.User_id = types.NewCode(user)
+		rec.Active = user != "INACTIVE"
+		if !rec.Insert(false) {
+			t.Fatalf("insert user %s", user)
+		}
 	}
-	perm := &gtables.Permission{}
-	perm.InitWithDBType(db, "", database.DBTypeSQLite)
-	perm.Role_id = types.NewCode("CLERK1-ROLE")
-	perm.Object_type = gtables.Permission_Object_type.Codeunit
-	perm.Object_id = 99992
-	perm.Can_execute = true
-	if !perm.Insert(true) {
-		t.Fatalf("insert permission: %v", perm.TriggerError())
+	for _, role := range []string{"CLERK1-ROLE", "INACTIVE-ROLE", "GONE-ROLE"} {
+		perm := &gtables.Permission{}
+		perm.InitWithDBType(db, "", database.DBTypeSQLite)
+		perm.Role_id = types.NewCode(role)
+		perm.Object_type = gtables.Permission_Object_type.Codeunit
+		perm.Object_id = 99992
+		perm.Can_execute = true
+		if !perm.Insert(true) {
+			t.Fatalf("insert permission: %v", perm.TriggerError())
+		}
 	}
 
 	s := New(db, database.DBTypeSQLite, func() ([]string, error) { return []string{testCompany}, nil })
@@ -66,6 +83,8 @@ func TestRunJobChecksTheJobUser(t *testing.T) {
 	}{
 		{"ALLOWED", "CLERK1", "CLERK1", false},
 		{"DENIED", "CLERK2", "", true},
+		{"DEACTIVATED", "INACTIVE", "", true},
+		{"DELETED", "GONE", "", true},
 		{"LEGACY", "", "SCHEDULER", false},
 	} {
 		seedJob(t, db, tc.job, gtables.JobQueue_Recurrence.Hourly, 0)

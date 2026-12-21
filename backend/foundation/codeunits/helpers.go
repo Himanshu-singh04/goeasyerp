@@ -63,6 +63,35 @@ func SetCurrentAccess(access *session.Session) {
 	ctx.Access = access
 }
 
+// accessReader reads a user's permissions in a company again (the server's: SetAccessReader);
+// ok false: the user no longer exists or is not active
+var accessReader func(userID, company string) (hasRoles, isSuper bool, perms map[string]session.TablePermission, ok bool)
+
+// SetAccessReader sets how a running job reads its user's permissions again after it waited for
+// the user (a question, a page, a request page)
+func SetAccessReader(read func(userID, company string) (bool, bool, map[string]session.TablePermission, bool)) {
+	accessReader = read
+}
+
+// readAccessAgain gives the current goroutine the user's permissions as they are now: roles
+// removed while a job waited for its user no longer count. false when the user no longer
+// exists or is not active — the goroutine then has no permissions left.
+func readAccessAgain() bool {
+	ctx := GetCurrentContext()
+	if ctx == nil || ctx.Access == nil || accessReader == nil {
+		return true
+	}
+	old := ctx.Access
+	hasRoles, isSuper, perms, ok := accessReader(old.UserID, old.Company)
+	fresh := *old // a copy: the old one may be a cached session others use
+	if !ok {
+		hasRoles, isSuper, perms = false, false, map[string]session.TablePermission{}
+	}
+	fresh.SetPermissions(hasRoles, isSuper, perms)
+	ctx.Access = &fresh
+	return ok
+}
+
 // CanExecute reports whether the current user may run a codeunit or report (session
 // CanExecute); code without a user may not (internal work, package trusted, may)
 func CanExecute(objectType string, id int) bool {

@@ -210,13 +210,21 @@ func (s *Scheduler) runJob(company string, job *gtables.JobQueue) {
 		fcodeunits.SetCurrentContext("SCHEDULER", "SCHEDULER", company, "en-US")
 		fcodeunits.SetCurrentWorkDate(types.Date{}) // a scheduled job runs on today
 	} else {
+		// the job's user must still exist and be active: a deactivated or deleted user's jobs
+		// stop (Error) — their roles may still be stored
+		jobUser := gtables.NewUser(ftables.DBSource(s.db, "", s.dbType))
+		userActive := jobUser.Get(types.NewCode(userID)) && jobUser.Active
 		access := &session.Session{UserID: userID, Company: company}
-		access.SetPermissions(session.LoadPermissions(s.db, s.dbType, userID, company))
+		if userActive {
+			access.SetPermissions(session.LoadPermissions(s.db, s.dbType, userID, company))
+		}
 		fcodeunits.SetCurrentContext(userID, userID, company, "en-US")
 		fcodeunits.SetCurrentWorkDate(types.Date{}) // a scheduled job runs on today
 		fcodeunits.SetCurrentAccess(access)
 		var appErr *apperrors.AppError
-		if errors.As(tables.JobQueueCanRun(job, userID, access.CanExecute), &appErr) {
+		if !userActive {
+			runErr = errors.New(apperrors.JobUserInactive(userID).Message("en-US"))
+		} else if errors.As(tables.JobQueueCanRun(job, userID, access.CanExecute), &appErr) {
 			runErr = errors.New(appErr.Message("en-US"))
 		}
 	}

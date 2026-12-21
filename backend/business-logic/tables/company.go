@@ -71,7 +71,7 @@ func (companyLogic) OnDelete(rec *gtables.Company) error {
 // OnRename (CheckWrite checked the user and the name): the name prefixes every table of the company ("name$Customer"), so the
 // company's data moves with it: its tables, indexes and sequences are renamed and its
 // indexes and SIFT totals built for the new name, in the transaction of the Modify (the
-// API's modifyInTransaction). The generated Modify then carries the name over to User
+// API's modify transaction). The generated Modify then carries the name over to User
 // Member (table relation).
 func (companyLogic) OnRename(rec *gtables.Company) error {
 	oldName := rec.XRec().Name.String()

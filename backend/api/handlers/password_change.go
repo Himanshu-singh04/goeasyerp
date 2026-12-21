@@ -9,6 +9,7 @@ import (
 	apperrors "github.com/hansjlachmann/goeasyerp/backend/foundation/errors"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/securitylog"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/session"
+	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
 	"github.com/hansjlachmann/goeasyerp/internal/trusted"
@@ -40,6 +41,12 @@ func (h *AuthHandler) ChangePassword(c *fiber.Ctx) error {
 		recordSecurity(c, securitylog.PasswordChangeFailed, userID, sess.GetCompany(), "address locked")
 		return c.Status(fiber.StatusTooManyRequests).JSON(apitypes.NewErrorResponse(apperrors.TooManyRequests().Message(language)))
 	}
+	// one check of the user's current password at a time: parallel requests would each get a
+	// guess before the first failure is counted
+	if !logins.begin(attempts) {
+		return c.Status(fiber.StatusTooManyRequests).JSON(apitypes.NewErrorResponse(apperrors.TooManyRequests().Message(language)))
+	}
+	defer logins.end(attempts)
 	var user gtables.User
 	user.InitWithDBType(h.db, "", h.dbType) // User is a global table
 	if !user.Get(types.NewCode(userID)) {
@@ -57,22 +64,19 @@ func (h *AuthHandler) ChangePassword(c *fiber.Ctx) error {
 	if err := tables.SetPassword(&user, requestBody.NewPassword); err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(apitypes.NewErrorResponse(errorMessage(err, language)))
 	}
-	// the checks above take a while: a password an administrator set meanwhile stays
-	var current gtables.User
-	current.InitWithDBType(h.db, "", h.dbType)
-	if !current.Get(types.NewCode(userID)) || !current.Active || current.Password_hash != checkedHash {
-		return c.Status(fiber.StatusBadRequest).JSON(apitypes.NewErrorResponse(apperrors.PasswordCurrentInvalid().Message(language)))
-	}
-	// every token issued so far ends (other browsers, a copied cookie); this browser gets a new
-	// one below that counts from then
 	_, authAt, ok := h.sessionCache.CheckPresented(c, userID)
 	if !ok {
 		return c.Status(fiber.StatusUnauthorized).JSON(apitypes.NewErrorResponse(apperrors.NoActiveSession().Message(language)))
 	}
-	tables.EndSessions(&user)
-	// the user proved the current password
-	if trusted.Run(func() error { return user.ModifyOrError(false) }) != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(apitypes.NewErrorResponse(apperrors.TableModifyFailed(gtables.UserTableName, userID).Message(language)))
+	// the checks above take a while: the user is read again with its row locked, and a password
+	// an administrator set meanwhile (or a deactivation) stays — the new password is written only
+	// over the hash that was checked
+	saved, status, appErr := h.savePassword(userID, checkedHash, user.Password_hash, &user)
+	if appErr != nil {
+		return c.Status(status).JSON(apitypes.NewErrorResponse(appErr.Message(language)))
+	}
+	if !saved {
+		return c.Status(fiber.StatusBadRequest).JSON(apitypes.NewErrorResponse(apperrors.PasswordCurrentInvalid().Message(language)))
 	}
 	logins.clear(attempts, address)
 	logins.succeeded(userID, address)
@@ -94,4 +98,37 @@ func (h *AuthHandler) ChangePassword(c *fiber.Ctx) error {
 	middleware.SetAuthCookie(c, h.jwtConfig, token)
 	h.sessionCache.Set(newSess, h.jwtConfig.TokenExpiry, check)
 	return c.JSON(apitypes.NewSuccessResponse(map[string]interface{}{"user_id": userID}))
+}
+
+// savePassword writes the new password hash and ends every token issued so far, in one
+// transaction with the user's row locked: only while the user is active and the stored hash is
+// still the one checked (false otherwise). user gets the record as saved.
+func (h *AuthHandler) savePassword(userID string, checkedHash, newHash types.Text, user *gtables.User) (bool, int, *apperrors.AppError) {
+	failed := apperrors.TableModifyFailed(gtables.UserTableName, userID)
+	tx, err := ftables.BeginTransaction(h.db)
+	if err != nil {
+		return false, fiber.StatusInternalServerError, failed
+	}
+	current := gtables.NewUser(ftables.DBSource(tx, "", h.dbType)) // User is a global table
+	current.LockTable()
+	if !current.Get(types.NewCode(userID)) || !current.Active || current.Password_hash != checkedHash {
+		_ = ftables.Rollback(tx)
+		return false, 0, nil
+	}
+	current.Password_hash = newHash
+	// every token issued so far ends (other browsers, a copied cookie); this browser gets a new
+	// one that counts from then
+	tables.EndSessions(current)
+	// the user proved the current password
+	err = trusted.Run(func() error { return current.ModifyOrError(false) })
+	if err != nil {
+		_ = ftables.Rollback(tx)
+		return false, fiber.StatusInternalServerError, failed
+	}
+	err = ftables.Commit(tx)
+	if err != nil {
+		return false, fiber.StatusInternalServerError, failed
+	}
+	*user = *current
+	return true, 0, nil
 }

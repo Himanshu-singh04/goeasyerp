@@ -5,7 +5,7 @@ go 1.26.0
 toolchain go1.26.12
 
 require (
-	github.com/anthropics/anthropic-sdk-go/v2 v2.21.0
+	github.com/anthropics/anthropic-sdk-go/v2 v2.24.0
 	github.com/emersion/go-imap/v2 v2.0.0-beta.9
 	github.com/getkin/kin-openapi v0.154.0
 	github.com/go-pdf/fpdf v0.9.0
@@ -13,11 +13,11 @@ require (
 	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/google/uuid v1.6.0
 	github.com/lib/pq v1.12.3
-	github.com/mattn/go-sqlite3 v1.14.53
+	github.com/mattn/go-sqlite3 v1.14.55
 	github.com/pelletier/go-toml/v2 v2.4.3
 	github.com/shopspring/decimal v1.6.0
-	github.com/valyala/fasthttp v1.82.0
-	golang.org/x/crypto v0.61.0
+	github.com/valyala/fasthttp v1.83.0
+	golang.org/x/crypto v0.62.0
 	golang.org/x/image v0.49.0
 	gopkg.in/yaml.v3 v3.0.1
 	modernc.org/sqlite v1.64.0

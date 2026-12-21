@@ -136,7 +136,7 @@ message is in the user's language.
 | 409 | The record exists already; the token's company is not the one in `X-Company`; or a question (below) |
 | 413 | The request is larger than 8 MB |
 | 415 | The body is compressed (`Content-Encoding`): send it as it is |
-| 429 | Too many requests: 300 a minute per address; ten failed tokens from one address lock it for 15 minutes |
+| 429 | Too many requests: 300 a minute per address; ten failed tokens from one address lock it for 15 minutes (a correct token still works) |
 
 **Questions.** A rule that would ask the user a question (for example whether to change the lines
 when an order's vendor changes) answers 409 with the question in the header `X-App-Question`

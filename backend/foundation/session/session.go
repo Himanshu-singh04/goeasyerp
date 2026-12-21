@@ -56,6 +56,7 @@ type Session struct {
 	HasRoles    bool                       // True if user has any role memberships in the company
 	Permissions map[string]TablePermission // Effective permissions per table name
 	LoginTime   time.Time                  // When the user logged in to the company (the user time register)
+	OneCompany  bool                       // Limited to Company (an API token or an AI agent): never the user's rights in another company
 	transaction *sql.Tx                    // Active transaction (nil if not in transaction)
 }
 

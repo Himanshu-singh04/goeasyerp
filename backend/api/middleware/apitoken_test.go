@@ -91,6 +91,9 @@ func newTokenTest(t *testing.T) *tokenTest {
 		if !sess.HasPermission("Vendor", session.PermRead) || sess.HasPermission("Customer", session.PermRead) {
 			return c.SendString("wrong permissions")
 		}
+		if sess.OneCompany != IsAPITokenRequest(c) {
+			return c.SendString("not limited to its company")
+		}
 		return c.SendString(sess.GetUserID() + "@" + sess.GetCompany())
 	})
 	tt.app.Post("/auth/company", NoAPIToken(), func(c *fiber.Ctx) error { return c.SendString("switched") })
@@ -299,8 +302,8 @@ func TestAPITokenLastUsed(t *testing.T) {
 	}
 }
 
-// Failed tokens count toward the address's lock: a locked address is refused (429) even with
-// a valid token, without looking the token up
+// Failed tokens count toward the address's lock: while it is locked, a token that fails is
+// answered 429, but a correct token still works — others behind the same address cannot stop it
 func TestAPITokenGuessingLocksTheAddress(t *testing.T) {
 	tt := newTokenTest(t)
 	_, good := tt.newToken("N8N", "alpha")
@@ -310,8 +313,36 @@ func TestAPITokenGuessingLocksTheAddress(t *testing.T) {
 			t.Fatalf("guess %d: %d", i, status)
 		}
 	}
-	if status, _, _ := tt.do("GET", "/who", bearer(good)); status != 429 {
-		t.Fatalf("locked address: %d, want 429", status)
+	if status, _, _ := tt.do("GET", "/who", bearer("gee_x")); status != 429 {
+		t.Fatalf("a bad token from the locked address: %d, want 429", status)
+	}
+	if status, body, _ := tt.do("GET", "/who", bearer(good)); status != 200 || body != "N8N@alpha" {
+		t.Fatalf("a correct token from the locked address: %d %q, want it to work", status, body)
+	}
+}
+
+// A token stops working when its user becomes SUPER in another company (routine 910 makes no
+// token for such a user), and its session is limited to its own company
+func TestAPITokenOfAUserWhoBecameSuperElsewhere(t *testing.T) {
+	tt := newTokenTest(t)
+	_, token := tt.newToken("N8N", "alpha")
+	if status, _, _ := tt.do("GET", "/who", bearer(token)); status != 200 {
+		t.Fatalf("before: %d", status)
+	}
+	u := tt.users["N8N"]
+	u.Super = true
+	tt.users["N8N"] = u
+	if status, body, _ := tt.do("GET", "/who", bearer(token)); status != 401 {
+		t.Fatalf("user SUPER in another company: %d %q, want 401", status, body)
+	}
+	found := false
+	for _, r := range tt.refusedReasons() {
+		if strings.Contains(r, "super user") {
+			found = true
+		}
+	}
+	if !found {
+		t.Errorf("no Token Refused event with the reason: %v", tt.refusedReasons())
 	}
 }
 

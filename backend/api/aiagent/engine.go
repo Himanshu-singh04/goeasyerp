@@ -173,6 +173,7 @@ func (e *Engine) agentSession(agent *gtables.AIAgent) (*session.Session, error) 
 	}
 	sess.SetUser(user.User_id.String(), user.User_name.String(), agentLanguage, menu)
 	sess.SetLoginTime(time.Now())
+	sess.OneCompany = true
 	hasRoles, isSuper, perms := e.permissions(e.db, e.dbType, user.User_id.String(), company)
 	if isSuper {
 		return nil, errors.New("the agent's user is SUPER")

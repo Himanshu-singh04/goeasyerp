@@ -400,8 +400,8 @@ have roles. An administrator setting a
 user's password on the User card also logs that user out everywhere. Existing passwords keep
 working; the rules apply when a password is set.
 
-**Client addresses and logins:** every user may send 300 requests a minute, and so may every
-client address for requests without a session — so an office behind one address does not share
+**Client addresses and logins:** every user may send 300 requests a minute from each client
+address, and so may every client address for requests without a session — so an office behind one address does not share
 one budget. A client address may make 10 failed logins a minute (successful logins do not count).
 An IPv6 address counts by its /64 network, the block one connection is given, so a client cannot
 take a new address for every request. The backend also limits login attempts per user
@@ -701,12 +701,14 @@ Rules:
 - A token works only in its company. A request whose `X-Company` header names another company
   is refused (409). A token cannot switch company, log out, change a password or change the
   language (403).
-- No token for a user with the role SUPER, and a token whose user has become SUPER in its company
-  is refused: tokens are for integrations, not for administration.
+- No token for a user with the role SUPER in any company, and a token whose user has become SUPER
+  in any company is refused: tokens are for integrations, not for administration. A token (and an
+  AI agent) never uses its user's roles in another company, also not inside a routine that reads
+  another company.
 - A refused token (unknown, wrong secret, revoked, expired, user not active, user removed from
   the company) answers 401 and is a **Token Refused** security event with the reason. Ten failed
   tokens from one address within 15 minutes lock that address for API tokens for 15 minutes
-  (429). Creating and revoking tokens are **Token Created** / **Token Revoked** events. The
+  (429); a correct token still works from a locked address. Creating and revoking tokens are **Token Created** / **Token Revoked** events. The
   token itself is never logged.
 - Tokens are never changed. To replace one, create a new token, put it into the program, then
   **Revoke API Token** on the old one. A token stops working the day after its expiry date.

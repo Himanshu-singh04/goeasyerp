@@ -809,8 +809,8 @@ releases from 0.1.195 have them):
 **Code Coverage.** Which lines of business logic run while you work — the base's and your app's.
 The development container builds every bundle as a coverage build (`APP_BUILD_COVERAGE=true` in
 `docker-compose.dev.yml`; never in production: a coverage build counts every code block it runs).
-A SUPER user opens Administration → Code Coverage → Record Code Coverage, a window of its own,
-presses Start, does the work in the main window (posts a document, runs a routine) and presses
+A user who is SUPER in all companies opens Administration → Code Coverage → Record Code
+Coverage, a window of its own, presses Start, does the work in the main window (posts a document, runs a routine) and presses
 Stop. The main window then shows page 929 Code Coverage: one row per object that ran — a table
 (its triggers), a routine, a report, a page (its triggers) — with its hits and the share of its
 lines that ran; Lines (Alt+L) opens page 930 with every code line, those that did not run in red.

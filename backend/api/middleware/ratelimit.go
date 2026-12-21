@@ -20,9 +20,11 @@ import (
 // their /64 network — the block one connection is given — so a client cannot take a new address
 // for every request. The state is kept in memory per process.
 
-// RateLimit returns the generous global limit of every request: 300 a minute per user (a
-// request with a valid session cookie), else per client address (ClientKey). It runs before the
-// session is read, so it checks the cookie's signature itself. Health checks are not limited.
+// RateLimit returns the generous global limit of every request: 300 a minute per user and client
+// address (a request with a valid session cookie), else per client address (ClientKey). It runs
+// before the session is read, so it checks only the cookie's signature: a cookie that was ended
+// (log out, password change) still passes it, so its holder must not count against the user's
+// requests from other addresses. Health checks are not limited.
 func RateLimit(config JWTConfig) fiber.Handler {
 	return limiter.New(limiter.Config{
 		Max:          300,
@@ -36,16 +38,18 @@ func RateLimit(config JWTConfig) fiber.Handler {
 	})
 }
 
-// requestKey: "user:<ID>" for a request with a valid session cookie, else "addr:<ClientKey>"
+// requestKey: "user:<ID>@<ClientKey>" for a request with a validly signed session cookie, else
+// "addr:<ClientKey>"
 func requestKey(c *fiber.Ctx, config JWTConfig) string {
+	address := ClientKey(c)
 	cookie := c.Cookies(config.CookieName)
 	if cookie != "" {
 		claims, err := ParseToken(config, cookie)
 		if err == nil && claims.UserID != "" {
-			return "user:" + strings.ToUpper(claims.UserID)
+			return "user:" + strings.ToUpper(claims.UserID) + "@" + address
 		}
 	}
-	return "addr:" + ClientKey(c)
+	return "addr:" + address
 }
 
 // userOrAddressKey: the session's user (a route after the auth middleware), else the address

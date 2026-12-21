@@ -26,6 +26,10 @@ func superIn(src ftables.Source, company string) bool {
 	if access == nil {
 		return trusted.WithoutUser()
 	}
+	// an API token or an AI agent works in its own company only, and is never SUPER there
+	if access.OneCompany {
+		return false
+	}
 	userMember := gtables.NewUserMember(src)
 	userMember.SetRange("user_id", strings.ToUpper(fcodeunits.CurrentUserID()))
 	userMember.SetRange("role_id", session.SuperRole)

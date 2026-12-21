@@ -48,3 +48,21 @@ func TestNoUserNoPermission(t *testing.T) {
 	go func() { other <- answers() }()
 	want("a goroutine of its own", <-other, false)
 }
+
+// A session limited to one company (an API token, an AI agent) reads no other company, whatever
+// roles its user has there
+func TestOneCompanyReadsNoOtherCompany(t *testing.T) {
+	SetCurrentContext("N8N", "N8N", "alpha", "en-US")
+	t.Cleanup(ClearCurrentContext)
+	SetCurrentAccess(&session.Session{UserID: "N8N", Company: "alpha", HasRoles: true, IsSuper: false, OneCompany: true})
+	// the database is never asked: nil would fail if it were
+	if CanReadInCompany(nil, database.DBTypeSQLite, "beta", "G/L Entry") {
+		t.Error("a token session of alpha reads company beta")
+	}
+	// a job's access read again keeps the limit
+	access := CurrentAccess()
+	fresh := *access
+	if !fresh.OneCompany {
+		t.Error("the copy lost the limit")
+	}
+}

@@ -32,15 +32,19 @@ func codeCoverageTestApp(t *testing.T, development bool) (*fiber.App, *sql.DB) {
 	t.Cleanup(func() { _ = db.Close() })
 	for _, rec := range []interface {
 		CreateTableWithDBType(database.Executor, string, database.DBType) error
-	}{&gtables.CodeCoverageObject{}, &gtables.CodeCoverageLine{}, &gtables.CodeCoverageRecording{}, &gtables.Object{}} {
+	}{&gtables.CodeCoverageObject{}, &gtables.CodeCoverageLine{}, &gtables.CodeCoverageRecording{}, &gtables.Object{}, &gtables.UserMember{}} {
 		if err := rec.CreateTableWithDBType(db, "", database.DBTypeSQLite); err != nil {
 			t.Fatal(err)
 		}
 	}
+	// ADMIN is SUPER in all companies, LOCAL in main only
+	if _, err := db.Exec(`INSERT INTO "User_Member" (user_id, role_id, company) VALUES ('ADMIN', 'SUPER', ''), ('LOCAL', 'SUPER', 'main')`); err != nil {
+		t.Fatal(err)
+	}
 	app := fiber.New()
 	api := app.Group("/api", func(c *fiber.Ctx) error {
 		user := strings.Clone(c.Get("X-Test-User"))
-		c.Locals("session", &session.Session{UserID: user, Company: "main", Language: "en-US", HasRoles: true, IsSuper: user == "ADMIN"})
+		c.Locals("session", &session.Session{UserID: user, Company: "main", Language: "en-US", HasRoles: true, IsSuper: user == "ADMIN" || user == "LOCAL"})
 		return c.Next()
 	}, middleware.CodeCoverageHold(), middleware.UserContext())
 	h := NewCodeCoverageHandler(db, database.DBTypeSQLite)
@@ -151,6 +155,19 @@ func TestCodeCoverageOnlyOnDevelopment(t *testing.T) {
 	}
 	if status, _ := codeCoverageRequest(t, app, "POST", "/api/code-coverage/start", "ADMIN"); status != fiber.StatusConflict {
 		t.Errorf("start on a production-like database: %d", status)
+	}
+	if codecoverage.Recording() {
+		t.Error("recording")
+	}
+}
+
+// A recording holds the users of every company, so only a SUPER of all companies starts one
+func TestCodeCoverageSuperOfAllCompanies(t *testing.T) {
+	restore := codecoverage.ForTests(nil)
+	defer restore()
+	app, _ := codeCoverageTestApp(t, true)
+	if status, _ := codeCoverageRequest(t, app, "POST", "/api/code-coverage/start", "LOCAL"); status != fiber.StatusForbidden {
+		t.Errorf("SUPER of one company starts a recording: %d, want 403", status)
 	}
 	if codecoverage.Recording() {
 		t.Error("recording")

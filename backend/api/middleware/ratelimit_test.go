@@ -111,6 +111,27 @@ func TestRateLimitPerUserAndNetwork(t *testing.T) {
 	}
 }
 
+// A session cookie counts for its user from one address only: the holder of a cookie that was
+// ended (it still has a valid signature) cannot use up the user's budget elsewhere
+func TestRateLimitEndedCookieElsewhere(t *testing.T) {
+	config := JWTConfig{SecretKey: []byte("a test secret of some length"), CookieName: "openerp_session", TokenExpiry: time.Hour}
+	token, err := testToken(config, "KARI", "KARI", "main", "en-US", "", time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	cookie := config.CookieName + "=" + token
+	app := limitTestApp(RateLimit(config), fiber.StatusOK)
+	for i := 0; i < 301; i++ {
+		limitedRequest(t, app, "198.51.100.7", cookie)
+	}
+	if got := limitedRequest(t, app, "198.51.100.7", cookie); got != fiber.StatusTooManyRequests {
+		t.Errorf("the other address over its limit: %d, want 429", got)
+	}
+	if got := limitedRequest(t, app, "192.0.2.10", cookie); got != fiber.StatusOK {
+		t.Errorf("KARI at her own address: %d, want her own budget", got)
+	}
+}
+
 // The login limit counts failed logins only: an office's successful logins never fill it
 func TestLoginRateLimitCountsFailures(t *testing.T) {
 	ok := limitTestApp(LoginRateLimit(), fiber.StatusOK)

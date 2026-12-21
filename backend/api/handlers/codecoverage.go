@@ -58,14 +58,14 @@ func (h *CodeCoverageHandler) fail(c *fiber.Ctx, status int, key string, params 
 	return c.Status(status).JSON(apitypes.NewErrorResponse(message))
 }
 
-// super: a logged-in SUPER user
+// super: a logged-in user who is SUPER in all companies (a recording holds every company's users)
 func (h *CodeCoverageHandler) super(c *fiber.Ctx) error {
 	sess := getSession(c)
 	if sess == nil || sess.GetUserID() == "" {
 		language := getLanguageOrDefault(sess)
 		return c.Status(fiber.StatusUnauthorized).JSON(apitypes.NewErrorResponse(apperrors.NoActiveSession().Message(language)))
 	}
-	if !sess.IsSuper {
+	if !sess.IsSuper || !tables.SuperInAllCompanies(ftables.DBSource(h.db, "", h.dbType)) {
 		return h.fail(c, fiber.StatusForbidden, "ERR_CODE_COVERAGE_SUPER_ONLY")
 	}
 	return c.Next()

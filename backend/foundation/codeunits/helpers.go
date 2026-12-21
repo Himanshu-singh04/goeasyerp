@@ -1,6 +1,7 @@
 package codeunits
 
 import (
+	"strings"
 	"sync"
 	"time"
 
@@ -150,6 +151,10 @@ func CanReadInCompany(db database.Executor, dbType database.DBType, company, tab
 	access := CurrentAccess()
 	if access == nil {
 		return trusted.WithoutUser()
+	}
+	// an API token or an AI agent works in its own company only
+	if access.OneCompany && !strings.EqualFold(company, access.Company) {
+		return false
 	}
 	hasRoles, isSuper, perms := session.LoadPermissions(db, dbType, CurrentUserID(), company)
 	if !hasRoles {

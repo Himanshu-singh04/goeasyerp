@@ -40,6 +40,7 @@ type APITokenUser struct {
 	Menu     string
 	Active   bool
 	AIAgent  bool // an AI agent's user works through the agent engine only
+	Super    bool // SUPER in some company (or all): such a user gets no token, and an existing token stops
 }
 
 // APITokenGuard counts failed token attempts per client address (the login guard)
@@ -103,9 +104,20 @@ func (t *APITokens) touch(tokenID string, now time.Time) {
 	t.Used(tokenID, now)
 }
 
-// apiTokenRefused answers 401 and records why (never the secret)
+// apiTokenRefused answers 401 and records why (never the secret). While the address is locked
+// it answers 429: the lock refuses what fails, never a correct token — the secret is too long to
+// guess, and a lock that refused correct tokens would let anybody behind the same address stop
+// every integration there.
 func apiTokenRefused(c *fiber.Ctx, tokens *APITokens, reason, tokenID, userID, company string) error {
 	address := ClientKey(c)
+	if tokens.Guard != nil && tokens.Guard.Locked(address) {
+		securitylog.Record(securitylog.Event{Kind: securitylog.TokenRefused, UserID: userID, Address: c.IP(),
+			Company: company, Details: "reason: address locked"})
+		return c.Status(fiber.StatusTooManyRequests).JSON(fiber.Map{
+			"success": false,
+			"error":   apperrors.TooManyRequests().Message(apiTokenLanguage(c)),
+		})
+	}
 	if tokens.Guard != nil {
 		tokens.Guard.Failed(address)
 	}
@@ -135,13 +147,6 @@ func apiTokenLanguage(c *fiber.Ctx) string {
 func authenticateAPIToken(c *fiber.Ctx, token string, config JWTConfig, db *sql.DB, dbType database.DBType,
 	cache *SessionCache, permLoader PermissionLoader, access CompanyAccess, tokens *APITokens) error {
 	address := ClientKey(c)
-	if tokens.Guard != nil && tokens.Guard.Locked(address) {
-		securitylog.Record(securitylog.Event{Kind: securitylog.TokenRefused, Address: c.IP(), Details: "reason: address locked"})
-		return c.Status(fiber.StatusTooManyRequests).JSON(fiber.Map{
-			"success": false,
-			"error":   apperrors.TooManyRequests().Message(apiTokenLanguage(c)),
-		})
-	}
 	tokenID, secret, ok := apitoken.Parse(token)
 	if !ok {
 		return apiTokenRefused(c, tokens, "malformed", "", "", "")
@@ -172,6 +177,11 @@ func authenticateAPIToken(c *fiber.Ctx, token string, config JWTConfig, db *sql.
 	if user.AIAgent {
 		return apiTokenRefused(c, tokens, "AI agent user", tokenID, row.UserID, row.Company)
 	}
+	// a token is for an integration, never for administration: routine 910 makes no token for a
+	// user who is SUPER in any company, and a token stops working when its user becomes one
+	if user.Super {
+		return apiTokenRefused(c, tokens, "super user", tokenID, row.UserID, row.Company)
+	}
 	company := row.Company
 	if !companyExists(db, company) || access != nil && !access(user.UserID, company) {
 		return apiTokenRefused(c, tokens, "no company access", tokenID, row.UserID, row.Company)
@@ -200,14 +210,14 @@ func authenticateAPIToken(c *fiber.Ctx, token string, config JWTConfig, db *sql.
 		sess = session.NewSession(database.WrapConnection(db, dbType), company, nil)
 		sess.SetUser(user.UserID, user.Name, user.Language, menu)
 		sess.SetLoginTime(now)
+		sess.OneCompany = true
 		if permLoader != nil {
 			hasRoles, isSuper, perms := permLoader(db, dbType, user.UserID, company)
 			sess.SetPermissions(hasRoles, isSuper, perms)
 		}
 		cache.set(key, sess, config.TokenExpiry, check)
 	}
-	// a token is for an integration, never for administration: a user who became SUPER in the
-	// token's company is refused (routine 910 makes no token for a SUPER user)
+	// the same rule for the permissions read (SUPER for all companies, or a cached session)
 	if sess.IsSuper {
 		return apiTokenRefused(c, tokens, "super user", tokenID, row.UserID, row.Company)
 	}

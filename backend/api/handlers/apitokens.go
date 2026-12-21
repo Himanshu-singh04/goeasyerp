@@ -7,6 +7,7 @@ import (
 
 	"github.com/hansjlachmann/goeasyerp/backend/api/middleware"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/database"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/session"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
 	gtables "github.com/hansjlachmann/goeasyerp/backend/generated/tables"
 )
@@ -36,6 +37,10 @@ func NewAPITokens(db *sql.DB, dbType database.DBType) *middleware.APITokens {
 			if !user.Get(types.NewCode(userID)) {
 				return middleware.APITokenUser{}, false
 			}
+			var member gtables.UserMember
+			member.InitWithDBType(db, "", dbType)
+			member.SetRange("user_id", user.User_id)
+			member.SetRange("role_id", types.NewCode(session.SuperRole))
 			return middleware.APITokenUser{
 				UserID:   user.User_id.String(),
 				Name:     user.User_name.String(),
@@ -43,6 +48,7 @@ func NewAPITokens(db *sql.DB, dbType database.DBType) *middleware.APITokens {
 				Menu:     user.Menu.String(),
 				Active:   user.Active,
 				AIAgent:  user.Kind == gtables.User_Kind.AIAgent,
+				Super:    member.FindFirst(),
 			}, true
 		},
 		// one UPDATE of the field (not Modify: no triggers, no change log, no other fields)

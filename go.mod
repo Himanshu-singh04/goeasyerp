@@ -6,7 +6,7 @@ toolchain go1.26.12
 
 require (
 	github.com/anthropics/anthropic-sdk-go/v2 v2.24.0
-	github.com/emersion/go-imap/v2 v2.0.0-beta.9
+	github.com/emersion/go-imap/v2 v2.0.0-beta.10
 	github.com/getkin/kin-openapi v0.154.0
 	github.com/go-pdf/fpdf v0.9.0
 	github.com/gofiber/fiber/v2 v2.52.16

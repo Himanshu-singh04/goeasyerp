@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.1.249](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.248...v0.1.249) (2026-12-23)
+
+
+### Bug Fixes
+
+* AI keys and mailbox passwords stay with their host ([3dadd72](https://github.com/hansjlachmann/goeasyerp/commit/3dadd72f360927896a4acb52e039671fccdf0721))
+* incoming e-mails no longer halt or overload an AI agent ([4154578](https://github.com/hansjlachmann/goeasyerp/commit/415457843f92a4d8124bc921667916e27e68a00e))
+* security events hold up under floods and record more refusals ([edf8a1c](https://github.com/hansjlachmann/goeasyerp/commit/edf8a1c08987ac4b6539000046e4a7f18c0c675f))
+
 ## [0.1.248](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.247...v0.1.248) (2026-12-21)
 
 

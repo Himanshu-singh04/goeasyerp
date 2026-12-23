@@ -3,6 +3,7 @@ package mail
 import (
 	netmail "net/mail"
 	"strings"
+	"unicode/utf8"
 )
 
 // AddressListError is the first item of an address list that is not a valid e-mail
@@ -39,9 +40,12 @@ func ParseAddressList(list string) ([]string, error) {
 	items := SplitAddressList(list)
 	seen := make(map[string]bool, len(items))
 	for _, item := range items {
+		if len(item) > MaxAddressItemLength {
+			return nil, &AddressListError{Address: shortened(item)}
+		}
 		addr, err := netmail.ParseAddress(item)
 		if err != nil {
-			return nil, &AddressListError{Address: item}
+			return nil, &AddressListError{Address: shortened(item)}
 		}
 		key := strings.ToLower(addr.Address)
 		if seen[key] {
@@ -50,6 +54,22 @@ func ParseAddressList(list string) ([]string, error) {
 		seen[key] = true
 	}
 	return items, nil
+}
+
+// MaxAddressItemLength: the longest item of an address list, display name included (an address
+// itself is at most 254 characters)
+const MaxAddressItemLength = 320
+
+// shortened: an item as an error names it, at most 80 characters
+func shortened(item string) string {
+	if len(item) <= 80 {
+		return item
+	}
+	cut := 77
+	for cut > 0 && !utf8.RuneStart(item[cut]) {
+		cut--
+	}
+	return item[:cut] + "..."
 }
 
 // JoinAddressList writes address list items in their stored form: "a; b".

@@ -50,6 +50,13 @@ type errBatchStop struct{ reason string }
 
 func (e errBatchStop) Error() string { return e.reason }
 
+// errRunNotStored: the run row of an e-mail could not be written (insertRun) — nothing of the
+// e-mail was worked on
+type errRunNotStored struct{ err error }
+
+func (e errRunNotStored) Error() string { return e.err.Error() }
+func (e errRunNotStored) Unwrap() error { return e.err }
+
 // batchLocks: the agents with a batch running in this server
 var batchLocks sync.Map
 
@@ -97,7 +104,13 @@ func (e *Engine) Batch(agent *gtables.AIAgent) (tables.AIAgentBatchResult, error
 			stopErr = apperrors.AIAgentNotActive(agentID)
 			break
 		}
+		counted := result
 		folder, err := e.handleEmail(agent, mailbox, message, batchNo, &result)
+		var notStored errRunNotStored
+		if errors.As(err, &notStored) {
+			result = counted
+			folder, err = e.runNotStored(agent, message, batchNo, notStored, &result)
+		}
 		var stop errBatchStop
 		if errors.As(err, &stop) {
 			result.Left = max(0, mailbox.Count()-i)
@@ -149,14 +162,6 @@ func (e *Engine) handleEmail(agent *gtables.AIAgent, mailbox *mail.Mailbox, mess
 		return folderFailed, e.closedRun(agent, input, gtables.AIAgentRun_Status.Failed, "the e-mail cannot be read: "+err.Error())
 	}
 	input.BatchNo = batchNo
-	folder, handled, err := e.seenBefore(agent, input.MessageID)
-	if err != nil {
-		return "", err
-	}
-	if handled {
-		result.Moved++
-		return folder, nil
-	}
 	if !tables.AIAgentSenderAllowed(agent, input.From) {
 		result.Skipped++
 		return folderSkipped, e.closedRun(agent, input, gtables.AIAgentRun_Status.Skipped, "the sender is not one of the agent's allowed senders")
@@ -165,6 +170,14 @@ func (e *Engine) handleEmail(agent *gtables.AIAgent, mailbox *mail.Mailbox, mess
 	if !verified {
 		result.Skipped++
 		return folderSkipped, e.closedRun(agent, input, gtables.AIAgentRun_Status.Skipped, reason)
+	}
+	folder, handled, err := e.seenBefore(agent, input.MessageID)
+	if err != nil {
+		return "", err
+	}
+	if handled {
+		result.Moved++
+		return folder, nil
 	}
 	outcome, err := e.process(agent, input)
 	if err != nil {
@@ -198,7 +211,9 @@ func countOutcome(status gtables.AIAgentRunStatus, result *tables.AIAgentBatchRe
 	return folderNeedsReview
 }
 
-// seenBefore: what earlier runs of the agent did with this e-mail. None: work on it. Running:
+// seenBefore: what earlier runs of the agent did with this e-mail (an allowed, verified sender's:
+// Skipped runs do not count — any sender chooses its Message-ID, and a refused sender's run must
+// not make a genuine e-mail with the same ID be skipped). None: work on it. Running:
 // the server stopped during that run — it becomes Needs Review and the e-mail goes there. A run
 // that failed because the provider was busy, once: work on it again. Otherwise the e-mail was
 // worked on and only its move failed: moved to its run's folder.
@@ -206,7 +221,8 @@ func (e *Engine) seenBefore(agent *gtables.AIAgent, messageID string) (string, b
 	aiAgentRun := gtables.NewAIAgentRun(e.companySource(e.db, agent))
 	aiAgentRun.SetCurrentKey("agent_user_id", "message_id")
 	aiAgentRun.SetRange("agent_user_id", agent.User_id)
-	aiAgentRun.SetRange("message_id", types.Text(system.CopyStr(messageID, 1, 250)))
+	aiAgentRun.SetRange("message_id", types.Text(system.CopyStr(cleanLine(messageID), 1, 250)))
+	aiAgentRun.SetFilter("status", system.StrSubstNo("<>%1", int(gtables.AIAgentRun_Status.Skipped)))
 	runs := aiAgentRun.Count()
 	if !aiAgentRun.FindLast() {
 		return "", false, nil
@@ -229,14 +245,16 @@ func (e *Engine) seenBefore(agent *gtables.AIAgent, messageID string) (string, b
 		return folderFailed, true, nil
 	case gtables.AIAgentRun_Status.Done:
 		return folderProcessed, true, nil
-	case gtables.AIAgentRun_Status.Skipped:
-		return folderSkipped, true, nil
 	}
 	return folderNeedsReview, true, nil
 }
 
-// closedRun writes a run that ends at once, without the model (skipped, unreadable)
+// closedRun writes a run that ends at once, without the model (skipped, unreadable). The e-mail
+// itself is not kept with it: the mailbox's folder has it, and a sender who is refused must not
+// fill the database.
 func (e *Engine) closedRun(agent *gtables.AIAgent, input Input, status gtables.AIAgentRunStatus, reason string) error {
+	input.Raw = nil
+	input.RawName = ""
 	entryNo, err := e.insertRun(agent, input, agent.Model.String())
 	if err != nil {
 		return err
@@ -271,17 +289,31 @@ func (e *Engine) agentStillActive(agent *gtables.AIAgent) bool {
 	return current.Get(agent.User_id) && current.Active
 }
 
-// nextBatchNo: the number of the agent's next batch (its runs carry it)
+// nextBatchNo: the number of the agent's next batch (its runs carry it): one row, the agent's
+// run with the highest batch number
 func (e *Engine) nextBatchNo(agent *gtables.AIAgent) int {
 	aiAgentRun := gtables.NewAIAgentRun(e.companySource(e.db, agent))
+	aiAgentRun.SetCurrentKey("agent_user_id", "batch_no")
 	aiAgentRun.SetRange("agent_user_id", agent.User_id)
-	last := 0
-	for found := aiAgentRun.FindSet(); found; found = aiAgentRun.Next() {
-		if aiAgentRun.Batch_no > last {
-			last = aiAgentRun.Batch_no
-		}
+	if !aiAgentRun.FindLast() {
+		return 1
 	}
-	return last + 1
+	return aiAgentRun.Batch_no + 1
+}
+
+// runNotStored: the run row of an e-mail could not be written (a value the database refuses):
+// a short run without the e-mail's values says so, and the e-mail goes to Failed, so the batch
+// goes on and the next one does not stop on it again. When that row cannot be written either,
+// the database is the problem and the batch stops.
+func (e *Engine) runNotStored(agent *gtables.AIAgent, message mail.MailboxMessage, batchNo int, notStored errRunNotStored, result *tables.AIAgentBatchResult) (string, error) {
+	input := Input{Source: gtables.AIAgentRun_Source.Mailbox, BatchNo: batchNo,
+		MessageID: fmt.Sprintf("uid-%d-size-%d", message.UID, message.Size), Subject: "(not stored)"}
+	err := e.closedRun(agent, input, gtables.AIAgentRun_Status.Failed, "the e-mail could not be stored: "+cleanLine(notStored.Error()))
+	if err != nil {
+		return "", notStored.err
+	}
+	result.Failed++
+	return folderFailed, nil
 }
 
 // writeBatchResult keeps the batch's time and result on the agent (the engine's write: no

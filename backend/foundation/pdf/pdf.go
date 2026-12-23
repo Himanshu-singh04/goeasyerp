@@ -122,7 +122,7 @@ func New(size string, landscape bool, margins Margins) (*Document, error) {
 }
 
 // SetTitle sets the document's title (shown by PDF viewers)
-func (d *Document) SetTitle(title string) { d.f.SetTitle(title, true) }
+func (d *Document) SetTitle(title string) { d.f.SetTitle(basicPlane(title), true) }
 
 // AddPage starts a new page
 func (d *Document) AddPage() { d.f.AddPage() }
@@ -151,15 +151,32 @@ func (d *Document) setStyle(style Style) {
 	d.f.SetFont(family, fontStyle, style.size())
 }
 
+// basicPlane replaces the characters above U+FFFF (emoji and other symbols) with U+FFFD: the
+// fonts' width tables end at U+FFFF, and the PDF library does not check it
+func basicPlane(text string) string {
+	for _, r := range text {
+		if r > 0xFFFF {
+			return strings.Map(func(r rune) rune {
+				if r > 0xFFFF {
+					return '\uFFFD'
+				}
+				return r
+			}, text)
+		}
+	}
+	return text
+}
+
 // StringWidth is the width of a text in the style, in millimetres
 func (d *Document) StringWidth(text string, style Style) float64 {
 	d.setStyle(style)
-	return d.f.GetStringWidth(text)
+	return d.f.GetStringWidth(basicPlane(text))
 }
 
 // SplitText breaks a text into lines that fit the width (at spaces; a word longer than the
 // width is broken)
 func (d *Document) SplitText(text string, width float64, style Style) []string {
+	text = basicPlane(text)
 	if width <= 0 || text == "" {
 		return []string{text}
 	}
@@ -186,6 +203,7 @@ func (d *Document) Text(x, y, width float64, text string, style Style) {
 	if text == "" {
 		return
 	}
+	text = basicPlane(text)
 	d.setStyle(style)
 	full := ""
 	if width > 0 && d.f.GetStringWidth(text) > width+0.01 {

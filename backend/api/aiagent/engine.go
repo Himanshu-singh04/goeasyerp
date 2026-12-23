@@ -200,9 +200,9 @@ func (e *Engine) insertRun(agent *gtables.AIAgent, input Input, model string) (i
 	aiAgentRun.Started_at = types.Now()
 	aiAgentRun.Status = gtables.AIAgentRun_Status.Running
 	aiAgentRun.Source = input.Source
-	aiAgentRun.Message_id = types.Text(system.CopyStr(input.MessageID, 1, 250))
-	aiAgentRun.From_address = types.Text(system.CopyStr(input.From, 1, 250))
-	aiAgentRun.Subject = types.Text(system.CopyStr(input.Subject, 1, 250))
+	aiAgentRun.Message_id = types.Text(system.CopyStr(cleanLine(input.MessageID), 1, 250))
+	aiAgentRun.From_address = types.Text(system.CopyStr(cleanLine(input.From), 1, 250))
+	aiAgentRun.Subject = types.Text(system.CopyStr(cleanLine(input.Subject), 1, 250))
 	if !input.Date.IsZero() {
 		aiAgentRun.Received_at = types.NewDateTimeFromTime(input.Date)
 	}
@@ -210,15 +210,15 @@ func (e *Engine) insertRun(agent *gtables.AIAgent, input Input, model string) (i
 	aiAgentRun.Dry_run = input.DryRun || agent.Dry_run
 	aiAgentRun.Batch_no = input.BatchNo
 	aiAgentRun.Source_file = input.Raw
-	aiAgentRun.Source_file_name = types.Text(system.CopyStr(input.RawName, 1, 250))
+	aiAgentRun.Source_file_name = types.Text(system.CopyStr(cleanLine(input.RawName), 1, 250))
 	err = aiAgentRun.InsertOrError(true)
 	if err != nil {
 		_ = ftables.Rollback(tx)
-		return 0, err
+		return 0, errRunNotStored{err: err}
 	}
 	err = ftables.Commit(tx)
 	if err != nil {
-		return 0, err
+		return 0, errRunNotStored{err: err}
 	}
 	return aiAgentRun.Entry_no, nil
 }

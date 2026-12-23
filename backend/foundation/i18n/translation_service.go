@@ -336,12 +336,31 @@ func (s *TranslationService) Message(key, language string) string {
 // MessageWithParams returns a message translation with parameter substitution
 // Replaces %1, %2, etc. with provided params
 func (s *TranslationService) MessageWithParams(key, language string, params ...string) string {
-	msg := s.Message(key, language)
-	for i, param := range params {
-		placeholder := fmt.Sprintf("%%%d", i+1)
-		msg = strings.ReplaceAll(msg, placeholder, param)
+	return SubstituteParams(s.Message(key, language), params...)
+}
+
+// SubstituteParams replaces the placeholders %1 … %9 of a template with params in one pass over
+// the template: a placeholder inside an inserted value is never replaced again (a value with
+// "%2" in it stays as it is), so the result is at most the template plus the values. A
+// placeholder without a value stays as written.
+func SubstituteParams(template string, params ...string) string {
+	if !strings.Contains(template, "%") {
+		return template
 	}
-	return msg
+	var b strings.Builder
+	for i := 0; i < len(template); i++ {
+		c := template[i]
+		if c == '%' && i+1 < len(template) && template[i+1] >= '1' && template[i+1] <= '9' {
+			n := int(template[i+1] - '0')
+			if n <= len(params) {
+				b.WriteString(params[n-1])
+				i++
+				continue
+			}
+		}
+		b.WriteByte(c)
+	}
+	return b.String()
 }
 
 // GetSupportedLanguages returns list of available languages

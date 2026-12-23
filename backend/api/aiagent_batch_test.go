@@ -98,7 +98,7 @@ func TestAIAgentBatch(t *testing.T) {
 	reasons := ""
 	for found := aiAgentRun.FindSet(); found; found = aiAgentRun.Next() {
 		reasons += aiAgentRun.Summary.String() + "|"
-		if aiAgentRun.Batch_no != 1 || len(aiAgentRun.Source_file) == 0 {
+		if aiAgentRun.Batch_no != 1 || len(aiAgentRun.Source_file) != 0 {
 			t.Errorf("skipped run: batch %d, %d bytes kept", aiAgentRun.Batch_no, len(aiAgentRun.Source_file))
 		}
 	}

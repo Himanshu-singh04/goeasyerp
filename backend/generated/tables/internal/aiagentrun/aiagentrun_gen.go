@@ -778,6 +778,12 @@ func (t *AIAgentRun) SyncKeys(db database.Executor, company string, dbType datab
 	}
 	// Index "company$Table$key"; a global table's indexes are shared by all companies:
 	// "Table$key" (a company prefix created a copy of every index per company)
+	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (agent_user_id, batch_no)`,
+		tables.CompanyTable(company, "AI_Agent_Run")+"$Batch", tableName)); err != nil {
+		return fmt.Errorf("failed to create index Batch: %w", err)
+	}
+	// Index "company$Table$key"; a global table's indexes are shared by all companies:
+	// "Table$key" (a company prefix created a copy of every index per company)
 	if _, err := db.Exec(fmt.Sprintf(`CREATE INDEX IF NOT EXISTS "%s" ON "%s" (started_at)`,
 		tables.CompanyTable(company, "AI_Agent_Run")+"$Started", tableName)); err != nil {
 		return fmt.Errorf("failed to create index Started: %w", err)

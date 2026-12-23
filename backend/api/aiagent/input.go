@@ -21,18 +21,18 @@ func EmailInput(raw []byte, name string) (Input, error) {
 	}
 	input := Input{
 		Source:    gtables.AIAgentRun_Source.Mailbox,
-		MessageID: parsed.MessageID,
-		From:      parsed.From,
-		To:        parsed.To,
-		Subject:   parsed.Subject,
+		MessageID: cleanLine(parsed.MessageID),
+		From:      cleanLine(parsed.From),
+		To:        cleanLine(parsed.To),
+		Subject:   cleanLine(parsed.Subject),
 		Date:      parsed.Date,
-		Text:      parsed.Text,
+		Text:      cleanText(parsed.Text),
 		Raw:       raw,
-		RawName:   name,
+		RawName:   cleanLine(name),
 	}
 	for _, attachment := range parsed.Attachments {
 		input.Attachments = append(input.Attachments, Attachment{
-			Name:      attachment.Name,
+			Name:      cleanLine(attachment.Name),
 			MediaType: blobfile.Detect(attachment.Data),
 			Data:      attachment.Data,
 		})
@@ -44,6 +44,31 @@ func EmailInput(raw []byte, name string) (Input, error) {
 		input.RawName = emailFileName(input.Subject)
 	}
 	return input, nil
+}
+
+// cleanLine: a header value of an e-mail as it may be stored — valid UTF-8, control characters
+// (NUL, line breaks, escapes) as spaces; the sender chooses these values, and the database
+// refuses some of them (PostgreSQL: NUL, invalid UTF-8)
+func cleanLine(text string) string {
+	text = strings.ToValidUTF8(text, "\uFFFD")
+	return strings.Map(func(r rune) rune {
+		if r < ' ' || r == 0x7f {
+			return ' '
+		}
+		return r
+	}, text)
+}
+
+// cleanText: an e-mail's text as it may be stored — valid UTF-8, without the control characters
+// other than tab and line breaks
+func cleanText(text string) string {
+	text = strings.ToValidUTF8(text, "\uFFFD")
+	return strings.Map(func(r rune) rune {
+		if (r < ' ' && r != '\t' && r != '\n' && r != '\r') || r == 0x7f {
+			return -1
+		}
+		return r
+	}, text)
 }
 
 // fallbackMessageID: an ID for an e-mail without Message-ID (From, Date, Subject and size)

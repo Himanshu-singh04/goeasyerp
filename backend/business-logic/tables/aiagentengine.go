@@ -111,14 +111,14 @@ func AIAgentCostToday(agent *gtables.AIAgent) types.Decimal {
 		return total
 	}
 	now := time.Now()
-	startOfDay := types.NewDateTimeFromTime(time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location()))
+	dayStart := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
 	aiAgentRun := aiAgentRuns(agent)
-	for found := aiAgentRun.FindSet(); found; found = aiAgentRun.Next() {
-		if !aiAgentRun.Started_at.Before(startOfDay) {
-			total = total.Add(aiAgentRun.Cost)
-		}
+	aiAgentRun.SetRange("started_at", types.NewDateTimeFromTime(dayStart), types.NewDateTimeFromTime(dayStart.AddDate(0, 0, 2)))
+	err := aiAgentRun.CalcSums("cost")
+	if err != nil {
+		return total
 	}
-	return total
+	return aiAgentRun.Cost
 }
 
 // AIAgentRunsToReview: the agent's runs that wait for a person (Needs Review)

@@ -294,12 +294,8 @@ func (e *AppError) Message(language string) string {
 		params = append(params, (raised(&AppError{Table: e.Table, Field: e.Field, Value: v})).formatValue(language))
 	}
 
-	// Replace placeholders %1, %2, %3, etc. with params
-	result := template
-	for i, param := range params {
-		placeholder := "%" + string(rune('1'+i))
-		result = strings.ReplaceAll(result, placeholder, param)
-	}
+	// Replace placeholders %1, %2, %3, etc. with params, in one pass
+	result := i18n.SubstituteParams(template, params...)
 
 	return result
 }

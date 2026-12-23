@@ -206,5 +206,7 @@ table:
       fields: [agent_user_id, status]
     - name: Message
       fields: [agent_user_id, message_id]
+    - name: Batch
+      fields: [agent_user_id, batch_no]
     - name: Started
       fields: [started_at]

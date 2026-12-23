@@ -3,6 +3,7 @@ package mail
 import (
 	"errors"
 	"net"
+	"strings"
 	"testing"
 	"time"
 )
@@ -107,5 +108,19 @@ func TestDialRefusesLoopback(t *testing.T) {
 	mailer := NewSMTPMailer(Config{Enabled: true, Host: "127.0.0.1", Port: port, From: "jobs@example.com"})
 	if err := mailer.Send([]string{"ops@example.com"}, "s", "b"); !errors.As(err, &refused) {
 		t.Errorf("sending to 127.0.0.1: %v", err)
+	}
+}
+
+// An address item longer than MaxAddressItemLength is refused, and the error names it shortened
+func TestAddressItemLength(t *testing.T) {
+	long := strings.Repeat("%2", 25000) + " <a@example.com>"
+	_, err := ParseAddressList("b@example.com; " + long)
+	var listErr *AddressListError
+	if !errors.As(err, &listErr) || len(listErr.Address) > 80 {
+		t.Fatalf("err %v", err)
+	}
+	ok := strings.Repeat("n", MaxAddressItemLength-16) + " <a@example.com>"
+	if _, err := ParseAddressList(ok); err != nil {
+		t.Errorf("an item of %d characters: %v", len(ok), err)
 	}
 }

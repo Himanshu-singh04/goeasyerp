@@ -150,8 +150,8 @@ the conversation and the e-mail of runs older than that many days. The run rows 
 | --- | --- |
 | Done | the agent did everything its skill describes and was sure |
 | Needs Review | the agent was unsure, or something was refused — read the **Points to Review** |
-| Failed | an error stopped the run (the **Error** column) |
-| Skipped | not sent to the model: sender not allowed or not verified, or the e-mail too large |
+| Failed | an error stopped the run (the **Error** column). An e-mail that cannot be read or stored is a Failed run too; the e-mail is in `GoEasyERP/Failed`, and the batch goes on with the next one |
+| Skipped | not sent to the model: sender not allowed or not verified, or the e-mail too large. The e-mail itself is not kept in the run — it is in the mailbox's `GoEasyERP/Skipped` folder |
 | Reviewed | a person checked it |
 
 - **Show Document** (Shift+F7) opens the first document the agent made. The e-mail and its PDFs

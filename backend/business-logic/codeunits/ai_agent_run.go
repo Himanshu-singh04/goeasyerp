@@ -170,15 +170,17 @@ func (c *AIAgentRunCleanup) Run(record interface{}) (fcodeunits.Result, error) {
 	return fcodeunits.Message(i18n.GetInstance().MessageWithParams("AI_CLEANUP_DONE", lang, strconv.Itoa(cleared), strconv.Itoa(days))), nil
 }
 
-// clear: the runs that ended before the time lose their conversation and e-mail, in one
-// transaction (the engine's write: no triggers)
+// aiRunCleanupPage: how many runs one transaction of the cleanup clears
+const aiRunCleanupPage = 100
+
+// clear: the runs that ended before the time lose their conversation and e-mail (the engine's
+// write: no triggers). The runs are read one at a time outside a transaction (a record in a
+// transaction keeps all it read in memory, and each run may hold an e-mail of 25 MB), filtered
+// on Finished At by the database; they are cleared in transactions of aiRunCleanupPage runs.
 func (c *AIAgentRunCleanup) clear(before time.Time) (int, error) {
-	tx, err := ftables.BeginTransaction(c.db)
-	if err != nil {
-		return 0, err
-	}
-	aiAgentRun := gtables.NewAIAgentRun(ftables.DBSource(tx, c.company, c.dbType))
+	aiAgentRun := gtables.NewAIAgentRun(ftables.DBSource(c.db, c.company, c.dbType))
 	limit := types.NewDateTimeFromTime(before)
+	aiAgentRun.SetRange("finished_at", types.NewDateTimeFromTime(time.Unix(0, 0)), limit)
 	var entryNos []int
 	for found := aiAgentRun.FindSet(); found; found = aiAgentRun.Next() {
 		ended := aiAgentRun.Finished_at
@@ -190,24 +192,39 @@ func (c *AIAgentRunCleanup) clear(before time.Time) (int, error) {
 		}
 		entryNos = append(entryNos, aiAgentRun.Entry_no)
 	}
+	cleared := 0
+	for len(entryNos) > 0 {
+		page := entryNos[:min(aiRunCleanupPage, len(entryNos))]
+		entryNos = entryNos[len(page):]
+		err := c.clearPage(page)
+		if err != nil {
+			return cleared, err
+		}
+		cleared += len(page)
+	}
+	return cleared, nil
+}
+
+// clearPage clears the conversation and e-mail of the runs, in one transaction
+func (c *AIAgentRunCleanup) clearPage(entryNos []int) error {
+	tx, err := ftables.BeginTransaction(c.db)
+	if err != nil {
+		return err
+	}
 	for _, entryNo := range entryNos {
 		aiAgentRun := gtables.NewAIAgentRun(ftables.DBSource(tx, c.company, c.dbType))
 		err = aiAgentRun.GetOrError(entryNo)
 		if err != nil {
 			_ = ftables.Rollback(tx)
-			return 0, err
+			return err
 		}
 		aiAgentRun.Conversation = nil
 		aiAgentRun.Source_file = nil
 		err = aiAgentRun.ModifyOrError(false)
 		if err != nil {
 			_ = ftables.Rollback(tx)
-			return 0, err
+			return err
 		}
 	}
-	err = ftables.Commit(tx)
-	if err != nil {
-		return 0, err
-	}
-	return len(entryNos), nil
+	return ftables.Commit(tx)
 }

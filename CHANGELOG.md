@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.250](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.249...v0.1.250) (2026-12-23)
+
+
+### Bug Fixes
+
+* ledger entries stay closed to apps' deferred writes ([9c7bed8](https://github.com/hansjlachmann/goeasyerp/commit/9c7bed81b7b6ef912938ed5b2395f1ac6a80afa9))
+
 ## [0.1.249](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.248...v0.1.249) (2026-12-23)
 
 

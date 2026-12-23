@@ -413,9 +413,12 @@ restart the backend reads these addresses from the security events). Changing th
 logged in has limits of its own, which failed logins do not touch. The backend takes the client's
 address from `X-Forwarded-For` only on connections from a trusted proxy — `TRUSTED_PROXIES` in
 prod.env (addresses or CIDR ranges; empty: loopback and the private ranges, where the compose
-file's nginx runs). nginx overwrites the header with the address it sees, so a client cannot send
-its own. A proxy on another machine with a public address must be listed in `TRUSTED_PROXIES`, and
-must overwrite the header too.
+file's nginx runs). nginx overwrites the header with the address it sees in every location that
+reaches the backend (`/api` and exactly `/health`), so a client cannot send its own; nginx passes a
+client's header on unchanged in a location that does not set it, so an nginx.conf of your own needs
+`proxy_set_header X-Forwarded-For $remote_addr;` in each such location (an nginx.conf from before
+0.1.249 did not set it for `/health` and `/ws`: take the new one). A proxy on another machine with a
+public address must be listed in `TRUSTED_PROXIES`, and must overwrite the header too.
 
 The frontend's own `/api` pass-through (used when a proxy sends everything to the frontend, e.g. a
 Kubernetes ingress) drops the client's `X-Forwarded-For` and sends the address it sees itself. When

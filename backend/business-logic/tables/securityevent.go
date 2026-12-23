@@ -57,6 +57,7 @@ func insertSecurityEvents(tx database.Executor, dbType database.DBType, events [
 		record.Address = types.Text(e.Address)
 		record.Company = types.Text(e.Company)
 		record.Details = types.Text(e.Details)
+		record.No_of_events = max(1, e.Count)
 		records = append(records, record)
 	}
 	return trusted.Run(func() error { return securityEvent.InsertAll(records, false) })

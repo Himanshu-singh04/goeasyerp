@@ -220,7 +220,7 @@ func (h *TablesHandler) ExportRecords(c *fiber.Ctx) error {
 
 	securitylog.Record(securitylog.Event{
 		Kind: securitylog.DataExported, UserID: sess.GetUserID(), Address: c.IP(), Company: company,
-		Details: exportDetails(c, tableName, pageID, req.Format, rows),
+		Details: exportDetails(c, tableName, pageID, req.Format, rows, req.All, keys),
 	})
 
 	size, err := file.Seek(0, io.SeekCurrent)
@@ -612,17 +612,41 @@ func exportContentType(format string) string {
 	return "text/csv; charset=utf-8"
 }
 
-// exportDetails describes an export for the security log: table, page, format, rows and the
-// list's query (cut to 1000 characters)
-func exportDetails(c *fiber.Ctx, tableName string, pageID int, format string, rows int) string {
-	details := fmt.Sprintf("table=%s page=%d format=%s rows=%d", tableName, pageID, format, rows)
+// exportDetails describes an export for the security log (Details holds 250 characters): what
+// is always there first — table, page, format, rows and the mode —, then what was exported: the
+// first keys of a selection, or the query parameters the list applied, each quoted and cut to
+// its own length (a cut part ends in "…"), so no part can push another out or pose as one
+func exportDetails(c *fiber.Ctx, tableName string, pageID int, format string, rows int, all bool, keys []string) string {
+	mode := "keys"
+	if all {
+		mode = "query"
+	}
+	details := fmt.Sprintf("table=%s page=%d format=%s rows=%d mode=%s", tableName, pageID, format, rows, mode)
+	if !all {
+		shown := keys[:min(len(keys), 5)]
+		quoted := make([]string, len(shown))
+		for i, key := range shown {
+			quoted[i] = strconv.Quote(cutText(key, 30))
+		}
+		details += " keys=" + strings.Join(quoted, ",")
+		if len(keys) > len(shown) {
+			details += fmt.Sprintf("+%d", len(keys)-len(shown))
+		}
+		return details
+	}
 	for _, p := range []string{"filters", "fixed_filters", "flow_filters", "search"} {
-		if v := c.Query(p, ""); v != "" {
-			details += " " + p + "=" + v
+		v := c.Query(p, "")
+		if v != "" {
+			details += " " + p + "=" + strconv.Quote(cutText(v, 40))
 		}
 	}
-	if utf8.RuneCountInString(details) > 1000 {
-		details = string([]rune(details)[:1000])
-	}
 	return details
+}
+
+// cutText cuts a text to n characters, marking a cut with "…"
+func cutText(s string, n int) string {
+	if utf8.RuneCountInString(s) <= n {
+		return s
+	}
+	return string([]rune(s)[:n-1]) + "…"
 }

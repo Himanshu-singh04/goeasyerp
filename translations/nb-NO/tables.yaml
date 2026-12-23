@@ -7223,6 +7223,7 @@ tables:
       company: "Selskap"
       details: "Detaljer"
       checked: "Kontrollert"
+      no_of_events: "Antall hendelser"
     options:
       event:
         login: "Pålogging"

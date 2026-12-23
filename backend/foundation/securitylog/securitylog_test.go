@@ -1,6 +1,7 @@
 package securitylog
 
 import (
+	"fmt"
 	"strings"
 	"sync"
 	"testing"
@@ -74,8 +75,9 @@ func TestRecordLimits(t *testing.T) {
 		t.Errorf("not cut to size: %d/%d characters, time %v", len([]rune(e.UserID)), len([]rune(e.Details)), e.Time)
 	}
 
-	for i := 0; i < maxQueued+10; i++ {
-		Record(Event{Kind: AccessRefused, UserID: "u", Address: "a" + strings.Repeat("1", i%60) + string(rune('a'+i%26)) + strings.Repeat("2", i/60%10)})
+	// events of every kind (one kind stops at kindLimit), each from an address of its own
+	for i := 0; i < maxQueued+len(kindNames)*10; i++ {
+		Record(Event{Kind: Kind(i % len(kindNames)), UserID: "u", Address: fmt.Sprintf("198.51.100.%d:%d", i%250, i)})
 	}
 	rec.mu.Lock()
 	queued, dropped := len(rec.queue), rec.dropped

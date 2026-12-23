@@ -20,6 +20,7 @@
 //	OnValidate_Company(rec *gtables.SecurityEvent) error
 //	OnValidate_Details(rec *gtables.SecurityEvent) error
 //	OnValidate_Checked(rec *gtables.SecurityEvent) error
+//	OnValidate_No_of_events(rec *gtables.SecurityEvent) error
 //
 // A protected table: CheckWrite(rec *gtables.SecurityEvent, change tables.ChangeType) error of the
 // base application's logic decides about every write, also without triggers (checkWrite).
@@ -68,14 +69,15 @@ func (o SecurityEventEvent) IsValid() bool {
 // (generated from the table definition). Its business logic — the table and field
 // triggers — is in business-logic/tables, registered with RegisterSecurityEventLogic.
 type SecurityEvent struct {
-	Entry_no    int                `db:"entry_no,pk"`
-	Occurred_at types.DateTime     `db:"occurred_at"`
-	Event       SecurityEventEvent `db:"event"`
-	User_id     types.Code         `db:"user_id"`
-	Address     types.Text         `db:"address"`
-	Company     types.Text         `db:"company"`
-	Details     types.Text         `db:"details"`
-	Checked     bool               `db:"checked"`
+	Entry_no     int                `db:"entry_no,pk"`
+	Occurred_at  types.DateTime     `db:"occurred_at"`
+	Event        SecurityEventEvent `db:"event"`
+	User_id      types.Code         `db:"user_id"`
+	Address      types.Text         `db:"address"`
+	Company      types.Text         `db:"company"`
+	Details      types.Text         `db:"details"`
+	Checked      bool               `db:"checked"`
+	No_of_events int                `db:"no_of_events"`
 
 	// Internal context (set by Init)
 	db      database.Executor
@@ -165,23 +167,25 @@ var SecurityEvent_Event = struct {
 // SecurityEvent_FieldNo holds the field numbers of Security_Event (FieldNo):
 // SecurityEvent_FieldNo.Entry_no is 1
 var SecurityEvent_FieldNo = struct {
-	Entry_no    int
-	Occurred_at int
-	Event       int
-	User_id     int
-	Address     int
-	Company     int
-	Details     int
-	Checked     int
+	Entry_no     int
+	Occurred_at  int
+	Event        int
+	User_id      int
+	Address      int
+	Company      int
+	Details      int
+	Checked      int
+	No_of_events int
 }{
-	Entry_no:    1,
-	Occurred_at: 2,
-	Event:       3,
-	User_id:     4,
-	Address:     5,
-	Company:     6,
-	Details:     7,
-	Checked:     8,
+	Entry_no:     1,
+	Occurred_at:  2,
+	Event:        3,
+	User_id:      4,
+	Address:      5,
+	Company:      6,
+	Details:      7,
+	Checked:      8,
+	No_of_events: 9,
 }
 
 // FieldNo returns the number of a field (FieldNo), 0 for an unknown field
@@ -558,7 +562,8 @@ func GetSecurityEventTableSchema() string {
 		address TEXT(64),
 		company TEXT(100),
 		details TEXT(250),
-		checked INTEGER
+		checked INTEGER,
+		no_of_events INTEGER
 	`
 }
 
@@ -572,7 +577,8 @@ func GetSecurityEventPostgresTableSchema() string {
 		address VARCHAR(64),
 		company VARCHAR(100),
 		details VARCHAR(250),
-		checked BOOLEAN
+		checked BOOLEAN,
+		no_of_events INTEGER
 	`
 }
 
@@ -1625,6 +1631,7 @@ func (t *SecurityEvent) Init() {
 	t.Company = *new(types.Text)
 	t.Details = *new(types.Text)
 	t.Checked = *new(bool)
+	t.No_of_events = *new(int)
 	t.applyDefaults()
 }
 
@@ -1703,6 +1710,8 @@ func (t *SecurityEvent) fieldRef(i int) any {
 		return &t.Details
 	case 7:
 		return &t.Checked
+	case 8:
+		return &t.No_of_events
 	}
 	return nil
 }
@@ -1825,6 +1834,20 @@ var securityEventFields = &tables.TableFields{
 			},
 			Kind:    tables.KindBool,
 			Trigger: "OnValidate_Checked",
+		},
+		{
+			Info: tables.FieldInfo{
+				No:         9,
+				Name:       "no_of_events",
+				Type:       tables.FieldTypeInteger,
+				Length:     0,
+				Required:   false,
+				Editable:   true,
+				PrimaryKey: false,
+				FlowField:  false,
+			},
+			Kind:    tables.KindInt,
+			Trigger: "OnValidate_No_of_events",
 		},
 	},
 }

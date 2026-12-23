@@ -427,18 +427,23 @@ else every user shares the proxy's address.
 an address is locked, log outs, refused companies, every request refused for want of permission
 (403), changes refused because another web site sent them, password changes, the first user and
 wrong setup tokens, app installs and removals, enabling and disabling apps, build requests,
-renamed or deleted companies, and every list exported to Excel or CSV (Data Exported: the table,
-page, format, number of rows and the list's filters) — with the time, the user, the client's
-address and the company.
+new, renamed or deleted companies, and every list exported to Excel or CSV (Data Exported: the
+table, page, format, number of rows, and the first keys of a selection or the list's filters) —
+with the time, the user, the client's address and the company. A refused write to a protected
+table (SUPER-only setup, users, roles) is answered 403 and recorded like a missing permission.
 Administration → Security Events lists them (SUPER users, or a role with read permission on the
 table Security Event). A flood of one kind is cut short: at most five events of a kind per user and
-address a minute, then one event saying how many more there were. Each event is also written to the
-backend's log (`security: …`).
+address a minute (an IPv6 address counts by its /64 network), at most 100 of a kind a minute in
+all, then one event saying how many more there were — its No. of Events column holds that number.
+Each event is also written to the backend's log (`security: …`). `/health` and paths outside
+`/api` are answered before the rate limit and the login, so monitors and scanners neither use up
+an address's requests nor fill the log.
 
 To be told about them, schedule routine 909 Security Event Alerts in the Job Queue (e.g. every
 hour) with a notification e-mail on errors. Each run looks at the events since the last run and
 fails — so the job's e-mail goes out — when it finds a lockout, a wrong setup token, a change sent
-from another site, a user with 20 or more refused requests, or 50 or more failed logins in all. It
+from another site, a user with 20 or more refused requests, or 50 or more failed logins in all
+(an event that stands for several — No. of Events — counts as that many). It
 also deletes events older than a year. The Parameter changes the limits: `REFUSALS=20`,
 `FAILED_LOGINS=50`, `KEEP_DAYS=365` (0: keep every event). Check Events on the page shows the same
 findings without marking anything. The events hold personal data (user IDs, addresses): keep

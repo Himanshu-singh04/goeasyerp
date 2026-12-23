@@ -122,3 +122,44 @@ func TestSecurityAlertParameter(t *testing.T) {
 		}
 	}
 }
+
+// A throttle's "N more" row counts as its number of events, so a flood of refusals reaches the
+// limit although only a few rows are written; cross-site alerts are counted all and kept in
+// memory only as far as the report shows them
+func TestSecurityEventAlertsCountHeldBackEvents(t *testing.T) {
+	db, err := sql.Open("sqlite3", "file:"+t.Name()+"?mode=memory&cache=shared")
+	if err != nil {
+		t.Fatal(err)
+	}
+	db.SetMaxOpenConns(1)
+	t.Cleanup(func() { _ = db.Close() })
+	sqlite := database.DBTypeSQLite
+	if err := (&gtables.SecurityEvent{}).CreateTableWithDBType(db, "", sqlite); err != nil {
+		t.Fatal(err)
+	}
+	write := tables.SecurityEventWriter(db, sqlite)
+	now := time.Now()
+	events := []securitylog.Event{
+		{Time: now, Kind: securitylog.AccessRefused, UserID: "KARI"},
+		{Time: now, Kind: securitylog.AccessRefused, UserID: "KARI", Count: 30, Details: "30 more within a minute"},
+		{Time: now, Kind: securitylog.LoginFailed, UserID: "ADMIN", Count: 60},
+	}
+	for range securityAlertMaxRows + 20 {
+		events = append(events, securitylog.Event{Time: now, Kind: securitylog.CrossSiteRefused})
+	}
+	if err := write(events); err != nil {
+		t.Fatal(err)
+	}
+	cu := NewSecurityEventAlerts(db, "", sqlite).(*SecurityEventAlerts)
+	found := cu.findings(ftables.DBSource(db, "", sqlite))
+	if found.refusals["KARI"] != 31 || found.failedLogins != 60 {
+		t.Errorf("refusals %d, failed logins %d", found.refusals["KARI"], found.failedLogins)
+	}
+	if found.alertCount != securityAlertMaxRows+20 || len(found.alerts) != securityAlertMaxRows {
+		t.Errorf("alerts %d, kept %d", found.alertCount, len(found.alerts))
+	}
+	reported := cu.report(found, securityAlertLimits{refusals: 20, failedLogins: 50}, i18n.GetInstance(), "en-US")
+	if reported == nil || len(reported.Details.Sections) != 2 || reported.Params[0] != "520" {
+		t.Fatalf("the report: %+v", reported)
+	}
+}

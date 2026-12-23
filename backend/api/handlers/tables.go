@@ -1113,7 +1113,7 @@ func (h *TablesHandler) ModifyRecord(c *fiber.Ctx) error {
 	}
 
 	if err := ftables.CanonicalFieldNames(table, data); err != nil {
-		return c.Status(400).JSON(apitypes.NewErrorResponse(errorMessage(err, language)))
+		return c.Status(refusalStatus(err)).JSON(apitypes.NewErrorResponse(errorMessage(err, language)))
 	}
 
 	// Sensitive fields (e.g. password_hash) cannot be set through the API; a masked field
@@ -1154,7 +1154,7 @@ func (h *TablesHandler) ModifyRecord(c *fiber.Ctx) error {
 
 	// Validate and set each changed field (runs OnValidate triggers for table relations, etc.)
 	if err := validateChangedFields(table, tableName, data); err != nil {
-		return c.Status(400).JSON(apitypes.NewErrorResponse(errorMessage(err, language)))
+		return c.Status(refusalStatus(err)).JSON(apitypes.NewErrorResponse(errorMessage(err, language)))
 	}
 
 	// Special handling for User table password
@@ -1162,7 +1162,7 @@ func (h *TablesHandler) ModifyRecord(c *fiber.Ctx) error {
 		if password, ok := data["password"].(string); ok && password != "" {
 			if userTable, ok := table.(*gtables.User); ok {
 				if err := tables.SetPassword(userTable, password); err != nil {
-					return c.Status(400).JSON(apitypes.NewErrorResponse(errorMessage(err, language)))
+					return c.Status(refusalStatus(err)).JSON(apitypes.NewErrorResponse(errorMessage(err, language)))
 				}
 			}
 		}
@@ -1184,7 +1184,7 @@ func (h *TablesHandler) ModifyRecord(c *fiber.Ctx) error {
 	if !table.Modify(true) {
 		// A failed OnModify trigger is a business rule the user broke: show its message
 		if trigErr := table.TriggerError(); trigErr != nil {
-			return c.Status(400).JSON(apitypes.NewErrorResponse(errorMessage(trigErr, language)))
+			return c.Status(refusalStatus(trigErr)).JSON(apitypes.NewErrorResponse(errorMessage(trigErr, language)))
 		}
 		return c.Status(500).JSON(apitypes.NewErrorResponse(apperrors.ModifyFailed(tableCaption, id).Message(language)))
 	}
@@ -1276,7 +1276,7 @@ func (h *TablesHandler) DeleteRecord(c *fiber.Ctx) error {
 	if !deleted {
 		// A failed OnDelete trigger is a business rule the user broke: show its message
 		if trigErr := table.TriggerError(); trigErr != nil {
-			return c.Status(400).JSON(apitypes.NewErrorResponse(errorMessage(trigErr, language)))
+			return c.Status(refusalStatus(trigErr)).JSON(apitypes.NewErrorResponse(errorMessage(trigErr, language)))
 		}
 		return c.Status(500).JSON(apitypes.NewErrorResponse(apperrors.DeleteFailed(tableCaption, id).Message(language)))
 	}
@@ -1307,7 +1307,7 @@ func (h *TablesHandler) insertOne(exec database.Executor, tableName, company, la
 	}
 
 	if err := ftables.CanonicalFieldNames(table, data); err != nil {
-		return nil, 400, errorMessage(err, language)
+		return nil, refusalStatus(err), errorMessage(err, language)
 	}
 
 	// Sensitive fields (e.g. password_hash) cannot be set through the API; a masked field
@@ -1323,7 +1323,7 @@ func (h *TablesHandler) insertOne(exec database.Executor, tableName, company, la
 	if pageID > 0 && pages.HasNewRecordTriggers(pageID) {
 		newRecordValues, err := h.newRecordReadOnlyValues(exec, tableName, company, data, pageID)
 		if err != nil {
-			return nil, 400, errorMessage(err, language)
+			return nil, refusalStatus(err), errorMessage(err, language)
 		}
 		// before the user's fields are validated: their triggers may set read-only fields too
 		table.UpdateFromMap(newRecordValues)
@@ -1331,7 +1331,7 @@ func (h *TablesHandler) insertOne(exec database.Executor, tableName, company, la
 
 	// Validate and set each changed field (runs OnValidate triggers for table relations, etc.)
 	if err := validateChangedFields(table, tableName, data); err != nil {
-		return nil, 400, errorMessage(err, language)
+		return nil, refusalStatus(err), errorMessage(err, language)
 	}
 
 	// Special handling for User table password
@@ -1339,7 +1339,7 @@ func (h *TablesHandler) insertOne(exec database.Executor, tableName, company, la
 		if password, ok := data["password"].(string); ok && password != "" {
 			if userTable, ok := table.(*gtables.User); ok {
 				if err := tables.SetPassword(userTable, password); err != nil {
-					return nil, 400, errorMessage(err, language)
+					return nil, refusalStatus(err), errorMessage(err, language)
 				}
 			}
 		}
@@ -1361,7 +1361,7 @@ func (h *TablesHandler) insertOne(exec database.Executor, tableName, company, la
 			if appErr, ok := trigErr.(*apperrors.AppError); ok && appErr.Code == apperrors.ErrDuplicateRecord {
 				return nil, 409, errorMessage(trigErr, language)
 			}
-			return nil, 400, errorMessage(trigErr, language)
+			return nil, refusalStatus(trigErr), errorMessage(trigErr, language)
 		}
 		return nil, 500, apperrors.InsertFailed(tableCaption).Message(language)
 	}
@@ -1608,20 +1608,20 @@ func (h *TablesHandler) replaceOne(table ftables.Table, tableName, language stri
 		return nil, 400, err.Error()
 	}
 	if err := validateChangedFields(table, tableName, data); err != nil {
-		return nil, 400, errorMessage(err, language)
+		return nil, refusalStatus(err), errorMessage(err, language)
 	}
 	if tableName == "User" {
 		if password, ok := data["password"].(string); ok && password != "" {
 			if userTable, ok := table.(*gtables.User); ok {
 				if err := tables.SetPassword(userTable, password); err != nil {
-					return nil, 400, errorMessage(err, language)
+					return nil, refusalStatus(err), errorMessage(err, language)
 				}
 			}
 		}
 	}
 	if !table.Modify(true) {
 		if trigErr := table.TriggerError(); trigErr != nil {
-			return nil, 400, errorMessage(trigErr, language)
+			return nil, refusalStatus(trigErr), errorMessage(trigErr, language)
 		}
 		return nil, 500, apperrors.ModifyFailed(tableCaption, key).Message(language)
 	}
@@ -1733,7 +1733,7 @@ func (h *TablesHandler) DeleteRecords(c *fiber.Ctx) error {
 			_ = ftables.Rollback(tx)
 			// A failed OnDelete trigger is a business rule: name the record and the reason
 			if trigErr := record.TriggerError(); trigErr != nil {
-				return c.Status(400).JSON(apitypes.NewErrorResponse(
+				return c.Status(refusalStatus(trigErr)).JSON(apitypes.NewErrorResponse(
 					apperrors.DeleteRecordFailed(tableCaption, id, errorMessage(trigErr, language)).Message(language)))
 			}
 			return c.Status(500).JSON(apitypes.NewErrorResponse(apperrors.DeleteFailed(tableCaption, id).Message(language)))
@@ -1930,7 +1930,7 @@ func (h *TablesHandler) InitRecord(c *fiber.Ctx) error {
 	}
 	for _, record := range []map[string]interface{}{req.XRec, req.Values} {
 		if err := ftables.CanonicalFieldNames(table, record); err != nil {
-			return c.Status(400).JSON(apitypes.NewErrorResponse(errorMessage(err, language)))
+			return c.Status(refusalStatus(err)).JSON(apitypes.NewErrorResponse(errorMessage(err, language)))
 		}
 	}
 	if req.PageID != 0 && pages.HasNewRecordTriggers(req.PageID) {
@@ -1946,7 +1946,7 @@ func (h *TablesHandler) InitRecord(c *fiber.Ctx) error {
 			table.UpdateFromMap(req.Values)
 		}
 		if err := pages.RunNewRecord(req.PageID, table, xRec, req.BelowXRec); err != nil {
-			return c.Status(400).JSON(apitypes.NewErrorResponse(errorMessage(err, language)))
+			return c.Status(refusalStatus(err)).JSON(apitypes.NewErrorResponse(errorMessage(err, language)))
 		}
 	}
 
@@ -1986,7 +1986,7 @@ func (h *TablesHandler) ValidateField(c *fiber.Ctx) error {
 	}
 
 	if err := ftables.CanonicalFieldNames(table, req.Record); err != nil {
-		return c.Status(400).JSON(apitypes.NewErrorResponse(errorMessage(err, language)))
+		return c.Status(refusalStatus(err)).JSON(apitypes.NewErrorResponse(errorMessage(err, language)))
 	}
 
 	// Sensitive fields can neither be validated (set) nor hydrated through the API

@@ -62,6 +62,13 @@ table:
       type: bool
       db_name: checked
 
+    # how many events the row stands for: 1, or the number a throttle held back ("N more";
+    # 0 in rows written before the field — counted as 1)
+    - name: no_of_events
+      no: 9
+      type: int
+      db_name: no_of_events
+
   keys:
     - name: Primary
       fields: [entry_no]

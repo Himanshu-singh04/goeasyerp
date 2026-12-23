@@ -197,7 +197,7 @@ func (h *TablesHandler) modifyBlob(c *fiber.Ctx, table ftables.Table, language s
 		if err == nil {
 			err = errors.New("modify failed")
 		}
-		return c.Status(400).JSON(apitypes.NewErrorResponse(errorMessage(err, language)))
+		return c.Status(refusalStatus(err)).JSON(apitypes.NewErrorResponse(errorMessage(err, language)))
 	}
 	return c.JSON(apitypes.NewSuccessResponse(map[string]interface{}{"ok": true}))
 }

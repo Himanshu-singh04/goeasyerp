@@ -7223,6 +7223,7 @@ tables:
       company: "Company"
       details: "Details"
       checked: "Checked"
+      no_of_events: "No. of Events"
     options:
       event:
         login: "Login"

@@ -123,11 +123,27 @@ func (s *Server) Setup() {
 	s.app.Use(recover.New()) // Panic recovery
 	corsOrigins := middleware.CORSOrigins()
 	s.app.Use(middleware.CORS(corsOrigins))
-	s.app.Use(middleware.SecurityHeaders())             // nosniff, no framing, no-store (S25, S27)
+	s.app.Use(middleware.SecurityHeaders()) // nosniff, no framing, no-store (S25, S27)
+	// Health check: answered before the limits and the login (a monitor's requests are no user's)
+	s.app.Get("/health", func(c *fiber.Ctx) error {
+		return c.JSON(fiber.Map{
+			"status":  "ok",
+			"service": "goeasyerp-api",
+		})
+	})
+	// the API is /api; any other path is not found before it reaches the limits, the login or
+	// the security log
+	s.app.Use(func(c *fiber.Ctx) error {
+		path := c.Path()
+		if path == "/api" || strings.HasPrefix(path, "/api/") {
+			return c.Next()
+		}
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"success": false, "error": "Route not found"})
+	})
 	s.app.Use(middleware.NoCompressedBodies())          // a body is as large as it arrives
+	s.app.Use(middleware.RateLimit(s.jwtConfig))        // generous global limit: per user, else per address (S35) — before anything is logged
 	s.app.Use(middleware.SecurityEvents())              // every 403 answer is a security event (S48)
 	s.app.Use(middleware.SameOriginWrites(corsOrigins)) // no changes sent by other web sites (S26)
-	s.app.Use(middleware.RateLimit(s.jwtConfig))        // generous global limit: per user, else per address (S35)
 	s.app.Use(middleware.Logger())
 	// Create a permission loader for the auth middleware (used on cache miss / server restart)
 	permLoader := handlers.NewPermissionLoader(s.db, s.dbType)
@@ -271,14 +287,6 @@ func (s *Server) Setup() {
 	api.Post("/jobs/:id/cancel", jobsHandler.CancelJob)
 	api.Post("/jobs/:id/uploads", jobsHandler.StartUpload)
 	api.Put("/jobs/:id/uploads/:upload", jobsHandler.AppendUpload)
-
-	// Health check
-	s.app.Get("/health", func(c *fiber.Ctx) error {
-		return c.JSON(fiber.Map{
-			"status":  "ok",
-			"service": "goeasyerp-api",
-		})
-	})
 
 	// Version endpoint; build: the app build the server runs (0: the program without apps) —
 	// VS Code waits for its published build here; debugger: the build runs under the debugger

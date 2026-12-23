@@ -7223,6 +7223,7 @@ tables:
       company: "Virksomhed"
       details: "Detaljer"
       checked: "Kontrolleret"
+      no_of_events: "Antal hændelser"
     options:
       event:
         login: "Logon"

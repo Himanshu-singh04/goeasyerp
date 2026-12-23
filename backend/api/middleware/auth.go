@@ -17,6 +17,7 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/database"
 	apperrors "github.com/hansjlachmann/goeasyerp/backend/foundation/errors"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/securitylog"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/session"
 )
 
@@ -437,6 +438,8 @@ func AuthMiddleware(config JWTConfig, db *sql.DB, dbType database.DBType, cache 
 		}
 		if company != claims.Company {
 			if !companyExists(db, company) || access != nil && !access(claims.UserID, company) {
+				securitylog.Record(securitylog.Event{Kind: securitylog.CompanyRefused, UserID: claims.UserID, Address: c.IP(),
+					Company: company, Details: "tab company (X-Company)"})
 				c.Set(TabCompanyUnavailableHeader, "unavailable")
 				return c.Status(fiber.StatusConflict).JSON(fiber.Map{
 					"success": false,

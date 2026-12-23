@@ -98,7 +98,8 @@ func parseSecurityAlertLimits(parameter string) (securityAlertLimits, error) {
 type securityFindings struct {
 	checked      int                     // events looked at
 	lastEntryNo  int                     // the last of them
-	alerts       []gtables.SecurityEvent // events reported one by one
+	alertCount   int                     // events reported one by one
+	alerts       []gtables.SecurityEvent // the first securityAlertMaxRows of them
 	refusals     map[string]int          // refused requests per user
 	failedLogins int
 }
@@ -152,14 +153,19 @@ func (c *SecurityEventAlerts) findings(src ftables.Source) securityFindings {
 	for ok := securityEvent.FindSet(); ok; ok = securityEvent.Next() {
 		found.checked++
 		found.lastEntryNo = max(found.lastEntryNo, securityEvent.Entry_no)
+		// a throttle's "N more" row stands for N events (rows before the Count field: 1)
+		count := max(1, securityEvent.No_of_events)
 		switch securityEvent.Event {
 		case gtables.SecurityEvent_Event.LoginLocked, gtables.SecurityEvent_Event.SetupTokenRefused,
 			gtables.SecurityEvent_Event.CrossSiteRefused:
-			found.alerts = append(found.alerts, *securityEvent)
+			found.alertCount++
+			if len(found.alerts) < securityAlertMaxRows {
+				found.alerts = append(found.alerts, *securityEvent)
+			}
 		case gtables.SecurityEvent_Event.AccessRefused, gtables.SecurityEvent_Event.CompanyRefused:
-			found.refusals[securityEvent.User_id.String()]++
+			found.refusals[securityEvent.User_id.String()] += count
 		case gtables.SecurityEvent_Event.LoginFailed, gtables.SecurityEvent_Event.PasswordChangeFailed:
-			found.failedLogins++
+			found.failedLogins += count
 		}
 	}
 	return found
@@ -179,7 +185,7 @@ func (c *SecurityEventAlerts) report(found securityFindings, limits securityAler
 	}
 	sort.Strings(users)
 	tooManyFailed := limits.failedLogins > 0 && found.failedLogins >= limits.failedLogins
-	if len(found.alerts) == 0 && len(users) == 0 && !tooManyFailed {
+	if found.alertCount == 0 && len(users) == 0 && !tooManyFailed {
 		return nil
 	}
 
@@ -217,7 +223,7 @@ func (c *SecurityEventAlerts) report(found securityFindings, limits securityAler
 	if tooManyFailed {
 		failed = found.failedLogins
 	}
-	return apperrors.SecurityEventsFound(strconv.Itoa(len(found.alerts)), strconv.Itoa(len(users)), strconv.Itoa(failed)).WithDetails(details)
+	return apperrors.SecurityEventsFound(strconv.Itoa(found.alertCount), strconv.Itoa(len(users)), strconv.Itoa(failed)).WithDetails(details)
 }
 
 // markChecked marks the events up to lastEntryNo checked and deletes those older than keepDays

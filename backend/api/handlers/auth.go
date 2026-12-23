@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"database/sql"
+	"errors"
 	"fmt"
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/business-logic/usertime"
@@ -143,7 +144,9 @@ func (h *AuthHandler) Login(c *fiber.Ctx) error {
 		case 1:
 			company = companies[0].Name
 		default:
-			// no session yet: the login page asks which company and logs in again with it
+			// no session yet: the login page asks which company and logs in again with it; the
+			// password was right, so the log says so
+			recordSecurity(c, securitylog.Login, user.User_id.String(), "", "password accepted, company not chosen yet")
 			return c.JSON(apitypes.NewSuccessResponse(map[string]interface{}{
 				"choose_company": true,
 				"companies":      companies,
@@ -155,6 +158,7 @@ func (h *AuthHandler) Login(c *fiber.Ctx) error {
 	var companyCheck string
 	err := h.db.QueryRow(`SELECT name FROM "Company" WHERE name = $1`, company).Scan(&companyCheck)
 	if err == sql.ErrNoRows {
+		recordSecurity(c, securitylog.CompanyRefused, user.User_id.String(), company, "login: password accepted, company not found")
 		return c.Status(400).JSON(apitypes.NewErrorResponse(apperrors.CompanyNotFound().Message("en-US")))
 	}
 	if err != nil {
@@ -564,6 +568,13 @@ func (h *AuthHandler) SetCompany(c *fiber.Ctx) error {
 		return c.Status(400).JSON(apitypes.NewErrorResponse(apperrors.CompanyRequired().Message("en-US")))
 	}
 
+	// a logged-in user first: whether a company exists is never told to anybody else
+	sess := getSession(c)
+	if sess == nil || sess.GetUserID() == "" {
+		return c.Status(401).JSON(apitypes.NewErrorResponse(apperrors.NoActiveSession().Message("en-US")))
+	}
+	userID := sess.GetUserID()
+
 	// Verify company exists
 	var companyCheck string
 	err := h.db.QueryRow(`SELECT name FROM "Company" WHERE name = $1`, requestBody.Company).Scan(&companyCheck)
@@ -576,20 +587,12 @@ func (h *AuthHandler) SetCompany(c *fiber.Ctx) error {
 
 	requestBody.Company = companyCheck // the stored name, not the request's text (as Login)
 
-	sess := getSession(c)
-	if sess == nil {
-		return c.Status(401).JSON(apitypes.NewErrorResponse(apperrors.NoActiveSession().Message("en-US")))
-	}
-
 	// Check company access
-	userID := sess.GetUserID()
-	if userID != "" {
-		allowed, _ := h.userHasCompanyAccess(userID, requestBody.Company)
-		if !allowed {
-			recordSecurity(c, securitylog.CompanyRefused, userID, requestBody.Company, "company switch")
-			language := getLanguageOrDefault(sess)
-			return c.Status(403).JSON(apitypes.NewErrorResponse(apperrors.CompanyAccessDenied(requestBody.Company).Message(language)))
-		}
+	allowed, _ := h.userHasCompanyAccess(userID, requestBody.Company)
+	if !allowed {
+		recordSecurity(c, securitylog.CompanyRefused, userID, requestBody.Company, "company switch")
+		language := getLanguageOrDefault(sess)
+		return c.Status(403).JSON(apitypes.NewErrorResponse(apperrors.CompanyAccessDenied(requestBody.Company).Message(language)))
 	}
 
 	check, authAt, ok := h.sessionCache.CheckPresented(c, userID)
@@ -616,10 +619,8 @@ func (h *AuthHandler) SetCompany(c *fiber.Ctx) error {
 	newSess.SetLoginTime(loginTime)
 
 	// Load permissions for the new company context
-	if userID != "" {
-		hasRoles, isSuper, perms := h.loadUserPermissions(userID, requestBody.Company)
-		newSess.SetPermissions(hasRoles, isSuper, perms)
-	}
+	hasRoles, isSuper, perms := h.loadUserPermissions(userID, requestBody.Company)
+	newSess.SetPermissions(hasRoles, isSuper, perms)
 
 	// Re-issue JWT with updated company: the same login, so the absolute limit stays
 	token, tokenErr := middleware.GenerateToken(h.jwtConfig, newSess, authAt, check)
@@ -731,10 +732,16 @@ func (h *AuthHandler) CreateCompany(c *fiber.Ctx) error {
 	if r := []rune(displayName); len(r) > 100 {
 		displayName = string(r[:100])
 	}
-	_, err = h.db.Exec(`INSERT INTO "Company" (name, display_name) VALUES ($1, $2)`, name, displayName)
+	// through the Company record as the user: its checks run, and the change log has it
+	err = h.insertCompany(name, displayName)
 	if err != nil {
+		var appErr *apperrors.AppError
+		if errors.As(err, &appErr) {
+			return c.Status(fiber.StatusForbidden).JSON(apitypes.NewErrorResponse(errorMessage(err, language)))
+		}
 		return c.Status(500).JSON(apitypes.NewErrorResponse(apperrors.CompanyCreateFailed().Message(language)))
 	}
+	recordSecurity(c, securitylog.Administration, sess.GetUserID(), name, "company created")
 
 	// Initialize company-scoped tables for the new company
 	if h.companyInit != nil {
@@ -750,6 +757,25 @@ func (h *AuthHandler) CreateCompany(c *fiber.Ctx) error {
 		"message":      ts.Message("MSG_COMPANY_CREATED", language),
 	})
 	return c.JSON(response)
+}
+
+// insertCompany inserts the Company record in a transaction of its own (with its triggers and
+// the change log entry)
+func (h *AuthHandler) insertCompany(name, displayName string) error {
+	tx, err := ftables.BeginTransaction(h.db)
+	if err != nil {
+		return err
+	}
+	companyRec := gtables.NewCompany(ftables.DBSource(tx, "", h.dbType))
+	companyRec.Init()
+	companyRec.Name = types.NewText(name)
+	companyRec.Display_name = types.NewText(displayName)
+	err = companyRec.InsertOrError(true)
+	if err != nil {
+		_ = ftables.Rollback(tx)
+		return err
+	}
+	return ftables.Commit(tx)
 }
 
 // getUserAllowedCompanies returns the list of companies a user is allowed to access.

@@ -23,6 +23,8 @@ page:
           width: 130
         - source: details
           width: 420
+        - source: no_of_events
+          width: 70
         - source: checked
           width: 80
 

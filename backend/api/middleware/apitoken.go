@@ -190,6 +190,8 @@ func authenticateAPIToken(c *fiber.Ctx, token string, config JWTConfig, db *sql.
 	// cookie path refuses a company the user may not work in
 	tab := tabCompany(c)
 	if tab != "" && !strings.EqualFold(tab, company) {
+		securitylog.Record(securitylog.Event{Kind: securitylog.CompanyRefused, UserID: user.UserID, Address: c.IP(),
+			Company: tab, Details: "API token: another company"})
 		c.Set(TabCompanyUnavailableHeader, "unavailable")
 		return c.Status(fiber.StatusConflict).JSON(fiber.Map{
 			"success": false,

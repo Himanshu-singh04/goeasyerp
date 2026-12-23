@@ -581,6 +581,8 @@ messages:
   API_TOKEN_REVOKE_CONFIRM: "Revoke API token %1 of user %2? Programs using it are refused from now on."
   AI_PROVIDER_TEST_OK: "Connected: %1 answered (%2 tokens)."
   AI_PROVIDER_TEST_FAILED: "Failed: %1"
+  AI_PROVIDER_KEY_CLEARED: "The Base URL changed, so the stored API key was cleared. Enter the API key again."
+  AI_AGENT_PASSWORD_CLEARED: "The mailbox changed, so the stored app password was cleared. Enter the app password again."
   AI_SKILL_RESET_CONFIRM: "Give skill %1 back the instructions, tables and routines it came with? Your changes to it are lost."
   AI_RUN_MARK_REVIEWED: "Mark as Reviewed"
   AI_RUN_REVIEW_NOTE: "Note (optional)"

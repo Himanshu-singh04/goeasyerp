@@ -581,6 +581,8 @@ messages:
   API_TOKEN_REVOKE_CONFIRM: "Tilbakekalle API-token %1 for bruker %2? Programmer som bruker det, avvises fra nå av."
   AI_PROVIDER_TEST_OK: "Tilkoblet: %1 svarte (%2 tokener)."
   AI_PROVIDER_TEST_FAILED: "Mislyktes: %1"
+  AI_PROVIDER_KEY_CLEARED: "Basis-URL-en er endret, så den lagrede API-nøkkelen er fjernet. Skriv inn API-nøkkelen på nytt."
+  AI_AGENT_PASSWORD_CLEARED: "Postboksen er endret, så det lagrede apppassordet er fjernet. Skriv inn apppassordet på nytt."
   AI_SKILL_RESET_CONFIRM: "Gi ferdigheten %1 tilbake instruksjonene, tabellene og rutinene den kom med? Endringene dine i den går tapt."
   AI_RUN_MARK_REVIEWED: "Merk som kontrollert"
   AI_RUN_REVIEW_NOTE: "Notat (valgfritt)"

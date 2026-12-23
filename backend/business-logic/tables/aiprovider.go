@@ -36,6 +36,18 @@ func (aIProviderLogic) CheckWrite(rec *gtables.AIProvider, change ftables.Change
 	return aiSuperOnly(rec)
 }
 
+// OnModify: a stored API key belongs to the address it was entered for — when the Base URL
+// changes and the same change brings no new key, the key is cleared and must be entered again,
+// so it is never sent to another host
+func (aIProviderLogic) OnModify(rec *gtables.AIProvider) error {
+	xRec := rec.XRec()
+	if rec.Base_url != xRec.Base_url && rec.Api_key == xRec.Api_key && rec.Api_key != "" {
+		rec.Api_key = ""
+		fcodeunits.Notify(i18n.GetInstance().Message("AI_PROVIDER_KEY_CLEARED", fcodeunits.CurrentLanguage()))
+	}
+	return nil
+}
+
 // NewAIProvider makes the provider's client (tests replace it with their fake service)
 var NewAIProvider = func(rec *gtables.AIProvider) (llm.Provider, error) {
 	key, err := rec.PlainApi_key()

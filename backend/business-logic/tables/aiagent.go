@@ -5,7 +5,9 @@ import (
 	"net"
 	"strings"
 
+	fcodeunits "github.com/hansjlachmann/goeasyerp/backend/foundation/codeunits"
 	apperrors "github.com/hansjlachmann/goeasyerp/backend/foundation/errors"
+	"github.com/hansjlachmann/goeasyerp/backend/foundation/i18n"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/mail"
 	ftables "github.com/hansjlachmann/goeasyerp/backend/foundation/tables"
 	"github.com/hansjlachmann/goeasyerp/backend/foundation/types"
@@ -40,8 +42,18 @@ func (aIAgentLogic) OnInsert(rec *gtables.AIAgent) error {
 	return checkAIAgentActive(rec)
 }
 
-// OnModify: as OnInsert
+// OnModify: a stored app password belongs to the mailbox it was entered for — when the IMAP
+// server, port or mailbox address changes and the same change brings no new password, the
+// password is cleared and must be entered again, so it is never sent to another host; then as
+// OnInsert (an active agent needs its password, so the mailbox moves while the agent is off)
 func (aIAgentLogic) OnModify(rec *gtables.AIAgent) error {
+	xRec := rec.XRec()
+	mailboxChanged := rec.Imap_server != xRec.Imap_server || rec.Imap_port != xRec.Imap_port ||
+		rec.Mailbox_address != xRec.Mailbox_address
+	if mailboxChanged && rec.App_password == xRec.App_password && rec.App_password != "" {
+		rec.App_password = ""
+		fcodeunits.Notify(i18n.GetInstance().Message("AI_AGENT_PASSWORD_CLEARED", fcodeunits.CurrentLanguage()))
+	}
 	return checkAIAgentActive(rec)
 }
 

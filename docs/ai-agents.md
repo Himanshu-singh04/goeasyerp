@@ -47,7 +47,7 @@ serve every company).
 | --- | --- |
 | Code, Description | a name, e.g. `CLAUDE` |
 | Type | Anthropic |
-| API Key | the key from the Claude Console. It is stored encrypted and never shown again. |
+| API Key | the key from the Claude Console. It is stored encrypted and never shown again. Changing the Base URL clears it: enter it again with the new address. |
 | Base URL | blank (`https://api.anthropic.com`); only for a proxy of your own |
 | Default Model | `claude-opus-5-5` (the agents take it unless they name another) |
 
@@ -103,7 +103,8 @@ than its role, and its role cannot make it use tables its skills do not name.
 3. On the agent card, **Mailbox**:
    - **IMAP Server** `imap.gmail.com`, **IMAP Port** 993 (the defaults),
    - **Mailbox Address** the Gmail address,
-   - **App Password** the 16 letters (stored encrypted, never shown again),
+   - **App Password** the 16 letters (stored encrypted, never shown again; changing the IMAP Server,
+     IMAP Port or Mailbox Address clears it — enter it again, and switch an active agent off first),
    - **Inbox Folder** `INBOX`, **Folder Prefix** `GoEasyERP`,
    - **Allowed Senders**: who may send the agent work — addresses or whole domains, separated by `;`
      (e.g. `@customer-a.example.com; purchasing@customer-b.example.com`). E-mails from anybody else
@@ -261,7 +262,7 @@ for the next run.
 - No tool exists to post, pay, delete, print or send e-mail.
 - Only users who are SUPER in all companies set up, start and schedule agents; the agent's user never logs in.
 - The API key and the app password are stored encrypted and never shown, logged or sent to the
-  model.
+  model. Each is kept only for the address it was entered for: a new Base URL or mailbox clears it.
 - Every change the agent makes is in the change log under its user, and every call is in the run's
   conversation. Refused starts, refused keys, refused mailbox logins and limits reached are
   security events (Administration → Security Events).

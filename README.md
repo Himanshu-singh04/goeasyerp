@@ -66,7 +66,13 @@ curl -fsSL https://raw.githubusercontent.com/hansjlachmann/goeasyerp/main/script
 
 After 2–3 minutes, open http://localhost:8000 and create the first user with the setup token the script shows. Run the same line again to upgrade.
 
-To read the script before running it, to install without it, or to install on Windows Server or a server for several users, see [docs/installation.md](docs/installation.md).
+**Is it safe to run?** A line like this runs a script from the internet with your rights, so it's fair to check it first. Both scripts are public ([`goeasyerp.ps1`](scripts/goeasyerp.ps1), [`goeasyerp.sh`](scripts/goeasyerp.sh)) and do the same:
+
+- they need no administrator rights and install no software, and stop if Docker is missing;
+- they write only in one folder of their own (`C:\GoEasyERP` on Windows, `~/goeasyerp` elsewhere): a settings file with new random secrets, the compose file and backups;
+- they download only from GitHub: the compose file from this repository and the container images that this project's public CI builds from the source code.
+
+GoEasyERP then answers on `localhost:8000` only, so other computers can't reach it. To read the script before it runs, or to install without it, see [docs/installation.md](docs/installation.md); it also covers Windows Server and servers for several users.
 
 ## Documentation
 

@@ -33,16 +33,29 @@ func init() {
 // registers) are the base's posting's alone: an app posts through the base's posting routines,
 // which write them (their frames are the base's). An app's tests may write them to set up their
 // data (a test binary, a _test.go file). Without any app installed it is false at once.
+//
+// A write the Go runtime runs for a panic or Goexit (a deferred call: `defer entry.DeleteAll()`)
+// counts as an app's: the frame below the runtime's is then the function that panicked — a base
+// function an app may call (S89, 61) —, not the code that deferred the write. The base's own
+// deferred writes run inside a function of their own (`defer func() { … }()`), whose frame decides.
 func CalledByApp() bool {
 	if !extensions.Any() {
 		return false
 	}
+	return callerIsApp(3)
+}
+
+// callerIsApp: CalledByApp's decision over the stack, from skip (runtime.Callers' count) on
+func callerIsApp(skip int) bool {
 	var pcs [64]uintptr
-	n := runtime.Callers(2, pcs[:])
+	n := runtime.Callers(skip, pcs[:])
 	frames := runtime.CallersFrames(pcs[:n])
 	for {
 		frame, more := frames.Next()
 		fn := frame.Function
+		if fn == "runtime.gopanic" || fn == "runtime.Goexit" {
+			return true
+		}
 		passThrough := strings.HasPrefix(fn, generatedPrefix) || strings.HasPrefix(fn, thisPackage) ||
 			strings.HasPrefix(fn, "runtime.")
 		if !passThrough {

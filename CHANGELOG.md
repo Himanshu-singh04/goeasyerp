@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.251](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.250...v0.1.251) (2026-12-23)
+
+
+### Documentation
+
+* say what the install scripts do before the one-line install ([441b53b](https://github.com/hansjlachmann/goeasyerp/commit/441b53b62fdeba50fd1f354e87816872b7e76eef))
+
 ## [0.1.250](https://github.com/hansjlachmann/goeasyerp/compare/v0.1.249...v0.1.250) (2026-12-23)
 
 
